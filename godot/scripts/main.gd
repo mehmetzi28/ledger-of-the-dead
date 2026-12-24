@@ -35,6 +35,7 @@ extends Node
 ##   --at=menu --warmup[=card]  the title while the rules compile behind it (=card: New game pressed at once, its
 ##                    loading card shown); --wait=SECS when to shoot (R100)
 ##   --gfx=LEVEL      draw at low, medium or high (tests and shots draw at high otherwise); --perf prints the level (R100)
+##   --rival          with --shot --at=night --own=SAVE: a night on which the rival is in the gate too
 ##   --night=N        with --smoke: N trial nights through the buttons on the screen; --shot --at=night --steps=W1,C1: a picture of one
 ##   --keys           with --smoke, in town: every home and page opened by its key, and each reopening as it was left
 
@@ -3680,13 +3681,15 @@ func _shot() -> void:
 
 
 ## --shot --at=night[ --steps=W1,C1,...][ --seed=N][ --lang=tr]: the trial night after these presses: W a room to walk to
-## (M: the picture is taken on the way), C a choice (from 0), D covers the lantern, R/B/L what to do with a body, G burn one of yours by name, V win the fight, X flee it, U climb out.
+## (M: the picture is taken on the way), C a choice (from 0), D covers the lantern, R/B/L what to do with a body, G burn one of yours by name, V win the fight, X flee it, U climb out, Y2 the rival comes in from room 2.
 func _night_play(steps: Array) -> void:
 	NightS.Place.rush = 12.0
 	if opts.has("own"):   # --own=day26: your four strongest of that save; H goes home
 		await _load_file("res://tests/fixtures/saves/%s.json" % opts.own)
 		await _set_lang(_menu_lang)
 		var di := int(opts.get("gate", 1))
+		if opts.has("rival"):   # on the next day the rival goes down too
+			_night_rival(di)
 		await _night_go(di, Bridge.call_cmd({"cmd": "night", "do": "roster", "gate": di}).data.who.slice(0, 4).map(func(m): return m.uid))
 	else:
 		await _night_begin(int(opts.get("gate", 1)), int(opts.get("seed", 1)), int(opts.get("nights", 0)))
@@ -3711,7 +3714,23 @@ func _night_play(steps: Array) -> void:
 			"U": await _night.leave()
 			"O": await _night.post(_night.rules.dead[int(a)].id)   # this one holds the room
 			"H": await _night.home()
+			"Y":   # the rival comes in (with --rival)
+				_night.race.trail.append([int(a), _night.rules.at])
+				_night.race.at = _night.rules.at
+				_night.race.met = true
+				await _night._after(_night.race.time(0.0))
+				await get_tree().create_timer(1.5).timeout
 			"P": _night.hud.find_children("*", "Button", true, false).filter(func(b): return b.get_meta("who", "") == a)[0].pressed.emit()
+
+
+## Tests and pictures: the first day from today on which the rival walks this gate.
+func _night_rival(di: int) -> void:
+	var S_: Dictionary = load("res://game/game_data.gd").S
+	S_["nights"] = {str(di): 1.0}
+	for k in 40:
+		if load("res://game/game_race.gd").who(float(di)) != "":
+			return
+		S_.day += 1.0
 
 
 ## --smoke --night=N[ --lang=tr][ --seed=S][ --gate=G]: N nights played through the buttons on the screen, any that can be pressed;
@@ -3744,6 +3763,8 @@ func _night_smoke() -> void:
 				gate = int(opts.gate)
 			if n % 3 == 0:
 				first = gate
+			if n % 2 == 0:   # every other night the rival is down there too
+				_night_rival(gate)
 			await _press("nightpick", str(gate))
 			var pick: Control = _ui.get_child(_ui.get_child_count() - 1)
 			if not pick is NightPick:

@@ -15,6 +15,8 @@ const GATES := {0: [preload("res://scripts/night_rules_warren.gd"), preload("res
 	6: [preload("res://scripts/night_rules_abbey.gd"), preload("res://scripts/night_abbey.gd")]}
 const TITLES := {0: "Rat Warren", 1: "Sunken Crypt", 2: "Ashen Barrow", 3: "Hollow Cathedral", 4: "Iron Orchard", 5: "Throne of Ash", 6: "Vane Abbey"}
 const Hud = preload("res://scripts/night_hud.gd")
+const Race = preload("res://scripts/night_race.gd")
+const Rival = preload("res://scripts/night_rival.gd")
 
 const REST := {"hero": 0.4, "others": 0.4, "mana": 0.6}   # what a bolted door gives back
 const JOIN_HP := 0.6
@@ -26,6 +28,8 @@ var main: Node            # main.gd: the fights, the words, the veil
 var rules: Rules
 var place: Place
 var hud: Hud
+var race: Race            # the rival, on the nights they are down here too; or null
+var rival: Rival          # and how that looks
 var look := {}            # how everyone is, as the game's rules say (L_GameNight.look)
 var gate := 1
 var nights := 0           # how many were played here before
@@ -62,6 +66,9 @@ func _ready() -> void:
 		rules.book(real.who.get("book", []))
 		if str(real.walk) != "":
 			rules.take_up(str(real.walk))
+		if real.get("race") is Dictionary:
+			race = Race.new()
+			race.start(rules, real.race)
 	place = GATES[gate][1].new()
 	add_child(place)
 	place.build(rules)
@@ -75,6 +82,9 @@ func _ready() -> void:
 	for i in rules.done:   # a night taken up again: what lay down still lies
 		if not rules.left.has(i):
 			place.change(i, "fallen")
+	if race:
+		rival = Rival.new(place, race)
+		place.add_child(rival)
 	_hud()
 	_heart = _sound("heart_1", -5.0)
 	_cell = _sound("cell_1", -3.0)
@@ -88,7 +98,7 @@ func _ready() -> void:
 ## Your own night is written down after every step, so that closing the game changes nothing.
 func _keep() -> void:
 	if not real.is_empty():
-		_cmd({"do": "keep", "walk": rules.keep()})
+		_cmd({"do": "keep", "walk": rules.keep(), "race": race.keep() if race else ""})
 		main._autosave()
 
 
@@ -96,6 +106,9 @@ func _hud() -> void:
 	hud = Hud.new(self)
 	main._ui.add_child(hud)
 	main._ui.move_child(hud, 0)
+	if rival:
+		var map: Control = hud._map
+		map.draw.connect(func(): rival.draw_map(map, func(i: int) -> Vector2: return Vector2((place.spot[i].x + 3) * map.size.x / 30.0, (place.spot[i].y + 6) * map.size.y / 12.0)))
 
 
 func redraw() -> void:   # in another language
@@ -163,6 +176,8 @@ func _fix() -> void:
 
 ## Draws what is so now. out: what there is to say.
 func _after(out: Array) -> void:
+	if race:
+		out = out + race.ending()
 	_fix()
 	_keep()
 	said = out
@@ -183,6 +198,8 @@ func _after(out: Array) -> void:
 	else:
 		place.hunter(rules.w, false, rules.caught)
 	place.hunter_seen(rules.sees_hunter() or rules.gone)
+	if rival:
+		rival.show_now()
 	if rules.over != "":
 		hud.hunted(0.0)
 		refresh()
@@ -210,6 +227,11 @@ func walk(i: int) -> void:
 	said = []
 	var from := rules.at
 	var out := rules.walk(i)
+	if race:
+		var found := race.arrive()
+		if race.emptied.has(i):
+			out = out.filter(func(x): return x[0] != "Nothing has moved. Almost nothing.")
+		out = out + found
 	_shown_at = i
 	place.changed(rules)
 	place.light(rules.light)
@@ -232,7 +254,13 @@ func choose(i: int) -> void:
 	Sound.play("click")
 	var k := "%s%d" % [rules.scene(), i]
 	var at := rules.at
-	var out := rules.choose(i)
+	var out: Array
+	if race and rules.scene() == "guest":
+		out = race.choose(i) + race.time(1.0)
+	else:
+		out = rules.choose(i)
+		if race:
+			out += race.time(1.0)
 	if SEEN.has(k):
 		place.change(at, SEEN[k])
 	await _after(out)
@@ -244,7 +272,12 @@ func body(how: String) -> void:
 	Sound.play("raise" if how == "raise" else "click")
 	if how != "leave":
 		place.taken(rules.at)
-	await _after(rules.body(how))
+	await _after(rules.body(how) + _passes(0.5))
+
+
+## Time passes for the rival too. Returns what there is to say of it.
+func _passes(n: float) -> Array:
+	return race.time(n) if race else []
 
 
 func burn(id: String) -> void:
@@ -270,7 +303,7 @@ func relieve() -> void:
 func cover() -> void:
 	if not busy and not place.walking and rules.can_cover():
 		Sound.play("click")
-		await _after(rules.cover())
+		await _after(rules.cover() + _passes(1.0))
 
 
 func leave() -> void:
@@ -290,7 +323,7 @@ func home() -> void:
 		var hold := {}
 		for i in rules.hold:
 			hold[rules.what[i]] = rules.hold[i].id
-		main._night_home({"cmd": "night", "do": "finish", "over": rules.over, "loot": rules.loot, "dead": _order(), "taken": rules.taken.map(func(m): return m.id),
+		main._night_home({"cmd": "night", "do": "finish", "race": race.result() if race else null, "over": rules.over, "loot": rules.loot, "dead": _order(), "taken": rules.taken.map(func(m): return m.id),
 			"hold": hold, "crack": rules.dead.filter(func(m): return m.get("crack", false)).map(func(m): return m.id), "burnt": _burnt()})
 
 
@@ -325,9 +358,13 @@ func fought(l: Dictionary) -> void:
 	await get_tree().create_timer(0.9 if not main._test_run() else 0.05).timeout   # the last blow is seen to land
 	await main._fade_veil(1.0, 0.3)
 	busy = false
-	if look.out.how == "won" and not f.what in ["hunter", "shaken"]:
+	if look.out.how == "won" and not f.what in ["hunter", "shaken", "race"]:
 		place.change(rules.at, "fallen")
 	var out := rules.fought({"how": look.out.how, "turns": look.out.turns, "hp": hp})
+	if race:
+		out += race.fought(f, str(look.out.how), float(look.out.turns))
+		if f.what == "race" and look.out.how == "won":
+			rival.fallen(rules.at, rules.bodies[-1])
 	place.stand(rules.at)
 	_shown_at = rules.at
 	show_walk(true)
