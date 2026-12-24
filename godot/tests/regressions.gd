@@ -671,7 +671,7 @@ static func _top():
 		J.fcall(test_3, ["Bug hunt 6 (Dec 22 rebuilds): a Crypt that burns or goes unpaid leaves no one over the army's limit, squads out counted", func():
 			var day101 = func():
 				L_GamePlayer.applyLoaded(L_GamePlayer.normalizeSave(J.json_parse(FileAccess.get_file_as_string("res://tests/fixtures/saves/day101.json"))))
-				J.fcall(eq_3, [L_GameSkillsMarket.armyUsed(), 6.0, "three at home and three on a raid"])
+				J.fcall(eq_3, [L_GameSkillsMarket.armyUsed(), 9.0, "an old army keeps six at home beside the three on a raid"])
 			var fits = func(how):
 				J.fcall(eq_3, [L_GameSkillsMarket.armyUsed(), L_GamePlayer.slots(), how])
 			day101.call()

@@ -1849,6 +1849,7 @@ static func siegeLost(fled = null):
 
 static func armyOverflow(why := ""):   # the Crypt lost levels (burned, or its upkeep unpaid): who no longer fits goes to the Reserve, or waits at the gate
 	var n = J.n(L_GameSkillsMarket.armyUsed()) - J.n(L_GamePlayer.slots())   # counts the places a squad on a raid comes back to
+	if not stays.is_empty(): n -= J.n(L_GameSkillsMarket.raidHeld(false))   # but an old army is not halved for a squad on the road: it takes what is free when it is back
 	if J.le(n, 0.0):
 		return null
 	var _f2 = func(m_1 = null):

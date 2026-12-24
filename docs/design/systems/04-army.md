@@ -9,7 +9,7 @@ the cards say the percent, never "host". What weighs a minion's bare numbers aga
 by `hostK()` or multiplies with it: Command, raid and expedition odds, Pit champions, crypt raiders, the apprentice. The
 title screen's trial keeps its own hand-made party (`hostK` 1). Effects that count heads were raised to match: Hexers'
 curse needs 3 (was 4), The Swarm gives 4% a minion (was 2), the Choir's siphon 2% (was 1). An old save's army is cut down once,
-in town (`L_GamePhasesTown.fewer`): the best of each role stay, then the strongest; the rest go to the Reserve or wait at
+in town (`L_GamePhasesTown.fewer`): the best of each role stay, then the strongest; those out on a raid come on top of the six until they are back; the rest go to the Reserve or wait at
 the gate, and nobody is lost.
 
 **Raising** (`raiseChance`, `tryRaise`). Every kill leaves a body. Raising costs mana (`8 + 3 x rank`, +4 for a boss) and
