@@ -1532,6 +1532,96 @@ static func _top():
 			else: J.sk(L_GameData.S, "build", {"crypt": 1.0, "forge": 1.0, "ossuary": 1.0, "altar": 1.0})
 			return L_GameData.S
 		var town_1 = _f196
+		var _f197 = func():
+			var _f198 = func():
+				J.fcall(town_1, [8.0])
+				var a_9 = L_GameBrew.commissions()
+				J.fcall(eq_5, [(float(a_9.size()) if a_9 is Array else J.length_(a_9)), L_GameBrew.COMM_N])
+				var _f199 = func(c_9 = null):
+					return J.fcall(ok_5, [J.mc_includes(["tro", "hf", "min"], (c_9.get("k") if c_9 is Dictionary else J.g(c_9, "k")))])
+				J.mc_forEach(a_9, _f199)
+				J.fcall(eq_5, [J.g((L_GameData.S.get("comm") if L_GameData.S is Dictionary else J.g(L_GameData.S, "comm")), "week"), L_GameBrew.weekOf(8.0)])
+				if L_GameData.S is Dictionary: L_GameData.S["day"] = 13.0
+				else: J.sk(L_GameData.S, "day", 13.0)
+				J.fcall(ok_5, [J.eq(L_GameBrew.commissions(), a_9), "the same week"])
+				if L_GameData.S is Dictionary: L_GameData.S["day"] = 15.0
+				else: J.sk(L_GameData.S, "day", 15.0)
+				J.fcall(ok_5, [(not J.eq(L_GameBrew.commissions(), a_9)), "a new week"])
+				J.fcall(eq_5, [J.g((L_GameData.S.get("comm") if L_GameData.S is Dictionary else J.g(L_GameData.S, "comm")), "week"), L_GameBrew.weekOf(15.0)])
+				var i_9 = 0.0
+				var _first200 = true
+				while true:
+					if not _first200:
+						i_9 = J.n(i_9) + 1.0
+						pass
+					_first200 = false
+					if not (J.lt(i_9, 30.0)):
+						break
+					if L_GameData.S is Dictionary: L_GameData.S["comm"] = null
+					else: J.sk(L_GameData.S, "comm", null)
+					var _f201 = func(c_10 = null):
+						if J.eq((c_10.get("k") if c_10 is Dictionary else J.g(c_10, "k")), "tro"):
+							var _t202 = J.le((c_10.get("g") if c_10 is Dictionary else J.g(c_10, "g")), L_GamePhasesTown.topGate())
+							var _t203 = (J.ge((c_10.get("n") if c_10 is Dictionary else J.g(c_10, "n")), 4.0) if (_t202 is Array or _t202 is Dictionary or (_t202 and _t202 == _t202)) else _t202)
+							J.fcall(ok_5, [(J.le((c_10.get("n") if c_10 is Dictionary else J.g(c_10, "n")), 8.0) if (_t203 is Array or _t203 is Dictionary or (_t203 and _t203 == _t203)) else _t203)])
+							var _f204 = func(m_6 = null):
+								return J.eq((m_6[1] if m_6 is Array and m_6.size() > 1 else J.gi(m_6, 1.0)), (c_10.get("role") if c_10 is Dictionary else J.g(c_10, "role")))
+							J.fcall(ok_5, [J.mc_some(J.g(J.gi(L_GameData.DUNGEONS, (c_10.get("g") if c_10 is Dictionary else J.g(c_10, "g"))), "mobs"), _f204), "the gate has that role"])
+							pass
+						if J.eq((c_10.get("k") if c_10 is Dictionary else J.g(c_10, "k")), "hf"):
+							J.fcall(ok_5, [J.gt(L_GamePlayer.T_("heartforged"), 0.0)])
+							pass
+					J.mc_forEach(L_GameBrew.commissions(), _f201)
+					pass
+			var _f205 = func():
+				J.fcall(town_1, [8.0])
+				if L_GameData.S is Dictionary: L_GameData.S["comm"] = {"week": L_GameBrew.weekOf(8.0), "list": [{"k": "tro", "role": "striker", "g": 0.0, "n": 4.0}]}
+				else: J.sk(L_GameData.S, "comm", {"week": L_GameBrew.weekOf(8.0), "list": [{"k": "tro", "role": "striker", "g": 0.0, "n": 4.0}]})
+				var _f206 = func(k_19 = null):
+					var _t207 = (not J.mc_startsWith(k_19, "b:"))
+					var _t208 = (J.eq(J.g(J.gi(L_GameSkillsMarket.TROPHY, k_19), "role"), "striker") if (_t207 is Array or _t207 is Dictionary or (_t207 and _t207 == _t207)) else _t207)
+					return (J.eq(L_GameSkillsMarket.trophyGate(k_19), 0.0) if (_t208 is Array or _t208 is Dictionary or (_t208 and _t208 == _t208)) else _t208)
+				var ks = J.mc_filter(J.call_static("Object", "keys", [L_GameSkillsMarket.TROPHY]), _f206)
+				J.fcall(ok_5, [((float(ks.size()) if ks is Array else J.length_(ks)) > 0.0)])
+				if L_GameData.S is Dictionary: L_GameData.S["trophies"] = {}
+				else: J.sk(L_GameData.S, "trophies", {})
+				J.si((L_GameData.S.get("trophies") if L_GameData.S is Dictionary else J.g(L_GameData.S, "trophies")), (ks[0] if ks is Array and ks.size() > 0 else J.gi(ks, 0.0)), 3.0)
+				J.fcall(ok_5, [(not J.t(L_GameBrew.commCan(0.0))), "three is not four"])
+				J.si((L_GameData.S.get("trophies") if L_GameData.S is Dictionary else J.g(L_GameData.S, "trophies")), (ks[0] if ks is Array and ks.size() > 0 else J.gi(ks, 0.0)), 5.0)
+				var g_9 = J.g(L_GameData.S, "gold")
+				var d_8 = (L_GameData.S.get("dust") if L_GameData.S is Dictionary else J.g(L_GameData.S, "dust"))
+				var p_3 = L_GameBrew.commFill(0.0)
+				J.fcall(ok_5, [p_3])
+				J.fcall(eq_5, [(J.n(J.g(L_GameData.S, "gold")) - J.n(g_9)), (p_3.get("g") if p_3 is Dictionary else J.g(p_3, "g"))])
+				J.fcall(eq_5, [(J.n((L_GameData.S.get("dust") if L_GameData.S is Dictionary else J.g(L_GameData.S, "dust"))) - J.n(d_8)), (p_3.get("d") if p_3 is Dictionary else J.g(p_3, "d"))])
+				J.fcall(eq_5, [J.gi((L_GameData.S.get("trophies") if L_GameData.S is Dictionary else J.g(L_GameData.S, "trophies")), (ks[0] if ks is Array and ks.size() > 0 else J.gi(ks, 0.0))), 1.0])
+				J.fcall(ok_5, [J.gt((p_3.get("g") if p_3 is Dictionary else J.g(p_3, "g")), ((4.0 * J.n(J.g(J.gi(L_GameSkillsMarket.TROPHY, (ks[0] if ks is Array and ks.size() > 0 else J.gi(ks, 0.0))), "value"))) * 2.0)), "pays well over the price"])
+				J.fcall(ok_5, [(not J.t(L_GameBrew.commFill(0.0))), "once"])
+				J.fcall(eq_5, [L_GamePlayer.T_("commissions"), 1.0])
+			var _f209 = func():
+				J.fcall(town_1, [8.0])
+				var _f210 = func(d_9 = null):
+					return (J.eq((d_9.get("slot") if d_9 is Dictionary else J.g(d_9, "slot")), "armor") if J.t((not J.t((d_9.get("uq") if d_9 is Dictionary else J.g(d_9, "uq"))))) else (not J.t((d_9.get("uq") if d_9 is Dictionary else J.g(d_9, "uq")))))
+				var it_9 = L_GameRuns.addItem(J.g(J.mc_find(J.call_static("Object", "values", [L_GameData.ITEM]), _f210), "id"))
+				if it_9 is Dictionary: it_9["hf"] = "The Rat King"
+				else: J.sk(it_9, "hf", "The Rat King")
+				if L_GameData.S is Dictionary: L_GameData.S["comm"] = {"week": L_GameBrew.weekOf(8.0), "list": [{"k": "hf", "slot": "armor"}, {"k": "min", "role": "striker", "st": 1.0}]}
+				else: J.sk(L_GameData.S, "comm", {"week": L_GameBrew.weekOf(8.0), "list": [{"k": "hf", "slot": "armor"}, {"k": "min", "role": "striker", "st": 1.0}]})
+				J.fcall(ok_5, [L_GameBrew.commFill(0.0)])
+				J.fcall(ok_5, [(not J.mc_includes((L_GameData.S.get("inv") if L_GameData.S is Dictionary else J.g(L_GameData.S, "inv")), it_9)), "the piece goes"])
+				var m_7 = J.fcall(mkMinion_5, [{"lvl": 20.0, "role": "striker"}])
+				if m_7 is Dictionary: m_7["stage"] = 0.0
+				else: J.sk(m_7, "stage", 0.0)
+				J.fcall(ok_5, [(not J.t(L_GameBrew.commCan(1.0))), "not grown"])
+				if m_7 is Dictionary: m_7["stage"] = 1.0
+				else: J.sk(m_7, "stage", 1.0)
+				var n_5 = J.length_((L_GameData.S.get("army") if L_GameData.S is Dictionary else J.g(L_GameData.S, "army")))
+				J.fcall(ok_5, [L_GameBrew.commFill(1.0)])
+				J.fcall(eq_5, [J.length_((L_GameData.S.get("army") if L_GameData.S is Dictionary else J.g(L_GameData.S, "army"))), (J.n(n_5) - 1.0)])
+				var g_10 = L_GamePlayer.normalizeSave(J.call_static("JSON", "parse", [J.call_static("JSON", "stringify", [J.call_static("Object", "assign", [{}, L_GameData.S, {"comm": {"week": 1.0, "list": [{"k": "tro", "role": "x", "g": 0.0, "n": 4.0}, {"k": "hf", "slot": "armor"}, {"k": "nope"}]}}])])]))
+				J.fcall(eq_5, [J.length_(J.g((g_10.get("comm") if g_10 is Dictionary else J.g(g_10, "comm")), "list")), 1.0])
+			return J.fcall(J.get_global("steps"), [["three a week, new each week, valid orders only", _f198], ["a trophy order takes the parts and pays more than selling them; a filled one cannot be filled twice", _f205], ["a heartforged piece or a grown minion can be handed over", _f209]])
+		J.fcall(test_5, ["Commissions: three a week, new each week, valid orders only (and 2 more)", _f197])
 		var _f211 = func():
 			J.fcall(town_1, [6.0])
 			J.fcall(ok_5, [(not J.t(L_GameBrew.bmOpen()))])
@@ -1631,6 +1721,587 @@ static func _top():
 			else: J.sk(L_Scenes.VIEW, "lang", "en")
 		J.fcall(test_5, ["Trade: the board, the stall, the Codex and Turkish", _f216])
 	J.fcall(_f194, [])
+	var _f222 = func():
+		var _d223 = J.g(J.builtin("window"), "LOTD_T")
+		var test_6 = (_d223.get("test") if _d223 is Dictionary else J.g(_d223, "test"))
+		var ok_6 = (_d223.get("ok") if _d223 is Dictionary else J.g(_d223, "ok"))
+		var eq_6 = (_d223.get("eq") if _d223 is Dictionary else J.g(_d223, "eq"))
+		var fresh_6 = (_d223.get("fresh") if _d223 is Dictionary else J.g(_d223, "fresh"))
+		var mkMinion_6 = (_d223.get("mkMinion") if _d223 is Dictionary else J.g(_d223, "mkMinion"))
+		var renderAll_6 = (_d223.get("renderAll") if _d223 is Dictionary else J.g(_d223, "renderAll"))
+		var invariants_3 = (_d223.get("invariants") if _d223 is Dictionary else J.g(_d223, "invariants"))
+		var cdx_3 = (_d223.get("cdx") if _d223 is Dictionary else J.g(_d223, "cdx"))
+		var _f224 = func(s_12 = null):
+			if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["lang"] = "tr"
+			else: J.sk(L_Scenes.VIEW, "lang", "tr")
+			var _xs225 = J.exc_save()
+			var _rv226 = L_UiView.trText(s_12)
+			if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["lang"] = "en"
+			else: J.sk(L_Scenes.VIEW, "lang", "en")
+			return _rv226
+		var tr_ = _f224
+		var _f227 = func(lv = null, b_14 = null):
+			J.fcall(fresh_6, [(lv if (lv is Array or lv is Dictionary or (lv and lv == lv)) else 40.0)])
+			if L_GameData.S is Dictionary: L_GameData.S["mode"] = "town"
+			else: J.sk(L_GameData.S, "mode", "town")
+			J.sk_acc(L_GameData.S, "gold", 1000000.0)
+			if L_GameData.S is Dictionary: L_GameData.S["dust"] = 10000.0
+			else: J.sk(L_GameData.S, "dust", 10000.0)
+			if L_GameData.S is Dictionary: L_GameData.S["ti"] = ((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")) if J.t((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti"))) else {})
+			else: J.sk(L_GameData.S, "ti", ((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")) if J.t((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti"))) else {}))
+			J.sk((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")), "clr", {"0": 1.0, "1": 1.0, "2": 1.0, "3": 1.0, "4": 1.0})
+			if L_GameData.S is Dictionary: L_GameData.S["build"] = J.call_static("Object", "assign", [{"crypt": 2.0, "forge": 1.0, "library": 2.0, "yard": 2.0, "embalm": 3.0, "workshop": 1.0, "garden": 1.0}, (b_14 if (b_14 is Array or b_14 is Dictionary or (b_14 and b_14 == b_14)) else {})])
+			else: J.sk(L_GameData.S, "build", J.call_static("Object", "assign", [{"crypt": 2.0, "forge": 1.0, "library": 2.0, "yard": 2.0, "embalm": 3.0, "workshop": 1.0, "garden": 1.0}, (b_14 if (b_14 is Array or b_14 is Dictionary or (b_14 and b_14 == b_14)) else {})]))
+			if L_GameData.S is Dictionary: L_GameData.S["watches"] = L_GameData.WATCHES
+			else: J.sk(L_GameData.S, "watches", L_GameData.WATCHES)
+			if L_GameData.S is Dictionary: L_GameData.S["day"] = 42.0
+			else: J.sk(L_GameData.S, "day", 42.0)
+			return L_GameData.S
+		var town_2 = _f227
+		var _f228 = func():
+			var _f229 = func(d_11 = null):
+				var _t230 = ((not J.t((d_11.get("tower") if d_11 is Dictionary else J.g(d_11, "tower")))) if J.t((not J.t((d_11.get("uq") if d_11 is Dictionary else J.g(d_11, "uq"))))) else (not J.t((d_11.get("uq") if d_11 is Dictionary else J.g(d_11, "uq")))))
+				return (J.eq((d_11.get("slot") if d_11 is Dictionary else J.g(d_11, "slot")), "weapon") if J.t((J.eq((d_11.get("set") if d_11 is Dictionary else J.g(d_11, "set")), 3.0) if (_t230 is Array or _t230 is Dictionary or (_t230 and _t230 == _t230)) else _t230)) else (J.eq((d_11.get("set") if d_11 is Dictionary else J.g(d_11, "set")), 3.0) if (_t230 is Array or _t230 is Dictionary or (_t230 and _t230 == _t230)) else _t230))
+			var it_10 = L_GameRuns.addItem(J.g(J.mc_find(J.call_static("Object", "values", [L_GameData.ITEM]), _f229), "id"), [["atk", 1.0]])
+			return it_10
+		var tem = _f228
+		var _f231 = func():
+			J.fcall(town_2, [])
+			var _f232 = func(C = null):
+				return (C.get("k") if C is Dictionary else J.g(C, "k"))
+			var keys = J.mc_map(L_GamePurse.PURSE, _f232)
+			for k_22 in J.iter(["gold", "dust", "shards", "tok", "ess", "spirits", "rp", "parts", "ore", "salt", "abyss", "seal"]):
+				J.fcall(ok_6, [J.mc_includes(keys, k_22), ("listed: " + J.s(k_22))])
+				pass
+			for C_1 in J.iter(L_GamePurse.PURSE):
+				J.fcall(ok_6, [J.eq(J.typeof_(J.mcall(C_1, "held", [])), "number"), ("held: " + J.s((C_1.get("k") if C_1 is Dictionary else J.g(C_1, "k"))))])
+				J.fcall(ok_6, [((J.length_((C_1.get("sink") if C_1 is Dictionary else J.g(C_1, "sink"))) >= 1.0) if J.t((J.length_((C_1.get("src") if C_1 is Dictionary else J.g(C_1, "src"))) >= 1.0)) else (J.length_((C_1.get("src") if C_1 is Dictionary else J.g(C_1, "src"))) >= 1.0)), (C_1.get("k") if C_1 is Dictionary else J.g(C_1, "k"))])
+				for _it233 in J.iter(J.mc_concat((C_1.get("src") if C_1 is Dictionary else J.g(C_1, "src")), (C_1.get("sink") if C_1 is Dictionary else J.g(C_1, "sink")))):
+					var t_5 = (_it233[0] if _it233 is Array and _it233.size() > 0 else J.gi(_it233, 0.0))
+					var _cx = (_it233[1] if _it233 is Array and _it233.size() > 1 else J.gi(_it233, 1.0))
+					var fn = (_it233[2] if _it233 is Array and _it233.size() > 2 else J.gi(_it233, 2.0))
+					J.fcall(ok_6, [LT_GameTests.fnExists(fn), (((J.s((C_1.get("k") if C_1 is Dictionary else J.g(C_1, "k"))) + ": ") + J.s(fn)) + " exists")])
+					J.fcall(ok_6, [((float(t_5.size()) if t_5 is Array else J.length_(t_5)) > 3.0)])
+					pass
+				pass
+			for k_23 in J.iter(["shards", "tok", "ess", "spirits", "parts", "ore", "salt"]):
+				var _f234 = func(x_7 = null):
+					return J.eq((x_7.get("k") if x_7 is Dictionary else J.g(x_7, "k")), k_23)
+				var C_2 = J.mc_find(L_GamePurse.PURSE, _f234)
+				J.fcall(ok_6, [((J.length_((C_2.get("sink") if C_2 is Dictionary else J.g(C_2, "sink"))) >= 3.0) if J.t((J.length_((C_2.get("src") if C_2 is Dictionary else J.g(C_2, "src"))) >= 3.0)) else (J.length_((C_2.get("src") if C_2 is Dictionary else J.g(C_2, "src"))) >= 3.0)), (J.s(k_23) + ": three sources and three sinks")])
+				pass
+			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "purse"
+			else: J.sk(L_UiIcons.ui, "tab", "purse")
+			var h_9 = J.fcall(renderAll_6, ["purse"])
+			J.fcall(ok_6, [LT_GameTests.says(h_9, ["The Purse"])])
+			J.fcall(ok_6, [J.mc_test(_RE24, h_9), "a currency never earned shows its first source"])
+			if L_GameData.S is Dictionary: L_GameData.S["rift"] = {"best": 5.0, "shards": 7.0}
+			else: J.sk(L_GameData.S, "rift", {"best": 5.0, "shards": 7.0})
+			J.fcall(ok_6, [LT_GameTests.says(J.fcall(renderAll_6, ["purse2"]), ["Rift Shards", "7"])])
+		J.fcall(test_6, ["Purse: the table lists every currency the save counts, and each source and sink names a function that exists", _f231])
+		var _f235 = func():
+			J.fcall(town_2, [])
+			if L_GameData.S is Dictionary: L_GameData.S["trophies"] = ((L_GameData.S.get("trophies") if L_GameData.S is Dictionary else J.g(L_GameData.S, "trophies")) if J.t((L_GameData.S.get("trophies") if L_GameData.S is Dictionary else J.g(L_GameData.S, "trophies"))) else {})
+			else: J.sk(L_GameData.S, "trophies", ((L_GameData.S.get("trophies") if L_GameData.S is Dictionary else J.g(L_GameData.S, "trophies")) if J.t((L_GameData.S.get("trophies") if L_GameData.S is Dictionary else J.g(L_GameData.S, "trophies"))) else {}))
+			var L__3 = {"day": 42.0}
+			L_GamePurse.psRepelled(L__3, "robbers", {"fallen": []})
+			J.fcall(eq_6, [J.g((L_GameData.S.get("pit") if L_GameData.S is Dictionary else J.g(L_GameData.S, "pit")), "tok"), 1.0])
+			J.fcall(ok_6, [J.mc_test(_RE26, (L__3.get("ps") if L__3 is Dictionary else J.g(L__3, "ps")))])
+			L__3 = {"day": 43.0}
+			if L_GameData.S is Dictionary: L_GameData.S["rp"] = 0.0
+			else: J.sk(L_GameData.S, "rp", 0.0)
+			L_GamePurse.psRepelled(L__3, "delvers", {"fallen": [{"lock": 1.0}]})
+			J.fcall(eq_6, [J.g((L_GameData.S.get("pit") if L_GameData.S is Dictionary else J.g(L_GameData.S, "pit")), "tok"), 4.0])
+			J.fcall(eq_6, [L_GameRift.riftShards(), 2.0])
+			J.fcall(eq_6, [(L_GameData.S.get("rp") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rp")), 5.0])
+			J.fcall(eq_6, [J.g((L_GameData.S.get("map") if L_GameData.S is Dictionary else J.g(L_GameData.S, "map")), "ore"), 1.0])
+			J.fcall(ok_6, [J.mc_test(_RE27, (L__3.get("ps") if L__3 is Dictionary else J.g(L__3, "ps")))])
+			J.fcall(ok_6, [J.mc_includes(L_GameCrypt.crLine(J.call_static("Object", "assign", [L__3, {"band": "delvers", "won": true}])), "The purse:")])
+			if L_GameData.S is Dictionary: L_GameData.S["rp"] = 0.0
+			else: J.sk(L_GameData.S, "rp", 0.0)
+			L_GamePurse.psNemesis({"g": 2.0})
+			J.fcall(eq_6, [(L_GameData.S.get("rp") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rp")), 3.0])
+			J.fcall(eq_6, [L_GameRift.riftShards(), 2.0, "no shards under the Throne"])
+			L_GamePurse.psNemesis({"g": 5.0})
+			J.fcall(eq_6, [L_GameRift.riftShards(), 5.0])
+			var tok = J.g((L_GameData.S.get("pit") if L_GameData.S is Dictionary else J.g(L_GameData.S, "pit")), "tok")
+			J.fcall(ok_6, [J.eq(L_GamePurse.psVillageChamp(), 2.0)])
+			J.fcall(eq_6, [J.g((L_GameData.S.get("pit") if L_GameData.S is Dictionary else J.g(L_GameData.S, "pit")), "tok"), J.add(tok, 2.0)])
+			if L_GameData.S is Dictionary: L_GameData.S["rp"] = 0.0
+			else: J.sk(L_GameData.S, "rp", 0.0)
+			J.fcall(ok_6, [J.mc_test(_RE28, L_GamePurse.psTour())])
+			J.fcall(eq_6, [(L_GameData.S.get("rp") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rp")), 5.0])
+			J.fcall(eq_6, [J.g((L_GameData.S.get("pit") if L_GameData.S is Dictionary else J.g(L_GameData.S, "pit")), "hfl"), 1.0])
+			var M = L_GameMap.mapSt()
+			if M is Dictionary: M["ore"] = 0.0
+			else: J.sk(M, "ore", 0.0)
+			J.fcall(eq_6, [L_GamePurse.psOrchard({"t": {"k": "raid", "di": 4.0}, "won": 2.0}), 2.0])
+			J.fcall(eq_6, [L_GamePurse.psOrchard({"t": {"k": "raid", "di": 3.0}, "won": 2.0}), 0.0])
+			if L_GameData.S is Dictionary: L_GameData.S["spells"] = ["Grave Robber|0", "Grave Robber|0"]
+			else: J.sk(L_GameData.S, "spells", ["Grave Robber|0", "Grave Robber|0"])
+			if L_GameData.S is Dictionary: L_GameData.S["essence"] = 0.0
+			else: J.sk(L_GameData.S, "essence", 0.0)
+			var r_11 = {"souls": 0.0, "lantern": []}
+			L_GameSpirit.spiritBank(r_11, "clear")
+			J.fcall(eq_6, [(L_GameData.S.get("essence") if L_GameData.S is Dictionary else J.g(L_GameData.S, "essence")), 1.0, "two spells kept: an essence"])
+			if r_11 is Dictionary: r_11["spX"] = 1.0
+			else: J.sk(r_11, "spX", 1.0)
+			L_GameSpirit.spiritBank(r_11, "clear")
+			J.fcall(eq_6, [(L_GameData.S.get("essence") if L_GameData.S is Dictionary else J.g(L_GameData.S, "essence")), 1.0, "a spell spent: none"])
+			J.fcall(eq_6, [L_GamePurse.psFellSouls({"souls": 6.0}), 0.0, "only the Choir"])
+			L_GamePurse.PURSE_ON = false
+			L__3 = {"day": 44.0}
+			L_GamePurse.psRepelled(L__3, "delvers", {"fallen": []})
+			J.fcall(ok_6, [(not J.t((L__3.get("ps") if L__3 is Dictionary else J.g(L__3, "ps")))), "off: nothing"])
+			L_GamePurse.PURSE_ON = true
+		J.fcall(test_6, ["Purse: crypt raids, nemeses, the Pit, the Orchard, spells and the Choir pay the new sources, each in its condition", _f235])
+		var _f236 = func():
+			J.fcall(town_2, [])
+			var it_11 = J.fcall(tem, [])
+			if L_GameData.S is Dictionary: L_GameData.S["rift"] = {"best": 5.0, "shards": 20.0}
+			else: J.sk(L_GameData.S, "rift", {"best": 5.0, "shards": 20.0})
+			var n_7 = L_GamePurse.psShardTemper(it_11)
+			var g_12 = J.g(L_GameData.S, "gold")
+			J.fcall(ok_6, [L_GamePhasesTown.temper((it_11.get("u") if it_11 is Dictionary else J.g(it_11, "u")), 0.0, "s")])
+			J.fcall(eq_6, [J.g(L_GameData.S, "gold"), g_12, "no gold"])
+			J.fcall(eq_6, [L_GameRift.riftShards(), (20.0 - J.n(n_7))])
+			J.fcall(ok_6, [(not J.t(L_GamePhasesTown.temper((it_11.get("u") if it_11 is Dictionary else J.g(it_11, "u")), 0.0, "s"))), "one a day"])
+			var _o237 = L_GameData.S
+			var _t238 = J.n((_o237.get("day") if _o237 is Dictionary else J.g(_o237, "day")))
+			if _o237 is Dictionary: _o237["day"] = _t238 + 1.0
+			else: J.sk(_o237, "day", _t238 + 1.0)
+			var _o239 = L_GameMap.mapSt()
+			var _t240 = 3.0
+			if _o239 is Dictionary: _o239["ore"] = _t240
+			else: J.sk(_o239, "ore", _t240)
+			var c_13 = L_GamePhasesTown.temperCost(it_11)
+			var g2_1 = J.g(L_GameData.S, "gold")
+			J.fcall(ok_6, [L_GamePhasesTown.temper((it_11.get("u") if it_11 is Dictionary else J.g(it_11, "u")), 0.0, "o")])
+			J.fcall(eq_6, [(J.n(g2_1) - J.n(J.g(L_GameData.S, "gold"))), J.m_round((J.n(c_13) * (1.0 - (2.0 * J.n(L_GamePurse.PS_ORE_K)))))])
+			J.fcall(eq_6, [J.g((L_GameData.S.get("map") if L_GameData.S is Dictionary else J.g(L_GameData.S, "map")), "ore"), 1.0])
+			if L_GameData.S is Dictionary: L_GameData.S["rp"] = 0.0
+			else: J.sk(L_GameData.S, "rp", 0.0)
+			J.sk((L_GameData.S.get("rift") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rift")), "shards", 50.0)
+			J.fcall(eq_6, [L_GamePurse.psLens(15.0), 30.0])
+			J.fcall(eq_6, [L_GamePurse.psLensLeft(), 5.0])
+			J.fcall(ok_6, [(not J.eq(L_GamePurse.psLensWhy(6.0), ""))])
+			J.fcall(eq_6, [L_GamePurse.psLens(5.0), 10.0])
+			J.fcall(eq_6, [L_GamePurse.psLensLeft(), 0.0])
+			var _o241 = L_GameData.S
+			var _t242 = J.add((_o241.get("day") if _o241 is Dictionary else J.g(_o241, "day")), 7.0)
+			if _o241 is Dictionary: _o241["day"] = _t242
+			else: J.sk(_o241, "day", _t242)
+			J.fcall(eq_6, [L_GamePurse.psLensLeft(), L_GamePurse.PS_LENS_WK, "a new week"])
+			if L_GameData.S is Dictionary: L_GameData.S["army"] = [J.fcall(mkMinion_6, [{"lvl": 30.0}])]
+			else: J.sk(L_GameData.S, "army", [J.fcall(mkMinion_6, [{"lvl": 30.0}])])
+			var m_8 = J.fcall(mkMinion_6, [{"lvl": 10.0}])
+			if L_GameData.S is Dictionary: L_GameData.S["reserve"] = [m_8]
+			else: J.sk(L_GameData.S, "reserve", [m_8])
+			var _o243 = L_GamePit.pitSt()
+			var _t244 = 10.0
+			if _o243 is Dictionary: _o243["tok"] = _t244
+			else: J.sk(_o243, "tok", _t244)
+			var xp0 = J.add((J.n((m_8.get("lvl") if m_8 is Dictionary else J.g(m_8, "lvl"))) * 1000000.0), (m_8.get("xp") if m_8 is Dictionary else J.g(m_8, "xp")))
+			J.fcall(ok_6, [J.ge(L_GamePurse.psDrill((m_8.get("uid") if m_8 is Dictionary else J.g(m_8, "uid"))), 0.0)])
+			J.fcall(ok_6, [J.gt(J.add((J.n((m_8.get("lvl") if m_8 is Dictionary else J.g(m_8, "lvl"))) * 1000000.0), (m_8.get("xp") if m_8 is Dictionary else J.g(m_8, "xp"))), xp0), "it trained"])
+			J.fcall(eq_6, [J.g((L_GameData.S.get("pit") if L_GameData.S is Dictionary else J.g(L_GameData.S, "pit")), "tok"), 2.0])
+			J.fcall(eq_6, [L_GamePurse.psDrillWhy((m_8.get("uid") if m_8 is Dictionary else J.g(m_8, "uid"))), (("It takes " + J.s(L_GamePurse.PS_DRILL)) + " Pit tokens.")])
+			L_GameCrypt.crSt()
+			var _o245 = L_GamePit.pitSt()
+			var _t246 = 20.0
+			if _o245 is Dictionary: _o245["tok"] = _t246
+			else: J.sk(_o245, "tok", _t246)
+			var g3 = J.g(L_GameData.S, "gold")
+			J.fcall(ok_6, [L_GamePurse.psTrap(0.0, "mirror")])
+			J.fcall(eq_6, [(J.n(g3) - J.n(J.g(L_GameData.S, "gold"))), 1000.0, "half the gold"])
+			J.fcall(eq_6, [J.g((L_GameData.S.get("pit") if L_GameData.S is Dictionary else J.g(L_GameData.S, "pit")), "tok"), 10.0])
+			J.fcall(ok_6, [J.mc_includes(J.g(J.gi(J.g((L_GameData.S.get("crypt") if L_GameData.S is Dictionary else J.g(L_GameData.S, "crypt")), "rooms"), 0.0), "tr"), "mirror")])
+			if L_GameData.S is Dictionary: L_GameData.S["essence"] = 10.0
+			else: J.sk(L_GameData.S, "essence", 10.0)
+			if L_GameData.S is Dictionary: L_GameData.S["run"] = {"rooms": 3.0, "room": 2.0, "souls": 0.0, "di": 2.0, "log": [], "events": []}
+			else: J.sk(L_GameData.S, "run", {"rooms": 3.0, "room": 2.0, "souls": 0.0, "di": 2.0, "log": [], "events": []})
+			if L_GameData.S is Dictionary: L_GameData.S["mode"] = "battle"
+			else: J.sk(L_GameData.S, "mode", "battle")
+			J.fcall(ok_6, [L_GamePurse.psDoor()])
+			J.fcall(eq_6, [J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "souls"), 1.0])
+			J.fcall(eq_6, [(L_GameData.S.get("essence") if L_GameData.S is Dictionary else J.g(L_GameData.S, "essence")), 5.0])
+			J.fcall(eq_6, [L_GamePurse.psDoorWhy(), "Once a run."])
+			J.sk((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "room", 1.0)
+			J.del((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "psDoor")
+			J.fcall(ok_6, [J.mc_test(_RE29, L_GamePurse.psDoorWhy())])
+			if L_GameData.S is Dictionary: L_GameData.S["run"] = null
+			else: J.sk(L_GameData.S, "run", null)
+			if L_GameData.S is Dictionary: L_GameData.S["mode"] = "town"
+			else: J.sk(L_GameData.S, "mode", "town")
+			if L_GameData.S is Dictionary: L_GameData.S["garden"] = [{"c": {"name": "Ghoul", "base": "Ghoul", "lvl": 5.0}, "d": (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), "f": {}}]
+			else: J.sk(L_GameData.S, "garden", [{"c": {"name": "Ghoul", "base": "Ghoul", "lvl": 5.0}, "d": (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), "f": {}}])
+			if L_GameData.S is Dictionary: L_GameData.S["essence"] = 5.0
+			else: J.sk(L_GameData.S, "essence", 5.0)
+			J.fcall(ok_6, [L_GameGarden.fertilize(0.0, "ess")])
+			J.fcall(eq_6, [J.g(J.gi((L_GameData.S.get("garden") if L_GameData.S is Dictionary else J.g(L_GameData.S, "garden")), 0.0), "d"), (J.n((L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day"))) - 1.0)])
+			J.fcall(eq_6, [(L_GameData.S.get("essence") if L_GameData.S is Dictionary else J.g(L_GameData.S, "essence")), 2.0])
+			J.fcall(ok_6, [(not J.t(L_GameGarden.fertCan(J.gi((L_GameData.S.get("garden") if L_GameData.S is Dictionary else J.g(L_GameData.S, "garden")), 0.0), "ess"))), "once a plot"])
+			var _o247 = L_GameVillages.vilAll()
+			var _t248 = 2.0
+			if _o247 is Dictionary: _o247["salt"] = _t248
+			else: J.sk(_o247, "salt", _t248)
+			J.fcall(ok_6, [L_GameGarden.fertilize(0.0, "gsalt")])
+			J.fcall(eq_6, [J.g(J.g(J.gi((L_GameData.S.get("garden") if L_GameData.S is Dictionary else J.g(L_GameData.S, "garden")), 0.0), "f"), "salt"), 1.0])
+			J.fcall(eq_6, [J.g((L_GameData.S.get("vil") if L_GameData.S is Dictionary else J.g(L_GameData.S, "vil")), "salt"), 1.0])
+			J.sk((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "corr", 10.0)
+			if L_GameData.S is Dictionary: L_GameData.S["spirits"] = {"Ghoul|0": 5.0}
+			else: J.sk(L_GameData.S, "spirits", {"Ghoul|0": 5.0})
+			var i_10 = 0.0
+			var _first249 = true
+			while true:
+				if not _first249:
+					i_10 = J.n(i_10) + 1.0
+					pass
+				_first249 = false
+				if not (J.lt(i_10, L_GamePurse.PS_REST)):
+					break
+				J.fcall(ok_6, [L_GamePurse.psRest("Ghoul|0")])
+				pass
+			J.fcall(ok_6, [J.lt(L_GamePhyl.corr(), 10.0)])
+			J.fcall(ok_6, [(not J.eq(L_GamePurse.psRestWhy("Ghoul|0"), "")), "three a day"])
+			var _o250 = L_GameData.S
+			var _t251 = J.n((_o250.get("day") if _o250 is Dictionary else J.g(_o250, "day")))
+			if _o250 is Dictionary: _o250["day"] = _t251 + 1.0
+			else: J.sk(_o250, "day", _t251 + 1.0)
+			J.fcall(ok_6, [L_GamePurse.psRest("Ghoul|0")])
+			if L_GameData.S is Dictionary: L_GameData.S["memorial"] = [{"nick": "Bob", "name": "Ghoul", "kind": "Ghoul", "rk": 0.0, "st": 1.0, "day": 3.0, "lvl": 5.0, "tr": []}]
+			else: J.sk(L_GameData.S, "memorial", [{"nick": "Bob", "name": "Ghoul", "kind": "Ghoul", "rk": 0.0, "st": 1.0, "day": 3.0, "lvl": 5.0, "tr": []}])
+			var e_2 = J.gi((L_GameData.S.get("memorial") if L_GameData.S is Dictionary else J.g(L_GameData.S, "memorial")), 0.0)
+			var hc = L_GamePurse.psRubCost(e_2)
+			var g4 = J.g(L_GameData.S, "gold")
+			J.fcall(eq_6, [hc, J.m_round((J.n(L_GamePhasesTown.headCost(e_2)) * 0.75))])
+			J.fcall(ok_6, [L_GamePurse.psRub(0.0)])
+			J.fcall(eq_6, [(J.n(g4) - J.n(J.g(L_GameData.S, "gold"))), hc])
+			J.fcall(eq_6, [(e_2.get("hs") if e_2 is Dictionary else J.g(e_2, "hs")), 1.0])
+			J.fcall(ok_6, [(not J.t(J.gi((L_GameData.S.get("spirits") if L_GameData.S is Dictionary else J.g(L_GameData.S, "spirits")), "Ghoul|0"))), "the last spirit of its kind spent"])
+			if L_GameData.S is Dictionary: L_GameData.S["dust"] = 100.0
+			else: J.sk(L_GameData.S, "dust", 100.0)
+			var _o252 = L_GameVillages.vilAll()
+			var _t253 = 0.0
+			if _o252 is Dictionary: _o252["salt"] = _t253
+			else: J.sk(_o252, "salt", _t253)
+			J.fcall(ok_6, [L_GamePurse.psSaltMake()])
+			J.fcall(eq_6, [J.g((L_GameData.S.get("vil") if L_GameData.S is Dictionary else J.g(L_GameData.S, "vil")), "salt"), 1.0])
+			J.fcall(eq_6, [(L_GameData.S.get("dust") if L_GameData.S is Dictionary else J.g(L_GameData.S, "dust")), (100.0 - J.n(L_GamePurse.PS_SALT_DUST))])
+			J.sk((L_GameData.S.get("build") if L_GameData.S is Dictionary else J.g(L_GameData.S, "build")), "embalm", 2.0)
+			J.fcall(ok_6, [(not J.eq(L_GamePurse.psSaltWhy(), ""))])
+		J.fcall(test_6, ["Purse: Shard and ore temper, the lens, the Drill, trap tokens, the door, the garden, rest and rubbing each spend and do what they say, within their caps", _f236])
+		var _f254 = func():
+			J.fcall(town_2, [])
+			var _f255 = func(n_8 = null):
+				return L_GameArmy.charmKnown(n_8)
+			var _f256 = func(n_9 = null):
+				return L_GameArmy.charmKey(n_9)
+			var _t257 = J.mc_find(L_GameArmy.charmKinds(), _f255)
+			var name = (_t257 if (_t257 is Array or _t257 is Dictionary or (_t257 and _t257 == _t257)) else J.mc_find(J.call_static("Object", "keys", [L_GameKits.KIT_OF]), _f256))
+			if not J.t(L_GameArmy.charmKnown(name)):
+				if L_GameData.S is Dictionary: L_GameData.S["kills"] = ((L_GameData.S.get("kills") if L_GameData.S is Dictionary else J.g(L_GameData.S, "kills")) if J.t((L_GameData.S.get("kills") if L_GameData.S is Dictionary else J.g(L_GameData.S, "kills"))) else {})
+				else: J.sk(L_GameData.S, "kills", ((L_GameData.S.get("kills") if L_GameData.S is Dictionary else J.g(L_GameData.S, "kills")) if J.t((L_GameData.S.get("kills") if L_GameData.S is Dictionary else J.g(L_GameData.S, "kills"))) else {}))
+				J.si((L_GameData.S.get("kills") if L_GameData.S is Dictionary else J.g(L_GameData.S, "kills")), name, 999.0)
+				pass
+			if L_GameData.S is Dictionary: L_GameData.S["parts"] = {J.key(name): 2.0}
+			else: J.sk(L_GameData.S, "parts", {J.key(name): 2.0})
+			var _o258 = (L_GameData.S.get("trophies") if L_GameData.S is Dictionary else J.g(L_GameData.S, "trophies"))
+			var _k259 = L_GameArmy.charmKey(name)
+			var _t260 = 0.0
+			J.si(_o258, _k259, _t260)
+			J.fcall(eq_6, [L_GamePurse.psCharmParts(name), 2.0])
+			J.fcall(eq_6, [L_GamePurse.psCharmTro(name), 0.0])
+			J.fcall(ok_6, [(not J.eq(L_GameArmy.craftWhy(name), ""))])
+			J.fcall(eq_6, [L_GameArmy.craftWhy(name, true), ""])
+			J.fcall(ok_6, [L_GameArmy.craftCharm(name, true)])
+			J.fcall(ok_6, [(not J.t(J.gi((L_GameData.S.get("parts") if L_GameData.S is Dictionary else J.g(L_GameData.S, "parts")), name))), "two parts spent"])
+			if L_GameData.S is Dictionary: L_GameData.S["parts"] = {J.key(name): 3.0}
+			else: J.sk(L_GameData.S, "parts", {J.key(name): 3.0})
+			if L_GameData.S is Dictionary: L_GameData.S["stash"] = {}
+			else: J.sk(L_GameData.S, "stash", {})
+			J.fcall(ok_6, [L_GamePurse.psCloth("bn_host")])
+			J.fcall(eq_6, [L_GameBrew.stashN("bn_host"), 1.0])
+			J.fcall(eq_6, [L_GamePurse.psPartN(), 1.0])
+			var m_9 = J.fcall(mkMinion_6, [{"lvl": 10.0}])
+			if m_9 is Dictionary: m_9["cons"] = {"fr": name, "ar": name, "hd": name, "co": ""}
+			else: J.sk(m_9, "cons", {"fr": name, "ar": name, "hd": name, "co": ""})
+			if m_9 is Dictionary: m_9["broken"] = (J.n((L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day"))) - 1.0)
+			else: J.sk(m_9, "broken", (J.n((L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day"))) - 1.0))
+			if L_GameData.S is Dictionary: L_GameData.S["broken"] = [m_9]
+			else: J.sk(L_GameData.S, "broken", [m_9])
+			var _o261 = L_GameMap.mapSt()
+			var _t262 = 1.0
+			if _o261 is Dictionary: _o261["ore"] = _t262
+			else: J.sk(_o261, "ore", _t262)
+			var g_13 = J.g(L_GameData.S, "gold")
+			J.fcall(ok_6, [L_GameWorkshop.repairCons((m_9.get("uid") if m_9 is Dictionary else J.g(m_9, "uid")), true)])
+			J.fcall(eq_6, [J.g(L_GameData.S, "gold"), g_13, "no gold"])
+			J.fcall(ok_6, [(not J.t(J.g((L_GameData.S.get("map") if L_GameData.S is Dictionary else J.g(L_GameData.S, "map")), "ore")))])
+			var _o263 = L_GamePit.pitSt()
+			var _t264 = [0.0]
+			if _o263 is Dictionary: _o263["beat"] = _t264
+			else: J.sk(_o263, "beat", _t264)
+			J.sk((L_GameData.S.get("pit") if L_GameData.S is Dictionary else J.g(L_GameData.S, "pit")), "tok", 20.0)
+			var k_24 = L_GamePurse.psCut(0.0)
+			J.fcall(ok_6, [k_24])
+			J.fcall(eq_6, [L_GameWorkshop.partsOf(k_24), (2.0 + (1.0 if J.eq(k_24, name) else 0.0))])
+			J.fcall(eq_6, [J.g((L_GameData.S.get("pit") if L_GameData.S is Dictionary else J.g(L_GameData.S, "pit")), "tok"), (20.0 - J.n(L_GamePit.PIT_BODY))])
+			J.fcall(ok_6, [(not J.eq(L_GamePit.pitBodyWhy(0.0), "")), "the body is taken"])
+		J.fcall(test_6, ["Purse: parts make charms and banners, ore plates a construct, and a Pit champion cuts into parts", _f254])
+		var _f265 = func():
+			J.fcall(town_2, [])
+			for k_25 in J.iter(L_GamePurse.PS_CV_IDS):
+				var C_3 = J.gi(L_GamePurse.PURSE_CV, k_25)
+				var gv = (J.n(J.gi(L_GamePurse.PURSE_VAL, J.gi((C_3.get("give") if C_3 is Dictionary else J.g(C_3, "give")), 0.0))) * J.n(J.gi((C_3.get("give") if C_3 is Dictionary else J.g(C_3, "give")), 1.0)))
+				var tv = (J.n(J.gi(L_GamePurse.PURSE_VAL, J.gi((C_3.get("take") if C_3 is Dictionary else J.g(C_3, "take")), 0.0))) * J.n(J.gi((C_3.get("take") if C_3 is Dictionary else J.g(C_3, "take")), 1.0)))
+				J.fcall(ok_6, [J.le(gv, (J.n(tv) * 0.9)), ((((J.s(k_25) + ": ") + J.s(gv)) + " for ") + J.s(tv))])
+				pass
+			var _f266 = func(k_26 = null):
+				return [J.gi(J.g(J.gi(L_GamePurse.PURSE_CV, k_26), "take"), 0.0), J.gi(J.g(J.gi(L_GamePurse.PURSE_CV, k_26), "give"), 0.0)]
+			var _f267 = func(e_3 = null):
+				return (not J.eq((e_3[0] if e_3 is Array and e_3.size() > 0 else J.gi(e_3, 0.0)), (e_3[1] if e_3 is Array and e_3.size() > 1 else J.gi(e_3, 1.0))))
+			var edges = J.mc_concat(J.mc_map(L_GamePurse.PS_CV_IDS, _f266), J.mc_filter([["troC", "dust"], ["heart", "heart"]], _f267))
+			var reach = [null]
+			var _f268 = func(a_10 = null, seen = null):
+				for _it269 in J.iter(edges):
+					var x_8 = (_it269[0] if _it269 is Array and _it269.size() > 0 else J.gi(_it269, 0.0))
+					var y = (_it269[1] if _it269 is Array and _it269.size() > 1 else J.gi(_it269, 1.0))
+					if (J.eq(x_8, a_10) and not J.mc_has(seen, y)):
+						J.mc_add(seen, y)
+						J.fcall(reach[0], [y, seen])
+						pass
+					pass
+				return seen
+			reach[0] = _f268
+			for _it270 in J.iter(edges):
+				var a_11 = (_it270[0] if _it270 is Array and _it270.size() > 0 else J.gi(_it270, 0.0))
+				J.fcall(ok_6, [(not J.mc_has(J.fcall(reach[0], [a_11, J.new_obj("Set", [])]), a_11)), ("no cycle through " + J.s(a_11))])
+				pass
+			if L_GameData.S is Dictionary: L_GameData.S["day"] = 49.0
+			else: J.sk(L_GameData.S, "day", 49.0)
+			J.fcall(ok_6, [L_GameBrew.bmOpen()])
+			if L_GameData.S is Dictionary: L_GameData.S["dust"] = 100.0
+			else: J.sk(L_GameData.S, "dust", 100.0)
+			var _o271 = L_GameVillages.vilAll()
+			var _t272 = 0.0
+			if _o271 is Dictionary: _o271["salt"] = _t272
+			else: J.sk(_o271, "salt", _t272)
+			J.fcall(ok_6, [L_GamePurse.psCv("salt")])
+			J.fcall(eq_6, [J.g((L_GameData.S.get("vil") if L_GameData.S is Dictionary else J.g(L_GameData.S, "vil")), "salt"), 5.0])
+			J.fcall(eq_6, [L_GamePurse.psCvWhy("salt"), "Traded this week."])
+			if L_GameData.S is Dictionary: L_GameData.S["rift"] = {"best": 0.0, "shards": 5.0}
+			else: J.sk(L_GameData.S, "rift", {"best": 0.0, "shards": 5.0})
+			J.fcall(ok_6, [L_GamePurse.psCv("tok")])
+			J.fcall(eq_6, [J.g((L_GameData.S.get("rift") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rift")), "shards"), 2.0])
+			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "bm"
+			else: J.sk(L_UiIcons.ui, "tab", "bm")
+			J.fcall(ok_6, [J.mc_test(_RE30, J.fcall(renderAll_6, ["m2"]))])
+			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["mk"] = null
+			else: J.sk(L_UiIcons.ui, "mk", null)
+			if L_GameData.S is Dictionary: L_GameData.S["day"] = 50.0
+			else: J.sk(L_GameData.S, "day", 50.0)
+			J.fcall(ok_6, [(not J.eq(L_GamePurse.psCvWhy("tok"), "")), "shut on other days"])
+			L_GameCrypt.CRYPT_ON = false
+			if L_GameData.S is Dictionary: L_GameData.S["day"] = 56.0
+			else: J.sk(L_GameData.S, "day", 56.0)
+			var g_14 = J.g(L_GameData.S, "gold")
+			J.fcall(ok_6, [L_GamePurse.psCv("seal")])
+			J.fcall(eq_6, [(J.n(g_14) - J.n(J.g(L_GameData.S, "gold"))), L_GamePurse.PS_SEAL_G])
+			J.fcall(ok_6, [J.ge(L_GamePurse.psSeals(), 1.0)])
+			L_GameCrypt.CRYPT_ON = true
+			if L_GameData.S is Dictionary: L_GameData.S["day"] = 63.0
+			else: J.sk(L_GameData.S, "day", 63.0)
+			J.fcall(eq_6, [L_GamePurse.psCvWhy("seal"), "off", "the seal is for a shut crypt only"])
+		J.fcall(test_6, ["Purse: the converter: every line loses at least 10% at PURSE_VAL, the trade graph has no cycle, each line once a week", _f265])
+		var _f273 = func():
+			var _f274 = func():
+				J.fcall(town_2, [])
+				var r_12 = {"loot": [], "events": [], "gold": 0.0, "spoils": []}
+				L_GameData.towerBossLoot(100.0, r_12)
+				var _f275 = func(k_27 = null):
+					return J.mc_startsWith(k_27, "a:")
+				J.fcall(ok_6, [((not J.t((r_12.get("troph") if r_12 is Dictionary else J.g(r_12, "troph")))) if J.t((not J.t((r_12.get("troph") if r_12 is Dictionary else J.g(r_12, "troph"))))) else (not J.mc_some(J.call_static("Object", "keys", [(r_12.get("troph") if r_12 is Dictionary else J.g(r_12, "troph"))]), _f275))), "not at 100"])
+				var r2_1 = {"loot": [], "events": [], "gold": 0.0, "spoils": []}
+				L_GameData.towerBossLoot(110.0, r2_1)
+				var _f276 = func(k_28 = null):
+					return J.mc_startsWith(k_28, "a:")
+				J.fcall(ok_6, [J.mc_some(J.call_static("Object", "keys", [(r2_1.get("troph") if r2_1 is Dictionary else J.g(r2_1, "troph"))]), _f276)])
+				J.si((L_GameData.S.get("trophies") if L_GameData.S is Dictionary else J.g(L_GameData.S, "trophies")), "a:moth", 6.0)
+				var it_12 = L_GamePurse.psAbyssForge("weapon", "deep")
+				J.fcall(ok_6, [it_12])
+				J.fcall(eq_6, [J.g(J.gi(L_GameData.ITEM, (it_12.get("id") if it_12 is Dictionary else J.g(it_12, "id"))), "set"), 5.0])
+				J.fcall(eq_6, [(it_12.get("ab") if it_12 is Dictionary else J.g(it_12, "ab")), "deep"])
+				J.fcall(eq_6, [L_GamePurse.psAbyss(), 0.0])
+				J.sk((L_GameData.S.get("equip") if L_GameData.S is Dictionary else J.g(L_GameData.S, "equip")), "weapon", it_12)
+				J.sk((L_GameData.S.get("tower") if L_GameData.S is Dictionary else J.g(L_GameData.S, "tower")), "best", 160.0)
+				J.fcall(eq_6, [L_GamePurse.purseB("dmgp"), 6.0])
+				J.sk((L_GameData.S.get("tower") if L_GameData.S is Dictionary else J.g(L_GameData.S, "tower")), "best", 999.0)
+				J.fcall(eq_6, [L_GamePurse.purseB("dmgp"), 15.0, "capped"])
+				var _f277 = func(d_12 = null):
+					var _t278 = ((not J.t((d_12.get("tower") if d_12 is Dictionary else J.g(d_12, "tower")))) if J.t((not J.t((d_12.get("uq") if d_12 is Dictionary else J.g(d_12, "uq"))))) else (not J.t((d_12.get("uq") if d_12 is Dictionary else J.g(d_12, "uq")))))
+					return (J.eq((d_12.get("slot") if d_12 is Dictionary else J.g(d_12, "slot")), "armor") if J.t((J.eq((d_12.get("set") if d_12 is Dictionary else J.g(d_12, "set")), 5.0) if (_t278 is Array or _t278 is Dictionary or (_t278 and _t278 == _t278)) else _t278)) else (J.eq((d_12.get("set") if d_12 is Dictionary else J.g(d_12, "set")), 5.0) if (_t278 is Array or _t278 is Dictionary or (_t278 and _t278 == _t278)) else _t278))
+				var a2 = L_GameRuns.addItem(J.g(J.mc_find(J.call_static("Object", "values", [L_GameData.ITEM]), _f277), "id"))
+				if a2 is Dictionary: a2["ab"] = "press"
+				else: J.sk(a2, "ab", "press")
+				J.sk((L_GameData.S.get("equip") if L_GameData.S is Dictionary else J.g(L_GameData.S, "equip")), "armor", a2)
+				J.fcall(eq_6, [L_GamePurse.purseB("drp"), 0.0, "outside the Tower"])
+				if L_GameData.S is Dictionary: L_GameData.S["run"] = {"tw": 1.0}
+				else: J.sk(L_GameData.S, "run", {"tw": 1.0})
+				J.fcall(eq_6, [L_GamePurse.purseB("drp"), 10.0])
+				if L_GameData.S is Dictionary: L_GameData.S["run"] = null
+				else: J.sk(L_GameData.S, "run", null)
+			var _f279 = func():
+				J.fcall(town_2, [])
+				J.si((L_GameData.S.get("trophies") if L_GameData.S is Dictionary else J.g(L_GameData.S, "trophies")), "d:Paladin", 12.0)
+				if L_GameData.S is Dictionary: L_GameData.S["equip"] = {}
+				else: J.sk(L_GameData.S, "equip", {})
+				var _f280 = func(sl_1 = null):
+					return L_GamePurse.psDvForge(sl_1)
+				var pieces = J.mc_map(L_GameData.GEAR_SLOTS, _f280)
+				var _f281 = func(it_13 = null):
+					return (J.eq((it_13.get("dv") if it_13 is Dictionary else J.g(it_13, "dv")), 1.0) if (it_13 is Array or it_13 is Dictionary or (it_13 and it_13 == it_13)) else it_13)
+				J.fcall(ok_6, [J.mc_every(pieces, _f281)])
+				J.fcall(eq_6, [J.g(J.gi(L_GameData.ITEM, J.g((pieces[0] if pieces is Array and pieces.size() > 0 else J.gi(pieces, 0.0)), "id")), "set"), L_GamePurse.psDvGate()])
+				J.sk((L_GameData.S.get("equip") if L_GameData.S is Dictionary else J.g(L_GameData.S, "equip")), "weapon", (pieces[0] if pieces is Array and pieces.size() > 0 else J.gi(pieces, 0.0)))
+				J.fcall(eq_6, [L_GamePurse.psDvN(), 1.0])
+				if L_GameData.S is Dictionary: L_GameData.S["run"] = {"sv": "den"}
+				else: J.sk(L_GameData.S, "run", {"sv": "den"})
+				J.fcall(eq_6, [L_GamePurse.purseB("dmgp"), 0.0])
+				J.sk((L_GameData.S.get("equip") if L_GameData.S is Dictionary else J.g(L_GameData.S, "equip")), "armor", (pieces[1] if pieces is Array and pieces.size() > 1 else J.gi(pieces, 1.0)))
+				J.fcall(eq_6, [L_GamePurse.purseB("dmgp"), L_GamePurse.PS_DV_ROAD])
+				if L_GameData.S is Dictionary: L_GameData.S["run"] = null
+				else: J.sk(L_GameData.S, "run", null)
+				J.fcall(eq_6, [L_GamePurse.purseB("dmgp"), 0.0, "not at a gate"])
+				J.fcall(eq_6, [L_GamePurse.psDvTrap(), 0.0])
+				J.sk((L_GameData.S.get("equip") if L_GameData.S is Dictionary else J.g(L_GameData.S, "equip")), "relic", (pieces[2] if pieces is Array and pieces.size() > 2 else J.gi(pieces, 2.0)))
+				J.fcall(eq_6, [L_GamePurse.psDvTrap(), L_GamePurse.PS_DV_TRAP])
+				if L_GameData.S is Dictionary: L_GameData.S["rp"] = 0.0
+				else: J.sk(L_GameData.S, "rp", 0.0)
+				var L__4 = {"day": 50.0}
+				L_GamePurse.psRepelled(L__4, "delvers", {"fallen": []})
+				J.fcall(eq_6, [(L_GameData.S.get("rp") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rp")), J.add(5.0, L_GamePurse.PS_DV_RP)])
+				var party = [{"n": "A", "hp": 100.0, "maxHp": 100.0, "atk": 1.0, "role": "striker"}]
+				var rooms = [{"t": "hall", "tr": ["spikes"], "posts": []}, {"t": "treasure", "tr": [], "posts": []}]
+				var res = L_GameCrypt.crSim(rooms, party, false, 7.0)
+				var _f282 = func(x_9 = null):
+					return J.mc_test(_RE31, (x_9[1] if x_9 is Array and x_9.size() > 1 else J.gi(x_9, 1.0)))
+				J.fcall(ok_6, [J.mc_some((res.get("lines") if res is Dictionary else J.g(res, "lines")), _f282)])
+				J.fcall(eq_6, [J.g((party[0] if party is Array and party.size() > 0 else J.gi(party, 0.0)), "hp"), ((100.0 - 15.0) - 8.0)])
+			return J.fcall(J.get_global("steps"), [["abyssal trophies drop past floor 100 only, forge a Throne piece with one abyssal line, and the lines cap", _f274], ["Delver pieces: two give road damage, three double the crypt's traps and pay delvers more", _f279]])
+		J.fcall(test_6, ["Purse: abyssal trophies drop past floor 100 only, forge a Throne piece with one abyssal line, and the lines cap (and 1 more)", _f273])
+		var _f283 = func():
+			J.fcall(town_2, [])
+			if L_GameData.S is Dictionary: L_GameData.S["pit"] = J.call_static("Object", "assign", [L_GamePit.pitSt(), {"hfl": 1.0}])
+			else: J.sk(L_GameData.S, "pit", J.call_static("Object", "assign", [L_GamePit.pitSt(), {"hfl": 1.0}]))
+			var it_14 = J.fcall(tem, [])
+			J.fcall(ok_6, [J.mc_includes(L_GamePurse.psHfPieces(), it_14)])
+			var k_29 = J.gi(L_GamePurse.psHfKeys(it_14), 0.0)
+			J.fcall(ok_6, [L_GamePurse.psHfApply((it_14.get("u") if it_14 is Dictionary else J.g(it_14, "u")), k_29)])
+			J.fcall(eq_6, [J.length_((it_14.get("ro") if it_14 is Dictionary else J.g(it_14, "ro"))), 2.0])
+			J.fcall(eq_6, [J.gi(J.gi((it_14.get("ro") if it_14 is Dictionary else J.g(it_14, "ro")), 1.0), 1.0), J.m_max_v([1.0, J.m_round((J.n(L_GamePhasesTown.rollMax(it_14, k_29)) * J.n(L_GamePurse.PS_HF_K)))])])
+			J.fcall(ok_6, [(not J.t(J.g((L_GameData.S.get("pit") if L_GameData.S is Dictionary else J.g(L_GameData.S, "pit")), "hfl")))])
+			J.fcall(ok_6, [(not J.t(L_GamePurse.psHfApply((it_14.get("u") if it_14 is Dictionary else J.g(it_14, "u")), J.gi(L_GamePurse.psHfKeys(it_14), 0.0)))), "nothing held"])
+			if L_GameData.S is Dictionary: L_GameData.S["rp"] = 100.0
+			else: J.sk(L_GameData.S, "rp", 100.0)
+			if L_GameData.S is Dictionary: L_GameData.S["research"] = {"clean": 1.0, "sinew": 1.0, "manalines": 1.0, "ledgerm": 1.0, "ledger": 1.0, "cold": 1.0}
+			else: J.sk(L_GameData.S, "research", {"clean": 1.0, "sinew": 1.0, "manalines": 1.0, "ledgerm": 1.0, "ledger": 1.0, "cold": 1.0})
+			if L_GameData.S is Dictionary: L_GameData.S["rift"] = {"best": 0.0, "shards": 0.0}
+			else: J.sk(L_GameData.S, "rift", {"best": 0.0, "shards": 0.0})
+			J.fcall(ok_6, [J.mc_test(_RE32, L_GameResearch.rsWhy("lens"))])
+			J.sk((L_GameData.S.get("rift") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rift")), "shards", 20.0)
+			J.fcall(ok_6, [L_GameResearch.rsLearn("lens")])
+			J.fcall(eq_6, [J.g((L_GameData.S.get("rift") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rift")), "shards"), 0.0])
+			J.fcall(ok_6, [J.gt(L_GameRift.rbK(), L_GameRift.RB_OUT)])
+			if L_GameData.S is Dictionary: L_GameData.S["essence"] = 40.0
+			else: J.sk(L_GameData.S, "essence", 40.0)
+			var lc = L_GameSpirit.lanternCap()
+			J.fcall(ok_6, [L_GameResearch.rsLearn("wells")])
+			J.fcall(eq_6, [L_GameSpirit.lanternCap(), J.add(lc, 1.0)])
+			J.fcall(eq_6, [L_GamePurse.rsBossCall(), 15.0])
+			J.fcall(eq_6, [((L_GameData.S.get("essence") if L_GameData.S is Dictionary else J.g(L_GameData.S, "essence")) if J.t((L_GameData.S.get("essence") if L_GameData.S is Dictionary else J.g(L_GameData.S, "essence"))) else 0.0), 0.0])
+			var _o284 = L_GameVillages.vilAll()
+			var _t285 = 6.0
+			if _o284 is Dictionary: _o284["salt"] = _t285
+			else: J.sk(_o284, "salt", _t285)
+			J.fcall(ok_6, [L_GameResearch.rsLearn("salted")])
+			J.fcall(eq_6, [J.g((L_GameData.S.get("vil") if L_GameData.S is Dictionary else J.g(L_GameData.S, "vil")), "salt"), 1.0])
+			var _o286 = L_GamePit.pitSt()
+			var _t287 = 30.0
+			if _o286 is Dictionary: _o286["tok"] = _t287
+			else: J.sk(_o286, "tok", _t287)
+			J.fcall(ok_6, [L_GameResearch.rsLearn("drills")])
+			J.fcall(eq_6, [J.g((L_GameData.S.get("pit") if L_GameData.S is Dictionary else J.g(L_GameData.S, "pit")), "tok"), 0.0])
+			if L_GameData.S is Dictionary: L_GameData.S["army"] = [J.fcall(mkMinion_6, [{"lvl": 30.0}])]
+			else: J.sk(L_GameData.S, "army", [J.fcall(mkMinion_6, [{"lvl": 30.0}])])
+			var m_10 = J.fcall(mkMinion_6, [{"lvl": 10.0}])
+			if L_GameData.S is Dictionary: L_GameData.S["reserve"] = [m_10]
+			else: J.sk(L_GameData.S, "reserve", [m_10])
+			L_GamePurse.psPitFought([(m_10.get("uid") if m_10 is Dictionary else J.g(m_10, "uid"))])
+			J.fcall(ok_6, [J.call_static("Array", "isArray", [J.g((L_GameData.S.get("pit") if L_GameData.S is Dictionary else J.g(L_GameData.S, "pit")), "du")])])
+			var xp0_1 = J.add((J.n((m_10.get("lvl") if m_10 is Dictionary else J.g(m_10, "lvl"))) * 1000000.0), (m_10.get("xp") if m_10 is Dictionary else J.g(m_10, "xp")))
+			var _o288 = L_GameData.S
+			var _t289 = J.n((_o288.get("day") if _o288 is Dictionary else J.g(_o288, "day")))
+			if _o288 is Dictionary: _o288["day"] = _t289 + 1.0
+			else: J.sk(_o288, "day", _t289 + 1.0)
+			L_GamePurse.psPitDrills()
+			J.fcall(ok_6, [J.gt(J.add((J.n((m_10.get("lvl") if m_10 is Dictionary else J.g(m_10, "lvl"))) * 1000000.0), (m_10.get("xp") if m_10 is Dictionary else J.g(m_10, "xp"))), xp0_1), "the Yard drilled it"])
+			J.fcall(ok_6, [(not J.t(J.g((L_GameData.S.get("pit") if L_GameData.S is Dictionary else J.g(L_GameData.S, "pit")), "du")))])
+			if (L_GameMap.MAP_ON is Array or L_GameMap.MAP_ON is Dictionary or (L_GameMap.MAP_ON and L_GameMap.MAP_ON == L_GameMap.MAP_ON)):
+				J.sk(J.g((L_GameData.S.get("vil") if L_GameData.S is Dictionary else J.g(L_GameData.S, "vil")), "mill"), "st", 40.0)
+				var d_13 = L_GameMap.mapDist(L_GameMap.mapPos(), "vm")
+				J.fcall(eq_6, [L_GameMap.tripSteps("vm"), J.m_max_v([0.0, J.add((J.n(d_13) - 1.0), L_GameWx.wxLong(d_13))])])
+				pass
+		J.fcall(test_6, ["Purse: the tournament line goes on a free slot, or waits; the four nodes cost both currencies and their hooks read them", _f283])
+		var _f290 = func():
+			J.fcall(town_2, [])
+			if L_GameData.S is Dictionary: L_GameData.S["purse"] = {"d": (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), "st": (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), "lw": 6.0, "ln": 5.0, "rest": 2.0, "zz": 4.0}
+			else: J.sk(L_GameData.S, "purse", {"d": (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), "st": (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), "lw": 6.0, "ln": 5.0, "rest": 2.0, "zz": 4.0})
+			if L_GameData.S is Dictionary: L_GameData.S["pit"] = J.call_static("Object", "assign", [L_GamePit.pitSt(), {"hfl": 7.0, "du": [(L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), 1.0, 2.0]}])
+			else: J.sk(L_GameData.S, "pit", J.call_static("Object", "assign", [L_GamePit.pitSt(), {"hfl": 7.0, "du": [(L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), 1.0, 2.0]}]))
+			var it_15 = J.fcall(tem, [])
+			if it_15 is Dictionary: it_15["ab"] = "nope"
+			else: J.sk(it_15, "ab", "nope")
+			var it2 = J.fcall(tem, [])
+			if it2 is Dictionary: it2["dv"] = 3.0
+			else: J.sk(it2, "dv", 3.0)
+			J.si((L_GameData.S.get("trophies") if L_GameData.S is Dictionary else J.g(L_GameData.S, "trophies")), "a:moth", 2.0)
+			var g_15 = L_GamePlayer.normalizeSave(J.call_static("JSON", "parse", [J.call_static("JSON", "stringify", [L_GameData.S])]))
+			J.fcall(ok_6, [(not J.has_key((g_15.get("purse") if g_15 is Dictionary else J.g(g_15, "purse")), "zz"))])
+			J.fcall(eq_6, [J.g((g_15.get("purse") if g_15 is Dictionary else J.g(g_15, "purse")), "ln"), 5.0])
+			J.fcall(eq_6, [J.g((g_15.get("pit") if g_15 is Dictionary else J.g(g_15, "pit")), "hfl"), 1.0])
+			J.fcall(eq_6, [J.length_(J.g((g_15.get("pit") if g_15 is Dictionary else J.g(g_15, "pit")), "du")), 3.0])
+			var _f291 = func(x_10 = null):
+				return J.eq((x_10.get("u") if x_10 is Dictionary else J.g(x_10, "u")), (it_15.get("u") if it_15 is Dictionary else J.g(it_15, "u")))
+			J.fcall(ok_6, [(not J.t(J.g(J.mc_find((g_15.get("inv") if g_15 is Dictionary else J.g(g_15, "inv")), _f291), "ab")))])
+			var _f292 = func(x_11 = null):
+				return J.eq((x_11.get("u") if x_11 is Dictionary else J.g(x_11, "u")), (it2.get("u") if it2 is Dictionary else J.g(it2, "u")))
+			J.fcall(eq_6, [J.g(J.mc_find((g_15.get("inv") if g_15 is Dictionary else J.g(g_15, "inv")), _f292), "dv"), 1.0])
+			J.fcall(eq_6, [J.gi((g_15.get("trophies") if g_15 is Dictionary else J.g(g_15, "trophies")), "a:moth"), 2.0])
+			J.fcall(eq_6, [J.call_static("JSON", "stringify", [L_GamePlayer.normalizeSave(J.call_static("JSON", "parse", [J.call_static("JSON", "stringify", [g_15])]))]), J.call_static("JSON", "stringify", [g_15]), "a round trip keeps it"])
+			J.fcall(town_2, [])
+			J.del(L_GameData.S, "purse")
+			var g2_2 = L_GamePlayer.normalizeSave(J.call_static("JSON", "parse", [J.call_static("JSON", "stringify", [L_GameData.S])]))
+			J.fcall(ok_6, [(not J.has_key(g2_2, "purse"))])
+			J.fcall(ok_6, [((not J.t((g2_2.get("pit") if g2_2 is Dictionary else J.g(g2_2, "pit")))) if J.t((not J.t((g2_2.get("pit") if g2_2 is Dictionary else J.g(g2_2, "pit"))))) else (not J.has_key((g2_2.get("pit") if g2_2 is Dictionary else J.g(g2_2, "pit")), "hfl")))])
+			L_GamePurse.PURSE_ON = false
+			if L_GameData.S is Dictionary: L_GameData.S["rift"] = {"best": 0.0, "shards": 50.0}
+			else: J.sk(L_GameData.S, "rift", {"best": 0.0, "shards": 50.0})
+			var it3 = J.fcall(tem, [])
+			J.fcall(ok_6, [(not J.t(L_GamePhasesTown.temper((it3.get("u") if it3 is Dictionary else J.g(it3, "u")), 0.0, "s")))])
+			J.fcall(eq_6, [L_GamePurse.psLens(5.0), 0.0])
+			J.fcall(ok_6, [J.eq(L_GamePurse.psCvWhy("salt"), "off")])
+			J.fcall(eq_6, [L_GamePurse.rsWhy2("lens"), "off"])
+			J.fcall(eq_6, [L_GamePurse.purseB("dmgp"), 0.0])
+			L_GamePurse.PURSE_ON = true
+			J.fcall(ok_6, [J.mc_includes(J.fcall(cdx_3, ["purse"]), "converter")])
+			J.fcall(ok_6, [J.mc_includes(J.fcall(cdx_3, ["purse"]), "Abyssal trophies")])
+			for x_12 in J.iter(["The Purse", "Rift Shards", "Pit tokens", "Shard Lenses", "Pit Drills", "Essence Wells", "Salted Roads", "Deep-forged", "Pressure-tempered", "Temper · 2 Rift Shards", "A Soul at the door · 5 Soul Essence", "The converter", "For 3 Rift Shards.", "Rough values in gold, as the black market weighs them: a shard 300, a token 150, an essence 100, a part 500, an ore 120, a sack 80.", "Lay a spirit to rest: corruption -1, 3 a day (2 left today).", "Research · 20 + 30 Pit tokens"]):
+				J.fcall(ok_6, [(not J.eq(J.fcall(tr_, [x_12]), x_12)), ("Turkish: " + J.s(x_12))])
+				pass
+			J.fcall(invariants_3, ["purse"])
+		J.fcall(test_6, ["Purse: off switches it all; the save keeps the new keys, cleans them, and an old save loads unchanged; Codex and Turkish", _f290])
+	J.fcall(_f222, [])
 
 static var _RE3 = J.re("Tempered", "")
 static var _RE4 = J.re("plague jumps", "")

@@ -705,6 +705,9 @@ static func studyFoe(name = null, x = null):
 	var hit_ = _f4
 	if J.t(J.fcall(hit_, [L_GameData.KNOW_AT])):
 		L_GamePlayer.notify((("Bestiary: you have studied " + J.s(name)) + ". Its drop table is now known."), "ok")
+	for x_1 in J.iter(L_GameData.masteryRungs(name)):
+		if (J.eq(J.g((x_1.get("t") if x_1 is Dictionary else J.g(x_1, "t")), "id"), "ledgered") and J.t(J.fcall(hit_, [(x_1.get("at") if x_1 is Dictionary else J.g(x_1, "at"))]))):
+			L_GameResearch.rsGain((L_GameResearch.RS_SRC.get("ledger") if L_GameResearch.RS_SRC is Dictionary else J.g(L_GameResearch.RS_SRC, "ledger")), "a page Ledgered")
 	for x_2 in J.iter(L_GameData.masteryRungs(name)):
 		if ((not J.eq(J.g((x_2.get("t") if x_2 is Dictionary else J.g(x_2, "t")), "id"), "studied")) and J.t(J.fcall(hit_, [(x_2.get("at") if x_2 is Dictionary else J.g(x_2, "at"))]))):
 			L_GamePlayer.notify((((((("Mastery: " + J.s(name)) + " is now ") + J.s(J.g((x_2.get("t") if x_2 is Dictionary else J.g(x_2, "t")), "name"))) + ". ") + J.s(L_GameData.masteryGives((x_2.get("t") if x_2 is Dictionary else J.g(x_2, "t"))))) + "."), "ok")
@@ -1412,6 +1415,7 @@ static func roomWon():
 			var _t4 = J.n((_o3.get("clears") if _o3 is Dictionary else J.g(_o3, "clears")))
 			if _o3 is Dictionary: _o3["clears"] = _t4 + 1.0
 			else: J.sk(_o3, "clears", _t4 + 1.0)
+			L_GameData.towerBossLoot(f, r)
 		if (f is float and f == 100.0):
 			if r is Dictionary: r["cleared"] = true
 			else: J.sk(r, "cleared", true)
@@ -1459,9 +1463,10 @@ static func roomWon():
 		L_GamePlayer.tally("stormWins")
 	if J.t((r.get("tw") if r is Dictionary else J.g(r, "tw"))):
 		L_GamePlayer.tally("floors")
+		L_GameDread.orderEv("floor")
 	else:
 		if (((((not J.t((r.get("siege") if r is Dictionary else J.g(r, "siege"))) and not J.t((r.get("rift") if r is Dictionary else J.g(r, "rift")))) and not J.t((r.get("trial") if r is Dictionary else J.g(r, "trial")))) and not J.t((r.get("rg") if r is Dictionary else J.g(r, "rg")))) and not J.t((r.get("rk") if r is Dictionary else J.g(r, "rk")))) and not J.t((r.get("sv") if r is Dictionary else J.g(r, "sv")))):
-			pass
+			L_GameDread.orderEv("room", {"ok": J.eq(((r.get("downs") if r is Dictionary else J.g(r, "downs")) if J.t((r.get("downs") if r is Dictionary else J.g(r, "downs"))) else 0.0), dn0), "di": (r.get("di") if r is Dictionary else J.g(r, "di"))})
 	if (J.gt((P_.get("hp") if P_ is Dictionary else J.g(P_, "hp")), 0.0) and J.le((P_.get("hp") if P_ is Dictionary else J.g(P_, "hp")), (J.n(L_GamePlayer.pMax()) * 0.1))):
 		L_GamePlayer.tally("lastBreath")
 	L_GamePlaylog.plogWon()
@@ -2069,7 +2074,7 @@ static func tryRaise(id = null, salt = null, bench = null):
 			J.sk(L_GameData.S.get("ti"), "armed", J.add((J.g(L_GameData.S.get("ti"), "armed") if J.t(J.g(L_GameData.S.get("ti"), "armed")) else 0.0), 1.0))
 		if not J.t((r.get("siege") if r is Dictionary else J.g(r, "siege"))):
 			L_GameDread.dread(L_GameDread.DREAD_RAISE)
-			L_GameDread.orderEv("raise")
+			L_GameDread.orderEv("raise", c)
 		if J.t((c.get("free") if c is Dictionary else J.g(c, "free"))):
 			L_GamePlayer.tally("straggler")
 		if J.t((c.get("boss") if c is Dictionary else J.g(c, "boss"))):

@@ -5,7 +5,6 @@ extends RefCounted
 const J = preload("res://game/j.gd")
 const L_GameAbbey = preload("res://game/game_abbey.gd")
 const L_GameData = preload("res://game/game_data.gd")
-const L_GameDread = preload("res://game/game_dread.gd")
 const L_GameFaithStory = preload("res://game/game_faith_story.gd")
 const L_GameForge = preload("res://game/game_forge.gd")
 const L_GameGateRules = preload("res://game/game_gate_rules.gd")
@@ -312,7 +311,6 @@ static func rise(id: String, nick: String, k: String, hp: float) -> void:
 	if not S_.get("ti") is Dictionary:
 		S_["ti"] = {}
 	S_.ti["raised"] = J.n(_or(S_.ti.get("raised"), 0.0)) + 1.0
-	L_GameDread.orderEv("raise")
 
 
 ## Burnt, broken or laid to rest: gone for good, and written on the Memorial.
@@ -440,10 +438,6 @@ static func finish(e: Dictionary) -> void:
 	if not S_.get("hold") is Dictionary:
 		S_["hold"] = {}
 	S_.hold[J.s(di)] = hold
-	if hold.values().any(func(h): return not held.values().any(func(was): return is_same(was.m, h.m))):
-		L_GameDread.orderEv("hold")
-	if good and left.is_empty() and J.n(N.lost) == 0.0:
-		L_GameDread.orderEv("home", di)
 	L_GamePhasesTown.armyOverflow()   # more came home than the crypt can hold: the Reserve takes them
 	lines += L_GameLastPage.night_over(di, how, e.get("burnt", []))
 	if not left.is_empty():

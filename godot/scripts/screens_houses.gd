@@ -7,12 +7,12 @@ const TAC_SIGN := {"none": ["ws", "hd"], "focus": ["cb", "cmd_striker"], "guard"
 const JOB_SIGN := {"farm": ["sk", "robber"], "exp": ["own", "map"], "rest": ["job", "rest"], "tend": ["job", "tend"], "hold": ["rec", "siege"], "climb": ["rec", "tower"],
 	"crypt": ["crypt", "room:hall"], "pit": ["rec", "hit"], "study": ["coin", "rp"], "bounty": ["cb", "cmd_striker"]}
 const TREE_COL := {"anatomy": Color("d8cfbd"), "occult": Color("8fb070"), "logistics": Color("c9a24a"), "warfare": Color("c8584a")}
-const NODE_SIGN := {"clean": ["cb", "strike"], "sinew": ["ws", "ar"], "wind": ["cb", "mend"], "yard": ["rec", "level"], "soft": ["rec", "survive"], "deathless": ["sk", "deathless"], "perfect": ["sk", "mastery"],
-	"manalines": ["cb", "siphon"], "ledgerm": ["cb", "soul"], "corr": ["cb", "curse"], "weights": ["cb", "ult"], "grammar": ["rec", "rewrite"], "wardmind": ["cb", "ward"], "ink": ["sk", "scholar"],
-	"ledger": ["rec", "hoard"], "cold": ["cb", "chill"], "roads": ["own", "map"], "tithe": ["coin", "seal"], "supply": ["rec", "streak"], "grand": ["rec", "siege"], "necro": ["own", "h-necro"],
+const NODE_SIGN := {"clean": ["cb", "strike"], "sinew": ["ws", "ar"], "wind": ["cb", "mend"], "drills": ["rec", "hit"], "yard": ["rec", "level"], "soft": ["rec", "survive"], "deathless": ["sk", "deathless"], "perfect": ["sk", "mastery"],
+	"manalines": ["cb", "siphon"], "ledgerm": ["cb", "soul"], "corr": ["cb", "curse"], "lens": ["coin", "shards"], "wells": ["sk", "soulwell"], "weights": ["cb", "ult"], "grammar": ["rec", "rewrite"], "wardmind": ["cb", "ward"], "ink": ["sk", "scholar"],
+	"ledger": ["rec", "hoard"], "cold": ["cb", "chill"], "roads": ["own", "map"], "salted": ["coin", "salt"], "tithe": ["coin", "seal"], "supply": ["rec", "streak"], "grand": ["rec", "siege"], "necro": ["own", "h-necro"],
 	"notes": ["rec", "rewrite"], "weak": ["cb", "cmd_striker"], "siegecraft": ["rec", "siege"], "doctrine": ["cb", "guard"], "college": ["own", "h-army"], "iron": ["ws", "pl"], "legion": ["rec", "minion"]}
 const DEED_SIGN := {"exp": ["own", "map"], "lines": ["coin", "parts"], "map": ["own", "h-valley"], "nem": ["rec", "skull"], "pit": ["rec", "hit"], "research": ["coin", "rp"], "workshop": ["ws", "ar"]}
-const ERRAND_SIGN := {"hunt": ["rec", "skull"], "harvest": ["rec", "minion"], "clean": ["rec", "streak"], "hold": ["own", "h-army"], "plunder": ["rec", "hoard"]}
+const PLAN_SIGN := {"tower": ["rec", "tower"], "board": ["rec", "rewrite"], "study": ["coin", "rp"], "pit": ["rec", "hit"], "map": ["own", "map"], "hold": ["rec", "siege"]}
 const WEEK_SIGN := {"siege": ["rec", "siege"], "siege~": ["rec", "siege"], "rival": ["cb", "spear"], "bm": ["coin", "seal"], "tour": ["ws", "cr"], "fest": ["cb", "frenzy"], "trial": ["sk", "deathless"], "lapse": ["job", "lapse"], "crypt": ["crypt", "room:treasure"]}
 const WEEK_COL := {"siege": Color("d0604a"), "siege~": Color("8a5a4c"), "rival": Color("d0604a"), "crypt": Color("d0604a"), "tour": Color("d8b24a"), "fest": Color("e0a040"), "bm": Color("c9a24a")}
 const SEASON_COL := {"thaw": Color("6f8f5a"), "sun": Color("c9963a"), "harvest": Color("a8642e"), "dark": Color("7f8a90")}
@@ -886,7 +886,10 @@ func _apprentice(p: Dictionary, width: float) -> Control:   # who they are, what
 
 
 func _research(d: Dictionary, v: Container, width: float) -> void:   # four trees of nodes, tier under tier; the picked node's card beside them
-	v.add_child(s._head_row(s._head_hint(Gothic.heading("%s %d/%d" % [d.h, int(d.n), int(d.max)], Gothic.HEAD), str(d.q)), []))
+	var right := [_sum(float(d.rp), "rp", false, str(d.rp_t))]
+	if d.has("study"):
+		right.append(s._small(s._btn(d.study)))
+	v.add_child(s._head_row(s._head_hint(Gothic.heading("%s %d/%d" % [d.h, int(d.n), int(d.max)], Gothic.HEAD), str(d.q)), right))
 	var sd := _sides(width, 0.68)
 	v.add_child(sd[0])
 	var r := _row(6)
@@ -896,6 +899,24 @@ func _research(d: Dictionary, v: Container, width: float) -> void:   # four tree
 		r.add_child(_tree(d.trees[i], nw * wide[i] + 8.0, nw))
 	sd[1].add_child(r)
 	sd[3].add_child(_node_card(d.pan, sd[4]))
+	if d.has("lens"):
+		var t: Dictionary = d.lens
+		var b := _press_btn(t, Vector2(sd[4], 32))
+		b.add_child(_costs([["shards", t.shards]], 7, bool(t.on)))
+		var c: Control = b.get_child(-1)
+		c.add_child(_quiet(_word("→", Gothic.DIM, Gothic.NOTE)))
+		c.add_child(s._price_row(float(t.rp), "rp", false, Gothic.NOTE))
+		sd[3].add_child(b)
+	if d.has("runes"):
+		var l := _row(6)
+		var h := _para(str(d.rune_h), Gothic.DIM, Gothic.NOTE)
+		l.add_child(h)
+		for t in d.runes:
+			var b := _press_btn(t, Vector2(54, 28))
+			b.add_child(_costs([[t.c, t.n]], 5, true))
+			b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			l.add_child(b)
+		sd[3].add_child(l)
 
 
 func _tree(t: Dictionary, w: float, nw: float) -> Control:
@@ -1202,9 +1223,13 @@ func _dawn_page(d: Dictionary, width: float) -> Control:
 	v.add_child(s._head_row(_head(d), right))
 	if not d.week.is_empty():
 		v.add_child(_even(d.week, width, _day, 4.0))
-	if not d.errands.is_empty():
-		v.add_child(s._sub_q(str(d.errand_h), str(d.errand_q)))
-		v.add_child(_even(d.errands, width, _errand))
+	v.add_child(s._sub_q(str(d.plan_h), str(d.plan_q)))
+	v.add_child(_even(d.watches, width, _watch))
+	v.add_child(_even(d.opts, width, func(t, w):
+		var b := _press_btn(t, Vector2(w, 36))
+		var ink := _ink(t)
+		_over(b, func(g): _plan_sign(g, t, g.size / 2.0, 10.0, ink))
+		return b, 4.0))
 	v.add_child(s._sub(str(d.due_h)))
 	if d.has("due_none"):
 		v.add_child(_para(str(d.due_none), Gothic.DIM, Gothic.NOTE))
@@ -1218,17 +1243,15 @@ func _dawn_page(d: Dictionary, width: float) -> Control:
 	return v
 
 
-func _errand(t: Dictionary, w: float) -> Button:   # an errand: its sign and name, what it asks, what it pays
-	var b := _press_btn(t, Vector2(w, 118))
-	var ink := Gothic.GOLD if t.sel else (BAD_COL if t.red and t.on else _ink(t))
-	_over(b, func(g):
-		_sign(g, ERRAND_SIGN.get(str(t.g), ["own", "gate"]), Vector2(g.size.x / 2.0, 17), 10.0, ink)
-		if t.done:
-			g.draw_polyline(PackedVector2Array([Vector2(g.size.x - 24, 15), Vector2(g.size.x - 18, 21), Vector2(g.size.x - 9, 9)]), Gothic.GOLD, 2.0, true))
-	s._over_label(b, str(t.name), ink, Gothic.TEXT, Rect2(4, 30, 0, 22), Gothic.heading_font())
-	_two_lines(s._over_label(b, str(t.t), Gothic.BONE if t.on or t.sel else Gothic.DIM, Gothic.NOTE, Rect2(6, 52, 0, 38), Gothic.body_font()))
-	s._over_label(b, str(t.pay), Gothic.GOLD if t.on or t.sel else Gothic.DIM, Gothic.NOTE, Rect2(4, 92, 0, 22), Gothic.body_font())
-	return b
+func _plan_sign(ci: CanvasItem, t: Dictionary, c: Vector2, r: float, col: Color) -> void:
+	if t.has("rank"):   # a gate: its letter under an arch
+		ci.draw_arc(c + Vector2(0, 1), r * 1.25, PI, TAU, 20, col.darkened(0.45), 1.5, true)
+		for x in [-1.25, 1.25]:
+			ci.draw_line(c + Vector2(x * r, 1), c + Vector2(x * r, r * 1.2), col.darkened(0.45), 1.5)
+		var rc: Color = s._rank_col(int(t.ri))
+		ci.draw_string(Gothic.heading_font(), c + Vector2(-20, r * 0.75), str(t.rank), HORIZONTAL_ALIGNMENT_CENTER, 40, int(r * 1.7), rc if t.get("on", true) else rc.darkened(0.5))
+	else:
+		_sign(ci, PLAN_SIGN.get(str(t.g), ["own", "gate"]), c, r, col)
 
 
 func _day(t: Dictionary, w: float) -> Control:   # a day of the week ahead: what comes on it, its season along the foot
@@ -1264,6 +1287,28 @@ func _day(t: Dictionary, w: float) -> Control:   # a day of the week ahead: what
 		r.add_child(_draw_box(Vector2(20, 22), func(g): Hud.wx_sign(g, Vector2(10, 11), str(t.wx), 8.0), str(t.wx_t)))
 	v.add_child(r)
 	return p
+
+
+func _watch(t: Dictionary, w: float) -> Button:   # a watch of the day: its candle, what you mean to do with it
+	var x := t.duplicate()
+	var full := str(t.g) != ""
+	x["on"] = true
+	var b := _press_btn(x, Vector2(w, 46))
+	b.disabled = not full
+	_over(b, func(g):
+		var c := Vector2(16, 40)
+		g.draw_rect(Rect2(c + Vector2(-4, -18), Vector2(8, 18)), Color("cfc2a4") if t.lit else Color("3f382f"))
+		if t.lit:
+			g.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -33), c + Vector2(4, -24), c + Vector2(0, -20), c + Vector2(-4, -24)]), Color("f0b040"))
+		if full:
+			_plan_sign(g, t, Vector2(42, 23), 10.0, Gothic.GOLD)
+		else:
+			_dashed(g, Rect2(29, 10, 26, 26), Color("4a4035")))
+	var l: Label = s._over_label(b, str(t.name), Gothic.BONE if full else Gothic.DIM.darkened(0.15), Gothic.NOTE, Rect2(62, 4, 0, 38), Gothic.body_font())
+	l.offset_right = -4
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_two_lines(l)
+	return b
 
 
 func _notice(x: Dictionary, sg: Array, col: Color, wx: String) -> Control:   # a line of the morning: its sign, what it says; the whole line opens its page

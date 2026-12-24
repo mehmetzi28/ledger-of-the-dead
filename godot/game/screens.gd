@@ -109,7 +109,7 @@ static func _item_head(it) -> Dictionary:   # an item's icon, name, tier and tag
 	var tags := [tx(J.gi(L_GameData.TIERS, J.g(d, "tier"))), tx(J.gi(L_GameData.SLOTS, J.g(d, "slot")))]
 	if not J.t(J.g(d, "uq")) and not J.t(J.g(d, "tower")) and J.t(J.gi(L_GameData.RANKS, J.g(d, "set"))):
 		tags.append(tx("gate " + J.s(J.gi(L_GameData.RANKS, J.g(d, "set"))) + " set"))
-	if J.t(J.g(d, "tower")): tags.append(tx("Rift guardian, depth " + J.s(J.g(d, "floor"))))
+	if J.t(J.g(d, "tower")): tags.append(tx("Hell Tower " + J.s(J.g(d, "floor"))))
 	if J.t(J.g(it, "aw")): tags.append(tx("Awakened " + J.s(J.gi(L_GamePhasesTown.AWAKEN_RN, J.g(it, "aw")))))
 	return {"ic": _ic(L_UiPanels.iico(d)), "name": tx(J.g(d, "name")), "tier": int(J.n(J.g(d, "tier"))), "tags": tags, "uq": J.t(J.g(d, "uq")), "lk": J.t(J.g(it, "lk"))}
 
@@ -119,7 +119,7 @@ static func item(it: Dictionary, cmp := false) -> Dictionary:   # cmp: with its 
 	var tags := [tx(J.gi(L_GameData.TIERS, J.g(d, "tier"))), tx(J.gi(L_GameData.SLOTS, J.g(d, "slot")))]
 	if not J.t(J.g(d, "uq")) and not J.t(J.g(d, "tower")) and J.t(J.gi(L_GameData.RANKS, J.g(d, "set"))):
 		tags.append(tx("gate " + J.s(J.gi(L_GameData.RANKS, J.g(d, "set"))) + " set"))
-	if J.t(J.g(d, "tower")): tags.append(tx("Rift guardian, depth " + J.s(J.g(d, "floor"))))
+	if J.t(J.g(d, "tower")): tags.append(tx("Hell Tower " + J.s(J.g(d, "floor"))))
 	if J.t(it.get("aw")): tags.append(tx("Awakened " + J.s(J.gi(L_GamePhasesTown.AWAKEN_RN, it.get("aw")))))
 	# the card's own lines, the same HTML the web card shows under its name
 	var body := "<div class=\"item t" + str(tier) + "\"><div class=\"i-body\"><div class=\"i-stats\">" + J.s(L_UiPanels.statsHTML(d, it)) + "</div>"
@@ -420,7 +420,7 @@ static func market() -> Dictionary:
 		o.secs.append({"a": "mk", "k": J.s(x[0]), "label": tx(x[1]), "sel": J.eq(x[0], sec), "on": true})
 	var msg = J.g(L_UiIcons.ui, "msg")
 	if J.t(msg) and J.t(J.g(msg, "mk")): o["note"] = {"m": tx(J.g(msg, "m")), "c": J.s(J.g(msg, "c"))}
-	o["lede"] = tx("The dead pay well for what the living leave behind. Sell hearts and spare gear here, and buy supplies before you go down. The merchant's wares change every dawn.")
+	o["lede"] = tx("The dead pay well for what the living leave behind. Sell trophies and spare gear here, and buy supplies before you go down. The merchant's wares change every dawn.")
 	if sec == "buy": _market_buy(o)
 	elif sec == "forge": _market_forge(o)
 	elif sec == "altar": _market_altar(o)
@@ -517,11 +517,11 @@ static func _market_sell(o: Dictionary) -> void:
 			r["price2"] = L_GameSkillsMarket.trophyGold(k, n)
 		rows.append(r)
 	o["trophies"] = rows
-	o["trophies_h"] = tx("Boss hearts")
+	o["trophies_h"] = tx("Trophy pouch")
 	if total > 0.0:
-		o["sell_all"] = _btn("sellalltro", null, "Sell every spare heart", true)
+		o["sell_all"] = _btn("sellalltro", null, "Sell every trophy", true)
 		o["trophies_total"] = total
-	if rows.is_empty(): o["trophies_empty"] = tx("None. A gate's master leaves its heart when it falls; what the others leave is sold on the way home.")
+	if rows.is_empty(): o["trophies_empty"] = tx("Empty. Enemies drop trophies when they fall; win the room to keep them.")
 	var inv: Array = (J.g(S_, "inv") as Array).duplicate()
 	inv.sort_custom(func(a, b):
 		var da = J.gi(L_GameData.ITEM, J.g(a, "id"))
@@ -565,22 +565,41 @@ static func _slots(a: String, pre: String, on: bool) -> Array:   # a button for 
 		out.append(t)
 	return out
 
-# the forge: a row for each gate whose master has fallen: its gear, the price, a tile per slot
+# the forge: a row for each gate whose trophies you hold: how many, the price, a tile per slot
 static func _market_forge(o: Dictionary) -> void:
 	var full := bag_full()
-	o["forge_h"] = tx("Made to order")
-	o["forge_q"] = tx("The smith makes gear of any gate whose master has fallen, in the slot you pick. One in five comes out a masterwork from the next gate.")
+	var need := J.n(L_GameSkillsMarket.FORGE_N)
+	o["forge_h"] = tx("Trophy forge")
+	o["forge_q"] = tx(J.s(need) + " trophies from one gate (a boss heart counts as 5) and a little gold forge that gate's gear in the slot you pick. One in five comes out a masterwork from the next gate. Or brew a potion from any " + J.s(L_GameSkillsMarket.BREW_N) + " trophies.")
 	var rows := []
 	for i in int(J.length_(L_GameData.DUNGEONS)):
-		if not L_GameSkillsMarket.forgeOpen(float(i)): continue
+		var pts := J.n(L_GameSkillsMarket.forgePoints(float(i)))
+		if pts <= 0.0: continue
 		var c := J.n(L_GameSkillsMarket.forgeGold(float(i)))
 		var tier := int(J.n(J.gi(L_GameData.SET_TIER, float(i))))
 		rows.append({"rank": J.s(J.gi(L_GameData.RANKS, float(i))), "ri": i, "name": tx(J.g(J.gi(L_GameData.DUNGEONS, float(i)), "name")), "what": tx(J.gi(L_GameData.TIERS, float(tier))), "tier": tier,
-			"price": c, "poor": gold_n() < c, "slots": _slots("forge", str(i) + "|", gold_n() >= c and not full)})
+			"have": minf(pts, 99.0), "need": need, "price": c, "poor": gold_n() < c, "slots": _slots("forge", str(i) + "|", pts >= need and gold_n() >= c and not full)})
+	var tn := J.n(L_GameForge.towerTrophies())
+	if tn > 0.0:
+		var tc := J.n(L_GameForge.TW_FORGE_GOLD)
+		rows.append({"g": ["rec", "tower"], "name": tx("Hell Tower"), "what": tx("Throne of Ash gear, " + J.s(J.m_round(J.n(L_GameForge.TW_EXTRA) * 100.0)) + "% with an extra line"), "tier": 4,
+			"have": minf(tn, 99.0), "need": J.n(L_GameForge.TW_FORGE_N), "price": tc, "poor": gold_n() < tc, "slots": _slots("twforge", "", tn >= J.n(L_GameForge.TW_FORGE_N) and gold_n() >= tc and not full)})
 	o["forge_rows"] = rows
-	if rows.is_empty(): o["forge_empty"] = tx("Clear a gate, and the smith can make its gear.")
+	if rows.is_empty(): o["forge_empty"] = tx("Empty. Enemies drop trophies when they fall; win the room to keep them.")
 	elif full: o["bag_note"] = tx("Your bag is full. Sell or discard something first.")
-	o["link"] = _btn("tab", "hforge", "the Heartforge", true, false, "Boss hearts are forged into your gear at the Heartforge.")
+	var total := 0.0
+	for k in J.keys(J.g(S(), "trophies")): total += J.n(J.gi(J.g(S(), "trophies"), k))
+	var bn := J.n(L_GameSkillsMarket.BREW_N)
+	var bm := J.n(L_GameBrew.beltMax())
+	var pots := []
+	for k in J.keys(L_GameSkillsMarket.POTIONS):
+		var p = J.gi(L_GameSkillsMarket.POTIONS, k)
+		var have := J.n(J.gi(J.g(S(), "belt"), k))
+		pots.append({"v": J.s(k), "name": tx(J.g(p, "name")), "have": have, "max": bm, "desc": tx(J.s(J.g(p, "desc")) + " Key " + J.s(J.g(p, "key")) + " in battle."),
+			"btn": _btn("brew", k, "Belt full" if have >= bm else J.s(bn) + " trophies", have < bm and total >= bn)})
+	o["supplies"] = pots
+	o["supplies_h"] = tx("Brew a potion")
+	o["link"] = _btn("tab", "hforge", "the Heartforge", true, false, "Hearts, abyssal and Delver pieces are forged at the Heartforge.")
 
 # the altar: the army and the Reserve as faces with the price of a level; the bag under them
 static func _market_altar(o: Dictionary) -> void:
@@ -620,7 +639,9 @@ static func _market_altar(o: Dictionary) -> void:
 static func _market_spirits(o: Dictionary) -> void:
 	if not J.t(L_GameSpirit.SPIRIT_ON): return
 	var S_ := S()
-	var ess := L_GameSpirit.spiritsN()
+	var ess := J.n(J.bor(J.g(S_, "essence"), 0.0))
+	o["ess"] = ess
+	o["ess_w"] = tx("Soul Essence")
 	o["spirits_h"] = tx("Spirit Ledger")
 	var web := _tree(J.s(L_UiTown.spiritsHTML()))
 	o["spirits_q"] = tx(L_UiTown.spiritRules())
@@ -705,7 +726,7 @@ static func _market_spirits(o: Dictionary) -> void:
 		if c == null: t["sub"] = tx("Fully empowered")
 		else:
 			t["price"] = J.n(c)
-			t["coin"] = "spirits"
+			t["coin"] = "ess"
 			t["poor"] = ess < J.n(c)
 		socks.append(t)
 	if not socks.is_empty():
@@ -718,7 +739,7 @@ static func _market_spirits(o: Dictionary) -> void:
 		var t := _tile("bcall", n, tx(n), not J.t(why), tx(n) + (("\n" + tx(why)) if why is String and why != "" else ""))
 		t["ic"] = _ic(L_UiIcons.ico(n, 0.0, {"boss": true}))
 		t["price"] = J.n(L_GameSpirit.BOSS_CALL)
-		t["coin"] = "spirits"
+		t["coin"] = "ess"
 		t["poor"] = ess < J.n(L_GameSpirit.BOSS_CALL)
 		calls.append(t)
 	if not calls.is_empty():
@@ -1672,7 +1693,7 @@ static func board_place() -> String:
 		if J.g(c, "link") != null: tags.append("∞ " + tx(J.g(J.gi(L_GameData.DUNGEONS, J.g(c, "link")), "name")))
 		if J.t(J.g(c, "ap")): tags.append(tx("an apprentice works it"))
 		rows.append({"src": src.get_slice(":", 0), "from": tx(J.s(L_GameBoard.bdSrcName(src))), "ask": tx(_plain(J.s(J.g(c, "ask")))), "n": int(minf(J.n(J.g(c, "got")), J.n(J.g(c, "n")))), "of": int(J.n(J.g(c, "n"))),
-			"pay": tx(_plain("Pays " + J.s(c.pay))), "due": tx(_plain(J.s(L_UiPanels.bdDue(c)))), "tag": " · ".join(tags),
+			"pay": tx(_plain("Pays " + J.s(L_UiTown.bdPayHTML(c)))), "due": tx(_plain(J.s(L_UiPanels.bdDue(c)))), "tag": " · ".join(tags),
 			"state": tx("Fulfilled." if src == "ledger" else ("Claimed." if src == "town" else "Done.")) if over else "",
 			"btns": _btns(_tree(J.s(L_UiTown.boardRowHTML(c)))), "rank": 3 if over else (0 if J.t(J.g(c, "can")) else (1 if J.t(J.g(c, "picked")) else 2))})
 	var order := range(rows.size())

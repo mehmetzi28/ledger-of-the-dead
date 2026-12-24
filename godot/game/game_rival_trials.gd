@@ -627,7 +627,11 @@ static func tri():
 	return L_GameData.S.get("trials")
 
 static func trialOpen():
-	return false
+	var _t2 = ((not not J.t(L_GameData.S.get("player"))) if J.t((not not (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)))) else (not not (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S))))
+	var _t3 = _t2
+	if (_t3 is Array or _t3 is Dictionary or (_t3 and _t3 == _t3)):
+		_t3 = (J.gt(L_GamePlayer.T_("clrN5"), 0.0) or (not not ((J.t(L_GameData.S.get("ti")) and J.t(J.g(L_GameData.S.get("ti"), "clr"))) and J.t(J.gi(J.g(L_GameData.S.get("ti"), "clr"), 5.0)))))
+	return _t3
 
 static func trialWeek():
 	return (J.m_floor(J.div((J.n(L_GameData.S.get("day")) - 1.0), 7.0)) + 1.0)
@@ -790,7 +794,7 @@ static func trialCleared(r = null):
 		else: J.sk(e, "hp", 1.0)
 		var k = trialHeartKey((r.get("di") if r is Dictionary else J.g(r, "di")))
 		var n = trialHearts((r.get("heat") if r is Dictionary else J.g(r, "heat")))
-		L_GameSkillsMarket.gainTrophy(k, n)
+		J.si(L_GameData.S.get("trophies"), k, J.add((J.gi(L_GameData.S.get("trophies"), k) if J.t(J.gi(L_GameData.S.get("trophies"), k)) else 0.0), n))
 		J.sk((r.get("trialRes") if r is Dictionary else J.g(r, "trialRes")), "h", n)
 		J.sk((r.get("trialRes") if r is Dictionary else J.g(r, "trialRes")), "hk", k)
 		L_GamePlayer.tally("trialHearts", n)

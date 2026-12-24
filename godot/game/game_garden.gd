@@ -13,7 +13,6 @@ const L_GamePantheon = preload("res://game/game_pantheon.gd")
 const L_GamePhasesTown = preload("res://game/game_phases_town.gd")
 const L_GamePlayer = preload("res://game/game_player.gd")
 const L_GamePurse = preload("res://game/game_purse.gd")
-const L_GameRift = preload("res://game/game_rift.gd")
 const L_GameRuns = preload("res://game/game_runs.gd")
 const L_GameSkillsMarket = preload("res://game/game_skills_market.gd")
 const L_GameStory = preload("res://game/game_story.gd")
@@ -26,7 +25,7 @@ static var GARDEN_ROT = null
 static var GARDEN_SALT_MAX = null
 static var GARDEN_MEAL = null
 static var GARDEN_BLOOD = null
-static var GRAFT_DUST = null
+static var GRAFT_TRO = null
 static var GRAFT_K = null
 static var GARDEN_CH = null
 static var GARDEN_RISE = null
@@ -37,8 +36,8 @@ static func _top():
 	GARDEN_ROT = 8.0
 	GARDEN_SALT_MAX = 3.0
 	GARDEN_MEAL = 50.0
-	GARDEN_BLOOD = 10.0
-	GRAFT_DUST = 20.0
+	GARDEN_BLOOD = 3.0
+	GRAFT_TRO = 3.0
 	GRAFT_K = 0.6
 	GARDEN_CH = [10.0, 20.0, 30.0]
 	GARDEN_RISE = null
@@ -120,6 +119,17 @@ static func plant(i = null):
 	L_GamePlayer.tally("planted")
 	return true
 
+static func menderTrophies():
+	var _f1 = func(k = null):
+		var _t2 = (not J.mc_startsWith(k, "b:"))
+		var _t4 = ((J.bor(J.gi(L_GameData.S.get("trophies"), k), 0.0) > 0.0) if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else _t2)
+		var _t5 = _t4
+		if (_t5 is Array or _t5 is Dictionary or (_t5 and _t5 == _t5)):
+			var _t6 = L_GameWorkshop.kindInfo(J.mc_replace(k, _RE0, ""))
+			_t5 = J.eq(J.g((_t6 if (_t6 is Array or _t6 is Dictionary or (_t6 and _t6 == _t6)) else {}), "role"), "mender")
+		return _t5
+	return J.mc_filter(J.call_static("Object", "keys", [(L_GameData.S.get("trophies") if J.t(L_GameData.S.get("trophies")) else {})]), _f1)
+
 static func fertCan(p = null, k = null):
 	if ((not (p is Array or p is Dictionary or (p and p == p)) or (not J.eq(L_GameData.S.get("mode"), "town"))) or not J.t(gardenOpen())):
 		return false
@@ -128,8 +138,10 @@ static func fertCan(p = null, k = null):
 		return (J.ge((L_GameData.S.get("dust") if J.t(L_GameData.S.get("dust")) else 0.0), GARDEN_MEAL) if J.t((not J.t((f.get("meal") if f is Dictionary else J.g(f, "meal"))))) else (not J.t((f.get("meal") if f is Dictionary else J.g(f, "meal")))))
 	if (k is String and k == "salt"):
 		return (J.gt((L_GameData.S.get("salts") if J.t(L_GameData.S.get("salts")) else 0.0), 0.0) if J.t(J.lt(J.bor((f.get("salt") if f is Dictionary else J.g(f, "salt")), 0.0), GARDEN_SALT_MAX)) else J.lt(J.bor((f.get("salt") if f is Dictionary else J.g(f, "salt")), 0.0), GARDEN_SALT_MAX))
-	if k is String and k == "blood":
-		return not J.t(J.g(f, "blood")) and J.ge(L_GameData.S.get("dust"), GARDEN_BLOOD)
+	if (k is String and k == "blood"):
+		var _f1 = func(a = null, x = null):
+			return J.add(a, J.bor(J.gi(L_GameData.S.get("trophies"), x), 0.0))
+		return (J.ge(J.mc_reduce(menderTrophies(), _f1, 0.0), GARDEN_BLOOD) if J.t((not J.t((f.get("blood") if f is Dictionary else J.g(f, "blood"))))) else (not J.t((f.get("blood") if f is Dictionary else J.g(f, "blood")))))
 	if (k is String and k == "moon"):
 		return (J.eq(L_GameGateRules.omen(), "paletide") if J.t((not J.t((f.get("moon") if f is Dictionary else J.g(f, "moon"))))) else (not J.t((f.get("moon") if f is Dictionary else J.g(f, "moon")))))
 	return L_GamePurse.psFertCan(p, k)
@@ -153,7 +165,20 @@ static func fertilize(i = null, k = null):
 		else: J.sk(_o3, "salts", _t4 + -1.0)
 		J.sk((p.get("f") if p is Dictionary else J.g(p, "f")), "salt", (J.bor(J.g((p.get("f") if p is Dictionary else J.g(p, "f")), "salt"), 0.0) + 1.0))
 	if (k is String and k == "blood"):
-		L_GameRift.payDust(GARDEN_BLOOD)
+		var n = GARDEN_BLOOD
+		var _f5 = func(a = null, b = null):
+			return (J.n(J.gi(L_GameData.S.get("trophies"), b)) - J.n(J.gi(L_GameData.S.get("trophies"), a)))
+		for x in J.iter(J.mc_sort(menderTrophies(), _f5)):
+			var t = J.m_min_v([n, J.gi(L_GameData.S.get("trophies"), x)])
+			var _o6 = L_GameData.S.get("trophies")
+			var _k7 = x
+			var _t8 = (J.n(J.gi(_o6, _k7)) - J.n(t))
+			J.si(_o6, _k7, _t8)
+			n = (J.n(n) - J.n(t))
+			if not J.t(J.gi(L_GameData.S.get("trophies"), x)):
+				J.del(L_GameData.S.get("trophies"), x)
+			if not (n is Array or n is Dictionary or (n and n == n)):
+				break
 		J.sk((p.get("f") if p is Dictionary else J.g(p, "f")), "blood", 1.0)
 	if (k is String and k == "moon"):
 		J.sk((p.get("f") if p is Dictionary else J.g(p, "f")), "moon", 1.0)
@@ -161,16 +186,30 @@ static func fertilize(i = null, k = null):
 	L_GamePlayer.tally("fertilized")
 	return true
 
-static func graftOpts(p = null):   # the kinds you know well enough to graft on
-	if not J.t(p) or J.lt(L_GameData.S.get("dust"), GRAFT_DUST): return []
-	var own = J.g(J.g(p, "c"), "base")
-	return L_GameWorkshop.partKinds().filter(func(n): return not J.eq(n, own))
+static func graftOpts(p = null):
+	var _f1 = func(k = null):
+		var _t2 = (not J.mc_startsWith(k, "b:"))
+		return (J.ge(J.bor(J.gi(L_GameData.S.get("trophies"), k), 0.0), GRAFT_TRO) if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else _t2)
+	var _f3 = func(k_1 = null):
+		return J.mc_replace(k_1, _RE0, "")
+	var _f4 = func(n = null, i = null, a = null):
+		var _t5 = J.eq(J.mc_indexOf(a, n), i)
+		var _t6 = (J.gi(L_GameKits.KIT_OF, n) if (_t5 is Array or _t5 is Dictionary or (_t5 and _t5 == _t5)) else _t5)
+		var _t7 = ((not J.eq(n, J.g((p.get("c") if p is Dictionary else J.g(p, "c")), "base"))) if (_t6 is Array or _t6 is Dictionary or (_t6 and _t6 == _t6)) else _t6)
+		return (L_GameWorkshop.kindInfo(n) if (_t7 is Array or _t7 is Dictionary or (_t7 and _t7 == _t7)) else _t7)
+	return ([] if not (p is Array or p is Dictionary or (p and p == p)) else J.mc_filter(J.mc_map(J.mc_filter(J.call_static("Object", "keys", [(L_GameData.S.get("trophies") if J.t(L_GameData.S.get("trophies")) else {})]), _f1), _f3), _f4))
 
 static func graft(i = null, kind = null):
 	var p = J.gi(gardenL(), i)
 	if ((((not (p is Array or p is Dictionary or (p and p == p)) or J.t((p.get("g") if p is Dictionary else J.g(p, "g")))) or (not J.eq(L_GameData.S.get("mode"), "town"))) or not J.t(gardenOpen())) or not J.mc_includes(graftOpts(p), kind)):
 		return false
-	L_GameRift.payDust(GRAFT_DUST)
+	var key = (("t:" if J.t(J.g(L_GameWorkshop.kindInfo(kind), "tw")) else "") + J.s(kind))
+	var _o1 = L_GameData.S.get("trophies")
+	var _k2 = key
+	var _t3 = (J.n(J.gi(_o1, _k2)) - J.n(GRAFT_TRO))
+	J.si(_o1, _k2, _t3)
+	if not J.t(J.gi(L_GameData.S.get("trophies"), key)):
+		J.del(L_GameData.S.get("trophies"), key)
 	if p is Dictionary: p["g"] = kind
 	else: J.sk(p, "g", kind)
 	L_GamePlayer.tally("grafted")

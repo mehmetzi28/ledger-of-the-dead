@@ -21,6 +21,7 @@ const L_UiCodex = preload("res://game/ui_codex.gd")
 static var MARKS_ON = null
 static var MK_PIT_SCAR_HP = null
 static var MK_PIT_SCAR_DMG = null
+static var MK_RUNE_RP = null
 static var MK_CRYPT_GAP = null
 static var MK_EXP_HAUL = null
 static var MK_PIT_FEAR = null
@@ -35,6 +36,7 @@ static func _top():
 	MARKS_ON = true
 	MK_PIT_SCAR_HP = 0.05
 	MK_PIT_SCAR_DMG = 0.1
+	MK_RUNE_RP = 2.0
 	MK_CRYPT_GAP = 1.0
 	MK_EXP_HAUL = 0.1
 	MK_PIT_FEAR = 0.05
@@ -136,6 +138,9 @@ static func mkForm(k = null, st = null):
 static func mkTrapK():
 	return (MK_LICH_TRAP if J.t(mkForm("lich")) else 1.0)
 
+static func mkStudy():
+	return (1.0 if J.t(mkForm("lich", 2.0)) else 0.0)
+
 static func mkLeech():
 	return (MK_BLOOD_LEECH if J.t(mkForm("blood")) else 0.0)
 
@@ -171,8 +176,25 @@ static func mkRuneGift(r = null, why = null, salt = null):
 	L_GamePlayer.tally("mkRunes")
 	L_GameBuilds.gainRune(J.gi(P_, J.mod(L_GameRivalTrials.dayHash(L_GameData.S.get("day"), J.bor(L_GameData.S.get("runs"), 0.0), J.bor(salt, 0.0), 2020.0), (float(P_.size()) if P_ is Array else J.length_(P_)))), r, why)
 
+static func mkRuneRP():
+	var _t1 = mkOn()
+	var _t2 = ((not J.eq(J.typeof_(L_GameResearch.RESEARCH_ON), "undefined")) if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else _t1)
+	var _t3 = (L_GameResearch.RESEARCH_ON if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else _t2)
+	var _t4 = (J.ge(L_GamePhasesTown.bl("library"), 1.0) if (_t3 is Array or _t3 is Dictionary or (_t3 and _t3 == _t3)) else _t3)
+	return ((not J.eq(L_GameData.S.get("runeTo"), "dust")) if (_t4 is Array or _t4 is Dictionary or (_t4 and _t4 == _t4)) else _t4)
+
+static func mkRuneTo(k = null):
+	if ((not (k is String and k == "rp")) and (not (k is String and k == "dust"))):
+		return false
+	if (k is String and k == "rp"):
+		J.del(L_GameData.S, "runeTo")
+	else:
+		L_GameData.S["runeTo"] = "dust"
+	return true
+
 static func mkFix(g = null):
-	J.del(g, "runeTo")
+	if (J.has_key(g, "runeTo") and (not J.eq((g.get("runeTo") if g is Dictionary else J.g(g, "runeTo")), "dust"))):
+		J.del(g, "runeTo")
 	for m in J.iter(J.mc_concat(((g.get("army") if g is Dictionary else J.g(g, "army")) if J.t((g.get("army") if g is Dictionary else J.g(g, "army"))) else []), ((g.get("reserve") if g is Dictionary else J.g(g, "reserve")) if J.t((g.get("reserve") if g is Dictionary else J.g(g, "reserve"))) else []), ((g.get("waiting") if g is Dictionary else J.g(g, "waiting")) if J.t((g.get("waiting") if g is Dictionary else J.g(g, "waiting"))) else []))):
 		if ((m is Array or m is Dictionary or (m and m == m)) and J.has_key(m, "pitScar")):
 			if J.t((m.get("pitScar") if m is Dictionary else J.g(m, "pitScar"))):
@@ -186,5 +208,11 @@ static func mkCxHTML():
 		var _f2 = func(t = null):
 			return (("<span>" + J.s(t)) + "</span>")
 		return L_UiCodex.cxRow(J.g(J.gi(L_GamePhyl.FORMS, k), "name"), J.mc_join(J.mc_map(J.mc_filter(J.gi(FORM_SPOKE, k), J.builtin("Boolean")), _f2), " "))
-	return ("<p class=\"group-h\">The hero's marks in the valley</p>" + J.s(L_UiCodex.cxList(J.mc_concat([L_UiCodex.cxRow("A nemesis's scar", "A scar a nemesis leaves is named for it. Kill that nemesis and the scar keeps only its boon."), L_UiCodex.cxRow("Pit scars", "A fighter that falls in a bout carries a Pit scar: 5% less HP, 10% more damage."), L_UiCodex.cxRow("Stained", "Devout apprentices lose a loyalty a week; cruel ones gain one."), L_UiCodex.cxRow("Marked", "Pit champions fear you (5% less attack) and the crowd hates you (tournaments pay 25% less gold); failed raises leave spirits 5 points more often."), L_UiCodex.cxRow("Hungering", "Tomb robbers come a day later; expeditions carry 10% more."), L_UiCodex.cxRow("Named", "Every nemesis born now is an arch-nemesis."), L_UiCodex.cxRow("Runes", "An arch-nemesis slain gives a rune. A rune you already hold becomes bone dust.")], J.mc_map(L_GamePhyl.FORM_IDS, _f1)))))
+	return ("<p class=\"group-h\">The hero's marks in the valley</p>" + J.s(L_UiCodex.cxList(J.mc_concat([L_UiCodex.cxRow("A nemesis's scar", "A scar a nemesis leaves is named for it. Kill that nemesis and the scar keeps only its boon."), L_UiCodex.cxRow("Pit scars", "A fighter that falls in a bout carries a Pit scar: 5% less HP, 10% more damage."), L_UiCodex.cxRow("Stained", "Devout apprentices lose a loyalty a week; cruel ones gain one."), L_UiCodex.cxRow("Marked", "Pit champions fear you (5% less attack) and the crowd hates you (tournaments pay 25% less gold); failed raises leave spirits 5 points more often."), L_UiCodex.cxRow("Hungering", "Tomb robbers come a day later; expeditions carry 10% more."), L_UiCodex.cxRow("Named", "Every nemesis born now is an arch-nemesis."), L_UiCodex.cxRow("Runes", (("A tournament won, a delver party repelled or an arch-nemesis slain gives a rune. A rune you already hold becomes " + J.s(MK_RUNE_RP)) + " research points (or bone dust, your choice at the Library)."))], J.mc_map(L_GamePhyl.FORM_IDS, _f1)))))
+
+static func mkRuneBtn():
+	if (not (MARKS_ON is Array or MARKS_ON is Dictionary or (MARKS_ON and MARKS_ON == MARKS_ON)) or J.eq(J.typeof_(L_GameBuilds.RUNE_IDS), "undefined")):
+		return ""
+	var rp = (not J.eq(L_GameData.S.get("runeTo"), "dust"))
+	return (((((((("<p class=\"u-sub\">A rune you already hold becomes: <button class=\"btn small" + (" on" if (rp is Array or rp is Dictionary or (rp and rp == rp)) else "")) + "\" data-a=\"runeto\" data-k=\"rp\">") + J.s(MK_RUNE_RP)) + " research points</button> <button class=\"btn small") + ("" if (rp is Array or rp is Dictionary or (rp and rp == rp)) else " on")) + "\" data-a=\"runeto\" data-k=\"dust\">") + J.s(L_GameData.RUNE_DUST)) + " bone dust</button></p>")
 

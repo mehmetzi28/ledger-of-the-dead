@@ -648,7 +648,7 @@ func _workshop(d: Dictionary, width: float) -> Control:
 	v.add_child(s._sub(str(d.parts_h)))
 	if d.has("none"):
 		v.add_child(s._label(str(d.none), Gothic.DIM, Gothic.NOTE))
-	var parts: Array = d.parts
+	var parts: Array = d.parts + d.sew + d.cut
 	if not parts.is_empty():
 		v.add_child(s._shelf(parts, width, 92.0, 46.0))
 	if d.get("cons", []).is_empty():

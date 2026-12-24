@@ -43,7 +43,7 @@ static func _top():
 	MAP_OLD = 10.0
 	MAP_FRESH = 10.0
 	MAP_BODIES = 8.0
-	MAP_ON = false
+	MAP_ON = true
 	VALLEY_NODES = J.data("game_map", "VALLEY_NODES")
 	VALLEY_ROADS = J.data("game_map", "VALLEY_ROADS")
 	MAP_IDS = J.call_static("Object", "keys", [VALLEY_NODES])
@@ -76,7 +76,6 @@ static func _top():
 			J.si(b, k, J.m_max_v([J.gi(b, k), J.m_round((J.n(J.gi(b, k)) * J.n(J.gi(L_GamePlayer.RARITY_MUL, r))))]))
 		J.si(L_GamePlayer.TITLE_RARITY, id_1, r)
 		var t = {"id": id_1, "grp": "Deeds", "name": name, "req": req, "ok": ok, "b": b, "r": r}
-		if not MAP_ON: return
 		J.mc_push(L_GamePlayer.TITLES, t)
 		J.si(L_GamePlayer.TITLE, id_1, t)
 	J.mc_forEach([["v_dig", "Grave Digger", "Dig 100 bodies out of the valley's old graveyards.", _f3, {"hpp": 3.0}, 3.0], ["v_walk", "Wayfarer", "Walk 300 steps on the valley's roads.", _f4, {"goldp": 3.0}, 2.0]], _f6)
@@ -186,7 +185,7 @@ static func tripSteps(id = null):
 	return J.m_max_v([0.0, (J.n(J.add(((J.n(d) - 1.0) if ((J.ge(d, 2.0) and J.t(L_GameData.S.get("map"))) and J.eq(J.g(L_GameData.S.get("map"), "ford"), L_GameData.S.get("day"))) else d), L_GameWx.wxLong(d))) - J.n((L_GamePurse.rsSalted(id) if J.ge(d, 1.0) else 0.0)))])
 
 static func mapStep():
-	return J.add(MAP_STEP, L_GameWx.wxStep())
+	return J.add(J.add(MAP_STEP, L_GameWx.wxStep()), L_GameResearch.rsStep())
 
 static func mapCan(id = null, need_ = null):
 	if not (MAP_ON is Array or MAP_ON is Dictionary or (MAP_ON and MAP_ON == MAP_ON)):

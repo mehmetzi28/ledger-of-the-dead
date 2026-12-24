@@ -11,6 +11,7 @@ const L_GameFaithStory = preload("res://game/game_faith_story.gd")
 const L_GameGateRules = preload("res://game/game_gate_rules.gd")
 const L_GameKits = preload("res://game/game_kits.gd")
 const L_GamePlayer = preload("res://game/game_player.gd")
+const L_GameRift = preload("res://game/game_rift.gd")
 const L_GameRuns = preload("res://game/game_runs.gd")
 const L_GameSkillsMarket = preload("res://game/game_skills_market.gd")
 const L_GameSpirit = preload("res://game/game_spirit.gd")
@@ -31,7 +32,7 @@ static var CUT_SCAR_KIND = null
 static var CUT_SECOND = null
 
 static func _top():
-	CUTS_ON = false
+	CUTS_ON = true
 	CUT_ANS = 0.03
 	CUT_WK_SHARDS = 5.0
 	CUT_ABBEY_NIGHTS = 3.0
@@ -133,6 +134,39 @@ static func cutAbbeySpoils(sp = null, k = null, g0 = null, tro = null):
 		if J.t((float(L_.size()) if L_ is Array else J.length_(L_))):
 			J.mc_push((sp.get("items") if sp is Dictionary else J.g(sp, "items")), J.g(L_GameData.pick(L_), "id"))
 			L_GamePlayer.tally("cutRegalia")
+
+static func cutWeekWhy():
+	if (((not J.t(cutOn()) or (not J.eq(L_GameData.S.get("mode"), "town"))) or (not J.eq(J.typeof_(J.fv(L_GameSkillsMarket.riftOpen)), "function"))) or not J.t(L_GameSkillsMarket.riftOpen())):
+		return "closed"
+	var W = (J.g(L_GameData.S.get("rift"), "wk") if J.t(L_GameData.S.get("rift")) else L_GameData.S.get("rift"))
+	if ((not (W is Array or W is Dictionary or (W and W == W)) or (not J.eq((W.get("w") if W is Dictionary else J.g(W, "w")), L_GameRift.weekNo()))) or (not J.eq((W.get("day") if W is Dictionary else J.g(W, "day")), L_GameData.S.get("day")))):
+		return "Dive first today."
+	if J.t((W.get("x") if W is Dictionary else J.g(W, "x"))):
+		return "Once a week."
+	if J.lt(L_GameRift.riftShards(), CUT_WK_SHARDS):
+		return "Not enough shards."
+	return ""
+
+static func cutWeekAgain():
+	if J.t(cutWeekWhy()):
+		return false
+	var W = L_GameRift.wkSt()
+	var _o1 = L_GameData.S.get("rift")
+	var _t2 = (J.n((_o1.get("shards") if _o1 is Dictionary else J.g(_o1, "shards"))) - J.n(CUT_WK_SHARDS))
+	if _o1 is Dictionary: _o1["shards"] = _t2
+	else: J.sk(_o1, "shards", _t2)
+	if W is Dictionary: W["x"] = 1.0
+	else: J.sk(W, "x", 1.0)
+	if W is Dictionary: W["day"] = 0.0
+	else: J.sk(W, "day", 0.0)
+	L_GamePlayer.tally("cutWeekX")
+	return true
+
+static func cutWeekBtn():
+	var w = cutWeekWhy()
+	if (((w is String and w == "closed") or (w is String and w == "Dive first today.")) or (w is String and w == "Once a week.")):
+		return ""
+	return (((("<button class=\"btn small\" data-a=\"wagain\"" + (((" disabled title=\"" + J.s(w)) + "\"") if (w is Array or w is Dictionary or (w and w == w)) else "")) + ">Dive again today &middot; ") + J.s(CUT_WK_SHARDS)) + " shards (once a week)</button>")
 
 static func cutRelCan(c = null):
 	var _t1 = cutOn()

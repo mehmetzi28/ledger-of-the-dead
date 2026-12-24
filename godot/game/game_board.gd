@@ -4,11 +4,14 @@ extends RefCounted
 # The rules files used below, each looked up once (dev/preloads.py writes this block and says why).
 @warning_ignore_start("shadowed_global_identifier")
 const J = preload("res://game/j.gd")
+const L_GameAbbey = preload("res://game/game_abbey.gd")
 const L_GameAppr = preload("res://game/game_appr.gd")
 const L_GameBrew = preload("res://game/game_brew.gd")
 const L_GameCrypt = preload("res://game/game_crypt.gd")
 const L_GameData = preload("res://game/game_data.gd")
 const L_GameDread = preload("res://game/game_dread.gd")
+const L_GameGateRules = preload("res://game/game_gate_rules.gd")
+const L_GameMap = preload("res://game/game_map.gd")
 const L_GameNemesis = preload("res://game/game_nemesis.gd")
 const L_GamePhasesTown = preload("res://game/game_phases_town.gd")
 const L_GamePit = preload("res://game/game_pit.gd")
@@ -41,7 +44,7 @@ static var DAWN_GO = null
 static var DAWN_FROM = null
 
 static func _top():
-	INQ_ON = false
+	INQ_ON = true
 	INQ_HP = 0.5
 	INQ_DREAD = 4.0
 	INQ_ROAD = 0.25
@@ -226,24 +229,73 @@ static func favPeek(v = null):
 	var L_ = J.g(J.gi(L_GameVillages.VILLAGES, v), "favors")
 	return {"w": w, "k": J.gi(L_, J.mod(L_GameRivalTrials.dayHash(w, (float(L_.size()) if L_ is Array else J.length_(L_)), (J.mc_indexOf(L_GameVillages.VIL_IDS, v) + 11.0)), (float(L_.size()) if L_ is Array else J.length_(L_)))), "done": 0.0}
 
-## The day's errands, as the page shows them: what is asked, how far along, what it pays, and whether it can be taken now.
-static func boardList() -> Array:
-	var O = L_GameDread.orders() if L_GameData.S is Dictionary else null
-	if O == null:
+static func boardList():
+	if not (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)):
 		return []
-	var out := []
-	for i in O.list.size():
-		var o: Dictionary = O.list[i]
-		var D_: Dictionary = L_GameDread.ORDERS[o.k]
-		var on: bool = O.pick == i
-		var n: float = D_.get("n", 1.0)
-		var pay: String = D_.pay.call()
-		if not o.k in ["hunt", "plunder"]:
-			pay += ", " + J.s(L_GamePhasesTown.b100(L_GameData.QUEST_XP)) + "% of a level"
-		out.append({"id": "o%d" % i, "src": "ledger", "k": o.k, "i": float(i), "ask": D_.t.call(o), "n": n, "got": (n if O.done else minf(O.n, n)) if on else 0.0, "pay": pay,
-			"due": L_GameData.S.day, "done": on and O.done, "claimed": on and O.done, "picked": on, "can": O.pick < 0.0 and L_GameData.S.mode == "town", "g": o.get("g"), "red": o.k == "plunder"})
-	return out
-
+	var L_ = []
+	var town = J.eq(L_GameData.S.get("mode"), "town")
+	if J.t(L_GameDread.ordersOn()):
+		var O = L_GameDread.orders()
+		var _f1 = func(o = null, i = null):
+			var D_ = J.gi(L_GameDread.ORDERS, (o.get("k") if o is Dictionary else J.g(o, "k")))
+			var on = J.eq((O.get("pick") if O is Dictionary else J.g(O, "pick")), i)
+			J.mc_push(L_, {"id": ("o" + J.s(i)), "src": "ledger", "k": (o.get("k") if o is Dictionary else J.g(o, "k")), "i": i, "ask": J.mcall(D_, "t", [o]), "n": ((D_.get("n") if D_ is Dictionary else J.g(D_, "n")) if J.t((D_.get("n") if D_ is Dictionary else J.g(D_, "n"))) else 1.0), "got": ((((D_.get("n") if D_ is Dictionary else J.g(D_, "n")) if J.t((D_.get("n") if D_ is Dictionary else J.g(D_, "n"))) else 1.0) if J.t((O.get("done") if O is Dictionary else J.g(O, "done"))) else J.m_min_v([(O.get("n") if O is Dictionary else J.g(O, "n")), ((D_.get("n") if D_ is Dictionary else J.g(D_, "n")) if J.t((D_.get("n") if D_ is Dictionary else J.g(D_, "n"))) else 1.0)])) if (on is Array or on is Dictionary or (on and on == on)) else 0.0), "pay": ((J.s(J.mcall(D_, "pay", [o])) + ("" if (J.eq((o.get("k") if o is Dictionary else J.g(o, "k")), "hunt") or J.eq((o.get("k") if o is Dictionary else J.g(o, "k")), "plunder")) else ((", " + J.s(L_GamePhasesTown.b100(L_GameData.QUEST_XP))) + "% of a level"))) + (((" (+" + J.s(L_GameDread.DREAD_PLUNDER)) + " dread)") if J.eq((o.get("k") if o is Dictionary else J.g(o, "k")), "plunder") else "")), "due": L_GameData.S.get("day"), "done": ((O.get("done") if O is Dictionary else J.g(O, "done")) if (on is Array or on is Dictionary or (on and on == on)) else on), "claimed": ((O.get("done") if O is Dictionary else J.g(O, "done")) if (on is Array or on is Dictionary or (on and on == on)) else on), "picked": on, "can": (town if J.t(J.lt((O.get("pick") if O is Dictionary else J.g(O, "pick")), 0.0)) else J.lt((O.get("pick") if O is Dictionary else J.g(O, "pick")), 0.0)), "g": ((o.get("g") if o is Dictionary else J.g(o, "g")) if ((o.get("g") if o is Dictionary else J.g(o, "g")) != null) else null), "red": J.eq((o.get("k") if o is Dictionary else J.g(o, "k")), "plunder")})
+		J.mc_forEach((O.get("list") if O is Dictionary else J.g(O, "list")), _f1)
+	if J.t(L_GamePhasesTown.townOpen()):
+		var _f2 = func(b = null, i_1 = null):
+			var got = J.m_min_v([L_GamePhasesTown.bountyGot(b), (b.get("n") if b is Dictionary else J.g(b, "n"))])
+			var _t3 = ((not J.t((b.get("claimed") if b is Dictionary else J.g(b, "claimed")))) if J.t(J.ge(got, (b.get("n") if b is Dictionary else J.g(b, "n")))) else J.ge(got, (b.get("n") if b is Dictionary else J.g(b, "n"))))
+			J.mc_push(L_, {"id": ("b" + J.s(i_1)), "src": "town", "k": (b.get("id") if b is Dictionary else J.g(b, "id")), "i": i_1, "ask": J.mcall(J.gi(L_GamePhasesTown.BOUNTIES, (b.get("id") if b is Dictionary else J.g(b, "id"))), "t", [(b.get("n") if b is Dictionary else J.g(b, "n"))]), "n": (b.get("n") if b is Dictionary else J.g(b, "n")), "got": got, "pay": (b.get("rw") if b is Dictionary else J.g(b, "rw")), "due": INF, "done": J.ge(got, (b.get("n") if b is Dictionary else J.g(b, "n"))), "claimed": (b.get("claimed") if b is Dictionary else J.g(b, "claimed")), "can": (town if (_t3 is Array or _t3 is Dictionary or (_t3 and _t3 == _t3)) else _t3), "g": (J.g(L_GameGateRules.dayMod(), "gi") if J.eq((b.get("id") if b is Dictionary else J.g(b, "id")), "cursed") else null), "ap": J.gt((b.get("ap") if b is Dictionary else J.g(b, "ap")), 0.0)})
+		J.mc_forEach(L_GamePhasesTown.bounties(), _f2)
+		var C = L_GameBrew.commissions()
+		var _f4 = func(c = null, i_2 = null):
+			var _f5 = func(a = null, k = null):
+				return J.add(a, J.gi(L_GameData.S.get("trophies"), k))
+			var got_1 = (J.m_min_v([(c.get("n") if c is Dictionary else J.g(c, "n")), J.mc_reduce(L_GameBrew.trosOf((c.get("role") if c is Dictionary else J.g(c, "role")), (c.get("g") if c is Dictionary else J.g(c, "g"))), _f5, 0.0)]) if J.eq((c.get("k") if c is Dictionary else J.g(c, "k")), "tro") else (1.0 if J.t(L_GameBrew.commCan(i_2)) else 0.0))
+			J.mc_push(L_, {"id": ("c" + J.s(i_2)), "src": "market", "k": (c.get("k") if c is Dictionary else J.g(c, "k")), "i": i_2, "ask": L_GameBrew.commTxt(c), "n": ((c.get("n") if c is Dictionary else J.g(c, "n")) if J.eq((c.get("k") if c is Dictionary else J.g(c, "k")), "tro") else 1.0), "got": (((c.get("n") if c is Dictionary else J.g(c, "n")) if J.eq((c.get("k") if c is Dictionary else J.g(c, "k")), "tro") else 1.0) if J.t((c.get("done") if c is Dictionary else J.g(c, "done"))) else got_1), "pay": L_GameBrew.commPay(c), "due": bdWeekEnd(), "done": (not not J.t((c.get("done") if c is Dictionary else J.g(c, "done")))), "claimed": (not not J.t((c.get("done") if c is Dictionary else J.g(c, "done")))), "can": (L_GameBrew.commCan(i_2) if J.t((not J.t((c.get("done") if c is Dictionary else J.g(c, "done"))))) else (not J.t((c.get("done") if c is Dictionary else J.g(c, "done"))))), "g": ((c.get("g") if c is Dictionary else J.g(c, "g")) if J.eq((c.get("k") if c is Dictionary else J.g(c, "k")), "tro") else null)})
+		J.mc_forEach(C, _f4)
+	if ((L_GameVillages.VIL_ON is Array or L_GameVillages.VIL_ON is Dictionary or (L_GameVillages.VIL_ON and L_GameVillages.VIL_ON == L_GameVillages.VIL_ON)) and (L_GameMap.MAP_ON is Array or L_GameMap.MAP_ON is Dictionary or (L_GameMap.MAP_ON and L_GameMap.MAP_ON == L_GameMap.MAP_ON))):
+		for v in J.iter(L_GameVillages.VIL_IDS):
+			if J.t(L_GameVillages.vilShut(v)):
+				continue
+			var f = favPeek(v)
+			J.mc_push(L_, {"id": ("v" + J.s(v)), "src": ("vil:" + J.s(v)), "k": (f.get("k") if f is Dictionary else J.g(f, "k")), "ask": J.gi(L_GameVillages.FAVOR_TEXT, (f.get("k") if f is Dictionary else J.g(f, "k"))), "n": 1.0, "got": (1.0 if J.t((f.get("done") if f is Dictionary else J.g(f, "done"))) else 0.0), "pay": ((((("+" + J.s(L_GameVillages.VIL_FAV)) + " standing with ") + J.s(J.g(J.gi(L_GameVillages.VILLAGES, v), "name"))) + ", ") + J.s(favThanks(v))), "due": ((J.n(J.add(L_GameVillages.vilWeek(), 1.0)) * 7.0) + 1.0), "done": (not not J.t((f.get("done") if f is Dictionary else J.g(f, "done")))), "claimed": (not not J.t((f.get("done") if f is Dictionary else J.g(f, "done")))), "can": false, "g": null})
+	var B = L_GameData.S.get("board")
+	if ((B is Array or B is Dictionary or (B and B == B)) and J.t((B.get("inq") if B is Dictionary else J.g(B, "inq")))):
+		var _f6 = func(c_1 = null, i_3 = null):
+			if J.t(J.gi(INQ, (c_1.get("k") if c_1 is Dictionary else J.g(c_1, "k")))):
+				J.mc_push(L_, {"id": ("q" + J.s(i_3)), "src": "inq", "k": (c_1.get("k") if c_1 is Dictionary else J.g(c_1, "k")), "i": i_3, "ask": J.mcall(J.gi(INQ, (c_1.get("k") if c_1 is Dictionary else J.g(c_1, "k"))), "t", [c_1]), "n": 1.0, "got": 0.0, "pay": J.mcall(J.gi(INQ, (c_1.get("k") if c_1 is Dictionary else J.g(c_1, "k"))), "pay", [c_1]), "due": (c_1.get("due") if c_1 is Dictionary else J.g(c_1, "due")), "done": false, "claimed": false, "can": false, "g": null, "night": 1.0})
+		J.mc_forEach((B.get("inq") if B is Dictionary else J.g(B, "inq")), _f6)
+	var _f7 = func(c_2 = null):
+		return ((not J.t((c_2.get("claimed") if c_2 is Dictionary else J.g(c_2, "claimed")))) if J.t(J.eq((c_2.get("src") if c_2 is Dictionary else J.g(c_2, "src")), "town")) else J.eq((c_2.get("src") if c_2 is Dictionary else J.g(c_2, "src")), "town"))
+	var tb = J.mc_find(L_, _f7)
+	var _f8 = func(c_3 = null):
+		return ((not J.t((c_3.get("claimed") if c_3 is Dictionary else J.g(c_3, "claimed")))) if J.t(J.eq((c_3.get("src") if c_3 is Dictionary else J.g(c_3, "src")), "market")) else J.eq((c_3.get("src") if c_3 is Dictionary else J.g(c_3, "src")), "market"))
+	var mb = J.mc_find(L_, _f8)
+	if ((tb is Array or tb is Dictionary or (tb and tb == tb)) and J.t(bdBonus("town"))):
+		if tb is Dictionary: tb["bonus"] = 1.0
+		else: J.sk(tb, "bonus", 1.0)
+	if ((mb is Array or mb is Dictionary or (mb and mb == mb)) and J.t(bdBonus("market"))):
+		if mb is Dictionary: mb["bonus"] = 1.0
+		else: J.sk(mb, "bonus", 1.0)
+	var by = {}
+	var _f9 = func(c_4 = null):
+		if ((((c_4.get("g") if c_4 is Dictionary else J.g(c_4, "g")) != null) and J.ge((c_4.get("g") if c_4 is Dictionary else J.g(c_4, "g")), 0.0)) and not J.t((c_4.get("claimed") if c_4 is Dictionary else J.g(c_4, "claimed")))):
+			var _t10 = (J.gi(by, (c_4.get("g") if c_4 is Dictionary else J.g(c_4, "g"))) if J.t(J.gi(by, (c_4.get("g") if c_4 is Dictionary else J.g(c_4, "g")))) else [])
+			J.si(by, (c_4.get("g") if c_4 is Dictionary else J.g(c_4, "g")), _t10)
+			J.mc_push(_t10, c_4)
+	J.mc_forEach(L_, _f9)
+	for g in J.keys(by):
+		var _f11 = func(c_5 = null):
+			return (c_5.get("src") if c_5 is Dictionary else J.g(c_5, "src"))
+		if ((J.length_(J.gi(by, g)) > 1.0) and J.gt(J.g(J.new_obj("Set", [J.mc_map(J.gi(by, g), _f11)]), "size"), 1.0)):
+			var _f12 = func(c_6 = null):
+				var _t13 = J.n(g)
+				if c_6 is Dictionary: c_6["link"] = _t13
+				else: J.sk(c_6, "link", _t13)
+				return _t13
+			J.mc_forEach(J.gi(by, g), _f12)
+	return L_
 
 static func bdOpen(c = null):
 	return ((not J.t((c.get("done") if c is Dictionary else J.g(c, "done")))) if J.t((not J.t((c.get("claimed") if c is Dictionary else J.g(c, "claimed"))))) else (not J.t((c.get("claimed") if c is Dictionary else J.g(c, "claimed")))))
@@ -334,6 +386,44 @@ static func dawnSeen():
 	if _o1 is Dictionary: _o1["seen"] = _t2
 	else: J.sk(_o1, "seen", _t2)
 
+static func planOpts():
+	var out = [{"k": "", "t": "Nothing planned"}]
+	var i = 0.0
+	while J.lt(i, L_GameData.GATE_N):
+		if (J.t(J.gi(L_GameData.DUNGEONS, i)) and not J.t(L_GameAbbey.gateLocked(i))):
+			J.mc_push(out, {"k": ("g:" + J.s(i)), "t": J.g(J.gi(L_GameData.DUNGEONS, i), "name")})
+		i += 1.0
+	if J.t(L_GamePhasesTown.towerOpen()):
+		J.mc_push(out, {"k": "tower", "t": "The Hell Tower"})
+	if J.t(L_GamePhasesTown.townOpen()):
+		J.mc_push(out, {"k": "board", "t": "Town: the Board"})
+	if J.t(L_GamePhasesTown.bl("library")):
+		J.mc_push(out, {"k": "study", "t": "Study at the Library"})
+	if (J.eq(J.typeof_(J.fv(L_GamePit.pitOpen)), "function") and J.t(L_GamePit.pitOpen())):
+		J.mc_push(out, {"k": "pit", "t": "A bout in the Bone Pit"})
+	if (L_GameMap.MAP_ON is Array or L_GameMap.MAP_ON is Dictionary or (L_GameMap.MAP_ON and L_GameMap.MAP_ON == L_GameMap.MAP_ON)):
+		J.mc_push(out, {"k": "map", "t": "Walk the valley"})
+	if J.t(L_GamePhasesTown.siegeWarned()):
+		J.mc_push(out, {"k": "hold", "t": "Hold a watch for the siege"})
+	return out
+
+static func planSet(i = null, k = null):
+	if (not (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) or not (J.ge(i, 0.0) and J.lt(i, 3.0))):
+		return false
+	var _f1 = func(o = null):
+		return J.eq((o.get("k") if o is Dictionary else J.g(o, "k")), k)
+	if ((k is Array or k is Dictionary or (k and k == k)) and not J.mc_some(planOpts(), _f1)):
+		return false
+	var P_ = L_GameData.S.get("plan")
+	if (not (P_ is Array or P_ is Dictionary or (P_ and P_ == P_)) or (not J.eq((P_.get("day") if P_ is Dictionary else J.g(P_, "day")), L_GameData.S.get("day")))):
+		var _t2 = {"day": L_GameData.S.get("day"), "w": ["", "", ""]}
+		L_GameData.S["plan"] = _t2
+		P_ = _t2
+	J.si((P_.get("w") if P_ is Dictionary else J.g(P_, "w")), i, (k if (k is Array or k is Dictionary or (k and k == k)) else ""))
+	if not J.mc_some((P_.get("w") if P_ is Dictionary else J.g(P_, "w")), J.builtin("Boolean")):
+		J.del(L_GameData.S, "plan")
+	return true
+
 static func weekCells():
 	var out = []
 	var _t1 = (J.eq(J.typeof_(J.fv(L_GamePit.pitOpen)), "function") if J.t(L_GameData.S.get("pit")) else L_GameData.S.get("pit"))
@@ -353,6 +443,13 @@ static func weekCells():
 			J.mc_push(ic, "tour")
 		if ((L_GameWx.WX_ON is Array or L_GameWx.WX_ON is Dictionary or (L_GameWx.WX_ON and L_GameWx.WX_ON == L_GameWx.WX_ON)) and J.eq(L_GameWx.seasonDay(d), L_GameWx.FEST_DAY)):
 			J.mc_push(ic, "fest")
+		if (J.gt(d, 1.0) and J.eq(J.mod((J.n(d) - 1.0), 7.0), 0.0)):
+			J.mc_push(ic, "trial")
+		var _f4 = func(c = null):
+			var _t5 = (J.eq((c.get("src") if c is Dictionary else J.g(c, "src")), "market") if J.t(J.eq((c.get("src") if c is Dictionary else J.g(c, "src")), "market")) else J.mc_startsWith((c.get("src") if c is Dictionary else J.g(c, "src")), "vil:"))
+			return (bdOpen(c) if (_t5 is Array or _t5 is Dictionary or (_t5 and _t5 == _t5)) else _t5)
+		if (J.eq(d, bdWeekEnd()) and J.mc_some(boardList(), _f4)):
+			J.mc_push(ic, "lapse")
 		if ((J.t(L_GameCrypt.cryptOpen()) and J.t(L_GameData.S.get("crypt"))) and ((J.ge(L_GamePhasesTown.bl("bell"), 2.0) and J.eq(d, J.m_max_v([L_GameData.S.get("day"), J.g(L_GameData.S.get("crypt"), "next")]))) or ((J.t(L_GameWx.wxK("crypt", "seen")) and J.eq(d, L_GameData.S.get("day"))) and J.le(J.g(L_GameData.S.get("crypt"), "next"), L_GameData.S.get("day"))))):
 			J.mc_push(ic, "crypt")
 		J.mc_push(out, {"d": d, "s": (J.g(L_GameWx.seasonOf(d), "id") if (L_GameWx.WX_ON is Array or L_GameWx.WX_ON is Dictionary or (L_GameWx.WX_ON and L_GameWx.WX_ON == L_GameWx.WX_ON)) else ""), "ic": J.mc_filter(ic, J.builtin("Boolean")), "wx": (L_GameWx.wxOf(d) if (J.eq(d, J.add(L_GameData.S.get("day"), 1.0)) and J.t(L_GameWx.wxSeen())) else null)})

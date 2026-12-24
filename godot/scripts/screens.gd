@@ -515,6 +515,11 @@ func _market(d: Dictionary, width: float) -> Control:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 8)
 	var purse := [_price_row(float(d.get("gold", 0)), "gold", false, Gothic.NAME)]
+	if d.has("ess"):
+		var er := _price_row(float(d.ess), "ess", false, Gothic.NAME)
+		er.mouse_filter = Control.MOUSE_FILTER_PASS
+		er.tooltip_text = str(d.get("ess_w", ""))
+		purse.push_front(er)
 	v.add_child(_head_row(_head_hint(Gothic.heading(str(d.get("title", "")), Gothic.HEAD), str(d.get("lede", ""))), purse))
 	v.add_child(_homes({"kind": "secs", "tabs": d.get("secs", [])}, width))
 	_news(d, v)
@@ -656,7 +661,7 @@ func _slot_btn(t: Dictionary) -> Button:   # a gear slot as a small tile
 	return _ptile(t, 84.0, 44.0)
 
 
-func _forge_row(r: Dictionary, width: float) -> Control:   # a gate's forge: its letter, its gear, the price, a tile a slot
+func _forge_row(r: Dictionary, width: float) -> Control:   # a gate's forge: its letter, trophies on a meter, the price, a tile a slot
 	var tc: Color = main.TIER_COL[clampi(int(r.get("tier", 0)), 0, main.TIER_COL.size() - 1)]
 	var card := _card_box(tc, 3)
 	card.custom_minimum_size.x = width
@@ -677,6 +682,10 @@ func _forge_row(r: Dictionary, width: float) -> Control:   # a gate's forge: its
 	var line := HBoxContainer.new()
 	line.add_theme_constant_override("separation", 10)
 	col.add_child(line)
+	var have := float(r.get("have", 0))
+	var need := maxf(1.0, float(r.get("need", 1)))
+	line.add_child(_sign_box(["rec", "skull"], 18, Gothic.BONE if have >= need else Gothic.DIM))
+	line.add_child(_label("%d/%d" % [int(have), int(need)], Color("8fd08a") if have >= need else Gothic.DIM, Gothic.NOTE, null, false))
 	line.add_child(_price_row(float(r.get("price", 0)), "gold", bool(r.get("poor", false))))
 	for t in r.get("slots", []):
 		row.add_child(_slot_btn(t))

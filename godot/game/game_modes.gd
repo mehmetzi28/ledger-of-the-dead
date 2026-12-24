@@ -23,7 +23,7 @@ static func _top():
 	CUSTOM_IDS = J.call_static("Object", "keys", [CUSTOM_KEYS])
 	CUSTOM_PRESETS = J.data("game_modes", "CUSTOM_PRESETS")
 	NG_MODES = {"normal": {"name": "Normal", "desc": "The game as it is meant: every rule as written."}, "iron": {"name": "Ironman", "desc": "One life for the run: no Instant Retry and no save slots. A lost room costs the whole run's spoils and one minion that fell in it shatters. Cannot be turned off."}, "story": (CUSTOM_PRESETS.get("story") if CUSTOM_PRESETS is Dictionary else J.g(CUSTOM_PRESETS, "story")), "hardened": (CUSTOM_PRESETS.get("hardened") if CUSTOM_PRESETS is Dictionary else J.g(CUSTOM_PRESETS, "hardened")), "custom": {"name": "Custom", "desc": "Set foe HP and attack, raise chance, gold and siege frequency yourself. Easing any of them marks the save Custom: no titles."}, "code": {"name": "Challenge code", "desc": "The same valley as everyone who plays this code: the same dawns, curses, market stock and rooms, day by day. The code carries its own rules."}}
-	IRON_TITLES = ["i_keeper", "i_book"]
+	IRON_TITLES = ["i_keeper", "i_book", "i_climb"]
 
 static func custOf():
 	return (L_GameData.S.get("custom") if (((L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) and J.t(L_GameData.S.get("custom"))) and J.eq(J.typeof_(L_GameData.S.get("custom")), "object")) else null)

@@ -28,13 +28,13 @@ static var SO_EMP_MAX = null
 static var SO_EMP = null
 static var SO_MAST = null
 static var SO_TIER_TOP = null
-static var SOUL_SPIRIT = 6.0   # unspent Souls that gather into one spirit
+static var ESS_SOULS = null
 static var SOCK = null
 static var SOCK_BOSS = null
 static var SO_SL = null
 static var SPELL_MAX = null
 static var WISP_MAX = null
-static var WISP_COST = 2.0   # other spirits a wisp takes with it
+static var WISP_ESS = null
 static var BOSS_CALL = null
 static var SPELL_STANCE = null
 static var SPELL_THORN = null
@@ -53,6 +53,7 @@ static func _top():
 	SO_EMP = 0.1
 	SO_MAST = {"known": 1.1, "mastered": 1.25, "ledgered": 1.5}
 	SO_TIER_TOP = 5.0
+	ESS_SOULS = 3.0
 	var _f1 = func(v = null):
 		return (("A Bone Ward of " + J.s(pcs(v))) + " of your max HP at the start of every room")
 	var _f2 = func(v_1 = null):
@@ -113,7 +114,7 @@ static func _top():
 	var _f28 = func():
 		return J.ge(L_GamePlayer.T_("bossSocket"), 1.0)
 	var _f29 = func():
-		return J.ge(L_GamePlayer.T_("spBurnt"), 60.0)
+		return J.ge(L_GamePlayer.T_("essence"), 300.0)
 	var _f30 = func():
 		return J.ge(L_GamePlayer.T_("soKitN"), (float(L_GameKits.KIT_IDS.size()) if L_GameKits.KIT_IDS is Array else J.length_(L_GameKits.KIT_IDS)))
 	var _f31 = func(_p0 = null):
@@ -132,7 +133,8 @@ static func _top():
 	J.mc_forEach([["sp_lantern", "Lantern Bearer", "Fill the Spirit Lantern in one run.", _f27, {"raise": 2.0}, 2.0], ["sp_king", "King in a Gem", "Bind a boss's spirit into a piece of gear.", _f28, {"mpow": 3.0}, 3.0], ["sp_hoard", "Hoarder of Souls", "Bank 300 Soul Essence.", _f29, {"mana": 20.0}, 4.0], ["sp_sixteen", "Bound Sixteen", "Bind a spirit of every one of the sixteen kits.", _f30, {"mpow": 5.0}, 5.0]], _f31)
 	SPELL_MAX = 3.0
 	WISP_MAX = 10.0
-	BOSS_CALL = 8.0
+	WISP_ESS = 3.0
+	BOSS_CALL = 20.0
 	SPELL_STANCE = 0.5
 	SPELL_THORN = 0.3
 	SPELL = J.data("game_spirit", "SPELL")
@@ -226,62 +228,21 @@ static func spiritBank(r = null, res = null):
 			J.mc_push(out, (((((J.s((float(L_.size()) if L_ is Array else J.length_(L_))) + " spirit") + ("s" if ((float(L_.size()) if L_ is Array else J.length_(L_)) > 1.0) else "")) + " banked in the Spirit Ledger") + (" (Vesh kept the lantern lit)" if (fell is Array or fell is Dictionary or (fell and fell == fell)) else "")) + "."))
 	if r is Dictionary: r["lantern"] = []
 	else: J.sk(r, "lantern", [])
-	var n: float = 0.0 if fell else J.n(J.bor(J.g(r, "souls"), 0.0))
-	if n > 0.0:
-		var b: float = J.n(J.bor(L_GameData.S.get("soulB"), 0.0)) + n * (2.0 if J.eq(L_GamePantheon.faithOf(), "choir") else 1.0)
-		var got := floorf(b / SOUL_SPIRIT)
-		L_GameData.S["soulB"] = fmod(b, SOUL_SPIRIT)
-		if not J.t(L_GameData.S.soulB): J.del(L_GameData.S, "soulB")
-		var kind = _soul_kind(r)
-		if got > 0.0 and kind != null:
-			spiritAdd(spiritKey(kind, spiritTier(r)), got)
-			J.mc_push(out, "The Souls you did not spend gather: +" + J.s(got) + " spirit" + ("s" if got > 1.0 else "") + " (" + J.s(kind) + ").")
+	var e = L_GamePurse.psSpellsKept(r, fell)
+	if (e is Array or e is Dictionary or (e and e == e)):
+		J.mc_push(out, (("Your spirit spells went unspent: +" + J.s(e)) + " Soul Essence."))
+	var n = (L_GamePurse.psFellSouls(r) if (fell is Array or fell is Dictionary or (fell and fell == fell)) else J.bor((r.get("souls") if r is Dictionary else J.g(r, "souls")), 0.0))
+	if J.gt(n, 0.0):
+		var b = (J.bor(L_GameData.S.get("soulB"), 0.0) + (J.n(n) * (2.0 if J.eq(L_GamePantheon.faithOf(), "choir") else 1.0)))
+		var e_1 = J.m_floor(J.div(J.n(b), J.n(ESS_SOULS)))
+		L_GameData.S["soulB"] = J.mod(b, ESS_SOULS)
+		if not J.t(L_GameData.S.get("soulB")):
+			J.del(L_GameData.S, "soulB")
+		if J.gt(e_1, 0.0):
+			L_GameData.S["essence"] = J.add((L_GameData.S.get("essence") if J.t(L_GameData.S.get("essence")) else 0.0), e_1)
+			L_GamePlayer.tally("essence", e_1)
+		J.mc_push(out, (((((((((J.s(n) + " unspent Soul") + ("s" if J.gt(n, 1.0) else "")) + " banked") + (((": +" + J.s(e_1)) + " Soul Essence") if J.gt(e_1, 0.0) else "")) + " (") + J.s(J.bor(L_GameData.S.get("soulB"), 0.0))) + "/") + J.s(ESS_SOULS)) + " toward the next)."))
 	return J.mc_join(out, " ")
-
-## The kind unspent Souls take: one of the gate's own that a spirit can come from, by the day.
-static func _soul_kind(r):
-	var D_ = J.gi(L_GameData.DUNGEONS, J.bor(J.g(r, "dungeon"), 0.0))
-	var L_ := J.to_array(J.g(D_, "mobs")).map(func(x): return x[0] if x is Array else x).filter(func(x): return J.t(J.gi(L_GameKits.KIT_OF, x)))
-	return L_[int(J.n(L_GameData.S.get("day"))) % L_.size()] if not L_.is_empty() else null
-
-static func spiritAdd(k, n: float) -> void:
-	if not J.t(L_GameData.S.get("spirits")): L_GameData.S["spirits"] = {}
-	J.si(L_GameData.S.spirits, k, J.n(J.bor(J.gi(L_GameData.S.spirits, k), 0.0)) + n)
-
-## The spirits a price burns: ordinary ones only, the faintest first, never the one in hand. [key, how many] each; empty when too few.
-static func spiritsFor(n, but = null) -> Array:
-	var have = J.bor(L_GameData.S.get("spirits"), {})
-	var ks := J.to_array(J.keys(have)).filter(func(k): return J.n(J.gi(have, k)) > 0.0 and not J.t(spiritBoss(J.g(spiritParse(k), "n"))))
-	ks.sort_custom(func(a, b):
-		var x := J.n(J.g(spiritParse(a), "t"))
-		var y := J.n(J.g(spiritParse(b), "t"))
-		return x < y if x != y else J.s(a) < J.s(b))
-	var left := J.n(n)
-	var out := []
-	for k in ks:
-		var c := minf(left, J.n(J.gi(have, k)) - (1.0 if but != null and J.s(k) == J.s(but) else 0.0))
-		if c <= 0.0: continue
-		out.append([k, c])
-		left -= c
-		if left <= 0.0: return out
-	return [] if left > 0.0 else out
-
-## How many ordinary spirits there are to burn.
-static func spiritsN() -> float:
-	var n := 0.0
-	var have = J.bor(L_GameData.S.get("spirits"), {})
-	for k in J.keys(have):
-		if not J.t(spiritBoss(J.g(spiritParse(k), "n"))): n += J.n(J.gi(have, k))
-	return n
-
-static func spiritsBurn(n, but = null) -> bool:
-	var L_ := spiritsFor(n, but)
-	if L_.is_empty(): return false
-	for x in L_:
-		spiritAdd(x[0], -x[1])
-		if J.n(J.gi(L_GameData.S.spirits, x[0])) <= 0.0: J.del(L_GameData.S.spirits, x[0])
-	L_GamePlayer.tally("spBurnt", J.n(n))
-	return true
 
 static func soK(so = null):
 	if not (so is Array or so is Dictionary or (so and so == so)):
@@ -490,13 +451,18 @@ static func soBind(k = null, u = null):
 	return true
 
 static func soEmpCost(it = null):
-	return (null if ((not (it is Array or it is Dictionary or (it and it == it)) or not J.t((it.get("so") if it is Dictionary else J.g(it, "so")))) or J.ge(J.bor(J.g((it.get("so") if it is Dictionary else J.g(it, "so")), "emp"), 0.0), SO_EMP_MAX)) else (1.0 + J.n(J.bor(J.g((it.get("so") if it is Dictionary else J.g(it, "so")), "emp"), 0.0))))
+	return (null if ((not (it is Array or it is Dictionary or (it and it == it)) or not J.t((it.get("so") if it is Dictionary else J.g(it, "so")))) or J.ge(J.bor(J.g((it.get("so") if it is Dictionary else J.g(it, "so")), "emp"), 0.0), SO_EMP_MAX)) else (3.0 + (2.0 * J.bor(J.g((it.get("so") if it is Dictionary else J.g(it, "so")), "emp"), 0.0))))
 
 static func soEmpower(u = null):
 	var it = L_GameRuns.findItem(J.n(u))
 	var c = soEmpCost(it)
-	if not J.t(SPIRIT_ON) or not J.eq(L_GameData.S.get("mode"), "town") or c == null or not spiritsBurn(c): return false
-	J.sk(J.g(it, "so"), "emp", J.n(J.bor(J.g(J.g(it, "so"), "emp"), 0.0)) + 1.0)
+	if (((not (SPIRIT_ON is Array or SPIRIT_ON is Dictionary or (SPIRIT_ON and SPIRIT_ON == SPIRIT_ON)) or (not J.eq(L_GameData.S.get("mode"), "town"))) or (c == null)) or J.lt((L_GameData.S.get("essence") if J.t(L_GameData.S.get("essence")) else 0.0), c)):
+		return false
+	var _o1 = L_GameData.S
+	var _t2 = (J.n((_o1.get("essence") if _o1 is Dictionary else J.g(_o1, "essence"))) - J.n(c))
+	if _o1 is Dictionary: _o1["essence"] = _t2
+	else: J.sk(_o1, "essence", _t2)
+	J.sk((it.get("so") if it is Dictionary else J.g(it, "so")), "emp", (J.bor(J.g((it.get("so") if it is Dictionary else J.g(it, "so")), "emp"), 0.0) + 1.0))
 	L_GamePlayer.tally("soEmp")
 	L_GamePlayer.syncArmy()
 	return true
@@ -515,11 +481,18 @@ static func spiritFix(g = null):
 		else: J.sk(g, "spirits", o)
 	if J.has_key(g, "soulB"):
 		var b = J.m_floor(J.n((g.get("soulB") if g is Dictionary else J.g(g, "soulB"))))
-		if (J.gt(b, 0.0) and J.lt(b, SOUL_SPIRIT)):
+		if (J.gt(b, 0.0) and J.lt(b, ESS_SOULS)):
 			if g is Dictionary: g["soulB"] = b
 			else: J.sk(g, "soulB", b)
 		else:
 			J.del(g, "soulB")
+	if J.has_key(g, "essence"):
+		var e = J.m_floor(J.n((g.get("essence") if g is Dictionary else J.g(g, "essence"))))
+		if J.gt(e, 0.0):
+			if g is Dictionary: g["essence"] = e
+			else: J.sk(g, "essence", e)
+		else:
+			J.del(g, "essence")
 	var _f1 = func(it = null):
 		if (not (it is Array or it is Dictionary or (it and it == it)) or not J.has_key(it, "so")):
 			return null
@@ -761,14 +734,13 @@ static func wispWhy(k = null):
 		return "A boss's spirit will not be a wisp."
 	if J.ge(wispN(), WISP_MAX):
 		return "Ten wisps already light the necropolis."
-	if spiritsFor(WISP_COST, k).is_empty():
-		return "It takes " + J.s(WISP_COST) + " more spirits."
+	if J.lt((L_GameData.S.get("essence") if J.t(L_GameData.S.get("essence")) else 0.0), WISP_ESS):
+		return (("It takes " + J.s(WISP_ESS)) + " Soul Essence.")
 	return ""
 
 static func wispFree(k = null):
 	if J.t(wispWhy(k)):
 		return false
-	spiritsBurn(WISP_COST, k)
 	var kit = J.gi(L_GameKits.KIT_OF, J.g(spiritParse(k), "n"))
 	var _o1 = L_GameData.S.get("spirits")
 	var _k2 = k
@@ -776,6 +748,10 @@ static func wispFree(k = null):
 	J.si(_o1, _k2, _t3 + -1.0)
 	if J.le(J.gi(L_GameData.S.get("spirits"), k), 0.0):
 		J.del(L_GameData.S.get("spirits"), k)
+	var _o4 = L_GameData.S
+	var _t5 = (J.n((_o4.get("essence") if _o4 is Dictionary else J.g(_o4, "essence"))) - J.n(WISP_ESS))
+	if _o4 is Dictionary: _o4["essence"] = _t5
+	else: J.sk(_o4, "essence", _t5)
 	L_GameData.S["wisps"] = (L_GameData.S.get("wisps") if J.t(L_GameData.S.get("wisps")) else {})
 	J.si(L_GameData.S.get("wisps"), kit, J.add((J.gi(L_GameData.S.get("wisps"), kit) if J.t(J.gi(L_GameData.S.get("wisps"), kit)) else 0.0), 1.0))
 	L_GamePlayer.tally("wisps")
@@ -806,14 +782,17 @@ static func bossCallWhy(n = null):
 		return "Only in town."
 	if not J.mc_includes(bossCallable(), n):
 		return "Only a Ledgered boss answers."
-	if spiritsFor(BOSS_CALL).is_empty():
-		return "It takes " + J.s(BOSS_CALL) + " spirits."
+	if J.lt((L_GameData.S.get("essence") if J.t(L_GameData.S.get("essence")) else 0.0), L_GamePurse.rsBossCall()):
+		return (("It takes " + J.s(L_GamePurse.rsBossCall())) + " Soul Essence.")
 	return ""
 
 static func bossCall(n = null):
 	if J.t(bossCallWhy(n)):
 		return false
-	spiritsBurn(BOSS_CALL)
+	var _o1 = L_GameData.S
+	var _t2 = (J.n((_o1.get("essence") if _o1 is Dictionary else J.g(_o1, "essence"))) - J.n(L_GamePurse.rsBossCall()))
+	if _o1 is Dictionary: _o1["essence"] = _t2
+	else: J.sk(_o1, "essence", _t2)
 	var k = spiritKey(n, bossTier(n))
 	L_GameData.S["spirits"] = (L_GameData.S.get("spirits") if J.t(L_GameData.S.get("spirits")) else {})
 	J.si(L_GameData.S.get("spirits"), k, J.add((J.gi(L_GameData.S.get("spirits"), k) if J.t(J.gi(L_GameData.S.get("spirits"), k)) else 0.0), 1.0))

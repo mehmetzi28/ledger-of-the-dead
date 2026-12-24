@@ -1192,6 +1192,289 @@ static func _top():
 				J.si(J.g((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")), "clr"), i_2, 1.0)
 				pass
 		clr[0] = _f152
+		var _f154 = func():
+			var _f155 = func():
+				J.fcall(fresh_1, [20.0])
+				J.fcall(clr[0], [3.0])
+				var di = 0.0
+				var _f156 = func(m_12 = null):
+					J.si((L_GameData.S.get("kills") if L_GameData.S is Dictionary else J.g(L_GameData.S, "kills")), (m_12[0] if m_12 is Array and m_12.size() > 0 else J.gi(m_12, 0.0)), 1.0)
+				J.mc_forEach(J.g(J.gi(L_GameData.DUNGEONS, di), "mobs"), _f156)
+				var ks = L_GameCuts.cutKits(di)
+				J.fcall(ok_2, [(((float(ks.size()) if ks is Array else J.length_(ks)) <= 2.0) if J.t(((float(ks.size()) if ks is Array else J.length_(ks)) >= 1.0)) else ((float(ks.size()) if ks is Array else J.length_(ks)) >= 1.0))])
+				var _f157 = func(k_12 = null):
+					return J.gi(L_GameKits.KITS, k_12)
+				J.fcall(ok_2, [J.mc_every(ks, _f157)])
+				var ans = J.gi(L_GameCuts.KIT_ANSWER, (ks[0] if ks is Array and ks.size() > 0 else J.gi(ks, 0.0)))
+				var _f158 = func(r_7 = null):
+					var _f159 = func(k_13 = null):
+						return J.eq(J.gi(L_GameCuts.KIT_ANSWER, k_13), r_7)
+					return (not J.mc_some(ks, _f159))
+				var other = J.mc_find(J.call_static("Object", "keys", [L_GameData.ROLES]), _f158)
+				var a_6 = J.fcall(mkMinion_2, [{"role": ans}])
+				var b_5 = J.fcall(mkMinion_2, [{"role": other}])
+				J.fcall(eq_2, [L_GameCuts.cutAnsK([a_6], {"k": "gate", "di": di}), L_GameCuts.CUT_ANS])
+				J.fcall(eq_2, [L_GameCuts.cutAnsK([b_5], {"k": "gate", "di": di}), 0.0])
+				J.fcall(eq_2, [L_GameCuts.cutAnsK([a_6], {"k": "band", "di": 5.0}), 0.0])
+				var p1 = J.g(L_GameExp.expOdds([a_6], {"k": "gate", "di": di}, {}), "fight")
+				L_GameCuts.CUTS_ON = false
+				var p0 = J.g(L_GameExp.expOdds([a_6], {"k": "gate", "di": di}, {}), "fight")
+				L_GameCuts.CUTS_ON = true
+				J.fcall(ok_2, [J.ge(p1, p0)])
+				var _t160 = J.mc_test(_RE79, L_GameCuts.cutIntelHTML({"k": "gate", "di": di}, [a_6]))
+				J.fcall(ok_2, [(J.mc_test(_RE80, L_GameCuts.cutIntelHTML({"k": "gate", "di": di}, [a_6])) if (_t160 is Array or _t160 is Dictionary or (_t160 and _t160 == _t160)) else _t160)])
+				if L_GameData.S is Dictionary: L_GameData.S["kills"] = {}
+				else: J.sk(L_GameData.S, "kills", {})
+				J.fcall(eq_2, [J.length_(L_GameCuts.cutKits(di)), 0.0, "an unmet kind tells nothing"])
+			var _f161 = func():
+				J.fcall(fresh_1, [30.0])
+				J.fcall(clr[0], [3.0])
+				if L_GameData.S is Dictionary: L_GameData.S["heatMax"] = {"1": 2.0}
+				else: J.sk(L_GameData.S, "heatMax", {"1": 2.0})
+				var T__1 = L_GameExp.expTargets()
+				var _f162 = func(t_9 = null):
+					var _t163 = (J.eq((t_9.get("di") if t_9 is Dictionary else J.g(t_9, "di")), 1.0) if J.t(J.eq((t_9.get("k") if t_9 is Dictionary else J.g(t_9, "k")), "gate")) else J.eq((t_9.get("k") if t_9 is Dictionary else J.g(t_9, "k")), "gate"))
+					return (J.eq((t_9.get("h") if t_9 is Dictionary else J.g(t_9, "h")), 2.0) if (_t163 is Array or _t163 is Dictionary or (_t163 and _t163 == _t163)) else _t163)
+				J.fcall(ok_2, [J.mc_some(T__1, _f162)])
+				var _f164 = func(t_10 = null):
+					return (J.eq((t_10.get("h") if t_10 is Dictionary else J.g(t_10, "h")), 3.0) if J.t(J.eq((t_10.get("di") if t_10 is Dictionary else J.g(t_10, "di")), 1.0)) else J.eq((t_10.get("di") if t_10 is Dictionary else J.g(t_10, "di")), 1.0))
+				J.fcall(ok_2, [(not J.mc_some(T__1, _f164))])
+				var _f165 = func(t_11 = null):
+					return ((t_11.get("h") if t_11 is Dictionary else J.g(t_11, "h")) if J.t(J.eq((t_11.get("di") if t_11 is Dictionary else J.g(t_11, "di")), 0.0)) else J.eq((t_11.get("di") if t_11 is Dictionary else J.g(t_11, "di")), 0.0))
+				J.fcall(ok_2, [(not J.mc_some(T__1, _f165))])
+				J.fcall(near_2, [L_GameCuts.cutHeatOdds(0.5, {"k": "gate", "di": 1.0, "h": 1.0}), J.div(J.div(1.0, J.n(J.g((L_GameGateRules.HEAT[1] if L_GameGateRules.HEAT is Array and L_GameGateRules.HEAT.size() > 1 else J.gi(L_GameGateRules.HEAT, 1.0)), "foe"))), (1.0 + J.div(1.0, J.n(J.g((L_GameGateRules.HEAT[1] if L_GameGateRules.HEAT is Array and L_GameGateRules.HEAT.size() > 1 else J.gi(L_GameGateRules.HEAT, 1.0)), "foe"))))), 1.0e-9])
+				J.fcall(eq_2, [L_GameCuts.cutHeatPay({"k": "gate", "h": 2.0}), J.g((L_GameGateRules.HEAT[2] if L_GameGateRules.HEAT is Array and L_GameGateRules.HEAT.size() > 2 else J.gi(L_GameGateRules.HEAT, 2.0)), "gold")])
+				J.fcall(ok_2, [J.mc_test(_RE81, L_GameExp.tName({"k": "gate", "di": 1.0, "h": 2.0}))])
+				J.fcall(ok_2, [(not J.eq(L_GameExp.tKey({"k": "gate", "di": 1.0, "h": 2.0}), L_GameExp.tKey({"k": "gate", "di": 1.0})))])
+				var o_5 = L_GameExp.expOrderFix({"t": {"k": "gate", "di": 1.0, "h": 2.0}, "nights": 1.0})
+				J.fcall(eq_2, [J.g((o_5.get("t") if o_5 is Dictionary else J.g(o_5, "t")), "h"), 2.0])
+				var x_9 = L_GameExp.expFix({"t": {"k": "gate", "di": 1.0, "h": 2.0}, "nights": 1.0, "night": 0.0})
+				J.fcall(eq_2, [J.g((x_9.get("t") if x_9 is Dictionary else J.g(x_9, "t")), "h"), 2.0])
+				L_GameCuts.CUTS_ON = false
+				var _xs166 = J.exc_save()
+				var _f167 = func(t_12 = null):
+					return (t_12.get("h") if t_12 is Dictionary else J.g(t_12, "h"))
+				J.fcall(ok_2, [(not J.mc_some(L_GameExp.expTargets(), _f167))])
+				pass
+				L_GameCuts.CUTS_ON = true
+				J.exc_restore(_xs166)
+			return J.fcall(J.get_global("steps"), [["the War table names the target's two kits and their answers; an answering role adds 3% to the Fight", _f155], ["a gate at a cleared difficulty is a target, harder and better paid; it keeps its difficulty through a save", _f161]])
+		J.fcall(test_2, ["Cuts: the War table names the target's two kits and their answers; an answering role adds 3% to the Fight (and 1 more)", _f154])
+		var _f168 = func():
+			var _f169 = func():
+				J.fcall(fresh_1, [40.0])
+				J.fcall(clr[0], [6.0])
+				var _f170 = func(t_13 = null):
+					return J.eq((t_13.get("k") if t_13 is Dictionary else J.g(t_13, "k")), "abbey")
+				J.fcall(ok_2, [(not J.mc_some(L_GameExp.expTargets(), _f170))])
+				var _o171 = L_GameAbbey.abbeyState()
+				var _t172 = 1.0
+				if _o171 is Dictionary: _o171["open"] = _t172
+				else: J.sk(_o171, "open", _t172)
+				var _f173 = func(x_10 = null):
+					return J.eq((x_10.get("k") if x_10 is Dictionary else J.g(x_10, "k")), "abbey")
+				var t_14 = J.mc_find(L_GameExp.expTargets(), _f173)
+				J.fcall(ok_2, [t_14])
+				J.fcall(eq_2, [J.gi(L_GameExp.expNights("abbey", 0.0), 0.0), L_GameCuts.CUT_ABBEY_NIGHTS])
+				J.fcall(eq_2, [L_GameExp.tName(t_14), "Vane Abbey"])
+				var reg = 0.0
+				var i_3 = 0.0
+				var _first174 = true
+				while true:
+					if not _first174:
+						i_3 = J.n(i_3) + 1.0
+						pass
+					_first174 = false
+					if not (J.lt(i_3, 200.0)):
+						break
+					var sp_1 = L_GameExp.expSpoils({"t": t_14, "units": []}, 1.0)
+					J.fcall(ok_2, [J.gt((sp_1.get("g") if sp_1 is Dictionary else J.g(sp_1, "g")), 0.0)])
+					J.fcall(ok_2, [(J.length_(J.call_static("Object", "keys", [(sp_1.get("tro") if sp_1 is Dictionary else J.g(sp_1, "tro"))])) > 0.0)])
+					if J.t(J.length_((sp_1.get("items") if sp_1 is Dictionary else J.g(sp_1, "items")))):
+						reg = J.n(reg) + 1.0
+						pass
+					pass
+				J.fcall(ok_2, [(J.lt(reg, 40.0) if J.t(J.gt(reg, 0.0)) else J.gt(reg, 0.0)), ("about 5%: " + J.s(reg))])
+			var _f175 = func():
+				J.fcall(fresh_1, [40.0])
+				J.fcall(clr[0], [6.0])
+				if L_GameData.S is Dictionary: L_GameData.S["mode"] = "town"
+				else: J.sk(L_GameData.S, "mode", "town")
+				if L_GameData.S is Dictionary: L_GameData.S["rift"] = {"best": 30.0, "shards": 12.0}
+				else: J.sk(L_GameData.S, "rift", {"best": 30.0, "shards": 12.0})
+				if not J.t(L_GameSkillsMarket.riftOpen()):
+					return null
+				J.fcall(eq_2, [L_GameCuts.cutWeekBtn(), ""])
+				J.fcall(ok_2, [L_GameRift.startWeek()])
+				if L_GameData.S is Dictionary: L_GameData.S["run"] = null
+				else: J.sk(L_GameData.S, "run", null)
+				if L_GameData.S is Dictionary: L_GameData.S["mode"] = "town"
+				else: J.sk(L_GameData.S, "mode", "town")
+				J.fcall(ok_2, [(not J.t(L_GameRift.weekReady()))])
+				J.fcall(ok_2, [J.mc_test(_RE82, L_GameCuts.cutWeekBtn())])
+				J.fcall(ok_2, [L_GameCuts.cutWeekAgain()])
+				J.fcall(eq_2, [L_GameRift.riftShards(), (12.0 - J.n(L_GameCuts.CUT_WK_SHARDS))])
+				J.fcall(ok_2, [L_GameRift.weekReady()])
+				J.fcall(ok_2, [L_GameRift.startWeek()])
+				if L_GameData.S is Dictionary: L_GameData.S["run"] = null
+				else: J.sk(L_GameData.S, "run", null)
+				if L_GameData.S is Dictionary: L_GameData.S["mode"] = "town"
+				else: J.sk(L_GameData.S, "mode", "town")
+				J.fcall(ok_2, [(not J.t(L_GameCuts.cutWeekAgain())), "once a week"])
+				J.fcall(eq_2, [L_GameCuts.cutWeekBtn(), ""])
+				var o_6 = L_GamePlayer.normalizeSave(J.call_static("JSON", "parse", [J.call_static("JSON", "stringify", [L_GameData.S])]))
+				J.fcall(eq_2, [J.g(J.g((o_6.get("rift") if o_6 is Dictionary else J.g(o_6, "rift")), "wk"), "x"), 1.0])
+			var _f176 = func():
+				J.fcall(fresh_1, [10.0])
+				L_GameSpirit.SPIRIT_ON = true
+				var _f177 = func(k_14 = null):
+					return (not J.t(L_GameSpirit.spiritBoss(k_14)))
+				var n_3 = J.mc_find(J.call_static("Object", "keys", [L_GameKits.KIT_OF]), _f177)
+				var c_14 = J.fcall(corpse_1, [{"name": n_3, "base": n_3}])
+				var r_8 = J.fcall(raiseScene_1, [[c_14], 10.0])
+				if r_8 is Dictionary: r_8["lantern"] = []
+				else: J.sk(r_8, "lantern", [])
+				J.fcall(ok_2, [J.mc_test(_RE83, L_GameCuts.cutRelBtn(c_14))])
+				J.mcall(L_UiInput.ACTIONS, "cutrel", [J.s(c_14.get("id") if c_14 is Dictionary else J.g(c_14, "id"))])   # the button's own action spends it (it used to reach the army's release)
+				J.fcall(eq_2, [(c_14.get("result") if c_14 is Dictionary else J.g(c_14, "result")), "released"])
+				J.fcall(ok_2, [(c_14.get("tried") if c_14 is Dictionary else J.g(c_14, "tried"))])
+				J.fcall(eq_2, [J.length_((r_8.get("lantern") if r_8 is Dictionary else J.g(r_8, "lantern"))), 1.0])
+				J.fcall(ok_2, [(not J.t(L_GameCuts.cutRelease((c_14.get("id") if c_14 is Dictionary else J.g(c_14, "id"))))), "spent"])
+				var d_1 = J.fcall(corpse_1, [{"name": n_3, "base": n_3}])
+				J.mc_push((r_8.get("corpses") if r_8 is Dictionary else J.g(r_8, "corpses")), d_1)
+				if r_8 is Dictionary: r_8["lantern"] = J.mc_fill(J.new_obj("Array", [L_GameSpirit.lanternCap()]), J.gi((r_8.get("lantern") if r_8 is Dictionary else J.g(r_8, "lantern")), 0.0))
+				else: J.sk(r_8, "lantern", J.mc_fill(J.new_obj("Array", [L_GameSpirit.lanternCap()]), J.gi((r_8.get("lantern") if r_8 is Dictionary else J.g(r_8, "lantern")), 0.0)))
+				if L_GameData.S is Dictionary: L_GameData.S["spirits"] = {}
+				else: J.sk(L_GameData.S, "spirits", {})
+				J.fcall(ok_2, [L_GameCuts.cutRelease((d_1.get("id") if d_1 is Dictionary else J.g(d_1, "id")))])
+				var _f178 = func(a_7 = null, b_6 = null):
+					return J.add(a_7, b_6)
+				J.fcall(eq_2, [J.mc_reduce(J.call_static("Object", "values", [(L_GameData.S.get("spirits") if L_GameData.S is Dictionary else J.g(L_GameData.S, "spirits"))]), _f178, 0.0), 1.0, "banked when the lantern is full"])
+			return J.fcall(J.get_global("steps"), [["Vane Abbey is a three-night target once it opens, paying its trophies and sometimes the Regalia", _f169], ["once a week, 5 shards buy a second weekly dive the same day", _f175], ["a body released goes to the lantern as a spirit (or the Spirit Ledger), and is spent", _f176]])
+		J.fcall(test_2, ["Cuts: Vane Abbey is a three-night target once it opens, paying its trophies and sometimes the Regalia (and 2 more)", _f168])
+		var _f179 = func():
+			J.fcall(fresh_1, [30.0])
+			if (not J.eq(J.typeof_(J.fv(L_GameAppr.apprL)), "function")):
+				return null
+			if L_GameData.S is Dictionary: L_GameData.S["appr"] = [{"n": "Ada", "lvl": 5.0, "xp": 0.0, "loy": 50.0, "t": "bookish", "p": ""}]
+			else: J.sk(L_GameData.S, "appr", [{"n": "Ada", "lvl": 5.0, "xp": 0.0, "loy": 50.0, "t": "bookish", "p": ""}])
+			if L_GameData.S is Dictionary: L_GameData.S["mode"] = "town"
+			else: J.sk(L_GameData.S, "mode", "town")
+			if L_GameData.S is Dictionary: L_GameData.S["memorial"] = [{"nick": "Old", "kind": "Tunnel Rat", "name": "Tunnel Rat", "rk": 0.0, "lvl": 5.0, "st": 1.0, "tr": [], "role": "striker", "day": 1.0}]
+			else: J.sk(L_GameData.S, "memorial", [{"nick": "Old", "kind": "Tunnel Rat", "name": "Tunnel Rat", "rk": 0.0, "lvl": 5.0, "st": 1.0, "tr": [], "role": "striker", "day": 1.0}])
+			J.sk_acc(L_GameData.S, "gold", 1000000.0)
+			J.fcall(ok_2, [L_GamePhasesTown.honour(0.0)])
+			J.fcall(eq_2, [J.g(J.gi((L_GameData.S.get("appr") if L_GameData.S is Dictionary else J.g(L_GameData.S, "appr")), 0.0), "loy"), 52.0])
+			J.fcall(eq_2, [J.g(J.gi((L_GameData.S.get("appr") if L_GameData.S is Dictionary else J.g(L_GameData.S, "appr")), 0.0), "xp"), J.m_round((J.n(L_GameAppr.apprNeed(5.0)) * J.n(L_GameCuts.CUT_HON_LV)))])
+		J.fcall(test_2, ["Cuts: honouring a name gives every apprentice a quarter level and +2 loyalty", _f179])
+		var _f180 = func():
+			var _f181 = func():
+				J.fcall(fresh_1, [10.0])
+				J.sk((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "scars", [])
+				J.fcall(eq_2, [L_GameCuts.cutScarArt(), ""])
+				J.sk((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "scars", [{"k": "burned", "deep": 0.0, "rit": 0.0, "day": 1.0}, {"k": "decreed", "deep": 0.0, "rit": 0.0, "day": 1.0}, {"k": "cut", "deep": 0.0, "rit": 0.0, "day": 1.0}, {"k": "seared", "deep": 0.0, "rit": 0.0, "day": 1.0}])
+				var h_17 = L_GameCuts.cutScarArt()
+				var _t182 = J.mc_includes(h_17, (L_GameCuts.CUT_SCAR_ART.get("burn") if L_GameCuts.CUT_SCAR_ART is Dictionary else J.g(L_GameCuts.CUT_SCAR_ART, "burn")))
+				var _t183 = (J.mc_includes(h_17, (L_GameCuts.CUT_SCAR_ART.get("brand") if L_GameCuts.CUT_SCAR_ART is Dictionary else J.g(L_GameCuts.CUT_SCAR_ART, "brand"))) if (_t182 is Array or _t182 is Dictionary or (_t182 and _t182 == _t182)) else _t182)
+				J.fcall(ok_2, [(J.mc_includes(h_17, (L_GameCuts.CUT_SCAR_ART.get("slash") if L_GameCuts.CUT_SCAR_ART is Dictionary else J.g(L_GameCuts.CUT_SCAR_ART, "slash"))) if (_t183 is Array or _t183 is Dictionary or (_t183 and _t183 == _t183)) else _t183)])
+				J.fcall(eq_2, [J.length_(J.mc_split(h_17, "<ellipse")), 2.0, "one burn mark"])
+				J.fcall(ok_2, [J.mc_includes(L_UiIcons.heroArt({}), (L_GameCuts.CUT_SCAR_ART.get("burn") if L_GameCuts.CUT_SCAR_ART is Dictionary else J.g(L_GameCuts.CUT_SCAR_ART, "burn")))])
+				J.fcall(ok_2, [(not J.mc_includes(L_UiIcons.heroArt({"plain": 1.0}), (L_GameCuts.CUT_SCAR_ART.get("burn") if L_GameCuts.CUT_SCAR_ART is Dictionary else J.g(L_GameCuts.CUT_SCAR_ART, "burn"))))])
+				L_GameCuts.CUTS_ON = false
+				var _xs184 = J.exc_save()
+				J.fcall(eq_2, [L_GameCuts.cutScarArt(), ""])
+				pass
+				L_GameCuts.CUTS_ON = true
+				J.exc_restore(_xs184)
+			var _f185 = func():
+				J.fcall(fresh_1, [10.0])
+				if J.eq(J.typeof_(L_GameWx.WX_ON), "undefined"):
+					return null
+				L_GameWx.WX_ON = true
+				var d_2 = 0.0
+				var _first186 = true
+				while true:
+					if not _first186:
+						d_2 = J.n(d_2) + 1.0
+						pass
+					_first186 = false
+					if not ((J.lt(d_2, 400.0) and J.eq(L_GameWx.wxOf(d_2), "clear"))):
+						break
+					pass
+				if L_GameData.S is Dictionary: L_GameData.S["day"] = d_2
+				else: J.sk(L_GameData.S, "day", d_2)
+				var w_1 = L_GameWx.wxNow()
+				J.fcall(ok_2, [(not (w_1 is String and w_1 == "clear"))])
+				J.fcall(ok_2, [J.mc_includes(L_GameCuts.cutWxCls(), (" wx-" + J.s(w_1)))])
+				var c_15 = (L_Scenes.VIEW.get("calm") if L_Scenes.VIEW is Dictionary else J.g(L_Scenes.VIEW, "calm"))
+				if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["calm"] = true
+				else: J.sk(L_Scenes.VIEW, "calm", true)
+				var _xs187 = J.exc_save()
+				J.fcall(ok_2, [J.mc_test(_RE84, L_GameCuts.cutWxCls())])
+				pass
+				if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["calm"] = c_15
+				else: J.sk(L_Scenes.VIEW, "calm", c_15)
+				J.exc_restore(_xs187)
+				var e_2 = 0.0
+				var _first188 = true
+				while true:
+					if not _first188:
+						e_2 = J.n(e_2) + 1.0
+						pass
+					_first188 = false
+					if not ((J.lt(e_2, 400.0) and (not J.eq(L_GameWx.wxOf(e_2), "clear")))):
+						break
+					pass
+				if L_GameData.S is Dictionary: L_GameData.S["day"] = e_2
+				else: J.sk(L_GameData.S, "day", e_2)
+				J.fcall(eq_2, [L_GameCuts.cutWxCls(), ""])
+				L_GameWx.WX_ON = false
+				if L_GameData.S is Dictionary: L_GameData.S["day"] = d_2
+				else: J.sk(L_GameData.S, "day", d_2)
+				J.fcall(eq_2, [L_GameCuts.cutWxCls(), ""])
+				L_GameWx.WX_ON = true
+			var _f189 = func():
+				J.fcall(fresh_1, [10.0])
+				var st_1 = (L_GameFaithStory.STORY_BY.get("intro") if L_GameFaithStory.STORY_BY is Dictionary else J.g(L_GameFaithStory.STORY_BY, "intro"))
+				J.fcall(ok_2, [(not J.mc_test(_RE85, L_GameCuts.storyM(st_1)))])
+				if L_GameData.S is Dictionary: L_GameData.S["cycle"] = "quiet"
+				else: J.sk(L_GameData.S, "cycle", "quiet")
+				J.fcall(ok_2, [J.mc_includes(L_GameCuts.storyM(st_1), (L_GameCuts.CUT_SECOND.get("intro") if L_GameCuts.CUT_SECOND is Dictionary else J.g(L_GameCuts.CUT_SECOND, "intro")))])
+				J.fcall(ok_2, [(not J.mc_test(_RE85, L_GameCuts.storyM(((L_GameFaithStory.STORY_BY.get("t25") if L_GameFaithStory.STORY_BY is Dictionary else J.g(L_GameFaithStory.STORY_BY, "t25")) if J.t((L_GameFaithStory.STORY_BY.get("t25") if L_GameFaithStory.STORY_BY is Dictionary else J.g(L_GameFaithStory.STORY_BY, "t25"))) else {"id": "x", "act": 3.0, "m": "m"}))))])
+				if L_GameData.S is Dictionary: L_GameData.S["cycle"] = null
+				else: J.sk(L_GameData.S, "cycle", null)
+				var g6 = {"act": 6.0, "id": "g6", "m": "The end."}
+				if L_GameData.S is Dictionary: L_GameData.S["rival"] = ((L_GameData.S.get("rival") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rival")) if J.t((L_GameData.S.get("rival") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rival"))) else {})
+				else: J.sk(L_GameData.S, "rival", ((L_GameData.S.get("rival") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rival")) if J.t((L_GameData.S.get("rival") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rival"))) else {}))
+				J.sk((L_GameData.S.get("rival") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rival")), "name", "Corvin")
+				J.fcall(eq_2, [L_GameCuts.cutRivalVoice(), ""])
+				J.fcall(ok_2, [(not J.mc_test(_RE85, L_GameCuts.storyM(g6)))])
+				if L_GameData.S is Dictionary: L_GameData.S["ti"] = ((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")) if J.t((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti"))) else {})
+				else: J.sk(L_GameData.S, "ti", ((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")) if J.t((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti"))) else {}))
+				J.sk((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")), "rivalEnded", 1.0)
+				J.fcall(ok_2, [J.mc_test(_RE86, L_GameCuts.storyM(g6))])
+				J.sk((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")), "rivalSpared", 1.0)
+				J.fcall(ok_2, [J.mc_test(_RE87, L_GameCuts.cutRivalVoice())])
+				J.sk((L_GameData.S.get("rival") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rival")), "succ", {"gone": 5.0})
+				J.fcall(ok_2, [J.mc_test(_RE88, L_GameCuts.cutRivalVoice())])
+				var _f190 = func(k_15 = null):
+					return J.fcall(ok_2, [(J.eq(J.g(J.gi(L_GameFaithStory.STORY_BY, k_15), "act"), 1.0) if J.t(J.gi(L_GameFaithStory.STORY_BY, k_15)) else J.gi(L_GameFaithStory.STORY_BY, k_15)), (J.s(k_15) + " is an Act I passage")])
+				J.mc_forEach(J.call_static("Object", "keys", [L_GameCuts.CUT_SECOND]), _f190)
+			return J.fcall(J.get_global("steps"), [["the hero's figure wears up to three scars by kind; the plain figure and the off-switch wear none", _f181], ["the day's weather tints the stage and the map, and stills with calm effects", _f185], ["Act I reads twice in a Quiet Valley cycle, and the rival speaks in the last entry", _f189]])
+		J.fcall(test_2, ["Cuts B: the hero's figure wears up to three scars by kind; the plain figure and the off-switch wear none (and 2 more)", _f180])
+		var _f191 = func():
+			var _f192 = func():
+				J.fcall(fresh_1, [20.0])
+				var p_1 = J.bor((L_GameData.S.get("pages") if L_GameData.S is Dictionary else J.g(L_GameData.S, "pages")), 0.0)
+				var r_9 = {"events": [], "di": 0.0}
+				var _t193 = L_GameCuts.cutRwPage(r_9)
+				J.fcall(ok_2, [(_t193 if (_t193 is Array or _t193 is Dictionary or (_t193 and _t193 == _t193)) else (J.bor((L_GameData.S.get("pages") if L_GameData.S is Dictionary else J.g(L_GameData.S, "pages")), 0.0) >= (float(L_GameFaithStory.LORE_PAGES.size()) if L_GameFaithStory.LORE_PAGES is Array else J.length_(L_GameFaithStory.LORE_PAGES))))])
+				if (J.bor((L_GameData.S.get("pages") if L_GameData.S is Dictionary else J.g(L_GameData.S, "pages")), 0.0) <= (float(L_GameFaithStory.LORE_PAGES.size()) if L_GameFaithStory.LORE_PAGES is Array else J.length_(L_GameFaithStory.LORE_PAGES))):
+					J.fcall(eq_2, [J.bor((L_GameData.S.get("pages") if L_GameData.S is Dictionary else J.g(L_GameData.S, "pages")), 0.0), J.m_min_v([(float(L_GameFaithStory.LORE_PAGES.size()) if L_GameFaithStory.LORE_PAGES is Array else J.length_(L_GameFaithStory.LORE_PAGES)), J.add(p_1, 1.0)])])
+					pass
+				J.fcall(ok_2, [(J.eq(J.g(J.g((L_GameCollection.COS.get("banner") if L_GameCollection.COS is Dictionary else J.g(L_GameCollection.COS, "banner")), "paid"), "name"), "Paid in Full") if J.t(J.g((L_GameCollection.COS.get("banner") if L_GameCollection.COS is Dictionary else J.g(L_GameCollection.COS, "banner")), "paid")) else J.g((L_GameCollection.COS.get("banner") if L_GameCollection.COS is Dictionary else J.g(L_GameCollection.COS, "banner")), "paid"))])
+			return J.fcall(J.get_global("steps"), [["a rewritten gate's boss leaves a written-over page; Paid in Full has a banner", _f192]])
+		J.fcall(test_2, ["Cuts B: a rewritten gate's boss leaves a written-over page; Paid in Full has a banner", _f191])
 	J.fcall(_f150, [])
 
 static var _RE0 = J.re("data-k=\"war\"", "")

@@ -20,6 +20,7 @@ const L_GamePhasesTown = preload("res://game/game_phases_town.gd")
 const L_GamePhyl = preload("res://game/game_phyl.gd")
 const L_GamePlayer = preload("res://game/game_player.gd")
 const L_GameProgression = preload("res://game/game_progression.gd")
+const L_GamePurse = preload("res://game/game_purse.gd")
 const L_GameRift = preload("res://game/game_rift.gd")
 const L_GameRivalTrials = preload("res://game/game_rival_trials.gd")
 const L_GameRuns = preload("res://game/game_runs.gd")
@@ -34,7 +35,8 @@ const L_GameWx = preload("res://game/game_wx.gd")
 static var SAVE_KEY = null
 static var TERMS = null
 static var PACE_ON = null
-static var PACE_BREW_LV = null
+static var PACE_BREW_TRO = null
+static var PACE_WS_HELD = null
 static var RANKS = null
 static var GATE_N = null
 static var ABBEY = null
@@ -169,7 +171,8 @@ static func _top():
 	SAVE_KEY = "ledger-of-the-dead-v1"
 	TERMS = J.data("game_data", "TERMS")
 	PACE_ON = true
-	PACE_BREW_LV = 4.0
+	PACE_BREW_TRO = 4.0
+	PACE_WS_HELD = 2.0
 	RANKS = ["E", "D", "C", "B", "A", "S", "SS"]
 	GATE_N = 6.0
 	ABBEY = 6.0
@@ -180,7 +183,7 @@ static func _top():
 	QUEST = {"kills": 8.0, "rooms": 4.0, "clears": 1.0}
 	QUEST_PTS = 1.0
 	QUEST_XP = 0.15
-	WATCHES = 1.0
+	WATCHES = 3.0
 	DUNGEONS = J.data("game_data", "DUNGEONS")
 	EXTRA = J.data("game_data", "EXTRA")
 	var _f1 = func(l = null, i = null):
@@ -255,8 +258,10 @@ static func _top():
 	TW_IDS = {}
 	var _f8 = func(u_1 = null, i_5 = null):
 		var id_1 = ("w" + J.s(J.add(i_5, 1.0)))
-		J.si(ITEM, id_1, J.call_static("Object", "assign", [{"id": id_1, "set": 6.0, "tier": 5.0, "uq": true, "kind": "u", "tower": true, "floor": u_1.f}, u_1]))
-		TW_IDS.get_or_add(J.n(u_1.f), []).append(id_1)
+		J.si(ITEM, id_1, J.call_static("Object", "assign", [{"id": id_1, "set": 6.0, "tier": 5.0, "uq": true, "kind": "u", "tower": true, "floor": (u_1.get("f") if u_1 is Dictionary else J.g(u_1, "f"))}, u_1]))
+		var _t9 = (J.gi(TW_IDS, (u_1.get("f") if u_1 is Dictionary else J.g(u_1, "f"))) if J.t(J.gi(TW_IDS, (u_1.get("f") if u_1 is Dictionary else J.g(u_1, "f")))) else [])
+		J.si(TW_IDS, (u_1.get("f") if u_1 is Dictionary else J.g(u_1, "f")), _t9)
+		J.mc_push(_t9, id_1)
 	J.mc_forEach(TW_UNIQ, _f8)
 	TW_MINION = 0.01
 	SGN_LV = 40.0
@@ -844,23 +849,35 @@ static func towerStarts():
 	while J.le((J.n(k) * 10.0), J.g(S.get("tower"), "best")):
 		J.mc_push(a, ((J.n(k) * 10.0) + 1.0))
 		k += 1.0
+	if (J.t(L_GameAbbey.hasInsc("tower")) and not J.mc_includes(a, 11.0)):
+		J.mc_push(a, 11.0)
 	return a
 
-# The twelve named pieces of the closed Hell Tower: a Rift guardian leaves its own the first time it falls.
-static func guardGear(depth, r) -> void:
-	for id in TW_IDS.get(J.n(depth), []):
-		var first := not J.t(J.gi(J.g(S.get("tower"), "got"), id))
-		if not first and not J.lt(J.m_random(), TW.repeat): continue
-		J.si(J.g(S.get("tower"), "got"), id, true)
-		var nm: String = J.s(J.g(J.gi(ITEM, id), "name"))
-		if not first and J.t(ownsItem(id)):
-			var g: float = 60.0 * J.n(depth)
-			J.sk_acc(r, "gold", J.n(J.bor(J.g(r, "gold"), 0.0)) + g)
-			J.mc_push(J.g(r, "events"), {"m": "The guardian leaves another " + nm + ", but you already carry one. You melt it down for " + J.s(g) + " gold.", "c": "ok"})
-			continue
-		var it = L_GameRuns.addItem(id)
-		if J.t(it): J.mc_push(J.g(r, "spoils"), J.g(it, "u"))
-		J.mc_push(J.g(r, "events"), {"m": ("The guardian of depth " + J.s(depth) + " leaves what it kept: " if first else "The guardian leaves another: ") + nm + ".", "c": "ok"})
+static func towerBossLoot(f = null, r = null):
+	if J.gt(f, 100.0):
+		var g = (40.0 * J.n(f))
+		var _f1 = func(d = null):
+			var _t2 = (J.eq((d.get("tier") if d is Dictionary else J.g(d, "tier")), 4.0) if J.t((not J.t((d.get("uq") if d is Dictionary else J.g(d, "uq"))))) else (not J.t((d.get("uq") if d is Dictionary else J.g(d, "uq")))))
+			return ((not J.eq((d.get("set") if d is Dictionary else J.g(d, "set")), ABBEY)) if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else _t2)
+		var pool = J.mc_filter(J.call_static("Object", "values", [ITEM]), _f1)
+		J.sk_acc(r, "gold", J.add((J.g(r, "gold") if J.t(J.g(r, "gold")) else 0.0), g))
+		J.mc_push((r.get("loot") if r is Dictionary else J.g(r, "loot")), J.g(pick(pool), "id"))
+		J.mc_push((r.get("events") if r is Dictionary else J.g(r, "events")), {"m": (((("The abyssal warden of floor " + J.s(f)) + " leaves ") + J.s(g)) + " gold and a legendary behind."), "c": "ok"})
+		L_GamePurse.psAbyssDrop(f, r)
+		return null
+	for id in J.iter((J.gi(TW_IDS, f) if J.t(J.gi(TW_IDS, f)) else [])):
+		var first = (not J.t(J.gi(J.g(S.get("tower"), "got"), id)))
+		if ((first is Array or first is Dictionary or (first and first == first)) or J.lt(J.m_random(), (TW.get("repeat") if TW is Dictionary else J.g(TW, "repeat")))):
+			J.si(J.g(S.get("tower"), "got"), id, true)
+			if (not (first is Array or first is Dictionary or (first and first == first)) and J.t(ownsItem(id))):
+				var g_1 = (30.0 * J.n(f))
+				J.sk_acc(r, "gold", J.add((J.g(r, "gold") if J.t(J.g(r, "gold")) else 0.0), g_1))
+				J.mc_push((r.get("events") if r is Dictionary else J.g(r, "events")), {"m": (((("The warden drops another " + J.s(J.g(J.gi(ITEM, id), "name"))) + ", but you already carry one. You melt it down for ") + J.s(g_1)) + " gold."), "c": "ok"})
+				continue
+			var it = L_GameRuns.addItem(id)
+			if (it is Array or it is Dictionary or (it and it == it)):
+				J.mc_push((r.get("spoils") if r is Dictionary else J.g(r, "spoils")), (it.get("u") if it is Dictionary else J.g(it, "u")))
+			J.mc_push((r.get("events") if r is Dictionary else J.g(r, "events")), {"m": ((((("First conquest of floor " + J.s(f)) + ": ") if (first is Array or first is Dictionary or (first and first == first)) else "The warden drops another: ") + J.s(J.g(J.gi(ITEM, id), "name"))) + "."), "c": "ok"})
 
 static func towerTable(f = null, role = null, boss = null, elite = null):
 	var key = ("T|" + J.mc_join([f, role, (1.0 if (boss is Array or boss is Dictionary or (boss and boss == boss)) else 0.0), (1.0 if (elite is Array or elite is Dictionary or (elite and elite == elite)) else 0.0)], "|"))

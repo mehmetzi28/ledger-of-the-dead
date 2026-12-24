@@ -51,6 +51,17 @@
     "Army"
    ]
   },
+  "drills": {
+   "br": "anatomy",
+   "t": 2,
+   "rp": 20,
+   "name": "Pit Drills",
+   "d": "The Charnel Yard trains once more any Reserve minion that fought in the Pit that day.",
+   "ties": [
+    "Bone Pit",
+    "Reserve"
+   ]
+  },
   "yard": {
    "br": "anatomy",
    "t": 2,
@@ -132,6 +143,28 @@
     "Hero"
    ]
   },
+  "lens": {
+   "br": "occult",
+   "t": 2,
+   "rp": 20,
+   "name": "Shard Lenses",
+   "d": "Riftborn powers work at 45% outside the Rift (was 30%).",
+   "ties": [
+    "Rift",
+    "Gear"
+   ]
+  },
+  "wells": {
+   "br": "occult",
+   "t": 2,
+   "rp": 20,
+   "name": "Essence Wells",
+   "d": "+1 lantern place; calling a boss costs 15 Soul Essence (was 20).",
+   "ties": [
+    "Spirits",
+    "Souls"
+   ]
+  },
   "weights": {
    "br": "occult",
    "t": 2,
@@ -182,7 +215,7 @@
    "t": 1,
    "rp": 10,
    "name": "Ledger Accounts",
-   "d": "What you take from bodies sells for 10% more.",
+   "d": "Trophies sell for 10% more.",
    "ties": [
     "Market",
     "Trophies"
@@ -204,10 +237,21 @@
    "t": 2,
    "rp": 20,
    "name": "Road Maps",
-   "d": "An errand paid in gold or bone dust pays a quarter more.",
+   "d": "A watch buys one more step of travel.",
    "ties": [
-    "Errands",
+    "Map",
     "Gates"
+   ]
+  },
+  "salted": {
+   "br": "logistics",
+   "t": 2,
+   "rp": 20,
+   "name": "Salted Roads",
+   "d": "The last road into a village costs no step of travel at standing 30 or better.",
+   "ties": [
+    "Villages",
+    "Map"
    ]
   },
   "tithe": {
@@ -215,9 +259,9 @@
    "t": 2,
    "rp": 25,
    "name": "Tithe Rolls",
-   "d": "Every body carries 5% more gold.",
+   "d": "Trade with a village gives twice the standing.",
    "ties": [
-    "Kills",
+    "Villages",
     "Market"
    ]
   },

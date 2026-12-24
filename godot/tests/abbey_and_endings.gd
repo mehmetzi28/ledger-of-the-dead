@@ -203,6 +203,7 @@ static func _top():
 			J.fcall(ok, [(not J.mc_includes((L_GameData.S.get("army") if L_GameData.S is Dictionary else J.g(L_GameData.S, "army")), a)), "gone"])
 			var _f24 = func(e = null):
 				return ((e.get("uw") if e is Dictionary else J.g(e, "uw")) if J.t(J.eq((e.get("nick") if e is Dictionary else J.g(e, "nick")), "Ash")) else J.eq((e.get("nick") if e is Dictionary else J.g(e, "nick")), "Ash"))
+			J.fcall(ok, [J.mc_some(((L_GameData.S.get("memorial") if L_GameData.S is Dictionary else J.g(L_GameData.S, "memorial")) if J.t((L_GameData.S.get("memorial") if L_GameData.S is Dictionary else J.g(L_GameData.S, "memorial"))) else []), _f24), "Unwritten in the Memorial (R45)"])
 			J.fcall(eq, [J.g((r_2.get("crossed") if r_2 is Dictionary else J.g(r_2, "crossed")), "nick"), "Ash"])
 			J.fcall(eq, [(r_2.get("lbless") if r_2 is Dictionary else J.g(r_2, "lbless")), "vicious"])
 			J.fcall(eq, [L_GamePlayer.T_("scriptor"), 1.0])

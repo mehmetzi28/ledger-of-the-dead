@@ -122,7 +122,7 @@ static func _top():
 	KNIGHT = ["Knight of Saint Aldric", "vanguard", 1.4, 1.1]
 	KNIGHT_NICK = "Ser Aldwin"
 	J.call_static("Object", "assign", [L_GameGateRules.CORPSE_CONDS, J.data("game_villages", "CORPSE_CONDS+")])
-	VIL_ON = false
+	VIL_ON = true
 	VILLAGES = J.data("game_villages", "VILLAGES")
 	VIL_IDS = J.call_static("Object", "keys", [VILLAGES])
 	VIL_BANDS = [{"id": "hate", "min": (-100.0), "name": "Hatred"}, {"id": "fear", "min": (-59.0), "name": "Fear"}, {"id": "wary", "min": (-20.0), "name": "Wary"}, {"id": "friend", "min": VIL_FRIEND, "name": "Friendly"}, {"id": "ally", "min": VIL_ALLY, "name": "Allegiance"}]
@@ -156,7 +156,6 @@ static func _top():
 			J.si(b, k, J.m_max_v([J.gi(b, k), J.m_round((J.n(J.gi(b, k)) * J.n(J.gi(L_GamePlayer.RARITY_MUL, r))))]))
 		J.si(L_GamePlayer.TITLE_RARITY, id, r)
 		var t = {"id": id, "grp": "Deeds", "name": name, "req": req, "ok": ok, "b": b, "r": r}
-		if not VIL_ON: return
 		J.mc_push(L_GamePlayer.TITLES, t)
 		J.si(L_GamePlayer.TITLE, id, t)
 	J.mc_forEach([["vl_mill", "Friend of the Ford", (("Win Miller's Ford's allegiance (standing " + J.s(VIL_ALLY)) + ")."), _f1, {"hpp": 3.0}, 3.0], ["vl_grey", "Greyhollow's Debt", (("Win Greyhollow's allegiance (standing " + J.s(VIL_ALLY)) + ")."), _f2, {"goldp": 3.0}, 3.0], ["vl_aldric", "Saint's Keeper", (("Win Saint Aldric's allegiance (standing " + J.s(VIL_ALLY)) + ")."), _f3, {"xpp": 3.0}, 3.0], ["vl_empty", "Empty Valley", "Raid all three villages until no one is left in them.", _f4, {"dmgp": 4.0}, 4.0], ["vl_neither", "Neither Feared nor Loved", "Reach day 100 with every village standing within 10 of nothing.", _f5, {"goldp": 4.0}, 4.0], ["vl_knight", "The Knight's Oath", (("Win the oath of Saint Aldric's knight (standing " + J.s(VIL_KNIGHT_AT)) + ")."), _f9, {"hpp": 4.0}, 4.0]], _f10)
@@ -502,7 +501,7 @@ static func vilAct(id = null, k = null):
 		return null
 	vilMet(v)
 	if J.mc_includes(["salt", "draught", "ore", "charm", "relic", "incense"], k):
-		stand(v, VIL_TRADE)
+		stand(v, (J.n(VIL_TRADE) * J.n(L_GameResearch.rsTrade())))
 		L_GamePlayer.tally("vilTrade")
 	L_GamePlayer.notify(m, "ok")
 	return m

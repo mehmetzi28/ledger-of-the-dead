@@ -804,9 +804,10 @@ static func trophyKey(e = null):
 static func killLoot(e = null, r = null):
 	L_GameForge.hfKill(e)
 	L_GameTown2.townKill(e)
+	if J.t((e.get("secret") if e is Dictionary else J.g(e, "secret"))):
+		L_GameResearch.rsGain((L_GameResearch.RS_SRC.get("secret") if L_GameResearch.RS_SRC is Dictionary else J.g(L_GameResearch.RS_SRC, "secret")), "a secret master")
 	var cursed = (L_GameGateRules.MOD_GOLD if J.t(L_GameGateRules.runMod()) else 1.0)
 	var coin = J.m_max_v([1.0, J.m_round(((((((((((((((1.0 + (J.n(L_GameForge.softLv((e.get("lvl") if e is Dictionary else J.g(e, "lvl")))) * 0.5)) * (1.0 + (J.n((e.get("rankI") if e is Dictionary else J.g(e, "rankI"))) * 0.5))) * (5.0 if J.t((e.get("boss") if e is Dictionary else J.g(e, "boss"))) else 1.0)) * J.n((L_GameData.SB_REWARD if J.t((e.get("secret") if e is Dictionary else J.g(e, "secret"))) else 1.0))) * ((J.n(L_GameRivalTrials.RIVAL_GOLD) * J.n(L_GameAfter.erGold())) if J.t((e.get("rival") if e is Dictionary else J.g(e, "rival"))) else 1.0)) * (2.0 if J.t((e.get("elite") if e is Dictionary else J.g(e, "elite"))) else 1.0)) * J.n(L_GameData.rnd(0.7, 1.3))) * J.n(L_GameData.ngpReward())) * J.n(cursed)) * J.n(L_GameGateRules.heatK("gold"))) * J.n((L_GameRift.riftRew() if J.t((r.get("rift") if r is Dictionary else J.g(r, "rift"))) else L_GameRift.rbGoldOut()))) * J.n((L_GameGateRules.ELITE_GOLD if J.eq(L_GameGateRules.roomKind(), "elite") else 1.0))) * (1.0 + J.div(J.n(L_GameFaithStory.xb("goldp")), 100.0))) * J.n((L_GameFaithStory.POCKETS if ((J.t((e.get("boss") if e is Dictionary else J.g(e, "boss"))) or J.t((e.get("elite") if e is Dictionary else J.g(e, "elite")))) and J.t(L_GameFaithStory.hasMod("robber", "a"))) else 1.0))))])
-	coin = J.n(J.m_round(J.n(coin) * L_GameResearch.rsTithe()))
 	J.sk_acc(r, "gold", J.add((J.g(r, "gold") if J.t(J.g(r, "gold")) else 0.0), coin))
 	if ((J.eq(L_GameGateRules.omen(), "boneharvest") and not J.t((r.get("trial") if r is Dictionary else J.g(r, "trial")))) and (J.t((e.get("boss") if e is Dictionary else J.g(e, "boss"))) or J.lt(J.m_random(), L_GameGateRules.HARVEST_DUST))):
 		if r is Dictionary: r["bdust"] = J.add(((r.get("bdust") if r is Dictionary else J.g(r, "bdust")) if J.t((r.get("bdust") if r is Dictionary else J.g(r, "bdust"))) else 0.0), (L_GameGateRules.HARVEST_DUST_BOSS if J.t((e.get("boss") if e is Dictionary else J.g(e, "boss"))) else 1.0))
@@ -823,24 +824,7 @@ static func killLoot(e = null, r = null):
 		else: J.sk(r, "troph", ((r.get("troph") if r is Dictionary else J.g(r, "troph")) if J.t((r.get("troph") if r is Dictionary else J.g(r, "troph"))) else {}))
 		J.si((r.get("troph") if r is Dictionary else J.g(r, "troph")), key, J.add((J.gi((r.get("troph") if r is Dictionary else J.g(r, "troph")), key) if J.t(J.gi((r.get("troph") if r is Dictionary else J.g(r, "troph")), key)) else 0.0), (J.n(n) * J.n(q))))
 
-# Something taken from a body. A boss heart is kept, for the Heartforge and for Awakening; anything else is sold on
-# the way home, so it is worth its gold. Gives back the gold it made.
-static func gainTrophy(k, n) -> float:
-	if n is not float or n <= 0.0 or not J.t(J.gi(TROPHY, k)): return 0.0
-	if str(k).begins_with("b:"):
-		J.si(L_GameData.S.get("trophies"), k, J.n(J.bor(J.gi(L_GameData.S.get("trophies"), k), 0.0)) + n)
-		return 0.0
-	var g := trophyGold(k, n)
-	J.sk_acc(L_GameData.S, "gold", J.n(J.g(L_GameData.S, "gold")) + g)
-	L_GamePlayer.tally("soldTro", n)
-	return g
-
-# The gold of n common trophies of a gate: what a recipe that once asked for them asks for now.
-static func troPrice(gi, n) -> float:
-	return J.n(J.m_round(J.n(J.gi(TROPHY_VAL, L_GameData.clamp_(J.bor(gi, 0.0), 0.0, L_GameData.ABBEY))) * J.n(n)))
-
 static func bankLoot(r = null):
-	J.sk(r, "lastTrGold", 0.0)
 	if r is Dictionary: r["lastGold"] = J.m_round((J.n((J.g(r, "gold") if J.t(J.g(r, "gold")) else 0.0)) * J.n(L_GameModes.custK("gold"))))
 	else: J.sk(r, "lastGold", J.m_round((J.n((J.g(r, "gold") if J.t(J.g(r, "gold")) else 0.0)) * J.n(L_GameModes.custK("gold")))))
 	if J.t((r.get("lastGold") if r is Dictionary else J.g(r, "lastGold"))):
@@ -853,13 +837,7 @@ static func bankLoot(r = null):
 	if r is Dictionary: r["goldTot"] = J.add(((r.get("goldTot") if r is Dictionary else J.g(r, "goldTot")) if J.t((r.get("goldTot") if r is Dictionary else J.g(r, "goldTot"))) else 0.0), (r.get("lastGold") if r is Dictionary else J.g(r, "lastGold")))
 	else: J.sk(r, "goldTot", J.add(((r.get("goldTot") if r is Dictionary else J.g(r, "goldTot")) if J.t((r.get("goldTot") if r is Dictionary else J.g(r, "goldTot"))) else 0.0), (r.get("lastGold") if r is Dictionary else J.g(r, "lastGold"))))
 	for k in J.keys((r.get("lastTroph") if r is Dictionary else J.g(r, "lastTroph"))):
-		var tn: float = J.n(J.gi(J.g(r, "lastTroph"), k))
-		if not str(k).begins_with("b:"):   # only a heart is kept: the rest is gold as soon as it is home
-			var tg := gainTrophy(k, tn)
-			J.sk(r, "lastTrGold", J.n(J.bor(J.g(r, "lastTrGold"), 0.0)) + tg)
-			J.sk(r, "goldTot", J.n(J.bor(J.g(r, "goldTot"), 0.0)) + tg)
-			continue
-		gainTrophy(k, tn)
+		J.si(L_GameData.S.get("trophies"), k, J.add((J.gi(L_GameData.S.get("trophies"), k) if J.t(J.gi(L_GameData.S.get("trophies"), k)) else 0.0), J.gi((r.get("lastTroph") if r is Dictionary else J.g(r, "lastTroph")), k)))
 		if J.t(L_GameModes.ironOn()):
 			if r is Dictionary: r["trTot"] = ((r.get("trTot") if r is Dictionary else J.g(r, "trTot")) if J.t((r.get("trTot") if r is Dictionary else J.g(r, "trTot"))) else {})
 			else: J.sk(r, "trTot", ((r.get("trTot") if r is Dictionary else J.g(r, "trTot")) if J.t((r.get("trTot") if r is Dictionary else J.g(r, "trTot"))) else {}))
@@ -1100,14 +1078,38 @@ static func trophyGate(k = null):
 	var t = J.gi(TROPHY, k)
 	return ((t.get("gate") if t is Dictionary else J.g(t, "gate")) if ((t is Array or t is Dictionary or (t and t == t)) and ((t.get("gate") if t is Dictionary else J.g(t, "gate")) != null)) else (-1.0))
 
-static func forgeGold(gi = null):
-	return J.n(J.m_round((J.n(J.gi(SET_PRICE, gi)) * J.n(FORGE_GOLD)))) + troPrice(gi, FORGE_N)
+static func trophyPts(k = null):
+	return (5.0 if J.mc_startsWith(k, "b:") else 1.0)
 
-static func forgeOpen(gi) -> bool:   # a gate's gear is made to order once its master has fallen
-	return J.t(J.gi(J.g(J.g(L_GameData.S, "ti"), "clr"), gi))
+static func forgePoints(gi = null):
+	var n = 0.0
+	for k in J.keys(L_GameData.S.get("trophies")):
+		if J.eq(trophyGate(k), gi):
+			n = J.add(n, (J.n(J.gi(L_GameData.S.get("trophies"), k)) * J.n(trophyPts(k))))
+	return n
+
+static func forgeGold(gi = null):
+	return J.m_round((J.n(J.gi(SET_PRICE, gi)) * J.n(FORGE_GOLD)))
+
+static func spendTrophies(keys = null, need_ = null, pts = null):
+	var _f1 = func(a = null, b = null):
+		var _t2 = (J.n(trophyPts(a)) - J.n(trophyPts(b)))
+		return (_t2 if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else (J.n(J.g(J.gi(TROPHY, a), "value")) - J.n(J.g(J.gi(TROPHY, b), "value"))))
+	J.mc_sort(keys, _f1)
+	for k in J.iter(keys):
+		while (J.gt(need_, 0.0) and J.gt(J.gi(L_GameData.S.get("trophies"), k), 0.0)):
+			var _o3 = L_GameData.S.get("trophies")
+			var _k4 = k
+			var _t5 = J.n(J.gi(_o3, _k4))
+			J.si(_o3, _k4, _t5 + -1.0)
+			need_ = (J.n(need_) - J.n(J.fcall(pts, [k])))
+		if not J.t(J.gi(L_GameData.S.get("trophies"), k)):
+			J.del(L_GameData.S.get("trophies"), k)
+		if J.le(need_, 0.0):
+			break
 
 static func forgeGear(gi = null, slot = null):
-	if (((((not J.eq(L_GameData.S.get("mode"), "town")) or not forgeOpen(gi)) or J.lt(J.g(L_GameData.S, "gold"), forgeGold(gi))) or J.ge(J.length_(L_GameData.S.get("inv")), L_GameData.bagMax())) or not J.t(J.gi(L_GameData.SLOTS, slot))):
+	if (((((not J.eq(L_GameData.S.get("mode"), "town")) or J.lt(forgePoints(gi), FORGE_N)) or J.lt(J.g(L_GameData.S, "gold"), forgeGold(gi))) or J.ge(J.length_(L_GameData.S.get("inv")), L_GameData.bagMax())) or not J.t(J.gi(L_GameData.SLOTS, slot))):
 		return null
 	var set_ = (J.add(gi, 1.0) if (J.lt(gi, 5.0) and J.lt(J.m_random(), J.add(MASTERWORK, L_GameTown2.smithK()))) else gi)
 	var _f1 = func(d = null):
@@ -1119,11 +1121,30 @@ static func forgeGear(gi = null, slot = null):
 	var _o3 = L_GameData.S
 	var _t4 = (J.n(J.g(_o3, "gold")) - J.n(forgeGold(gi)))
 	J.sk_acc(_o3, "gold", _t4)
+	var _f5 = func(k = null):
+		return J.eq(trophyGate(k), gi)
+	spendTrophies(J.mc_filter(J.call_static("Object", "keys", [L_GameData.S.get("trophies")]), _f5), FORGE_N, J.fv(trophyPts))
 	var it = L_GameRuns.addItem(J.g(L_GameData.pick(pool), "id"))
 	J.fcall(L_Scenes.sfx, ["level"])
 	if J.gt(set_, gi):
 		L_GamePlayer.tally("master")
 	return {"it": it, "master": J.gt(set_, gi)}
+
+static func brew(k = null):
+	var _f1 = func(a = null, b = null):
+		return J.add(a, b)
+	var n = J.mc_reduce(J.call_static("Object", "values", [L_GameData.S.get("trophies")]), _f1, 0.0)
+	if ((((not J.eq(L_GameData.S.get("mode"), "town")) or not J.t(J.gi(POTIONS, k))) or J.ge(J.gi(L_GameData.S.get("belt"), k), L_GameBrew.beltMax())) or J.lt(n, BREW_N)):
+		return false
+	var _f2 = func():
+		return 1.0
+	spendTrophies(J.call_static("Object", "keys", [L_GameData.S.get("trophies")]), BREW_N, _f2)
+	var _o3 = L_GameData.S.get("belt")
+	var _k4 = k
+	var _t5 = J.n(J.gi(_o3, _k4))
+	J.si(_o3, _k4, _t5 + 1.0)
+	J.fcall(L_Scenes.sfx, ["heal"])
+	return true
 
 static func stageMul(m = null, k = null):
 	var t = 1.0
@@ -1520,7 +1541,8 @@ static func raidDayLine(rr = null):
 	return ((" Raids: " + J.mc_join(J.mc_filter([((J.s(w) + " won") if (w is Array or w is Dictionary or (w and w == w)) else ""), ((J.s(b) + " thrown back") if (b is Array or b is Dictionary or (b and b == b)) else ""), ((J.s(f) + " fallen") if (f is Array or f is Dictionary or (f and f == f)) else "")], J.builtin("Boolean")), ", ")) + ".")
 
 static func riftOpen():
-	return L_GameData.S is Dictionary and J.t(J.gi(J.g(L_GameData.S.get("ti"), "clr"), 5.0))
+	var _t1 = (not not ((J.t(L_GameData.S.get("ti")) and J.t(J.g(L_GameData.S.get("ti"), "clr"))) and J.t(J.gi(J.g(L_GameData.S.get("ti"), "clr"), 5.0))))
+	return (J.ge(J.g(L_GameData.S.get("player"), "lvl"), RIFT_LV) if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else _t1)
 
 static func riftBest():
 	var _t1 = (J.g(L_GameData.S.get("rift"), "best") if J.t(L_GameData.S.get("rift")) else L_GameData.S.get("rift"))
@@ -1586,6 +1608,7 @@ static func riftCleared(r = null):
 	else: J.sk(_o1, "clears", _t2 + 1.0)
 	L_GamePlayer.tally("rifts")
 	L_GameData.S["rift"] = (L_GameData.S.get("rift") if J.t(L_GameData.S.get("rift")) else {"best": 0.0})
+	L_GameDeep.dpSigils()
 	if J.gt((r.get("rift") if r is Dictionary else J.g(r, "rift")), J.g(L_GameData.S.get("rift"), "best")):
 		J.sk(L_GameData.S.get("rift"), "best", (r.get("rift") if r is Dictionary else J.g(r, "rift")))
 		if r is Dictionary: r["riftRec"] = true
@@ -1600,7 +1623,8 @@ static func riftCleared(r = null):
 	if not J.t((r.get("hurt") if r is Dictionary else J.g(r, "hurt"))):
 		L_GamePlayer.tally("flawless")
 	L_GameGateRules.riftFast(r)
-	L_GameRift.riftPay(r)
+	L_GameRift.riftShardsPay(r)
+	L_GameDeep.dpSigils()
 	L_GameDeep.dpRiftVil(r)
 	return J.m_round(((J.n(J.g((L_GameData.RK[5] if L_GameData.RK is Array and L_GameData.RK.size() > 5 else J.gi(L_GameData.RK, 5.0)), "clear")) * (1.0 + (0.15 * J.n((r.get("rift") if r is Dictionary else J.g(r, "rift")))))) * J.n(L_GameRift.riftRew())))
 

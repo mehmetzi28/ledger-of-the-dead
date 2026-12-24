@@ -284,6 +284,7 @@ static func checkPhase():
 				L_GameRivalArc.reckLastPage(e)
 			if not J.t(L_GamePlayer.T_(("rph_" + J.s((e.get("base") if e is Dictionary else J.g(e, "base")))))):
 				L_GamePlayer.tally(("rph_" + J.s((e.get("base") if e is Dictionary else J.g(e, "base")))))
+				L_GameResearch.rsGain((L_GameResearch.RS_SRC.get("phase") if L_GameResearch.RS_SRC is Dictionary else J.g(L_GameResearch.RS_SRC, "phase")), "a second phase")
 			var l = J.gi(PHASE_LINES, (e.get("base") if e is Dictionary else J.g(e, "base")))
 			J.fcall(L_GameRuns.log_, [(J.s((e.get("name") if e is Dictionary else J.g(e, "name"))) + (((": \"" + J.s(l)) + "\"") if (l is Array or l is Dictionary or (l and l == l)) else " rises in fury.")), "boss"])
 			var tw = L_GameBossKits.bossTwist(e)
@@ -413,7 +414,11 @@ static func faithOpen():
 	return _t3
 
 static func towerOpen():
-	return false
+	var _t4 = (not not (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)))
+	if (_t4 is Array or _t4 is Dictionary or (_t4 and _t4 == _t4)):
+		var _t5 = (J.gt(J.g(L_GameData.S.get("tower"), "best"), 0.0) if J.t(L_GameData.S.get("tower")) else L_GameData.S.get("tower"))
+		_t4 = (_t5 if (_t5 is Array or _t5 is Dictionary or (_t5 and _t5 == _t5)) else (J.ge(L_GameRivalTrials.distinctClears(), (OPEN_AT.get("tower") if OPEN_AT is Dictionary else J.g(OPEN_AT, "tower"))) and J.ge(J.g(L_GameData.S.get("player"), "lvl"), (L_GameData.TW.get("unlock") if L_GameData.TW is Dictionary else J.g(L_GameData.TW, "unlock")))))
+	return _t4
 
 static func reserveOpen():
 	return townOpen()
@@ -948,7 +953,12 @@ static func makeBounties(add = null):
 	L_GameData.S["bounty"] = {"day": L_GameData.S.get("day"), "list": list}
 
 static func bounties():
-	return []
+	if (not J.t(L_GameData.S.get("bounty")) or not J.call_static("Array", "isArray", [J.g(L_GameData.S.get("bounty"), "list")])):
+		makeBounties()
+	else:
+		if (not J.eq(J.g(L_GameData.S.get("bounty"), "day"), L_GameData.S.get("day"))):
+			makeBounties(J.m_max_v([0.0, (J.n(L_GameData.S.get("day")) - J.n(J.g(L_GameData.S.get("bounty"), "day")))]))
+	return J.g(L_GameData.S.get("bounty"), "list")
 
 static func bountyGot(b = null):
 	return (J.m_max_v([0.0, (J.n(bountyVal((b.get("id") if b is Dictionary else J.g(b, "id")))) - J.n((b.get("base") if b is Dictionary else J.g(b, "base"))))]) + J.bor((b.get("ap") if b is Dictionary else J.g(b, "ap")), 0.0))
@@ -974,6 +984,7 @@ static func claimBounty(i = null):
 	if b is Dictionary: b["claimed"] = true
 	else: J.sk(b, "claimed", true)
 	var out = []
+	L_GameDread.orderEv("bounty", (J.g((b.get("rw") if b is Dictionary else J.g(b, "rw")), "g") if J.t(J.g((b.get("rw") if b is Dictionary else J.g(b, "rw")), "g")) else 0.0))
 	L_GameBoard.bdBonusPay("town", (J.g((b.get("rw") if b is Dictionary else J.g(b, "rw")), "g") if J.t(J.g((b.get("rw") if b is Dictionary else J.g(b, "rw")), "g")) else 0.0))
 	if J.t(J.g((b.get("rw") if b is Dictionary else J.g(b, "rw")), "g")):
 		var _o1 = L_GameData.S
@@ -1336,12 +1347,10 @@ static func uniqHeart(id = null):
 	var d = J.gi(L_GameData.ITEM, id)
 	if (not (d is Array or d is Dictionary or (d and d == d)) or not J.t((d.get("uq") if d is Dictionary else J.g(d, "uq")))):
 		return null
-	# the rival's pieces and the Rift guardians' want the Throne's own heart, every other piece its gate master's
-	var gate: float = 5.0 if J.t(J.g(d, "rival")) or J.t(J.g(d, "tower")) else J.n(J.g(d, "set"))
-	return "b:" + J.s(J.gi(J.g(J.gi(L_GameData.DUNGEONS, gate), "boss"), 0.0))
+	return ("b:" + J.s((J.gi(J.g((L_GameData.DUNGEONS[5] if L_GameData.DUNGEONS is Array and L_GameData.DUNGEONS.size() > 5 else J.gi(L_GameData.DUNGEONS, 5.0)), "boss"), 0.0) if J.t((d.get("rival") if d is Dictionary else J.g(d, "rival"))) else (J.gi(L_GameData.TW_BOSS, L_GameData.clamp_((J.m_round(J.div(J.n((d.get("floor") if d is Dictionary else J.g(d, "floor"))), 10.0)) - 1.0), 0.0, ((float(L_GameData.TW_BOSS.size()) if L_GameData.TW_BOSS is Array else J.length_(L_GameData.TW_BOSS)) - 1.0))) if J.t((d.get("tower") if d is Dictionary else J.g(d, "tower"))) else J.gi(J.g(J.gi(L_GameData.DUNGEONS, (d.get("set") if d is Dictionary else J.g(d, "set"))), "boss"), 0.0)))))
 
 static func awakenScale(d = null):
-	return ((1.0 + J.div(J.n((d.get("floor") if d is Dictionary else J.g(d, "floor"))), 15.0)) if J.t((d.get("tower") if d is Dictionary else J.g(d, "tower"))) else (1.0 + (J.n((d.get("set") if d is Dictionary else J.g(d, "set"))) * 0.2)))
+	return ((1.0 + J.div(J.n((d.get("floor") if d is Dictionary else J.g(d, "floor"))), 50.0)) if J.t((d.get("tower") if d is Dictionary else J.g(d, "tower"))) else (1.0 + (J.n((d.get("set") if d is Dictionary else J.g(d, "set"))) * 0.2)))
 
 static func awakenCost(it = null):
 	var d = J.gi(L_GameData.ITEM, ((it.get("id") if it is Dictionary else J.g(it, "id")) if (it is Array or it is Dictionary or (it and it == it)) else it))

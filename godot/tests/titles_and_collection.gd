@@ -66,10 +66,10 @@ static func _top():
 				L_GamePlayer.tally("x", 4.0)
 				J.fcall(eq, [J.g((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")), "x"), 5.0])
 			var _f9 = func():
-				J.fcall(eq, [(float(L_GamePlayer.TITLES.size()) if L_GamePlayer.TITLES is Array else J.length_(L_GamePlayer.TITLES)), 231.0])
+				J.fcall(eq, [(float(L_GamePlayer.TITLES.size()) if L_GamePlayer.TITLES is Array else J.length_(L_GamePlayer.TITLES)), 285.0])
 				var _f10 = func(t_1 = null):
 					return (t_1.get("name") if t_1 is Dictionary else J.g(t_1, "name"))
-				J.fcall(eq, [J.g(J.new_obj("Set", [J.mc_map(L_GamePlayer.TITLES, _f10)]), "size"), 231.0, "unique names"])
+				J.fcall(eq, [J.g(J.new_obj("Set", [J.mc_map(L_GamePlayer.TITLES, _f10)]), "size"), 285.0, "unique names"])
 				for t_2 in J.iter(L_GamePlayer.TITLES):
 					var ks = J.call_static("Object", "keys", [(t_2.get("b") if t_2 is Dictionary else J.g(t_2, "b"))])
 					J.fcall(ok, [(((float(ks.size()) if ks is Array else J.length_(ks)) <= 2.0) if J.t(((float(ks.size()) if ks is Array else J.length_(ks)) >= 1.0)) else ((float(ks.size()) if ks is Array else J.length_(ks)) >= 1.0)), (J.s((t_2.get("id") if t_2 is Dictionary else J.g(t_2, "id"))) + " bonus count")])
@@ -106,7 +106,7 @@ static func _top():
 				J.fcall(arena, [[J.fcall(foe, [])]])
 				J.fcall(ok, [(not J.t(L_GamePlayer.wearTitle("g2"))), "not in battle"])
 				J.fcall(eq, [J.g((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")), "sel"), null])
-			return J.fcall(J.get_global("steps"), [["earned once, worn automatically, with one notice", _f4], ["every condition can be checked on a new game without errors", _f5], ["deed counters add up", _f8], ["titles, each with a small, readable bonus", _f9], ["a bonus only applies while that title is worn", _f15]])
+			return J.fcall(J.get_global("steps"), [["earned once, worn automatically, with one notice", _f4], ["every condition can be checked on a new game without errors", _f5], ["deed counters add up", _f8], ["210 titles, each with a small, readable bonus", _f9], ["a bonus only applies while that title is worn", _f15]])
 		J.fcall(test, ["Titles: earned once, worn automatically, with one notice; every condition can be checked on a new game without errors; deed counters add up (and 2 more)", _f3])
 		var _f16 = func():
 			var _f17 = func():
@@ -268,6 +268,12 @@ static func _top():
 			J.fcall(ok, [J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "hurt"), "hurt this run"])
 			J.fcall(fresh, [])
 			J.g(P__3, "hp")
+			J.fcall(setLvl, [20.0])
+			if L_GameData.S is Dictionary: L_GameData.S["ti"] = J.call_static("Object", "assign", [((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")) if J.t((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti"))) else {}), {"clr": {"0": 1.0, "1": 1.0, "2": 1.0}}])
+			else: J.sk(L_GameData.S, "ti", J.call_static("Object", "assign", [((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")) if J.t((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti"))) else {}), {"clr": {"0": 1.0, "1": 1.0, "2": 1.0}}]))
+			L_GameRuns.startTower(1.0)
+			J.fcall(eq, [J.g((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")), "twRuns"), 1.0])
+			L_GameRuns.flee()
 			J.fcall(eventScene, ["shrine"])
 			L_GameGateRules.resolveEvent("bleed")
 			J.fcall(eq, [J.g((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")), "shrine"), 1.0])
@@ -584,20 +590,20 @@ static func _top():
 				J.fcall(ok, [J.mc_some(L_GamePlayer.TITLES, _f68), (J.s(J.gi(L_GameData.TIERS, r_2[0])) + " titles exist")])
 				pass
 			J.fcall(eq, [J.g((L_GamePlayer.TITLE.get("t100") if L_GamePlayer.TITLE is Dictionary else J.g(L_GamePlayer.TITLE, "t100")), "r"), 4.0])
-			J.fcall(eq, [J.g((L_GamePlayer.TITLE.get("r_30") if L_GamePlayer.TITLE is Dictionary else J.g(L_GamePlayer.TITLE, "r_30")), "r"), 5.0])
+			J.fcall(eq, [J.g((L_GamePlayer.TITLE.get("tw200") if L_GamePlayer.TITLE is Dictionary else J.g(L_GamePlayer.TITLE, "tw200")), "r"), 5.0])
 			J.fcall(eq, [J.g((L_GamePlayer.TITLE.get("g0") if L_GamePlayer.TITLE is Dictionary else J.g(L_GamePlayer.TITLE, "g0")), "r"), 0.0])
-			J.fcall(ok, [J.ge(J.g(J.g((L_GamePlayer.TITLE.get("r_30") if L_GamePlayer.TITLE is Dictionary else J.g(L_GamePlayer.TITLE, "r_30")), "b"), "dmgp"), 24.0), "unique: x3"])
+			J.fcall(ok, [J.ge(J.g(J.g((L_GamePlayer.TITLE.get("tw200") if L_GamePlayer.TITLE is Dictionary else J.g(L_GamePlayer.TITLE, "tw200")), "b"), "dmgp"), 24.0), "unique: x3"])
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "titles"
 			else: J.sk(L_UiIcons.ui, "tab", "titles")
 			var h_4 = J.fcall(renderAll, ["titles"])
-			var _t69 = (not J.mc_includes(h_4, "Lord of the Torn Sky"))
-			J.fcall(ok, [((not J.mc_includes(h_4, J.g((L_GamePlayer.TITLE.get("r_30") if L_GamePlayer.TITLE is Dictionary else J.g(L_GamePlayer.TITLE, "r_30")), "req"))) if (_t69 is Array or _t69 is Dictionary or (_t69 and _t69 == _t69)) else _t69), "hidden"])
+			var _t69 = (not J.mc_includes(h_4, "Lord of the Abyss"))
+			J.fcall(ok, [((not J.mc_includes(h_4, J.g((L_GamePlayer.TITLE.get("tw200") if L_GamePlayer.TITLE is Dictionary else J.g(L_GamePlayer.TITLE, "tw200")), "req"))) if (_t69 is Array or _t69 is Dictionary or (_t69 and _t69 == _t69)) else _t69), "hidden"])
 			J.fcall(ok, [J.mc_includes(h_4, "Ratcatcher"), "common ones show"])
 			L_GamePlayer.checkTitles()
-			J.sk(J.g((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")), "got"), "r_30", 1.0)
-			J.mcall(L_UiInput.ACTIONS, "ttfam", [L_GameCollection.famOf((L_GamePlayer.TITLE.get("r_30") if L_GamePlayer.TITLE is Dictionary else J.g(L_GamePlayer.TITLE, "r_30")))])
+			J.sk(J.g((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")), "got"), "tw200", 1.0)
+			J.mcall(L_UiInput.ACTIONS, "ttfam", [L_GameCollection.famOf((L_GamePlayer.TITLE.get("tw200") if L_GamePlayer.TITLE is Dictionary else J.g(L_GamePlayer.TITLE, "tw200")))])
 			h_4 = J.fcall(renderAll, ["earned"])
-			J.fcall(ok, [J.mc_includes(h_4, "Lord of the Torn Sky"), "revealed once earned"])
+			J.fcall(ok, [J.mc_includes(h_4, "Lord of the Abyss"), "revealed once earned"])
 			J.fcall(ok, [LT_GameTests.says(h_4, ["Unique"])])
 		J.fcall(test, ["Titles: six rarities; rarer ones give bigger bonuses, and Epic and rarer stay hidden until earned", _f65])
 		var _f70 = func(n_4 = null):
@@ -613,7 +619,7 @@ static func _top():
 		var _f72 = func():
 			var _f73 = func():
 				var N = (float(L_GamePlayer.TITLES.size()) if L_GamePlayer.TITLES is Array else J.length_(L_GamePlayer.TITLES))
-				J.fcall(eq, [N, 231.0])
+				J.fcall(eq, [N, 285.0])
 				var base = L_GameFaithStory.xb("goldp")
 				for _it74 in J.iter([[0.0, 0.0], [9.0, 0.0], [10.0, 1.0], [25.0, 2.0], [99.0, 9.0], [100.0, 10.0], [N, 10.0]]):
 					var n_5 = (_it74[0] if _it74 is Array and _it74.size() > 0 else J.gi(_it74, 0.0))
@@ -670,7 +676,7 @@ static func _top():
 			return J.fcall(J.get_global("steps"), [["+1% gold from kills per 10 titles earned, capped at +10%, and nothing else", _f73], ["it adds to gold from a kill, survives New Game+, and the tab and Codex say so", _f75]])
 		J.fcall(test, ["Titles collection: +1% gold from kills per 10 titles earned, capped at +10%, and nothing else (and 1 more)", _f72])
 		var _f78 = func():
-			var ids = ["x_clr100", "x_allgates", "x_swift", "x_flaw10", "x_streak10", "x_rift25", "x_rift50", "x_riftfast", "x_fuse10", "x_ftr", "x_mlv50", "x_omen1", "x_omen25", "x_omenall", "x_eclipse", "x_mastered25", "x_ledger10", "x_relics", "x_hoard", "x_titles50", "x_titles100"]
+			var ids = ["x_clr100", "x_allgates", "x_swift", "x_flaw10", "x_streak10", "x_tw10", "x_floors500", "x_abyss", "x_rift25", "x_rift50", "x_riftfast", "x_fuse10", "x_ftr", "x_mlv50", "x_omen1", "x_omen25", "x_omenall", "x_eclipse", "x_mastered25", "x_ledger10", "x_relics", "x_hoard", "x_titles50", "x_titles100"]
 			var _f79 = func(id_3 = null):
 				var t_10 = J.gi(L_GamePlayer.TITLE, id_3)
 				J.fcall(ok, [t_10, id_3])
@@ -775,7 +781,7 @@ static func _top():
 			J.fcall(eq_1, [L_GameCollection.titleGate((L_GamePlayer.TITLE.get("g2") if L_GamePlayer.TITLE is Dictionary else J.g(L_GamePlayer.TITLE, "g2"))), 2.0])
 			J.fcall(eq_1, [L_GameCollection.titleGate((L_GamePlayer.TITLE.get("nm4") if L_GamePlayer.TITLE is Dictionary else J.g(L_GamePlayer.TITLE, "nm4"))), 4.0])
 			J.fcall(eq_1, [L_GameCollection.titleGate((L_GamePlayer.TITLE.get("d_raise1") if L_GamePlayer.TITLE is Dictionary else J.g(L_GamePlayer.TITLE, "d_raise1"))), null])
-			J.fcall(eq_1, [L_GameCollection.famOf((L_GamePlayer.TITLE.get("r_15") if L_GamePlayer.TITLE is Dictionary else J.g(L_GamePlayer.TITLE, "r_15"))), "endless"])
+			J.fcall(eq_1, [L_GameCollection.famOf((L_GamePlayer.TITLE.get("t10") if L_GamePlayer.TITLE is Dictionary else J.g(L_GamePlayer.TITLE, "t10"))), "endless"])
 			J.fcall(eq_1, [L_GameCollection.famOf((L_GamePlayer.TITLE.get("c_fury") if L_GamePlayer.TITLE is Dictionary else J.g(L_GamePlayer.TITLE, "c_fury"))), "gate"])
 			J.fcall(eq_1, [L_GameCollection.famOf((L_GamePlayer.TITLE.get("e_shrine") if L_GamePlayer.TITLE is Dictionary else J.g(L_GamePlayer.TITLE, "e_shrine"))), "faith"])
 		J.fcall(test_1, ["Collection: every title has one of the ten families; gate titles know their gate", _f91])

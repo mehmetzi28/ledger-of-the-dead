@@ -61,7 +61,7 @@ static var SPK_AVENGE_LOY = null
 static var spkUse = L_GameSpokes.spkUse__f
 
 static func _top():
-	SPOKES_ON = false
+	SPOKES_ON = true
 	SPK_KINDS = ["meet", "arch", "vband", "bf", "tpl", "pitnem", "apnem"]
 	SPK_VIL = 1.0
 	SPK_VIL_WK = 7.0

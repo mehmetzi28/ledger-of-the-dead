@@ -1766,8 +1766,8 @@ static func _top():
 			var _f316 = func(m_16 = null):
 				return (m_16[1] if m_16 is Array and m_16.size() > 1 else J.gi(m_16, 1.0))
 			var _t317 = J.mc_includes(want, "market")
-			var _t318 = (not J.mc_includes(want, "pit") if (_t317 is Array or _t317 is Dictionary or (_t317 and _t317 == _t317)) else _t317)
-			J.fcall(ok_7, [(not J.mc_includes(want, "stair") if (_t318 is Array or _t318 is Dictionary or (_t318 and _t318 == _t318)) else _t318), "the square, and neither ring nor stair"])
+			var _t318 = (J.mc_includes(want, "pit") if (_t317 is Array or _t317 is Dictionary or (_t317 and _t317 == _t317)) else _t317)
+			J.fcall(ok_7, [(J.mc_includes(want, "stair") if (_t318 is Array or _t318 is Dictionary or (_t318 and _t318 == _t318)) else _t318), "the square, the ring and the stair"])
 			J.fcall(ok_7, [LT_GameTests.says(h_34, ["Crypt · Level 2"]), "a label says name and level"])
 			for k_20 in J.iter(want):
 				if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "town"

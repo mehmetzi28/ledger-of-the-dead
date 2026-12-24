@@ -36,7 +36,7 @@ static var DP_HUNGER_STAND = null
 static var DP_REG_RP = null
 
 static func _top():
-	DEEP_ON = false
+	DEEP_ON = true
 	DP_FOLD_DAYS = 3.0
 	DP_RIFT_VIL = 20.0
 	DP_RIFT_ALD = (-3.0)
@@ -91,7 +91,7 @@ static func dpFoldClear(r = null):
 		return false
 	J.del(L_GameData.S.get("dp"), "fold")
 	L_GamePlayer.tally("dpFoldWon")
-	L_GameRift.riftDust(30.0, "a fold door")
+	L_GameRift.gainShards(1.0, "a fold door")
 	var it = null
 	if J.ge((f.get("d") if f is Dictionary else J.g(f, "d")), L_GameRift.RB_AT):
 		it = L_GameRift.makeRiftborn((f.get("d") if f is Dictionary else J.g(f, "d")), L_GameRivalTrials.dayHash(L_GameData.S.get("day"), (f.get("d") if f is Dictionary else J.g(f, "d")), 1121.0), "through a fold door")
@@ -116,6 +116,23 @@ static func dpRiftVil(r = null):
 	L_GameVillages.stand("aldric", DP_RIFT_ALD, "the sky tears over them")
 	L_GameVillages.stand("grey", DP_RIFT_GREY, "Riftstone tools")
 	L_GamePlayer.tally("dpRiftVil")
+
+static func dpSigils():
+	if (not J.t(dpOn()) or (not J.eq(J.typeof_(J.fv(L_GameRift.sigOpenN)), "function"))):
+		return 0.0
+	var s = dpSt()
+	var n = L_GameRift.sigOpenN()
+	if (not J.eq(J.typeof_((s.get("sg") if s is Dictionary else J.g(s, "sg"))), "number")):
+		if s is Dictionary: s["sg"] = n
+		else: J.sk(s, "sg", n)
+		return 0.0
+	if J.le(n, (s.get("sg") if s is Dictionary else J.g(s, "sg"))):
+		return 0.0
+	var k = (J.n(n) - J.n((s.get("sg") if s is Dictionary else J.g(s, "sg"))))
+	if s is Dictionary: s["sg"] = n
+	else: J.sk(s, "sg", n)
+	L_GamePlayer.tally("dpSigRP", k)
+	return (L_GameResearch.rsGain((J.n(DP_SIG_RP) * J.n(k)), "new sigils") if J.eq(J.typeof_(J.fv(L_GameResearch.rsGain)), "function") else 0.0)
 
 static func dpTowerMile(f0 = null, f = null):
 	if not J.t(dpOn()):

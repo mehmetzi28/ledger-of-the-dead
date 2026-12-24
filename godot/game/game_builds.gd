@@ -297,6 +297,12 @@ static func gainRune(id = null, r = null, why = null):
 	if not J.t(J.gi(RUNES, id)):
 		return null
 	L_GameData.S["runes"] = (L_GameData.S.get("runes") if J.call_static("Array", "isArray", [L_GameData.S.get("runes")]) else [])
+	if (J.mc_includes(L_GameData.S.get("runes"), id) and J.t(L_GameMarks.mkRuneRP())):
+		L_GameResearch.rsGain(L_GameMarks.MK_RUNE_RP, "a rune")
+		L_GamePlayer.tally("mkRuneRP")
+		if ((r is Array or r is Dictionary or (r and r == r)) and J.t((r.get("events") if r is Dictionary else J.g(r, "events")))):
+			J.mc_push((r.get("events") if r is Dictionary else J.g(r, "events")), {"m": (((("A rune you already hold (" + J.s(J.g(J.gi(RUNES, id), "name"))) + ") goes to the Library: +") + J.s(L_GameMarks.MK_RUNE_RP)) + " research points."), "c": ""})
+		return null
 	if J.mc_includes(L_GameData.S.get("runes"), id):
 		L_GameData.S["dust"] = J.add((L_GameData.S.get("dust") if J.t(L_GameData.S.get("dust")) else 0.0), L_GameData.RUNE_DUST)
 		if ((r is Array or r is Dictionary or (r and r == r)) and J.t((r.get("events") if r is Dictionary else J.g(r, "events")))):

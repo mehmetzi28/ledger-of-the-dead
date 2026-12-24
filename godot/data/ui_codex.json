@@ -45,8 +45,16 @@
    "Reserve"
   ],
   [
+   "pit",
+   "The Bone Pit"
+  ],
+  [
    "scars",
    "Scars"
+  ],
+  [
+   "crypt",
+   "The crypt beneath"
   ],
   [
    "research",
@@ -90,7 +98,15 @@
   ],
   [
    "board",
-   "The errand"
+   "The Board"
+  ],
+  [
+   "purse",
+   "The Purse"
+  ],
+  [
+   "valleypeople",
+   "The valley's people"
   ],
   [
    "dawn",
@@ -101,8 +117,20 @@
    "Gates"
   ],
   [
+   "valley",
+   "The valley"
+  ],
+  [
+   "villages",
+   "The villages"
+  ],
+  [
    "phyl",
    "The phylactery"
+  ],
+  [
+   "tower",
+   "Hell Tower"
   ],
   [
    "gear",
@@ -126,7 +154,7 @@
   ],
   [
    "trade",
-   "Black market"
+   "Commissions and black market"
   ],
   [
    "rooms",
@@ -138,7 +166,7 @@
   ],
   [
    "raids",
-   "Expeditions"
+   "Raids"
   ],
   [
    "rift",
@@ -153,8 +181,16 @@
    "Sieges"
   ],
   [
+   "bounties",
+   "Bounties"
+  ],
+  [
    "rival",
    "The Rival"
+  ],
+  [
+   "trials",
+   "Trials"
   ],
   [
    "titles",
@@ -249,6 +285,18 @@
     [
      "town",
      "the Embalmery and the grave garden"
+    ],
+    [
+     "villages",
+     "the villages"
+    ],
+    [
+     "valley",
+     "the valley's sites"
+    ],
+    [
+     "pit",
+     "the Pit's bodies"
     ]
    ]
   ],
@@ -256,8 +304,12 @@
    "What do I spend this on?",
    [
     [
+     "purse",
+     "the Purse: every currency"
+    ],
+    [
      "trade",
-     "the black market"
+     "commissions and the black market"
     ],
     [
      "forge",
@@ -303,11 +355,15 @@
     ],
     [
      "raids",
-     "expeditions"
+     "raids and expeditions"
     ],
     [
      "sieges",
      "sieges"
+    ],
+    [
+     "crypt",
+     "raids on the crypt"
     ]
    ]
   ],
@@ -320,7 +376,11 @@
     ],
     [
      "board",
-     "the errand"
+     "the Board"
+    ],
+    [
+     "bounties",
+     "bounties"
     ]
    ]
   ],
@@ -360,6 +420,10 @@
   [
    "What are the endings?",
    [
+    [
+     "trials",
+     "the Trials"
+    ],
     [
      "endings",
      "the endings"

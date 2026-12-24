@@ -101,7 +101,6 @@ static func _top():
 			J.si(b_1, k, J.m_max_v([J.gi(b_1, k), J.m_round((J.n(J.gi(b_1, k)) * J.n(J.gi(L_GamePlayer.RARITY_MUL, r))))]))
 		J.si(L_GamePlayer.TITLE_RARITY, id, r)
 		var t = {"id": id, "grp": "Deeds", "name": name, "req": req, "ok": ok, "b": b_1, "r": r}
-		if not L_GameMap.MAP_ON: return
 		J.mc_push(L_GamePlayer.TITLES, t)
 		J.si(L_GamePlayer.TITLE, id, t)
 	J.mc_forEach([["v_cart", "Cartographer", "Know every place on the Valley map.", _f2, {"xpp": 3.0}, 3.0], ["v_road", "Every Road", "Walk every road of the valley.", _f3, {"goldp": 4.0}, 4.0], ["v_ford", "Ford-Crosser", "Cross the Ford 10 times: by the ferry or through the shallows.", _f5, {"hpp": 2.0}, 2.0], ["v_wolf", "Wolf-Skinner", "Kill 30 beasts in the Wolf Den.", _f6, {"dmgp": 3.0}, 3.0]], _f7)
@@ -415,7 +414,7 @@ static func siteChoice(id = null, k = null, dry = null):
 				J.del(L_GameData.S.get("trophies"), t_1)
 			var i = J.bor(L_GameData.S.get("pages"), 0.0)
 			L_GameData.S["pages"] = J.add(i, 1.0)
-			pass
+			L_GameResearch.rsGain((L_GameResearch.RS_SRC.get("page") if L_GameResearch.RS_SRC is Dictionary else J.g(L_GameResearch.RS_SRC, "page")), "a page")
 			L_GamePlayer.tally("pages")
 			L_GamePlayer.moment(((("Torn page " + J.s(J.add(i, 1.0))) + "/") + J.s((float(L_GameFaithStory.LORE_PAGES.size()) if L_GameFaithStory.LORE_PAGES is Array else J.length_(L_GameFaithStory.LORE_PAGES)))), "gold")
 			return (((((("The hermit gives you a torn page of the Ledger (" + J.s(J.add(i, 1.0))) + "/") + J.s((float(L_GameFaithStory.LORE_PAGES.size()) if L_GameFaithStory.LORE_PAGES is Array else J.length_(L_GameFaithStory.LORE_PAGES)))) + "): \"") + J.s(J.g(J.gi(L_GameFaithStory.LORE_PAGES, i), "t"))) + "\". Read it on the Story page (the Ledger).")

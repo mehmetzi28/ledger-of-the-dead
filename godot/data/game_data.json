@@ -33,6 +33,11 @@
    "tr": "sözleşme",
    "wrong": []
   },
+  "purse": {
+   "en": "the Purse",
+   "tr": "Kese",
+   "wrong": []
+  },
   "shaping": {
    "en": "Shaping",
    "tr": "Biçimleme",
@@ -1005,7 +1010,7 @@
  ],
  "TW_UNIQ": [
   {
-   "f": 5,
+   "f": 10,
    "name": "Hound-Fang Dagger",
    "slot": "weapon",
    "glyph": "i_houndfang",
@@ -1017,7 +1022,7 @@
    "flag": "execute"
   },
   {
-   "f": 5,
+   "f": 20,
    "name": "Matron's Ember Mantle",
    "slot": "armor",
    "glyph": "i_embermantle",
@@ -1030,7 +1035,7 @@
    "flag": "thorns"
   },
   {
-   "f": 10,
+   "f": 30,
    "name": "Inquisitor's Censer",
    "slot": "relic",
    "glyph": "i_censer",
@@ -1043,7 +1048,7 @@
    "flag": "censer"
   },
   {
-   "f": 10,
+   "f": 40,
    "name": "Chitin of the Fly-Lord",
    "slot": "armor",
    "glyph": "i_flychitin",
@@ -1056,7 +1061,7 @@
    "flag": "swarmguard"
   },
   {
-   "f": 15,
+   "f": 50,
    "name": "Cantor's Rib-Staff",
    "slot": "weapon",
    "glyph": "i_ribstaff",
@@ -1069,7 +1074,7 @@
    "flag": "chorus"
   },
   {
-   "f": 15,
+   "f": 60,
    "name": "Chain-Duke's Collar",
    "slot": "relic",
    "glyph": "i_collar",
@@ -1083,7 +1088,7 @@
    "flag": "bindsouls"
   },
   {
-   "f": 20,
+   "f": 70,
    "name": "Executioner's Axe",
    "slot": "weapon",
    "glyph": "i_axe",
@@ -1095,7 +1100,7 @@
    "flag": "cleave"
   },
   {
-   "f": 20,
+   "f": 80,
    "name": "Vael's Hellplate",
    "slot": "armor",
    "glyph": "i_hellplate",
@@ -1108,7 +1113,7 @@
    "flag": "infernal"
   },
   {
-   "f": 25,
+   "f": 90,
    "name": "Seraph's Broken Halo",
    "slot": "relic",
    "glyph": "i_halo",
@@ -1122,7 +1127,7 @@
    "flag": "halo"
   },
   {
-   "f": 25,
+   "f": 100,
    "name": "Crown of Ruin",
    "slot": "relic",
    "glyph": "i_ruincrown",
@@ -1138,7 +1143,7 @@
    "flag": "ruin"
   },
   {
-   "f": 30,
+   "f": 100,
    "name": "Hellmaw, the Last Blade",
    "slot": "weapon",
    "glyph": "i_greatsword",
@@ -1151,7 +1156,7 @@
    "flag": "hellfire"
   },
   {
-   "f": 30,
+   "f": 100,
    "name": "Mantle of the Last Sovereign",
    "slot": "armor",
    "glyph": "i_lastmantle",

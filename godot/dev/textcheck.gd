@@ -7,7 +7,7 @@ extends SceneTree
 # --texts prints every text with what shows on hover. A sign doubled, or a percentage written the English way in Turkish, is bad too.
 # Prints "TEXT BAD" lines (once per kind) and ends with "TEXTCHECK OK" or "TEXTCHECK FAILED".
 const Gothic = preload("res://scripts/gothic.gd")
-const PAGES := "!dawnx;vmap;gates;tower;war;rift;trial;army;charms;fuse;workshop;garden;town;market;bm;pit;crypt;library;pantheon;skills;gear;hforge;brew;scars;lore;mem;titles;!collsub:ms;!collsub:cos;rec;hist;bes;codex;help;settings;!enter:0"
+const PAGES := "!dawnx;vmap;gates;tower;war;rift;trial;army;charms;fuse;workshop;garden;town;market;bm;pit;crypt;library;pantheon;skills;gear;hforge;brew;scars;purse;lore;mem;titles;!collsub:ms;!collsub:cos;rec;hist;bes;codex;help;settings;!enter:0"
 
 const NAME_LEN := 32   # a name this short is shown whole; longer words may end in an ellipsis if all of them show on hover
 

@@ -11,7 +11,6 @@ const L_GameAppr = preload("res://game/game_appr.gd")
 const L_GameBoard = preload("res://game/game_board.gd")
 const L_GameCrypt = preload("res://game/game_crypt.gd")
 const L_GameData = preload("res://game/game_data.gd")
-const L_GameDread = preload("res://game/game_dread.gd")
 const L_GameFights = preload("res://game/game_fights.gd")
 const L_GameGateRules = preload("res://game/game_gate_rules.gd")
 const L_GameMarks = preload("res://game/game_marks.gd")
@@ -346,7 +345,7 @@ static func library_html() -> String:
 	if J.t(L_GameAppr.APPR_ON) and J.t(L_GameAppr.apprOpen()): _apprentices(o)
 	else: o["none"] = tx("Apprentices come to the Library at level 2.")
 	var html := L_ScreensArmy._done("lbboard", o)
-	if J.t(L_GameResearch.RESEARCH_ON) and (J.t(_S("research")) or J.n(L_GamePhasesTown.bl("library")) >= 1.0): o["rs"] = _research()
+	if J.t(L_GameResearch.RESEARCH_ON) and (J.t(_S("rp")) or J.t(_S("research")) or J.n(L_GamePhasesTown.bl("library")) >= 1.0): o["rs"] = _research()
 	return html
 
 static func _apprentices(o: Dictionary) -> void:
@@ -462,8 +461,19 @@ static func _jobs(a, i: int) -> Dictionary:   # the gates they can work, the pos
 static func _research() -> Dictionary:
 	var ids := _list(L_GameResearch.RS_IDS)
 	var has := func(id) -> bool: return J.t(L_GameResearch.rsHas(id))
-	var o := {"h": tx("Research"), "n": ids.filter(has).size(), "max": ids.size(), "trees": [],
-		"q": tx("Every work costs gold, and the Library takes up one a day. Each ties two parts of the game together; a work needs two of the tier below in its branch.")}
+	var o := {"h": tx("Research"), "rp": _n(_S("rp")), "rp_t": tx("Research points"), "n": ids.filter(has).size(), "max": ids.size(), "trees": [],
+		"q": tx("Research points come from study at the Library, bestiary pages reaching Ledgered, torn pages, apprentices' study, a boss kind's second phase seen and secret masters slain. Each node ties two systems; a node needs two of the tier below in its branch. Research is knowledge: it stays through New Game+.")}
+	if _town() and J.n(L_GamePhasesTown.bl("library")) >= 1.0:
+		var w = L_GameResearch.rsStudyWhy()
+		o["study"] = {"a": "rsstudy", "k": null, "on": not J.t(w), "primary": true, "label": tx("Study") + "  +" + J.s(L_GameResearch.rsStudyRP()), "tip": tx("Study at the Library (a watch, +" + J.s(L_GameResearch.rsStudyRP()) + " points)") + ("\n" + tx(w) if J.t(w) else "")}
+		for b in L_ScreensHero._btns(L_UiPanels.psLensBtns()):
+			var n := minf(_n(L_GamePurse.psShards()), _n(L_GamePurse.psLensLeft()))
+			o["lens"] = {"a": b.a, "k": b.k, "on": b.on, "shards": n, "rp": n * J.n(L_GamePurse.PS_LENS_RP), "tip": b.label + "\n" + tx(b.tip)}
+		var rn := L_ScreensHero._btns(L_GameMarks.mkRuneBtn())
+		if not rn.is_empty():
+			var rp := not J.eq(_S("runeTo"), "dust")
+			o["rune_h"] = tx("A rune you already hold becomes:").trim_suffix(":")
+			o["runes"] = rn.map(func(b): return {"a": b.a, "k": b.k, "on": true, "sel": (J.s(b.k) == "rp") == rp, "c": J.s(b.k), "n": J.n(L_GameMarks.MK_RUNE_RP if J.s(b.k) == "rp" else L_GameData.RUNE_DUST), "tip": o.rune_h + ": " + b.label})
 	var can := ""
 	for br in J.keys(L_GameResearch.RS_BR):
 		var B = J.gi(L_GameResearch.RS_BR, br)
@@ -473,7 +483,7 @@ static func _research() -> Dictionary:
 			tree.tiers.append(mine.filter(func(id): return J.eq(J.g(J.gi(L_GameResearch.RS_NODE, id), "t"), t + 1.0)).map(func(id):
 				var N = J.gi(L_GameResearch.RS_NODE, id)
 				var got: bool = has.call(id)
-				return {"a": "mkpick", "k": "node|" + J.s(id), "on": true, "id": J.s(id), "got": got, "can": not got and not J.t(L_GameResearch.rsWhy(id)), "cap": J.t(J.g(N, "cap")), "tip": tx(J.g(N, "name")) + "\n" + tx(J.g(N, "d"))}))
+				return {"a": "mkpick", "k": "node|" + J.s(id), "on": true, "id": J.s(id), "got": got, "can": not got and not J.t(L_GameResearch.rsWhy(id)), "cap": J.t(J.g(N, "cap")), "rp": _n(J.g(N, "rp")), "tip": tx(J.g(N, "name")) + "\n" + tx(J.g(N, "d"))}))
 			for x in tree.tiers[t]:
 				if x.can and can == "": can = x.id
 		o.trees.append(tree)
@@ -493,7 +503,9 @@ static func _research() -> Dictionary:
 		var w = L_GameResearch.rsWhy(sel)
 		p["btn"] = {"a": "rslearn", "k": sel, "on": not J.t(w), "primary": true, "label": tx("Research"), "tip": tx(w) if J.t(w) else ""}
 		if J.t(w): p["why"] = tx(w)
-		p["cost"] = [{"c": "gold", "n": L_GameResearch.rsCost(sel), "poor": J.n(_S("gold")) < L_GameResearch.rsCost(sel), "tip": tx("Gold")}]
+		p["cost"] = [{"c": "rp", "n": _n(J.g(N, "rp")), "poor": _n(_S("rp")) < _n(J.g(N, "rp")), "tip": tx("Research points")}]
+		var c2 = J.gi(L_GamePurse.RS_COST2, sel)
+		if J.t(c2) and J.t(L_GamePurse.PURSE_ON): p.cost.append({"c": J.s(c2[0]), "n": _n(c2[1]), "poor": false, "tip": tx(J.gi(L_GamePurse.PS_CUR_NAME, c2[0]))})
 	o["pan"] = p
 	return o
 
@@ -605,7 +617,7 @@ static func _go(k: String, or_else := "") -> String:   # the page if it has open
 
 static func dawn_html() -> String:
 	var day := J.s(_S("day"))
-	var o := {"title": tx("Day " + day), "shut": {"a": "dawnx", "k": null, "on": true, "label": tx("Close")}, "week": [], "errands": [], "due": [], "news": []}
+	var o := {"title": tx("Day " + day), "shut": {"a": "dawnx", "k": null, "on": true, "label": tx("Close")}, "week": [], "watches": [], "opts": [], "due": [], "news": []}
 	if J.t(L_GameWx.WX_ON):
 		o["wx"] = J.s(L_GameWx.wxNow())
 		o["sky"] = tx(J.g(L_GameWx.seasonOf(_S("day")), "name")) + " " + J.s(L_GameWx.seasonDay()) + " · " + tx(J.g(J.gi(L_GameWx.WEATHER, L_GameWx.wxNow()), "name"))
@@ -616,14 +628,30 @@ static func dawn_html() -> String:
 			var now := J.eq(J.g(c, "d"), _S("day"))
 			o.week.append({"t": tx("Today") if now else tx("Day " + J.s(J.g(c, "d"))), "now": now, "s": J.s(J.g(c, "s")) if J.t(J.g(c, "s")) else "", "wx": J.s(J.g(c, "wx")) if J.t(J.g(c, "wx")) else "", "wx_t": tx(J.g(J.gi(L_GameWx.WEATHER, J.g(c, "wx")), "name")) if J.t(J.g(c, "wx")) else "",
 				"ics": _list(J.g(c, "ic")).map(func(k): return {"g": J.s(k), "tip": tx(J.gi(J.gi(L_UiPanels.WEEK_IC, k), 1.0))})})
-	# the errands, of which one is taken for the day
-	var errands := L_GameBoard.boardList()
-	if not errands.is_empty():
-		o["errand_h"] = tx("Take one errand")
-		o["errand_q"] = tx("It lasts until dawn. Leaving it costs nothing.")
-		for c in errands:
-			o.errands.append({"a": "ord", "k": J.s(c.i), "g": c.k, "on": c.can, "sel": c.picked, "done": c.done, "red": c.red, "name": tx(J.g(J.gi(L_GameDread.ORDERS, c.k), "name")), "t": tx(L_Screens._plain(J.s(c.ask))),
-				"pay": tx(L_Screens._plain(J.s(c.pay))), "tip": ""})
+	# the day's plan: an option goes into the first empty watch, a filled watch pressed is empty again
+	var opts := _list(L_GameBoard.planOpts())
+	var plan := _list(J.g(_S("plan"), "w")) if J.t(_S("plan")) and J.eq(J.g(_S("plan"), "day"), _S("day")) else ["", "", ""]
+	var free := plan.find("")
+	var by := {}
+	for x in opts:
+		var k := J.s(J.g(x, "k"))
+		if k == "": continue
+		var t := {"a": "plan", "k": str(maxi(0, free)) + "|" + k, "g": k, "on": free >= 0, "sel": false, "name": tx(J.g(x, "t")), "tip": tx(J.g(x, "t")) + ("" if free >= 0 else "\n" + tx("Press a watch to empty it."))}
+		if k.begins_with("g:"):
+			t["rank"] = J.s(J.gi(L_GameData.RANKS, J.n(k.substr(2))))
+			t["ri"] = int(k.substr(2))
+		by[k] = t
+		o.opts.append(t)
+	var left := int(_n(_S("watches")))
+	o["plan_h"] = tx("The day (" + str(left) + " watch" + ("" if left == 1 else "es") + ")")
+	o["plan_q"] = tx("A plan is only a reminder: it shows by the day and changes nothing.")
+	for i in 3:
+		var k := J.s(plan[i]) if i < plan.size() else ""
+		var w := {"a": "plan", "k": str(i) + "|", "on": by.has(k), "i": i + 1, "lit": i < left, "g": k if by.has(k) else "", "name": by[k].name if by.has(k) else tx("Nothing planned"), "tip": by[k].name if by.has(k) else tx("Nothing planned")}
+		if by.has(k) and by[k].has("rank"):
+			w["rank"] = by[k].rank
+			w["ri"] = by[k].ri
+		o.watches.append(w)
 	# what is due, and where it is dealt with
 	o["due_h"] = tx("What's due")
 	for part in J.s(L_UiTown.dawnDueLines()).split("<div class=\"b-row dawn-due\">", false):

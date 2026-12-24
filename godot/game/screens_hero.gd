@@ -15,6 +15,7 @@ const L_GameForge = preload("res://game/game_forge.gd")
 const L_GameGateRules = preload("res://game/game_gate_rules.gd")
 const L_GameMakes = preload("res://game/game_makes.gd")
 const L_GameMarks = preload("res://game/game_marks.gd")
+const L_GamePantheon = preload("res://game/game_pantheon.gd")
 const L_GamePhasesTown = preload("res://game/game_phases_town.gd")
 const L_GamePlayer = preload("res://game/game_player.gd")
 const L_GameProgression = preload("res://game/game_progression.gd")
@@ -415,6 +416,7 @@ static func forge_html() -> String:
 		"q": tx("A boss, warden, secret master or Hunger heart, gold and bone dust forge a piece of its set in the slot you pick, with the bonus lines you choose from the boss's six, at the top of their range. Secret masters and the Hunger add a minor power. Reforging keeps the lines; a second heart swaps one.")}
 	if hs.is_empty(): o["empty"] = tx("You hold no heart that the forge can use yet.")
 	else: _anvil(o, hs, full)
+	if J.t(L_GamePurse.PURSE_ON): _side_forges(o)
 	return L_ScreensArmy._done("hfboard", o)
 
 static func _anvil(o: Dictionary, hs: Array, full: bool) -> void:
@@ -445,12 +447,29 @@ static func _anvil(o: Dictionary, hs: Array, full: bool) -> void:
 	if J.t(pw): A["pw"] = {"n": tx(J.g(J.gi(L_GameForge.HF_POW, pw), "name")), "d": tx(J.g(J.gi(L_GameForge.HF_POW, pw), "desc"))}
 	o["anvil"] = A
 
+static func _side_forges(o: Dictionary) -> void:   # the abyssal and the Delver forge, once you hold what they take
+	var places := func(a: String, pre: String, why: Callable) -> Array:
+		return J.to_array(L_GameData.GEAR_SLOTS).map(func(sl):
+			var w = why.call(sl)
+			return {"a": a, "k": J.s(sl) + pre, "g": "gear:" + J.s(sl), "on": not J.t(w), "label": tx(J.gi(L_GameData.SLOTS, sl)), "tip": tx(J.gi(L_GameData.SLOTS, sl)) + ("\n" + tx(w) if J.t(w) else "")})
+	if J.t(L_GamePurse.psAbyss()):
+		var f := {"h": tx("Abyssal forge"), "coin": "abyss", "have": int(J.n(L_GamePurse.psAbyss())), "need": int(J.n(L_GamePurse.PS_AB_N)), "gold": _n(L_GamePurse.PS_AB_G), "tip": tx("Abyssal trophies"), "q": tx("Throne of Ash gear with one abyssal line"), "lines": []}
+		for l in J.keys(L_GamePurse.ABYSS_LINE):
+			f.lines.append({"n": tx(J.g(J.gi(L_GamePurse.ABYSS_LINE, l), "name")), "d": tx(J.g(J.gi(L_GamePurse.ABYSS_LINE, l), "d")), "tiles": places.call("psab", "|" + J.s(l), func(sl): return L_GamePurse.psAbyssWhy(sl, l))})
+		o.side.append(f)
+	if J.t(L_GamePurse.psSeals()):
+		o.side.append({"h": tx("Delver forge"), "coin": "seal", "have": int(J.n(L_GamePurse.psSeals())), "need": int(J.n(L_GamePurse.PS_DV_N)), "gold": _n(L_GamePurse.psDvG()), "tip": tx("Delver seals"),
+			"q": tx("Two worn: +" + J.s(L_GamePurse.PS_DV_ROAD) + "% damage on the roads and map sites. Three: crypt traps fire again at half, and delvers repelled leave a seal and +" + J.s(L_GamePurse.PS_DV_RP) + " research points more."),
+			"lines": [{"n": tx(J.g(J.gi(L_GameData.DUNGEONS, L_GamePurse.psDvGate()), "name")), "d": tx("Gear of this gate with the Delver mark"), "tiles": places.call("psdv", "", func(sl): return L_GamePurse.psDvWhy(sl))}]})
+
 # ------------------------------------------------------------------ brewing: the vessels on their shelves, the open recipe beside them
 static func brew_html() -> String:
 	var hearts := 0
 	for x in J.to_array(L_GameBrew.spareHearts()): hearts += int(_n(x[1]))
 	var o := {"title": tx("Brewing"), "parts": [], "secs": [],
-		"q": tx("Everything here is brewed for gold; the charms take spare boss hearts. Oils, incense and charms wait in your stash for the Gates page, banners for tonight's raids; draughts go on your belt.")}
+		"q": tx("Recipes take trophy parts of a role (the part words: Fang, Hide, Relic...) from a gate or deeper, plus a little gold. Tower trophies count as the deepest gate. Oils, incense and charms wait in your stash for the Gates page, banners for tonight's raids; draughts go on your belt.")}
+	for r in ["striker", "reaper", "mender", "vanguard"]:
+		o.parts.append({"role": r, "n": int(_n(L_GameBrew.partCount(r, 0.0))), "tip": tx(J.g(J.gi(L_GameData.ROLES, r), "label")) + ": " + tx("trophy parts")})
 	o.parts.append({"role": "heart", "n": hearts, "tip": tx("spare hearts")})
 	var keys := []
 	var first := ""
@@ -474,6 +493,10 @@ static func brew_html() -> String:
 	var pan := {"kind": J.s(J.g(B, "kind")), "name": tx(J.g(B, "name")), "desc": tx(J.g(B, "desc")), "have": n[0], "cap": n[1], "stock_w": tx("In your stash" if not J.t(J.g(B, "belt")) else "On your belt"), "needs": [], "gold": gd, "poor": L_Screens.gold_n() < gd,
 		"btn": {"a": "brewx", "k": sel, "on": J.t(L_GameBrew.brewCan(sel)), "primary": true, "label": tx("Brew") if n[0] < n[1] else tx("Full"), "tip": ""}}
 	if J.t(J.g(B, "hearts")): pan.needs.append({"role": "heart", "w": tx("spare hearts"), "have": hearts, "need": int(J.n(J.g(B, "hearts")))})
+	else:
+		var P_ = L_GamePantheon.granary(B)
+		for r in J.keys(P_): pan.needs.append({"role": J.s(r), "w": tx(J.g(J.gi(L_GameData.ROLES, r), "label")), "have": int(_n(L_GameBrew.partCount(r, J.g(B, "g")))), "need": int(J.n(J.gi(P_, r)))})
+		if J.t(J.g(B, "g")): pan["from"] = tx("Parts from a gate of rank " + J.s(J.gi(L_GameData.RANKS, J.g(B, "g"))) + " or deeper")
 	o["pan"] = pan
 	return L_ScreensArmy._done("brboard", o)
 
@@ -506,7 +529,7 @@ static func scars_html() -> String:
 			r.orders.append({"a": "schl", "k": k, "g": "heal", "label": tx("Heal"), "on": not J.t(hw), "price": _n(L_GameScars.scarHealG()), "coin": "gold", "tip": tx("Heal") + " · " + J.num_s(_n(L_GameScars.scarHealG())) + " " + tx("gold") + ("\n" + tx(hw) if J.t(hw) else "")})
 			var dw = L_GameScars.scarDeepWhy(float(i))
 			var free := J.t(L_GameScars.scarFreeDeep())
-			r.orders.append({"a": "scdp", "k": k, "g": "deep", "label": tx("Deepen"), "on": not J.t(dw), "price": 0.0 if free else L_GameScars.scarDeepGold(s), "coin": "gold", "tip": tx("Deepen") + ("" if free else " · " + J.num_s(L_GameScars.scarDeepGold(s)) + " " + tx("gold")) + ("\n" + tx(dw) if J.t(dw) else "")})
+			r.orders.append({"a": "scdp", "k": k, "g": "deep", "label": tx("Deepen"), "on": not J.t(dw), "sub": "" if free else tx(J.s(L_GameScars.SCAR_TRO) + " trophies"), "tip": tx("Deepen") + ("" if free else " · " + tx(J.s(L_GameScars.SCAR_TRO) + " trophies")) + ("\n" + tx(dw) if J.t(dw) else "")})
 			if r.boss:
 				var rw = L_GameScars.scarRitWhy(float(i))
 				r.orders.append({"a": "scrt", "k": k, "g": "rit", "label": tx("Ritualize"), "on": not J.t(rw), "sub": tx("a heart"), "tip": tx("Ritualize") + " · " + tx("a heart") + ("\n" + tx(rw) if J.t(rw) else "")})

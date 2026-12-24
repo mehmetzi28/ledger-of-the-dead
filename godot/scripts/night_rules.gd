@@ -7,6 +7,7 @@ extends RefCounted
 ##
 ## Words are kept as [text, {name: value}, tone] so the client can put them in the player's language.
 
+const Voices = preload("res://scripts/night_voices.gd")
 const NAMELESS := ["The tall one", "The quiet one", "The late one", "The other one"]
 const STAIR := 0
 const CELLS := 7
@@ -65,6 +66,7 @@ var _uid := 0
 var most := PARTY_MAX     # how many may walk with you
 var holding := false      # may a room be held? only in your own game: a hold lasts from night to night
 var hold := {}            # room -> the one of yours who holds it
+var voices := Voices.new()   # what they say aloud: it only looks on
 var guest := ""           # "guest": somebody else's scene comes before the room's own (scripts/night_race.gd writes and answers it)
 
 ## What of a night is written down (keep, take_up).
@@ -103,6 +105,7 @@ func start(nights := 0, seed_ := -1, who: Array = first) -> void:
 		rng.seed = seed_
 	else:
 		rng.randomize()
+	voices = Voices.new(nights)
 	dead = who.map(func(m): return m.duplicate())
 	roll = dead.duplicate()
 	var mid := middle.duplicate()

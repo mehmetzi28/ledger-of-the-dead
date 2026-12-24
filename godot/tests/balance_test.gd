@@ -1545,7 +1545,7 @@ static func botOrders(B = null):
 	if (not J.t(J.g((B.get("off") if B is Dictionary else J.g(B, "off")), "orders")) and J.eq(J.typeof_(J.fv(L_GameDread.orders)), "function")):
 		var O = L_GameDread.orders()
 		if ((O is Array or O is Dictionary or (O and O == O)) and J.lt((O.get("pick") if O is Dictionary else J.g(O, "pick")), 0.0)):
-			var pref = ["hunt", "hold", "harvest", "clean"]
+			var pref = ["hunt", "debt", "tribute", "harvest", "clean", "climb", "watch"]
 			var _f1 = func(m = null):
 				return (m.get("role") if m is Dictionary else J.g(m, "role"))
 			var roles = J.new_obj("Set", [J.mc_map((L_GameData.S.get("army") if L_GameData.S is Dictionary else J.g(L_GameData.S, "army")), _f1)])
@@ -1557,6 +1557,9 @@ static func botOrders(B = null):
 				var r = J.mc_indexOf(pref, (o.get("k") if o is Dictionary else J.g(o, "k")))
 				if J.lt(r, 0.0):
 					return null
+				if (J.eq((o.get("k") if o is Dictionary else J.g(o, "k")), "harvest") and not J.mc_has(roles, (o.get("role") if o is Dictionary else J.g(o, "role")))):
+					r = J.add(r, 5.0)
+					pass
 				if J.lt(r, bs[0]):
 					bs[0] = r
 					best[0] = i
@@ -1567,6 +1570,9 @@ static func botOrders(B = null):
 				var _t4 = J.n((_o3.get("ord") if _o3 is Dictionary else J.g(_o3, "ord")))
 				if _o3 is Dictionary: _o3["ord"] = _t4 + 1.0
 				else: J.sk(_o3, "ord", _t4 + 1.0)
+				if (J.eq(J.g(J.gi((O.get("list") if O is Dictionary else J.g(O, "list")), best[0]), "k"), "watch") and J.gt((L_GameData.S.get("watches") if L_GameData.S is Dictionary else J.g(L_GameData.S, "watches")), 1.0)):
+					L_GameDread.standWatch()
+					pass
 				pass
 			pass
 		pass

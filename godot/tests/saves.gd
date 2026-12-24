@@ -270,6 +270,12 @@ static func _top():
 			J.fcall(arena_1, [[J.fcall(foe_1, [])]])
 			J.fcall(eq_1, [L_Scenes.musicScene(), "g0"])
 			L_GameRuns.flee()
+			J.fcall(setLvl_1, [20.0])
+			if L_GameData.S is Dictionary: L_GameData.S["ti"] = J.call_static("Object", "assign", [((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")) if J.t((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti"))) else {}), {"clr": {"0": 1.0, "1": 1.0, "2": 1.0}}])
+			else: J.sk(L_GameData.S, "ti", J.call_static("Object", "assign", [((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")) if J.t((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti"))) else {}), {"clr": {"0": 1.0, "1": 1.0, "2": 1.0}}]))
+			L_GameRuns.startTower(1.0)
+			J.fcall(eq_1, [L_Scenes.musicScene(), "tower:0"])
+			L_GameRuns.flee()
 			J.mcall(L_UiInput.ACTIONS, "music", [])
 			J.fcall(eq_1, [(L_Scenes.MUSIC.get("on") if L_Scenes.MUSIC is Dictionary else J.g(L_Scenes.MUSIC, "on")), (not (was is Array or was is Dictionary or (was and was == was)))])
 			J.fcall(eq_1, [J.call_static("localStorage", "getItem", ["lotd-music"]), ("on" if J.t((L_Scenes.MUSIC.get("on") if L_Scenes.MUSIC is Dictionary else J.g(L_Scenes.MUSIC, "on"))) else "off")])
@@ -735,6 +741,29 @@ static func _top():
 			if L_GameData.S is Dictionary: L_GameData.S["mod"] = {"day": (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), "gi": 0.0, "id": "horde"}
 			else: J.sk(L_GameData.S, "mod", {"day": (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), "gi": 0.0, "id": "horde"})
 		J.fcall(test_3, ["Curses: after the Throne falls, a cursed gate's foes rise to five levels below you; before that, and in plain gates, they do not", _f72])
+		var _f74 = func():
+			J.fcall(eq_3, [L_GameData.twHpF(60.0), 60.0])
+			J.fcall(eq_3, [L_GameData.twAtkF(60.0), 60.0])
+			J.fcall(eq_3, [L_GameData.twHpF(100.0), 120.0])
+			J.fcall(eq_3, [L_GameData.twAtkF(100.0), 120.0])
+			J.fcall(eq_3, [J.g(L_GameData.towerStats(100.0, 60.0, 1.0, 1.0, false, false), "atk"), J.m_max_v([1.0, J.m_round(((((3.2 * J.n((L_GameData.TW.get("atk0") if L_GameData.TW is Dictionary else J.g(L_GameData.TW, "atk0")))) * J.m_pow(J.add(1.0, (L_GameData.TW.get("atkG") if L_GameData.TW is Dictionary else J.g(L_GameData.TW, "atkG"))), 119.0)) * J.n((L_GameData.DIFF.get("atk") if L_GameData.DIFF is Dictionary else J.g(L_GameData.DIFF, "atk")))) * (1.0 + (0.12 * 59.0))))]), "floor 100 attacks like a straight floor 120"])
+			J.fcall(eq_3, [L_GameData.recLv(20.0), 20.0])
+			J.fcall(eq_3, [L_GameData.recLv(60.0), 40.0])
+			J.fcall(eq_3, [L_GameData.recLv(90.0), 76.0])
+			J.fcall(eq_3, [L_GameData.recLv(100.0), 88.0])
+			var f = 2.0
+			var _first75 = true
+			while true:
+				if not _first75:
+					f = J.n(f) + 1.0
+					pass
+				_first75 = false
+				if not (J.le(f, 200.0)):
+					break
+				J.fcall(ok_3, [J.ge(L_GameData.recLv(f), L_GameData.recLv((J.n(f) - 1.0))), ("never drops at floor " + J.s(f))])
+				pass
+			J.fcall(eq_3, [J.g(L_GameData.towerStats(30.0, 20.0, 1.0, 1.0, false, false), "hp"), J.m_round(((((14.0 * J.n((L_GameData.TW.get("hp0") if L_GameData.TW is Dictionary else J.g(L_GameData.TW, "hp0")))) * J.m_pow(J.add(1.0, (L_GameData.TW.get("hpG") if L_GameData.TW is Dictionary else J.g(L_GameData.TW, "hpG"))), 29.0)) * J.n((L_GameData.DIFF.get("hp") if L_GameData.DIFF is Dictionary else J.g(L_GameData.DIFF, "hp")))) * (1.0 + (0.16 * 19.0)))), "floors up to 60 are unchanged"])
+		J.fcall(test_3, ["Tower: the climb steepens faster past floor 60 (the Soul Tether ended one-shots), and the recommended level tells the truth", _f74])
 		J.fcall(test_3, ["Saves: files on disk survive a crash while saving, a damaged save, and a game replaced by another", _disk_test.bind(ok_3, eq_3)])
 		J.fcall(test_3, ["Saves: slots on disk; loading one keeps the game it replaces, its days and the other games put aside; a run's saves share a number", _slot_test.bind(ok_3, eq_3)])
 		var _f81 = func():
@@ -853,23 +882,10 @@ static func _disk_test(ok: Callable, eq: Callable) -> void:
 	Disk.dir = "user://"
 
 static func _disk_steps(ok: Callable, eq: Callable) -> void:
-	# an older build's files are named on the title screen and never touched, whatever this build writes or drops
-	var old := {}
-	for kind in ["", ".prev", ".day1", ".day2", ".slot1", ".kept-5", ".damaged"]:
-		var p := Disk.dir.path_join("lotd-save" + kind + ".json")
-		old[p] = _disk_save(80 + old.size(), 5)
-		FileAccess.open(p, FileAccess.WRITE).store_string(old[p])
-	ok.call(Disk.best().is_empty() and Disk.kept().is_empty() and Disk.days().is_empty() and Disk.slots() == [{}, {}, {}], "an older game is not this build's")
-	eq.call(Disk.older().day, 80)
-	_disk_steps_new(ok, eq)
-	for p in old:
-		ok.call(FileAccess.get_file_as_string(p) == old[p], "an older build's file changed: " + p)
-
-static func _disk_steps_new(ok: Callable, eq: Callable) -> void:
 	var gold := func() -> float: return JSON.parse_string(Disk.best().text).gold if not Disk.best().is_empty() else -1.0
-	# a save alone in the folder loads and is saved over
+	# a save an older build left, alone in the folder, loads and is saved over as before
 	_disk_raw("", _disk_save(4, 1))
-	eq.call(gold.call(), 1.0, "a save alone in the folder")
+	eq.call(gold.call(), 1.0, "an older build's save")
 	ok.call(Disk.write(_disk_save(4, 2)))
 	eq.call(gold.call(), 2.0)
 	eq.call(Disk.kept().size(), 0, "the same game is not put aside")
