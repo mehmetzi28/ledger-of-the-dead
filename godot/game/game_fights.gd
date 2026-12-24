@@ -15,6 +15,7 @@ const L_GameRift = preload("res://game/game_rift.gd")
 const L_GameRivalTrials = preload("res://game/game_rival_trials.gd")
 const L_GameRuns = preload("res://game/game_runs.gd")
 const L_GameSpokes = preload("res://game/game_spokes.gd")
+const L_GameWake = preload("res://game/game_wake.gd")
 const L_Scenes = preload("res://game/scenes.gd")
 const L_UiCodex = preload("res://game/ui_codex.gd")
 @warning_ignore_restore("shadowed_global_identifier")
@@ -156,6 +157,7 @@ static func rankIn(r = null):
 			return (e.get("name") if e is Dictionary else J.g(e, "name"))
 		J.fcall(L_GameRuns.log_, [((("The second rank comes over the wall: " if J.t(r.get("siege")) else "More come up from below: ") + J.mc_join(J.mc_map(L_, _f1), ", ")) + "."), "bad"])
 		L_Fx.fxe("boss", (L_[0] if L_ is Array and L_.size() > 0 else J.gi(L_, 0.0)))
+		L_GameWake.lead(J.to_array(L_))
 		return true
 	if J.t((r.get("addT") if r is Dictionary else J.g(r, "addT"))):
 		J.del(r, "addT")

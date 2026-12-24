@@ -4483,6 +4483,8 @@ func _insp_card(u: Dictionary) -> PanelContainer:
 	var it = u.get("intent")
 	if foe and it is Dictionary and str(it.get("k", "")) != "" and hp > 0 and str(state.get("mode", "")) == "battle":
 		v.add_child(_insp_row(Figure.intent_icon(str(it.k)), str(it.get("txt", "")) + ((" · " + Hud.num(float(u.dmg), _lg())) if float(u.get("dmg", 0)) > 0 else ""), str(it.get("tip", "")), Color("ff8f6b"), mk))
+	if foe and u.has("gather") and hp > 0:   # a great blow that lands next turn
+		v.add_child(_insp_row(Figure.intent_icon("charge"), str(u.gather.txt), str(u.gather.tip), Color("ffb45c"), mk))
 	if _powers.has(str(u.get("key", ""))) and str(state.get("mode", "")) == "battle":
 		var pw: Dictionary = _powers[str(u.key)]
 		v.add_child(_insp_row(Figure.power_icon(str(pw.g).trim_prefix("ma_")), T("Press" if PadS.on else "Click") + ": " + str(pw.name), str(pw.get("tip", "")), Gothic.GOLD, mk))

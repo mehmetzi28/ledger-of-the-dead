@@ -848,7 +848,7 @@ static func _top():
 		if not J.mc_has(TR_DICT, k_125):
 			J.mc_set(TR_DICT, k_125, J.mc_replace(J.mc_replace(v_125, J.re("\\d+(?:[.,]\\d+)?", "g"), "#"), J.re("^[\\s·.,:;+\\-−–]+|[\\s·.,:;!?\\-–]+$", "g"), ""))
 	J.mc_forEach(J.data("tr", "TR_DICT+#111"), _f129)
-	J.mcall(TR_RX, "unshift", [[_RE954, "2. saf gelecek tur geliyor ($1)"], [_RE955, "Tur tur · $1. tur"], [_RE956, "$1 ikinci evresinin eşiğinde duruyor. Daha aşağı düşmeden önce dönüşünü gösterecek"], [_RE957, "Emanet Taşıyıcısı'nın sancağı $1'i 1 canla ayakta tutuyor"], [_RE958, "$1 Son Ayin'i okuyor: yaşayanlardan $2 kişi iyileşiyor ve bu tur daha aşağı düşmeyecek"], [_RE_BELOW, "Aşağıdan daha fazlası geliyor: {t1}"], [_RE959, "İkinci saf surdan aşıyor: {t1}"], [_RE960, "$1'in maiyeti cevap veriyor: $2 dövüşe katılıyor"]])
+	J.mcall(TR_RX, "unshift", [[_RE954, "2. saf gelecek tur geliyor ($1)"], [_RE955, "Tur tur · $1. tur"], [_RE956, "$1 ikinci evresinin eşiğinde duruyor. Daha aşağı düşmeden önce dönüşünü gösterecek"], [_RE957, "Emanet Taşıyıcısı'nın sancağı $1'i 1 canla ayakta tutuyor"], [_RE958, "$1 Son Ayin'i okuyor: yaşayanlardan $2 kişi iyileşiyor ve bu tur daha aşağı düşmeyecek"], [_RE_BELOW, "Aşağıdan daha fazlası geliyor: {t1}"], [_RE_WAIL, "$1: Grave Wail, Kemik Kalkanı'nda kırılıyor"], [_RE_WAIL2, "$1, Grave Wail ile sana $2 vuruyor"], [_RE959, "İkinci saf surdan aşıyor: {t1}"], [_RE960, "$1'in maiyeti cevap veriyor: $2 dövüşe katılıyor"]])
 	var _f130 = func(_p0 = null):
 		var k_126 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
 		var v_126 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
@@ -1925,6 +1925,8 @@ static var _RE955 = J.re("^Turn by turn · turn (\\d+)$", "")
 static var _RE956 = J.re("^(.+?) holds at the edge of its second phase\\. It will show its twist before it falls further$", "")
 static var _RE957 = J.re("^The Relic Bearer's banner holds (.+?) up at 1 HP$", "")
 static var _RE958 = J.re("^(.+?) speaks the Last Rite: (\\d+) of the living mend, and it will not fall further this turn$", "")
+static var _RE_WAIL = J.re("^(.+?)'s Grave Wail breaks on your Bone Ward$", "")
+static var _RE_WAIL2 = J.re("^(.+?)'s Grave Wail strikes you for ([\\d.,]+)$", "")
 static var _RE_BELOW = J.re("^More come up from below: (.+)$", "")
 static var _RE959 = J.re("^The second rank comes over the wall: (.+)$", "")
 static var _RE960 = J.re("^(.+?)'s court answers: (.+?) joins the fight$", "")

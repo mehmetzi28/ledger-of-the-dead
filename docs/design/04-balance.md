@@ -33,6 +33,27 @@ a campaign is measured with `"nights":"fair"`; every older table is of the campa
 
 ## 4.2 Current measurements
 
+### Late rooms with leaders (Godot, 2026-12-24, full bot, 100 days, nights "fair", 4 bots each on the same seeds)
+
+The second rank's leaders come up gathering a great blow ([03-combat.md](systems/03-combat.md)). "Answers" uses Taunt, Focus, Bone Ward and a freeze on them;
+"ignores" is `"off":["answers"]`, a bot that never reacts to a gathered blow, a boss's included.
+
+| Band, day 61-100 | Before (8 bots) | Answers | Ignores |
+|---|---|---|---|
+| Lowest health in an ordinary room | not logged | 94%; under half in 2% of rooms | 75%; under half in 15% |
+| Health left after it | 97% | 96% | 87% |
+| Actions in it | 4.4 | 5.4 | 5.8 |
+| Clears, S / SS | 95 / 100% | 97 / 100% | 92 / 98% |
+| Full clears | 89% | 90% | 88% |
+| Abbey opened, median day | 73.5 | 73.5 | 63 |
+| Tower / hero level | 88.9 / 60.9 | 85.0 / 60.5 | 91.2 / 63.2 |
+
+**Answering pays in the room, not yet over a whole game**: the bot that ignores the blows still opened the Abbey earlier and climbed higher. Four bots a side are too few to tell
+that from luck. It is a danger, not a wall: nobody is stopped by it.
+
+**Plain blows hid the great ones.** With `BITE` at .2 a room dipped under half health as often for the bot that answered (33%) as for the one that did not (35%): the damage came from
+plain hits, and Plague Breath went through a ward of 289 on a hero of 9,334. Hence Grave Wail, which any ward raised that turn takes whole, and `BITE` .16.
+
 ### Late rooms that last (Godot, 2026-12-24, full bot, 100 days, nights "fair")
 
 From level 30 a gate you have outgrown sends a second rank ([03-combat.md](systems/03-combat.md)). Army of six and keepsakes in both columns; "before" is

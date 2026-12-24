@@ -990,6 +990,7 @@ static func act(kind = null):
 				if _o4 is Dictionary: _o4["mana"] = _t5
 				else: J.sk(_o4, "mana", _t5)
 				J.del(r, "conf")
+				r["warded"] = r.get("turn")
 				var w = J.m_round((J.n(L_GamePlayer.pWard()) * J.n(L_GameBossKits.smokeK())))
 				if P_ is Dictionary: P_["shield"] = J.m_min_v([J.m_round((J.n(L_GamePlayer.pMax()) * 0.6)), J.add((P_.get("shield") if P_ is Dictionary else J.g(P_, "shield")), w)])
 				else: J.sk(P_, "shield", J.m_min_v([J.m_round((J.n(L_GamePlayer.pMax()) * 0.6)), J.add((P_.get("shield") if P_ is Dictionary else J.g(P_, "shield")), w)]))

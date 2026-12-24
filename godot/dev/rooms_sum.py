@@ -4,7 +4,8 @@
     python3 godot/dev/rooms_sum.py OUT [FROM_DAY] [TO_DAY]      # default: day 61 to the end
 
 A room is one row: day, gate, level, difficulty, your actions, boss room, health left, bodies, which room,
-how many rounds of your damage it held (L_GameWake.round_of), and whether a second rank came (L_GameWake).
+how many rounds of your damage it held (L_GameWake.round_of), whether a second rank came (L_GameWake), your lowest
+health in it, and how many of the army were down at its end.
 """
 import glob, json, sys
 from collections import defaultdict
@@ -19,7 +20,8 @@ def line(name, rs):
     t = sorted(r[4] for r in rs)
     n = len(t)
     print(f"{name:26} {n:5} rooms | {sum(t) / n:4.1f} actions, median {t[n // 2]}, a tenth over {t[int(n * .9)]} | within one {sum(x < 2 for x in t) / n:4.0%}, two {sum(x < 3 for x in t) / n:4.0%}"
-          f" | health left {sum(r[6] for r in rs) / n:.0%} | level {sum(r[2] for r in rs) / n:.0f}")
+          f" | health left {sum(r[6] for r in rs) / n:.0%} | level {sum(r[2] for r in rs) / n:.0f}"
+          + (f" | lowest health {sum(r[11] for r in rs) / n:.0%}, under half {sum(r[11] < .5 for r in rs) / n:.0%} | a minion down in {sum(r[12] > 0 for r in rs) / n:.0%}" if all(len(r) > 12 for r in rs) else ""))
 
 
 by = defaultdict(list)

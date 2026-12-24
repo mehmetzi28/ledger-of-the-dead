@@ -189,6 +189,7 @@ Phase 11 rounds join this table as they merge.
 | Shorter wait at launch | - | #252 | compiling the rules behind the title (14 s) meant 196,700 disk look-ups, two for every mention of another rules file (about 98,000 mentions). Each rules file now looks the others up once, which leaves 6,400. Play is the same; the time on Mehmet's PC is still to be measured |
 | Fewer, stronger minions | - | Dec 24 | an army is six at most (it could be 13) and what gave army slots now makes every minion hit harder and last longer; your dead stand bigger and further apart in a fight. Old armies: the best of each role stay, the rest go to the Reserve or wait at the gate. Numbers: [04-balance.md](04-balance.md) 4.2, first table. Open: rooms after day 60 still end within two or three turns |
 | Late fights that last | - | Dec 24 | from level 30, a room your army would empty in a turn or two sends as many again up from below on your second turn, and its boss holds longer: ordinary rooms after day 60 take 4.4 actions (1.5 before), boss rooms 6.4 (2.5). The screen says how many are coming. The smoke test also passes on early saves |
+| Late fights that threaten | - | Dec 24 | the second group's leaders come up already gathering a great blow, two at once past the first room: Taunt, Focus, a fresh Bone Ward or a freeze answers each. A foe that gathers says on its card what for and what stops it (bosses too), and the bar marks the answers to all of them |
 
 ## Ride-alongs
 

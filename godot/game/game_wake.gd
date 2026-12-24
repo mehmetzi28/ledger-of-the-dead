@@ -3,7 +3,9 @@ extends RefCounted
 # The rules files used below, each looked up once (dev/preloads.py writes this block and says why).
 @warning_ignore_start("shadowed_global_identifier")
 const J = preload("res://game/j.gd")
+const L_Fx = preload("res://game/fx.gd")
 const L_GameData = preload("res://game/game_data.gd")
+const L_GameGateRules = preload("res://game/game_gate_rules.gd")
 const L_GameNight = preload("res://game/game_night.gd")
 const L_GameNights = preload("res://game/game_nights.gd")
 const L_GamePlayer = preload("res://game/game_player.gd")
@@ -18,10 +20,14 @@ static var ON := true      # the balance bot's "off":["wake"]
 static var FROM := 30.0    # your level before any gate wakes: a young game keeps its own pace
 static var EASY := 1.5     # a room with less health than this many of your rounds (round_of) wakes
 static var LAST := 2.5     # and its second rank has this many rounds of health in all
-static var BITE := 0.2     # each of them hits for this share of the middling body on your side
+static var BITE := 0.16    # each of them hits for this share of the middling body on your side
 static var BOSS := 4.0     # a boss in such a room has at least this many rounds of health
 static var WIDE := 1.0     # with Corpse Explosion learned, every foe past the first counts for this much more
 const GUARDS := 3
+# What a leader comes up already gathering, by the room. Taunt answers the first, Bone Ward the second, the
+# Focus order the third; a freeze breaks any. From Brutal the third is the Edict, which executes (Guard or Taunt).
+const WAIL := 0.45
+const MOVES := ["sunder", "wail", "hymn"]
 
 
 ## Is this a run whose rooms can wake: a gate you have the level for, not a fight that sets its own foes.
@@ -67,8 +73,35 @@ static func wake(r: Dictionary, list: Array, boss) -> void:
 	for e in late:
 		_least(e, b * LAST * J.n(e.maxHp) / sum)
 		e["atk"] = maxf(J.n(e.atk), J.m_round(body() * BITE))
-	if J.t(boss): _least(list[0], round_of(1) * BOSS)
+	if J.t(boss): _least(list[0], round_of(1) * BOSS)   # the boss has great moves of its own
+	else:
+		var n := int(J.n(r.get("room")))
+		for i in mini(2 if n > 0 else 1, late.size()):   # past the first room two gather at once, and one order does not stop both
+			var mv: String = MOVES[(int(r.di) + n + i) % MOVES.size()]
+			late[i]["lead"] = "edict" if mv == "hymn" and J.n(r.get("heat")) >= 2.0 else mv
 	r["rank2"] = late
+
+
+## The second rank is up (rankIn): its leaders are already gathering, so you have this one turn to answer.
+static func lead(late: Array) -> void:
+	for e in late:
+		if not J.t(e.get("lead")): continue
+		L_GameGateRules.giveAbility(e, e.lead, 1.0)   # and again a turn sooner than a boss would
+		e.erase("lead")
+		e["abilT"] = 1.0
+		L_GameGateRules.bossTurn(e)
+
+
+## Grave Wail: a share of your own health, so it weighs the same on every build; a ward raised this turn takes it whole.
+static func wail(e: Dictionary) -> void:
+	var r: Dictionary = L_GameData.S.run
+	if J.eq(r.get("warded"), r.turn):
+		J.fcall(L_GameRuns.log_, [J.s(e.name) + "'s Grave Wail breaks on your Bone Ward.", "ok"])
+		return
+	var d = J.m_round(J.n(L_GamePlayer.pMax()) * WAIL)
+	L_GameRuns.hurtAlly(L_GameData.S.player, d)
+	L_Fx.fxe("hurt", L_GameData.S.player, {"crit": 1.0})
+	J.fcall(L_GameRuns.log_, [J.s(e.name) + "'s Grave Wail strikes you for " + J.s(d) + ".", "bad"])
 
 
 static var seen := []   # for the log of the bots: how many rounds the last room held, and whether it woke

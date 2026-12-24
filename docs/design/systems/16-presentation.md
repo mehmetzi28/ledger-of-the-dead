@@ -19,7 +19,7 @@ front in a fight) and drawn panels on the right. The look is set in
   (`godot/game/screens.gd`, class `L_Screens`, keys in `state.screens`) and `scripts/screens.gd` draws cards, portraits,
   meters, badges and buttons. A few reference pages are laid out from their text by `page.gd`.
 - **The fight screen** (R115): the field fills the window and the words stay off it until asked for. At the top, the
-  gate's rooms as pips (`hud.room_pips`: done, here, the boss's skull; under them a red skull with "N more next turn" while a second rank is on its way) and three signs in the corner (log, speed,
+  gate's rooms as pips (`hud.room_pips`: done, here, the boss's skull; under them a red skull with "N more next turn" while a second rank is on its way; a foe that gathers has a flame over it, and its card says what for) and three signs in the corner (log, speed,
   options). At the foot, your HP (with armour) and mana as two bars over the fight bar. Nothing else stands open.
 - **Fight bar** (`L_Screens.cmdbar`, `screens.gd cmdbar`): actions, skills and potions as picture tiles with their key,
   cooldown and cost; the name, numbers and effect are on the hover card (`main._act_card`). The elders' powers and the
