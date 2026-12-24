@@ -186,6 +186,8 @@ func _hide_on(r: Node3D, at: Vector3, c: Color, w: float) -> void:
 	n.material_override = _look(c, 0.9)
 	n.position = at
 	n.rotation.z = _rng.randf_range(-0.05, 0.05)
+	if w == 0.6:   # the apron
+		n.set_meta("secret", true)
 	r.add_child(n)
 
 
@@ -265,6 +267,7 @@ func _room_page(r: Node3D, _i: int) -> void:
 	n.material_override = _look(Color("a8946a"), 0.9, 0.0, 0.12)
 	n.position = Vector3(3.7, 1.9, -2.75)
 	n.rotation.z = 0.06
+	n.set_meta("secret", true)
 	r.add_child(n)
 	for k in 7:   # one line of it is larger than the rest
 		var l := QuadMesh.new()

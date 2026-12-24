@@ -89,6 +89,7 @@ static func run_all():
 	LT_BossesAndFoes._top()
 	LT_TowerAndRift._top()
 	LT_OneNight._top()
+	LT_NightRace._top()
 	LT_NightBarrow._top()
 	LT_NightAbbey._top()
 	LT_NightVoices._top()

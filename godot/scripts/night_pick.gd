@@ -50,6 +50,8 @@ func _ready() -> void:
 	v.add_child(_para(T.call("One light for all of you: the fewer you are, the further it goes. The night takes the whole day.")))
 	if not _d.below.is_empty():
 		v.add_child(_para(T.call("Still down there: {list}. Find them.").format({"list": ", ".join(_d.below.map(func(n): return nick(T, n)))}), Color("e08a78")))
+	if _d.race.n != "":
+		v.add_child(_rival(_d.race))
 	var sc := ScrollContainer.new()
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	sc.custom_minimum_size = Vector2(COLS * 158 + 12, 158.0 * clampi(ceili(_d.who.size() / float(COLS)), 1, 2) + 8)
@@ -75,6 +77,29 @@ func _ready() -> void:
 	for m in _d.who.slice(0, int(_d.most)):   # the strongest are picked to begin with
 		_picked.append(m.uid)
 	_mark()
+
+
+## The rival's face, whether they are down there tonight, and where you last saw a sign of them.
+func _rival(r: Dictionary) -> Control:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 12)
+	var t := TextureRect.new()
+	t.texture = picture("Rival Necromancer")
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	t.custom_minimum_size = Vector2(52, 52)
+	t.modulate = Color.WHITE if r.tonight != "" else Color(0.5, 0.48, 0.46)
+	h.add_child(t)
+	var v := VBoxContainer.new()
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.add_theme_constant_override("separation", 2)
+	h.add_child(v)
+	if r.tonight != "":
+		v.add_child(_words(T.call("{n} goes down tonight as well.").format({"n": r.n}), Gothic.TEXT, Color("e08a78")))
+	if r.at != "":
+		var rules: RefCounted = main.NightS.GATES[gate][0].new()
+		v.add_child(_words(T.call("Last sign of {n}: {room}, day {d}").format({"n": r.n, "room": T.call(rules.names[r.at]), "d": int(r.day)}), Gothic.TEXT, Gothic.DIM))
+	return h
 
 
 func _words(txt: String, px: int, c: Color) -> Label:

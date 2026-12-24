@@ -170,6 +170,7 @@ func _own(piece: String, pos: Vector3, yaw := 0.0, s := 1.0, parent: Node3D = se
 	n.position = pos
 	n.rotation.y = yaw
 	n.scale = Vector3.ONE * s
+	n.set_meta("piece", piece)
 	parent.add_child(n)
 	return n
 
