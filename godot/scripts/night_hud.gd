@@ -32,6 +32,7 @@ var _card_of := ""
 var _end: Control
 var _red: ColorRect
 var _pings: Control
+var _turned := Vector2.ZERO
 var _ping := {"side": 0.0, "a": 0.0}
 var _hunt := 0.0
 var _light := 100.0
@@ -403,7 +404,7 @@ func _place_talk() -> void:
 	if _talk_id == "hunter":
 		var d: Vector3 = N.place.hunter_place() - N.place.hero_place()
 		p = N.place.cam.unproject_position(N.place.hunter_place() + Vector3(0, 2.4, 0)) if N.rules.w == N.rules.at and N.rules.sees_hunter() \
-			else Vector2(size.x / 2.0 + clampf(d.x / 9.0, -1.0, 1.0) * size.x / 2.0, size.y * 0.42 - 60.0)
+			else Vector2(size.x / 2.0 + clampf(N.place.on_screen(Vector2(d.x, d.z)).x / 9.0, -1.0, 1.0) * size.x / 2.0, size.y * 0.42 - 60.0)
 	else:
 		p = _heads.get(_talk_id, p)
 	p -= Vector2(_talk.size.x / 2.0, _talk.size.y + 10.0)
@@ -446,8 +447,9 @@ func _draw_exits() -> void:
 		var deep: int = r.depth(i)
 		if deep > 0:
 			b.text += "   ·   " + T.call("water" if deep == 1 else "deep water")
-		var way := Vector2(N.place.spot[i] - N.place.spot[r.at]).normalized()
+		var lies := Vector2(N.place.spot[i] - N.place.spot[r.at]).normalized()
 		b.draw.connect(func():   # which way it leads: two ways may leave by one door
+			var way: Vector2 = N.place.on_screen(lies)
 			var c := Vector2(38, b.size.y / 2.0)
 			var side := Vector2(-way.y, way.x)
 			b.draw_colored_polygon(PackedVector2Array([c + way * 8.0, c - way * 6.0 + side * 6.0, c - way * 3.0, c - way * 6.0 - side * 6.0]), GOLD))
@@ -634,7 +636,7 @@ func hunted(a: float) -> void:
 
 ## His keys were heard: an arc at the side of the screen they came from, for those who play without sound too.
 func ping(d: Vector3, far: int) -> void:
-	_ping = {"side": clampf(d.x / 9.0, -1.0, 1.0), "a": [1.0, 0.85, 0.55, 0.35, 0.2][far]}
+	_ping = {"side": clampf(N.place.on_screen(Vector2(d.x, d.z)).x / 9.0, -1.0, 1.0), "a": [1.0, 0.85, 0.55, 0.35, 0.2][far]}
 
 
 func _process(dt: float) -> void:
@@ -651,6 +653,10 @@ func _process(dt: float) -> void:
 	m.set_shader_parameter("a", lerpf(now, _hunt * (0.8 + 0.2 * sin(Time.get_ticks_msec() / 160.0)), 1.0 - exp(-dt * 4.0)))
 	if not _exits.is_empty():
 		_place_exits()
+		if N.place.turn != _turned:   # the arrows turn with the view
+			_turned = N.place.turn
+			for k in _exits:
+				_exits[k].queue_redraw()
 
 
 func _hunt_shader() -> Shader:

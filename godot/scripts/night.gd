@@ -420,7 +420,7 @@ func _toward(d: Vector2) -> void:
 	var best := -1
 	var most := 0.6
 	for i in rules.to[rules.at]:
-		var v := Vector2(place.spot[i] - place.spot[rules.at]).normalized()
+		var v: Vector2 = place.on_screen(Vector2(place.spot[i] - place.spot[rules.at]).normalized())
 		if v.dot(d) > most:
 			most = v.dot(d)
 			best = i
