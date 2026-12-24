@@ -14,6 +14,7 @@ GODOT=/path/to/godot python3 godot/dev/trailer.py film hunted boss5   # only the
 python3 godot/dev/trailer.py cut trailer.mp4                          # needs ffmpeg and Pillow
 ```
 
+- Every clip is filmed by links to the project with its window set to 1920x1080, as the movie writer takes its size from `project.godot`.
 - The clips land in `build/film` (not in git; `FILM=` names another folder). After a change to the look, film again and cut.
 - Every shot is something a player can see. Set up for the camera: which room, how much light, foes brought near their end, or given more health, so a fight
   has the length of a shot, sometimes the panels hidden or the camera turned. The voices in `talk` are the game's own lines (`night_voices.gd`).
@@ -25,6 +26,6 @@ python3 godot/dev/trailer.py cut trailer.mp4                          # needs ff
 ## The store page
 
 The text (English and Turkish), nine pictures, cover art and the open questions are on a private page; its source is in the
-project's shared folder under `store/`. What stores ask for (Steam, checked 2026-12-24): at least five pictures of play at
+project's shared folder under `store/` (`page/`, and `trailer-1080p.mp4` in full quality). What stores ask for (Steam, checked 2026-12-24): at least five pictures of play at
 1920x1080, a trailer that is mostly play, covers of 920x430, 462x174, 1232x706 and 748x896, and a statement of what was made
 with AI tools.

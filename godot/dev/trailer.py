@@ -30,12 +30,12 @@ SHOTS = [
     ("town", 0.2, 4.2, "By day your dead work, guard and raid.", "low"),
     ("valley", 0.2, 3.0, None, ""),
     ("", 0, 2.0, "By night you go down together.", "mid"),
-    ("descent", 0.3, 5.4, None, ""),
-    ("talk", 0.5, 8.3, None, ""),
+    ("descent", 0.2, 4.7, None, ""),
+    ("talk", 0.3, 8.3, None, ""),
     ("", 0, 1.7, "You are not alone down there.", "mid"),
-    ("hunted", 0.4, 4.6, None, ""),
+    ("hunted", 0.2, 4.3, None, ""),
     ("", 0, 2.4, "When the light runs low,\nsomeone has to burn.", "mid"),
-    ("burnt", 0.4, 5.2, None, ""),
+    ("burnt", 0.2, 5.0, None, ""),
     ("", 0, 1.8, "Seven gates. Seven keepers.", "mid"),
     ("room0", 0.5, 1.1, None, ""),
     ("room1", 0.6, 1.1, None, ""),
@@ -122,7 +122,7 @@ def words(text, where, path):
         d.text((W / 2, H - 70), CREDIT, font=garamond(26), fill=(150, 142, 126), anchor="mm")
     else:
         f = cinzel(70 if where == "mid" else 54)
-        at, an = {"mid": ((W / 2, H / 2), "mm"), "low": ((W / 2, H - 130), "mm"), "left": ((130, H * 0.52), "lm")}[where]
+        at, an = {"mid": ((W / 2, H / 2), "mm"), "low": ((W / 2, H - 130), "mm"), "left": ((80, H * 0.52), "lm")}[where]
         d.multiline_text(at, text, font=f, fill=BONE, anchor=an, align="left" if where == "left" else "center", spacing=22)
         if where != "mid":   # a soft dark behind words that stand on the picture
             a = im.getchannel("A").filter(ImageFilter.GaussianBlur(14)).point(lambda v: min(255, v * 3))
@@ -171,7 +171,7 @@ def cut(out):
                   f"volume={db}dB,adelay={int(t[a] * 1000)}:all=1[m{j}]")
         mix += f"[m{j}]"
         n += 1
-    fc.append(f"{mix}amix=inputs={len(MUSIC) + 1}:normalize=0:duration=first,alimiter=limit=0.89[a]")
+    fc.append(f"{mix}amix=inputs={len(MUSIC) + 1}:normalize=0:duration=first,volume=2.5dB,alimiter=limit=0.89[a]")
     subprocess.run(["ffmpeg", "-v", "error", "-stats", "-y", *ins, "-filter_complex", ";".join(fc), "-map", "[v]", "-map", "[a]",
                     "-c:v", "libx264", "-preset", "medium", "-crf", "16", "-profile:v", "high", "-c:a", "aac", "-b:a", "192k",
                     "-movflags", "+faststart", "-t", f"{t[-1]:.3f}", out], check=True)
