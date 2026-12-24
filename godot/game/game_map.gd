@@ -43,7 +43,7 @@ static func _top():
 	MAP_OLD = 10.0
 	MAP_FRESH = 10.0
 	MAP_BODIES = 8.0
-	MAP_ON = true
+	MAP_ON = false
 	VALLEY_NODES = J.data("game_map", "VALLEY_NODES")
 	VALLEY_ROADS = J.data("game_map", "VALLEY_ROADS")
 	MAP_IDS = J.call_static("Object", "keys", [VALLEY_NODES])

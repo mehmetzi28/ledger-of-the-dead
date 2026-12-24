@@ -617,7 +617,7 @@ static func _go(k: String, or_else := "") -> String:   # the page if it has open
 
 static func dawn_html() -> String:
 	var day := J.s(_S("day"))
-	var o := {"title": tx("Day " + day), "shut": {"a": "dawnx", "k": null, "on": true, "label": tx("Close")}, "week": [], "watches": [], "opts": [], "due": [], "news": []}
+	var o := {"title": tx("Day " + day), "shut": {"a": "dawnx", "k": null, "on": true, "label": tx("Close")}, "week": [], "errands": [], "due": [], "news": []}
 	if J.t(L_GameWx.WX_ON):
 		o["wx"] = J.s(L_GameWx.wxNow())
 		o["sky"] = tx(J.g(L_GameWx.seasonOf(_S("day")), "name")) + " " + J.s(L_GameWx.seasonDay()) + " · " + tx(J.g(J.gi(L_GameWx.WEATHER, L_GameWx.wxNow()), "name"))
@@ -628,30 +628,14 @@ static func dawn_html() -> String:
 			var now := J.eq(J.g(c, "d"), _S("day"))
 			o.week.append({"t": tx("Today") if now else tx("Day " + J.s(J.g(c, "d"))), "now": now, "s": J.s(J.g(c, "s")) if J.t(J.g(c, "s")) else "", "wx": J.s(J.g(c, "wx")) if J.t(J.g(c, "wx")) else "", "wx_t": tx(J.g(J.gi(L_GameWx.WEATHER, J.g(c, "wx")), "name")) if J.t(J.g(c, "wx")) else "",
 				"ics": _list(J.g(c, "ic")).map(func(k): return {"g": J.s(k), "tip": tx(J.gi(J.gi(L_UiPanels.WEEK_IC, k), 1.0))})})
-	# the day's plan: an option goes into the first empty watch, a filled watch pressed is empty again
-	var opts := _list(L_GameBoard.planOpts())
-	var plan := _list(J.g(_S("plan"), "w")) if J.t(_S("plan")) and J.eq(J.g(_S("plan"), "day"), _S("day")) else ["", "", ""]
-	var free := plan.find("")
-	var by := {}
-	for x in opts:
-		var k := J.s(J.g(x, "k"))
-		if k == "": continue
-		var t := {"a": "plan", "k": str(maxi(0, free)) + "|" + k, "g": k, "on": free >= 0, "sel": false, "name": tx(J.g(x, "t")), "tip": tx(J.g(x, "t")) + ("" if free >= 0 else "\n" + tx("Press a watch to empty it."))}
-		if k.begins_with("g:"):
-			t["rank"] = J.s(J.gi(L_GameData.RANKS, J.n(k.substr(2))))
-			t["ri"] = int(k.substr(2))
-		by[k] = t
-		o.opts.append(t)
-	var left := int(_n(_S("watches")))
-	o["plan_h"] = tx("The day (" + str(left) + " watch" + ("" if left == 1 else "es") + ")")
-	o["plan_q"] = tx("A plan is only a reminder: it shows by the day and changes nothing.")
-	for i in 3:
-		var k := J.s(plan[i]) if i < plan.size() else ""
-		var w := {"a": "plan", "k": str(i) + "|", "on": by.has(k), "i": i + 1, "lit": i < left, "g": k if by.has(k) else "", "name": by[k].name if by.has(k) else tx("Nothing planned"), "tip": by[k].name if by.has(k) else tx("Nothing planned")}
-		if by.has(k) and by[k].has("rank"):
-			w["rank"] = by[k].rank
-			w["ri"] = by[k].ri
-		o.watches.append(w)
+	# the errands, of which one is taken for the day
+	var errands := L_GameBoard.boardList()
+	if not errands.is_empty():
+		o["errand_h"] = tx("Take one errand")
+		o["errand_q"] = tx("It lasts until dawn. Leaving it costs nothing.")
+		for c in errands:
+			o.errands.append({"a": "ord", "k": J.s(c.i), "g": c.k, "on": c.can, "sel": c.picked, "done": c.done, "red": c.red, "name": tx(J.g(J.gi(L_GameDread.ORDERS, c.k), "name")), "t": tx(L_Screens._plain(J.s(c.ask))),
+				"pay": tx(L_Screens._plain(J.s(c.pay))), "tip": ""})
 	# what is due, and where it is dealt with
 	o["due_h"] = tx("What's due")
 	for part in J.s(L_UiTown.dawnDueLines()).split("<div class=\"b-row dawn-due\">", false):

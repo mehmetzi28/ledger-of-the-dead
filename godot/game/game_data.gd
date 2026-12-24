@@ -183,7 +183,7 @@ static func _top():
 	QUEST = {"kills": 8.0, "rooms": 4.0, "clears": 1.0}
 	QUEST_PTS = 1.0
 	QUEST_XP = 0.15
-	WATCHES = 3.0
+	WATCHES = 1.0
 	DUNGEONS = J.data("game_data", "DUNGEONS")
 	EXTRA = J.data("game_data", "EXTRA")
 	var _f1 = func(l = null, i = null):

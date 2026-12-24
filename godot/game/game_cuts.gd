@@ -32,7 +32,7 @@ static var CUT_SCAR_KIND = null
 static var CUT_SECOND = null
 
 static func _top():
-	CUTS_ON = true
+	CUTS_ON = false
 	CUT_ANS = 0.03
 	CUT_WK_SHARDS = 5.0
 	CUT_ABBEY_NIGHTS = 3.0

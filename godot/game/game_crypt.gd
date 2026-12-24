@@ -55,7 +55,7 @@ static var CR_DELVERS = null
 
 static func _top():
 	CR_DAWN = null
-	CRYPT_ON = true
+	CRYPT_ON = false
 	CR_MAX = 8.0
 	CR_POST = 3.0
 	CR_TRAPS = 2.0

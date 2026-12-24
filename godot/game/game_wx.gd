@@ -64,7 +64,7 @@ static var WX_SYS_NAME = null
 static var WX_SYS_OPEN = null
 
 static func _top():
-	WX_ON = true
+	WX_ON = false
 	SEASON_LEN = 25.0
 	YEAR_LEN = 100.0
 	SEASONS = J.data("game_wx", "SEASONS")

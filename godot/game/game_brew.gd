@@ -475,9 +475,7 @@ static func makeComm():
 	L_GameData.S["comm"] = {"week": weekOf(L_GameData.S.get("day")), "list": list}
 
 static func commissions():
-	if ((not J.t(L_GameData.S.get("comm")) or not J.call_static("Array", "isArray", [J.g(L_GameData.S.get("comm"), "list")])) or (not J.eq(J.g(L_GameData.S.get("comm"), "week"), weekOf(L_GameData.S.get("day"))))):
-		makeComm()
-	return J.g(L_GameData.S.get("comm"), "list")
+	return []
 
 static func trosOf(role = null, g = null):
 	var _f1 = func(k = null):
@@ -569,7 +567,6 @@ static func commFill(i = null):
 	if c is Dictionary: c["done"] = 1.0
 	else: J.sk(c, "done", 1.0)
 	L_GameDread.dread((-J.n(L_GameDread.DREAD_COMM)))
-	L_GameDread.orderEv("comm")
 	L_GameBoard.bdBonusPay("market")
 	L_GamePlayer.tally("commissions")
 	L_GamePlayer.tally("commG", (p.get("g") if p is Dictionary else J.g(p, "g")))

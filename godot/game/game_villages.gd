@@ -122,7 +122,7 @@ static func _top():
 	KNIGHT = ["Knight of Saint Aldric", "vanguard", 1.4, 1.1]
 	KNIGHT_NICK = "Ser Aldwin"
 	J.call_static("Object", "assign", [L_GameGateRules.CORPSE_CONDS, J.data("game_villages", "CORPSE_CONDS+")])
-	VIL_ON = true
+	VIL_ON = false
 	VILLAGES = J.data("game_villages", "VILLAGES")
 	VIL_IDS = J.call_static("Object", "keys", [VILLAGES])
 	VIL_BANDS = [{"id": "hate", "min": (-100.0), "name": "Hatred"}, {"id": "fear", "min": (-59.0), "name": "Fear"}, {"id": "wary", "min": (-20.0), "name": "Wary"}, {"id": "friend", "min": VIL_FRIEND, "name": "Friendly"}, {"id": "ally", "min": VIL_ALLY, "name": "Allegiance"}]

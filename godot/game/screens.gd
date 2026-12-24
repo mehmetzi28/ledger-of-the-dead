@@ -1693,7 +1693,7 @@ static func board_place() -> String:
 		if J.g(c, "link") != null: tags.append("∞ " + tx(J.g(J.gi(L_GameData.DUNGEONS, J.g(c, "link")), "name")))
 		if J.t(J.g(c, "ap")): tags.append(tx("an apprentice works it"))
 		rows.append({"src": src.get_slice(":", 0), "from": tx(J.s(L_GameBoard.bdSrcName(src))), "ask": tx(_plain(J.s(J.g(c, "ask")))), "n": int(minf(J.n(J.g(c, "got")), J.n(J.g(c, "n")))), "of": int(J.n(J.g(c, "n"))),
-			"pay": tx(_plain("Pays " + J.s(L_UiTown.bdPayHTML(c)))), "due": tx(_plain(J.s(L_UiPanels.bdDue(c)))), "tag": " · ".join(tags),
+			"pay": tx(_plain("Pays " + J.s(c.pay))), "due": tx(_plain(J.s(L_UiPanels.bdDue(c)))), "tag": " · ".join(tags),
 			"state": tx("Fulfilled." if src == "ledger" else ("Claimed." if src == "town" else "Done.")) if over else "",
 			"btns": _btns(_tree(J.s(L_UiTown.boardRowHTML(c)))), "rank": 3 if over else (0 if J.t(J.g(c, "can")) else (1 if J.t(J.g(c, "picked")) else 2))})
 	var order := range(rows.size())

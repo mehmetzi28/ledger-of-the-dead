@@ -414,11 +414,7 @@ static func faithOpen():
 	return _t3
 
 static func towerOpen():
-	var _t4 = (not not (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)))
-	if (_t4 is Array or _t4 is Dictionary or (_t4 and _t4 == _t4)):
-		var _t5 = (J.gt(J.g(L_GameData.S.get("tower"), "best"), 0.0) if J.t(L_GameData.S.get("tower")) else L_GameData.S.get("tower"))
-		_t4 = (_t5 if (_t5 is Array or _t5 is Dictionary or (_t5 and _t5 == _t5)) else (J.ge(L_GameRivalTrials.distinctClears(), (OPEN_AT.get("tower") if OPEN_AT is Dictionary else J.g(OPEN_AT, "tower"))) and J.ge(J.g(L_GameData.S.get("player"), "lvl"), (L_GameData.TW.get("unlock") if L_GameData.TW is Dictionary else J.g(L_GameData.TW, "unlock")))))
-	return _t4
+	return false
 
 static func reserveOpen():
 	return townOpen()
@@ -953,12 +949,7 @@ static func makeBounties(add = null):
 	L_GameData.S["bounty"] = {"day": L_GameData.S.get("day"), "list": list}
 
 static func bounties():
-	if (not J.t(L_GameData.S.get("bounty")) or not J.call_static("Array", "isArray", [J.g(L_GameData.S.get("bounty"), "list")])):
-		makeBounties()
-	else:
-		if (not J.eq(J.g(L_GameData.S.get("bounty"), "day"), L_GameData.S.get("day"))):
-			makeBounties(J.m_max_v([0.0, (J.n(L_GameData.S.get("day")) - J.n(J.g(L_GameData.S.get("bounty"), "day")))]))
-	return J.g(L_GameData.S.get("bounty"), "list")
+	return []
 
 static func bountyGot(b = null):
 	return (J.m_max_v([0.0, (J.n(bountyVal((b.get("id") if b is Dictionary else J.g(b, "id")))) - J.n((b.get("base") if b is Dictionary else J.g(b, "base"))))]) + J.bor((b.get("ap") if b is Dictionary else J.g(b, "ap")), 0.0))
@@ -984,7 +975,6 @@ static func claimBounty(i = null):
 	if b is Dictionary: b["claimed"] = true
 	else: J.sk(b, "claimed", true)
 	var out = []
-	L_GameDread.orderEv("bounty", (J.g((b.get("rw") if b is Dictionary else J.g(b, "rw")), "g") if J.t(J.g((b.get("rw") if b is Dictionary else J.g(b, "rw")), "g")) else 0.0))
 	L_GameBoard.bdBonusPay("town", (J.g((b.get("rw") if b is Dictionary else J.g(b, "rw")), "g") if J.t(J.g((b.get("rw") if b is Dictionary else J.g(b, "rw")), "g")) else 0.0))
 	if J.t(J.g((b.get("rw") if b is Dictionary else J.g(b, "rw")), "g")):
 		var _o1 = L_GameData.S

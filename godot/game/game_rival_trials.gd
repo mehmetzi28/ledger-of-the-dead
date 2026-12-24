@@ -627,11 +627,7 @@ static func tri():
 	return L_GameData.S.get("trials")
 
 static func trialOpen():
-	var _t2 = ((not not J.t(L_GameData.S.get("player"))) if J.t((not not (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)))) else (not not (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S))))
-	var _t3 = _t2
-	if (_t3 is Array or _t3 is Dictionary or (_t3 and _t3 == _t3)):
-		_t3 = (J.gt(L_GamePlayer.T_("clrN5"), 0.0) or (not not ((J.t(L_GameData.S.get("ti")) and J.t(J.g(L_GameData.S.get("ti"), "clr"))) and J.t(J.gi(J.g(L_GameData.S.get("ti"), "clr"), 5.0)))))
-	return _t3
+	return false
 
 static func trialWeek():
 	return (J.m_floor(J.div((J.n(L_GameData.S.get("day")) - 1.0), 7.0)) + 1.0)

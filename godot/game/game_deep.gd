@@ -36,7 +36,7 @@ static var DP_HUNGER_STAND = null
 static var DP_REG_RP = null
 
 static func _top():
-	DEEP_ON = true
+	DEEP_ON = false
 	DP_FOLD_DAYS = 3.0
 	DP_RIFT_VIL = 20.0
 	DP_RIFT_ALD = (-3.0)

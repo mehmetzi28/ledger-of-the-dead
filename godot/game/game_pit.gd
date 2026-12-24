@@ -47,7 +47,7 @@ static var PIT_CHAMPS = null
 static var PIT_TR = null
 
 static func _top():
-	PIT_ON = true
+	PIT_ON = false
 	PIT_RANKS = ["Bronze", "Iron", "Silver", "Gold", "Bone King"]
 	PIT_K = [1.0, 1.12, 1.25, 1.4, 1.6]
 	PIT_TURNS = 30.0

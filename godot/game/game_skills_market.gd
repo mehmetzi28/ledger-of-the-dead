@@ -1541,8 +1541,7 @@ static func raidDayLine(rr = null):
 	return ((" Raids: " + J.mc_join(J.mc_filter([((J.s(w) + " won") if (w is Array or w is Dictionary or (w and w == w)) else ""), ((J.s(b) + " thrown back") if (b is Array or b is Dictionary or (b and b == b)) else ""), ((J.s(f) + " fallen") if (f is Array or f is Dictionary or (f and f == f)) else "")], J.builtin("Boolean")), ", ")) + ".")
 
 static func riftOpen():
-	var _t1 = (not not ((J.t(L_GameData.S.get("ti")) and J.t(J.g(L_GameData.S.get("ti"), "clr"))) and J.t(J.gi(J.g(L_GameData.S.get("ti"), "clr"), 5.0))))
-	return (J.ge(J.g(L_GameData.S.get("player"), "lvl"), RIFT_LV) if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else _t1)
+	return L_GameData.S is Dictionary and J.t(J.gi(J.g(L_GameData.S.get("ti"), "clr"), 5.0))
 
 static func riftBest():
 	var _t1 = (J.g(L_GameData.S.get("rift"), "best") if J.t(L_GameData.S.get("rift")) else L_GameData.S.get("rift"))
