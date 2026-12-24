@@ -295,7 +295,7 @@ static func scarLine(s = null, side = null):
 		var p = (_p0[2] if _p0 is Array and _p0.size() > 2 else J.gi(_p0, 2.0))
 		var _pct_ = (not J.mc_includes(["slot", "dotT", "sk1"], k))
 		var sg_ = ("+" if J.gt(v, 0.0) else "")
-		return (((J.s(J.add(sg_, v)) + " army slot") + ("s" if (J.m_abs(v) > 1.0) else "")) if (k is String and k == "slot") else ((J.s(J.add(sg_, v)) + " turn on rot wounds you suffer") if (k is String and k == "dotT") else ((J.s(J.add(sg_, v)) + " mana on your first skill each room") if (k is String and k == "sk1") else (((J.s(J.add(sg_, J.div(J.m_round((J.n(v) * 10.0)), 10.0))) + "% ") + J.s(J.gi(SCAR_KEYN, k))) + ((" " + J.s(J.gi(SCAR_PLACE, p))) if (p is Array or p is Dictionary or (p and p == p)) else "")))))
+		return ((J.s(J.add(sg_, J.n(v) * L_GamePlayer.HOST_PCT)) + "% minion attack and HP") if (k is String and k == "slot") else ((J.s(J.add(sg_, v)) + " turn on rot wounds you suffer") if (k is String and k == "dotT") else ((J.s(J.add(sg_, v)) + " mana on your first skill each room") if (k is String and k == "sk1") else (((J.s(J.add(sg_, J.div(J.m_round((J.n(v) * 10.0)), 10.0))) + "% ") + J.s(J.gi(SCAR_KEYN, k))) + ((" " + J.s(J.gi(SCAR_PLACE, p))) if (p is Array or p is Dictionary or (p and p == p)) else "")))))
 	return J.mc_join(J.mc_map(L_, _f1), ", ")
 
 static func scarReplace(i = null):

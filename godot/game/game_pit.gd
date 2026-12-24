@@ -155,7 +155,7 @@ static func pitChamp(i = null):
 	var C = J.gi(PIT_CHAMPS, i)
 	if not (C is Array or C is Dictionary or (C and C == C)):
 		return null
-	var k = J.gi(PIT_K, pitRankOf(i))
+	var k = J.n(J.gi(PIT_K, pitRankOf(i))) * J.n(L_GamePlayer.hostK())
 	var _f1 = func(_p0 = null, j = null):
 		var n = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
 		var tr_ = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))

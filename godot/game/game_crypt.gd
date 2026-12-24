@@ -350,6 +350,7 @@ static func crTonight():
 static func crParty(band = null, day = null):
 	var B = J.gi(CR_BAND, band)
 	var rk = L_GamePhasesTown.topGate()
+	var cr_pow: float = J.n(CR_POW) * J.n(L_GamePlayer.hostK())   # they come for minions as strong as yours are
 	var lv = J.g(L_GameData.S.get("player"), "lvl")
 	var nm = (J.mc_slice(CR_DELVERS) if (band is String and band == "delvers") else null)
 	var who = (J.mc_slice((B.get("who") if B is Dictionary else J.g(B, "who")), 1.0) if ((band is String and band == "robbers") and J.t(L_GameAfter.allyGuard())) else (B.get("who") if B is Dictionary else J.g(B, "who")))
@@ -361,12 +362,12 @@ static func crParty(band = null, day = null):
 		var exo = (_p0[4] if _p0 is Array and _p0.size() > 4 else J.gi(_p0, 4.0))
 		var I = L_GamePit.pitKindInfo(kind)
 		var s = L_GamePlayer.mobStats(rk, lv, (I.get("hf") if I is Dictionary else J.g(I, "hf")), (I.get("af") if I is Dictionary else J.g(I, "af")), false, (band is String and band == "delvers"))
-		var hp = J.m_round((((J.n((s.get("hp") if s is Dictionary else J.g(s, "hp"))) * J.n((B.get("pow") if B is Dictionary else J.g(B, "pow")))) * J.n(CR_POW)) * (1.2 if (role is String and role == "vanguard") else 1.0)))
+		var hp = J.m_round((((J.n((s.get("hp") if s is Dictionary else J.g(s, "hp"))) * J.n((B.get("pow") if B is Dictionary else J.g(B, "pow")))) * cr_pow) * (1.2 if (role is String and role == "vanguard") else 1.0)))
 		var n = title
 		if (nm is Array or nm is Dictionary or (nm and nm == nm)):
 			var x = J.mod(L_GameRivalTrials.dayHash(day, j, 3377.0), (float(nm.size()) if nm is Array else J.length_(nm)))
 			n = ((J.s(J.gi(J.mc_splice(nm, x, 1.0), 0.0)) + " the ") + J.s(title))
-		var u = {"n": n, "kind": kind, "role": role, "hp": hp, "maxHp": hp, "atk": J.m_round(((J.n((s.get("atk") if s is Dictionary else J.g(s, "atk"))) * J.n((B.get("pow") if B is Dictionary else J.g(B, "pow")))) * J.n(CR_POW))), "side": "f", "j": j, "lvl": lv}
+		var u = {"n": n, "kind": kind, "role": role, "hp": hp, "maxHp": hp, "atk": J.m_round(((J.n((s.get("atk") if s is Dictionary else J.g(s, "atk"))) * J.n((B.get("pow") if B is Dictionary else J.g(B, "pow")))) * cr_pow)), "side": "f", "j": j, "lvl": lv}
 		if (lock is Array or lock is Dictionary or (lock and lock == lock)):
 			if u is Dictionary: u["lock"] = 1.0
 			else: J.sk(u, "lock", 1.0)
@@ -422,7 +423,7 @@ static func crSim(rooms = null, party = null, watch = null, seed_ = null):
 			return {"n": (m.get("nick") if m is Dictionary else J.g(m, "nick")), "uid": (m.get("uid") if m is Dictionary else J.g(m, "uid")), "role": (m.get("role") if m is Dictionary else J.g(m, "role")), "hp": J.m_round(hp), "maxHp": J.m_round(hp), "atk": J.m_round(atk), "side": "p", "j": j, "lvl": J.bor((m.get("lvl") if m is Dictionary else J.g(m, "lvl")), 0.0)}
 		var posts = J.mc_map((R.get("posts") if R is Dictionary else J.g(R, "posts")), _f8)
 		if (J.eq(ri, ((float(rooms.size()) if rooms is Array else J.length_(rooms)) - 1.0)) and (watch is Array or watch is Dictionary or (watch and watch == watch))):
-			J.mc_push(posts, {"n": "You", "hero": 1.0, "role": "vanguard", "hp": L_GamePlayer.pMax(), "maxHp": L_GamePlayer.pMax(), "atk": J.m_round((J.n(L_GamePlayer.pAtk()) * J.n(CR_WATCH_ATK))), "side": "p", "j": 9.0})
+			J.mc_push(posts, {"n": "You", "hero": 1.0, "role": "vanguard", "hp": J.m_round(J.n(L_GamePlayer.pMax()) * J.n(L_GamePlayer.hostK())), "maxHp": J.m_round(J.n(L_GamePlayer.pMax()) * J.n(L_GamePlayer.hostK())), "atk": J.m_round((J.n(L_GamePlayer.pAtk()) * J.n(CR_WATCH_ATK)) * J.n(L_GamePlayer.hostK())), "side": "p", "j": 9.0})
 		J.mc_push(lines, [ri, (((((((J.s(RN) + ": ") + J.s(J.length_(J.fcall(alive, [])))) + " intruder") + ("s" if (J.length_(J.fcall(alive, [])) > 1.0) else "")) + " enter") + ("" if (J.length_(J.fcall(alive, [])) > 1.0) else "s")) + (((", " + J.s((float(posts.size()) if posts is Array else J.length_(posts)))) + " to meet them.") if J.t((float(posts.size()) if posts is Array else J.length_(posts))) else ", and no one stands here."))])
 		var traps = J.mc_slice((R.get("tr") if R is Dictionary else J.g(R, "tr")))
 		var _f9 = func(u_2 = null):

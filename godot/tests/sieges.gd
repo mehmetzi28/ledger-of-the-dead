@@ -570,8 +570,8 @@ static func _top():
 				J.fcall(fresh, [15.0])
 				if L_GameData.S is Dictionary: L_GameData.S["ti"] = {"clr": {"0": 1.0, "1": 1.0}}
 				else: J.sk(L_GameData.S, "ti", {"clr": {"0": 1.0, "1": 1.0}})
-				if L_GameData.S is Dictionary: L_GameData.S["build"] = ({"crypt": 1.0, "forge": 1.0} if (on is Array or on is Dictionary or (on and on == on)) else {})
-				else: J.sk(L_GameData.S, "build", ({"crypt": 1.0, "forge": 1.0} if (on is Array or on is Dictionary or (on and on == on)) else {}))
+				if L_GameData.S is Dictionary: L_GameData.S["build"] = ({"ossuary": 1.0, "forge": 1.0} if (on is Array or on is Dictionary or (on and on == on)) else {})
+				else: J.sk(L_GameData.S, "build", ({"ossuary": 1.0, "forge": 1.0} if (on is Array or on is Dictionary or (on and on == on)) else {}))
 				J.sk((L_GameData.S.get("siege") if L_GameData.S is Dictionary else J.g(L_GameData.S, "siege")), "next", (J.add((L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), 5.0) if (on is Array or on is Dictionary or (on and on == on)) else 0.0))
 				J.fcall(mkMinion, [{"lvl": 12.0}])
 				J.fcall(seed_, [4242.0])

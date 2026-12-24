@@ -1427,7 +1427,7 @@ static func raidOdds(units = null, di = null):
 		hp = J.add(hp, (m.get("maxHp") if m is Dictionary else J.g(m, "maxHp")))
 	var c = J.mc_find(units, J.fv(isCommander))
 	var lead = (((1.0 + (0.1 * J.n(((c.get("stage") if c is Dictionary else J.g(c, "stage")) if J.t((c.get("stage") if c is Dictionary else J.g(c, "stage"))) else 0.0)))) + (0.15 if J.t((c.get("boss") if c is Dictionary else J.g(c, "boss"))) else 0.0)) if (c is Array or c is Dictionary or (c and c == c)) else 1.0)
-	var x = J.div((J.m_sqrt(J.div((J.n(atk) * J.n(hp)), (J.n((T_.get("hp") if T_ is Dictionary else J.g(T_, "hp"))) * J.n((T_.get("atk") if T_ is Dictionary else J.g(T_, "atk")))))) * J.n(lead)), J.n(RAID_K))
+	var x = J.div((J.m_sqrt(J.div((J.n(atk) * J.n(hp)), (J.n((T_.get("hp") if T_ is Dictionary else J.g(T_, "hp"))) * J.n((T_.get("atk") if T_ is Dictionary else J.g(T_, "atk")))))) * J.n(lead)), J.n(RAID_K) * J.n(L_GamePlayer.hostK()))
 	return L_GameData.clamp_(J.add(J.div(J.n(x), J.n(J.add(1.0, x))), L_GameTown2.warOdds()), RAID_MIN, RAID_MAX)
 
 static func raidOrders():

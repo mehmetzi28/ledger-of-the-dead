@@ -1,5 +1,17 @@
 # The army
 
+**Few and strong** (`host`, `slots`, `hostK` in `game_player.gd`; Mehmet, Dec 24: "making minions stronger while reducing
+their number"). An army is six minions at most (`ARMY_MAX`), where it could be 13. Everything that used to give an army
+slot (Will, level, the Crypt, a gate's rank, a Throne Crypt, gear) now gives a point of the **host**. Places are
+`1 + host / 2`, 1 to 6, so an army is full around host 10; every point past `HOST_FROM` (2) gives each minion +14%
+attack and max HP (`HOST_K`), so a late army of six hits and lasts about like the ten to thirteen before it. The words on
+the cards say the percent, never "host". What weighs a minion's bare numbers against something that did not grow divides
+by `hostK()` or multiplies with it: Command, raid and expedition odds, Pit champions, crypt raiders, the apprentice. The
+title screen's trial keeps its own hand-made party (`hostK` 1). Effects that count heads were raised to match: Hexers'
+curse needs 3 (was 4), The Swarm gives 4% a minion (was 2), the Choir's siphon 2% (was 1). An old save's army is cut down once,
+in town (`L_GamePhasesTown.fewer`): the best of each role stay, then the strongest; the rest go to the Reserve or wait at
+the gate, and nobody is lost.
+
 **Raising** (`raiseChance`, `tryRaise`). Every kill leaves a body. Raising costs mana (`8 + 3 x rank`, +4 for a boss) and
 rolls: base 18% + 1.1% per Will + gear + 4% per Master of Bones rank + 3% per Ossuary level + omen + 3% per level you
 stand above the body - the gate's rank penalty (0 to 20), -10% for an elite, -15% for a boss and -10% more per boss you

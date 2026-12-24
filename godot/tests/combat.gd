@@ -2266,8 +2266,8 @@ static func _top():
 			if w_4 is Dictionary: w_4["wall"] = true
 			else: J.sk(w_4, "wall", true)
 			var c_7 = L_GamePlayer.cmdPow()
-			J.fcall(eq_7, [(c_7.get("a") if c_7 is Dictionary else J.g(c_7, "a")), J.m_round(J.div(J.n(J.add((a_18.get("atk") if a_18 is Dictionary else J.g(a_18, "atk")), (b_12.get("atk") if b_12 is Dictionary else J.g(b_12, "atk")))), J.n(L_GamePlayer.CMD_TOP))), "empty places count as nothing; the siege wall is not the army"])
-			J.fcall(eq_7, [(c_7.get("h") if c_7 is Dictionary else J.g(c_7, "h")), J.m_round(J.div(J.n(J.add((a_18.get("maxHp") if a_18 is Dictionary else J.g(a_18, "maxHp")), (b_12.get("maxHp") if b_12 is Dictionary else J.g(b_12, "maxHp")))), J.n(L_GamePlayer.CMD_TOP)))])
+			J.fcall(eq_7, [(c_7.get("a") if c_7 is Dictionary else J.g(c_7, "a")), J.m_round(J.div(J.n(J.add((a_18.get("atk") if a_18 is Dictionary else J.g(a_18, "atk")), (b_12.get("atk") if b_12 is Dictionary else J.g(b_12, "atk")))), J.n(L_GamePlayer.CMD_TOP) * L_GamePlayer.hostK())), "empty places count as nothing; the siege wall is not the army"])
+			J.fcall(eq_7, [(c_7.get("h") if c_7 is Dictionary else J.g(c_7, "h")), J.m_round(J.div(J.n(J.add((a_18.get("maxHp") if a_18 is Dictionary else J.g(a_18, "maxHp")), (b_12.get("maxHp") if b_12 is Dictionary else J.g(b_12, "maxHp")))), J.n(L_GamePlayer.CMD_TOP) * L_GamePlayer.hostK()))])
 			var base_1 = {"atk": L_GamePlayer.pAtk(), "siph": L_GamePlayer.pSiph(), "hp": L_GamePlayer.pMax()}
 			L_GamePlayer.cmdSync()
 			J.fcall(eq_7, [L_GamePlayer.pAtk(), (base_1.get("atk") if base_1 is Dictionary else J.g(base_1, "atk")), "no Strength, no share"])
@@ -2302,7 +2302,7 @@ static func _top():
 			var top = J.mc_slice(J.mc_sort(J.mc_map(J.mc_filter((L_GameData.S.get("army") if L_GameData.S is Dictionary else J.g(L_GameData.S, "army")), _f234), _f235), _f236), 0.0, 3.0)
 			var _f237 = func(x_13 = null, y_3 = null):
 				return J.add(x_13, y_3)
-			J.fcall(eq_7, [J.g(L_GamePlayer.cmd(), "a"), J.m_round(J.div(J.n(J.mc_reduce(top, _f237, 0.0)), 3.0)), "only the three strongest count"])
+			J.fcall(eq_7, [J.g(L_GamePlayer.cmd(), "a"), J.m_round(J.div(J.n(J.mc_reduce(top, _f237, 0.0)), 3.0 * L_GamePlayer.hostK())), "only the three strongest count"])
 			var _f238 = func(m_22 = null):
 				return (not J.t((m_22.get("wall") if m_22 is Dictionary else J.g(m_22, "wall"))))
 			J.fcall(ok_7, [(J.length_(J.mc_filter((L_GameData.S.get("army") if L_GameData.S is Dictionary else J.g(L_GameData.S, "army")), _f238)) > 3.0)])

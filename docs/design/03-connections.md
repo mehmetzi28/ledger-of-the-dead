@@ -44,7 +44,7 @@ flowchart LR
   DUST --> ENCH[Enchant]
   DUST --> AWAKEN
   TOWN -->|perks| SIEGE[Sieges]
-  TOWN -->|slots, Reserve| ARMY
+  TOWN -->|strength, places, Reserve| ARMY
   SIEGE -->|gold, dust, gear| GOLD
   RAID -->|gold, gear, minion XP| GOLD
   TRIAL[Weekly Trials] -->|boss hearts| AWAKEN

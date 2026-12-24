@@ -132,11 +132,11 @@ func build(u: Dictionary, cam_basis: Basis, art: Texture2D = null) -> void:
 	_foe = foe
 	if art == null:
 		_make_rig()
-	# your dead stand a little smaller than the foes (a full army of ten would otherwise fill its half of the room);
-	# a raised boss is a head taller than its fellows, not twice their size
-	var bs := 1.0 if foe or hero else 0.86
+	# an army is six at most, each worth two or more of the foes, and they look it; a raised boss is a head taller than
+	# its fellows, not twice their size
+	var bs := 1.0 if foe or hero else 1.14
 	if boss:
-		bs *= 1.7 if foe else 1.3
+		bs *= 1.7 if foe else 1.25
 	elif elite:
 		bs *= 1.12
 	if bs != 1.0:

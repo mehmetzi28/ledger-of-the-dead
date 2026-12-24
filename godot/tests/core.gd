@@ -355,13 +355,18 @@ static func _top():
 		var _f55 = func():
 			J.fcall(eq_1, [L_GamePlayer.slots(), 2.0])
 			J.sk(J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "stats"), "will", 9.0)
-			J.fcall(eq_1, [L_GamePlayer.slots(), 4.0])
+			J.fcall(eq_1, [str([L_GamePlayer.host(), L_GamePlayer.slots(), L_GamePlayer.hostK()]), str([4.0, 3.0, 1.28])])
 			J.sk((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "lvl", 10.0)
-			J.fcall(eq_1, [L_GamePlayer.slots(), 6.0])
+			J.fcall(eq_1, [str([L_GamePlayer.host(), L_GamePlayer.slots(), L_GamePlayer.hostK()]), str([6.0, 4.0, 1.56])])
 			J.sk(J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "stats"), "will", 99.0)
-			J.fcall(eq_1, [L_GamePlayer.slots(), L_GamePlayer.ARMY_CAP])
-			J.fcall(eq_1, [L_GamePlayer.ARMY_CAP, 10.0])
-		J.fcall(test_1, ["Stats: army slots grow with Will (one per 2.5) and level (one per 4), capped at 12", _f55])
+			J.fcall(eq_1, [str([L_GamePlayer.host(), L_GamePlayer.slots(), L_GamePlayer.hostK()]), str([10.0, 6.0, 2.12])])
+			var m: Dictionary = J.fcall(mkMinion_1, [{"lvl": 9.0}])
+			var was: Array = [m.maxHp, m.atk]
+			J.sk(L_GameData.S, "build", {"crypt": 2.0})
+			L_GamePlayer.syncArmy()
+			J.fcall(eq_1, [str([L_GamePlayer.host(), L_GamePlayer.slots(), L_GamePlayer.hostK()]), str([12.0, 6.0, 2.4]), "the Crypt: no more places, stronger dead"])
+			J.fcall(eq_1, [m.maxHp > was[0] and m.atk > was[1], true])
+		J.fcall(test_1, ["Stats: Will (2.5 a point), levels (4) and the Crypt make a host; every second of it is a place, up to six, and all of it makes the minions stronger", _f55])
 		var _f56 = func():
 			var _f57 = func():
 				var P__3 = (L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player"))

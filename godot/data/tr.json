@@ -1108,7 +1108,6 @@
   "More frost damage from you and your army": "Senden ve ordundan daha fazla ayaz hasarı",
   "More rot damage from you and your army": "Senden ve ordundan daha fazla çürüme hasarı",
   "More shadow damage from you and your army": "Senden ve ordundan daha fazla gölge hasarı",
-  "# army slot per level": "# ordu yeri, her seviye için",
   "# trophies from one gate (a boss heart counts as #) and a little gold forge that gate's gear in the slot you pick": "Bir kapıdan # ganimet (bir boss kalbi # sayılır) ve biraz altın, seçtiğin yuvada o kapının teçhizatını döver",
   "Places for minions you keep but do not take along": "Tutup yanına almadığın hizmetkârlar için bir yedek sırası",
   "Armor pierce": "Zırh delme",
@@ -1153,7 +1152,12 @@
   "#% raise chance on its bodies, you and your minions deal +#% damage to it, and its bodies rise # level higher": "%# diriltme şansı, bu türün cesetlerinde; sen ve hizmetkârların ona +%# fazla hasar verirsiniz ve cesetleri # seviye yüksek dirilir",
   "# kills (# for bosses, Tower wardens and secret masters)": "# öldürme (bosslar, Kule muhafızları ve gizli efendiler için #)",
   "Keep killing one kind of foe and you master it. Elites count as their base kind. New Game+ keeps the bestiary, so mastery carries over": "Bir tür düşmanı öldürmeye devam et, ona ustalaş. Seçkinler kendi temel türlerinden sayılır. Yeni Oyun+ canavar defterini korur, yani ustalık da aktarılır",
-  "# Army slots": "# Ordu yeri",
+  "# Minion attack and HP": "# Hizmetkâr saldırısı ve canı",
+  "Minion attack and HP": "Hizmetkâr saldırısı ve canı",
+  "minion attack and HP": "hizmetkâr saldırısı ve canı",
+  "#% minion attack and HP": "%# hizmetkâr saldırısı ve canı",
+  "+#% minion attack and HP": "+%# hizmetkâr saldırısı ve canı",
+  "-#% minion attack and HP": "-%# hizmetkâr saldırısı ve canı",
   "# Constitution": "# Dayanıklılık",
   "# Intelligence": "# Zekâ",
   "# Mana per turn": "# Tur başına mana",
@@ -1164,8 +1168,8 @@
   "# Strike": "# Vuruş",
   "# Ward": "# Kalkan",
   "# Will": "# İrade",
-  "# army slot per level. Also lifts the cap of # slots by one per level": "Seviye başına # ordu yeri. Ayrıca # yer sınırını seviye başına bir artırır",
-  "# army slot per level. Also lifts the cap of # slots by one per level, and adds # places to the Reserve": "Seviye başına # ordu yeri. Ayrıca # yer sınırını seviye başına bir artırır ve Yedeğe # yer ekler",
+  "+#% minion attack and HP per level, and # more places in the Reserve.": "Seviye başına +%# hizmetkâr saldırısı ve canı ve Yedekte # yer daha.",
+  "+# army place": "+# ordu yeri",
   "# dust": "# toz",
   "You open the Ledger on day #": "Defteri #. günde açıyorsun",
   "Soul socket": "Ruh yuvası",
@@ -1239,13 +1243,12 @@
   "#% more max mana": "%# daha fazla azami mana",
   "#% more minion power": "%# daha fazla hizmetkâr gücü",
   "#% odds": "%# şans",
-  "Now: +# army slot": "Şu an: +# ordu yeri",
-  "Now: +# army slots": "Şu an: +# ordu yeri",
   "Now: reforging and enchanting #% cheaper": "Şu an: yeniden dövme ve büyüleme %# daha ucuz",
   "Now: +#% raise chance": "Şu an: +%# diriltme şansı",
   "Now: +#% max mana, Bone Altar #% cheaper": "Şu an: +%# azami mana, Kemik Sunağı %# daha ucuz",
   "#% raise chance per level": "Seviye başına %# diriltme şansı",
-  "#, plus one per # Will, one per # levels, gear and the Crypt. At most #, plus the Crypt's levels": "#, artı her # İrade ve her # seviye için bir, teçhizat ve Kripta. En fazla #, artı Kripta seviyeleri",
+  "Two at first and # at most. Every # Will, every # levels, each Crypt level and some gear give all your minions +#% attack and HP, and every second of these is a place too. They count up to #, plus the Crypt's levels": "Başta iki, en çok #. Her # İrade, her # seviye, her Kripta seviyesi ve bazı teçhizat bütün hizmetkârlarına +%# saldırı ve can verir; bunların her ikincisi bir yer de açar. En çok # tanesi sayılır, artı Kripta seviyeleri",
+  "An army is six at most now, and each of them far stronger": "Bir ordu artık en çok altı kişi, ama her biri çok daha güçlü",
   "#/# trophies": "#/# ganimet",
   "#/# worn": "#/# giyili",
   "#x a gate's gold, two or three pieces of gear from its table (never a unique) and three quarters of a level of XP for each member": "Bir kapının altınının x#'i, tablosundan iki ya da üç parça teçhizat (asla eşsiz değil) ve her üyeye dörtte üç seviyelik TP",
@@ -1334,8 +1337,7 @@
   "Army": "Ordu",
   "Army #/#": "Ordu #/#",
   "Army health": "Ordu sağlığı",
-  "Army slots": "Ordu yeri",
-  "Army slots, raise odds, minion bond": "Ordu yeri, diriltme şansı, hizmetkâr bağı",
+  "Army places": "Ordu yeri",
   "Army view": "Ordu görünümü",
   "Ashfall": "Kül Yağmuru",
   "Asking for more": "Daha fazlasını istemek",
@@ -1904,7 +1906,7 @@
   "Mana": "Mana",
   "Mana #/#": "Mana #/#",
   "Mana (# per point), Soul Siphon (# per point) and Bone Ward (# per point)": "Mana (puan başına #), Ruh Emme (puan başına #) ve Kemik Kalkanı (puan başına #)",
-  "Mana (# per point), one army slot per # points, #% raise chance per point, and #% minion power per point": "Mana (puan başına #), her # puanda bir ordu yeri, puan başına %# diriltme şansı ve puan başına %# hizmetkâr gücü",
+  "Mana (# per point), #% minion attack and HP per # points, #% raise chance per point, and #% minion power per point": "Mana (puan başına #), her # puanda %# hizmetkâr saldırısı ve canı, puan başına %# diriltme şansı ve puan başına %# hizmetkâr gücü",
   "Mana Tonic": "Mana Tonik",
   "Mana Tonic #": "Mana Tonik #",
   "Mana per turn": "Tur başına mana",
@@ -2658,8 +2660,8 @@
   "The Reserve is full": "Yedek dolu",
   "Order the Reserve": "Yedeği sırala",
   "Waiting": "Bekliyor",
-  "Now: +# army slot, +# Reserve places": "Şu an: +# ordu yeri, +# Yedek yeri",
-  "Now: +# army slots, +# Reserve places": "Şu an: +# ordu yeri, +# Yedek yeri",
+  "Now: +#% minion attack and HP, +# Reserve places": "Şu an: +%# hizmetkâr saldırısı ve canı, +# Yedek yeri",
+  "+#% minion attack and HP, +# Reserve places": "+%# hizmetkâr saldırısı ve canı, +# Yedek yeri",
   "# Reserve places": "# Yedek yeri",
   "Places for minions you keep but do not take along. They do not fight, take damage or earn XP, and keep their gear. Moving one in or out is free, in town": "Tutup yanına almadığın hizmetkârlar için bir yedek sırası. Savaşmazlar, hasar almazlar, TP kazanmazlar ve teçhizatlarını korurlar. Birini içeri ya da dışarı almak kasabada bedavadır",
   "Back from a raid, with no room in your army or the Reserve. Make room, or let one go": "Akından döndüler, ama ordunda da Yedekte de yer yok. Yer aç ya da birini bırak",
@@ -2940,7 +2942,7 @@
   "Strike damage, crit chance, armor piercing": "Vuruş hasarı, kritik şansı, zırh delme",
   "Max HP, damage taken, healing received": "Azami Can, alınan hasar, alınan iyileşme",
   "Mana, Siphon, Ward, skill damage": "Mana, Emme, Kalkan, yetenek hasarı",
-  "Mana, army slots, raise odds, minion bond": "Mana, ordu yeri, diriltme şansı, hizmetkâr bağı",
+  "Mana, minion attack and HP, raise odds, minion bond": "Mana, hizmetkâr saldırısı ve canı, diriltme şansı, hizmetkâr bağı",
   "Strike damage: # + # per point + your level + gear. Also #% crit chance per point (up to #%), #% of foe armor pierced by Strike per # points (up to #%), and #% minion attack per point": "Vuruş hasarı: # + puan başına # + seviyen + teçhizat. Ayrıca puan başına %# kritik şansı (en fazla %#), her # puanda Vuruş'un deldiği düşman zırhının %#'i (en fazla %#) ve puan başına %# hizmetkâr saldırısı",
   "Max HP: # + # per point + # per level + gear. Also #% less damage taken per point (up to #%), #% more healing received per point (up to #%) and #% minion max HP per point": "Azami Can: # + puan başına # + seviye başına # + teçhizat. Ayrıca puan başına %# daha az alınan hasar (en fazla %#), puan başına %# daha fazla alınan iyileşme (en fazla %#) ve puan başına %# daha fazla hizmetkâr azami canı",
   "Mana (# per point), Soul Siphon (# per point), Bone Ward (# per point), #% skill damage per point (Bone Spear, Corpse Explosion, Grave Chill and Reap) and #% minion attack per point": "Mana (puan başına #), Ruh Emme (puan başına #), Kemik Kalkanı (puan başına #), puan başına %# yetenek hasarı (Kemik Mızrak, Ceset Patlaması, Mezar Soğuğu ve Biç) ve puan başına %# hizmetkâr saldırısı",
@@ -4341,8 +4343,8 @@
    "Bütün gün sürer ve her kapıyı, Kuleyi ve Yarığı etkiler, ama asla bir kuşatmayı ya da Sınavı etkilemez"
   ],
   [
-   "Mana (# per point), one army slot per # points, #% raise chance per point, #% minion power per point, and #% less chance per point that a downed minion shatters (never below #%)",
-   "Mana (puan başına #), her # puanda bir ordu yuvası, puan başına %# diriltme şansı, puan başına %# hizmetkâr gücü ve yere düşen bir hizmetkârın parçalanma şansında puan başına %# azalma (asla %#'in altına inmez)"
+   "Mana (# per point), #% minion attack and HP per # points, #% raise chance per point, #% minion power per point, and #% less chance per point that a downed minion shatters (never below #%)",
+   "Mana (puan başına #), her # puanda %# hizmetkâr saldırısı ve canı, puan başına %# diriltme şansı, puan başına %# hizmetkâr gücü ve yere düşen bir hizmetkârın parçalanma şansında puan başına %# azalma (asla %#'in altına inmez)"
   ],
   [
    "Limits",
@@ -6779,12 +6781,12 @@
    "Tamamen uyanmış"
   ],
   [
-   "Each rank adds #% to the unique's own stats (army slots and mana per turn excepted), up to # ranks. It costs gold, bone dust and hearts of the boss or warden that drops it",
-   "Her derece eşsizin kendi niteliklerine %# ekler (ordu yerleri ve tur başına mana hariç), en çok # dereceye kadar. Altın, kemik tozu ve onu düşüren boss ya da muhafızın kalplerine mal olur"
+   "Each rank adds #% to the unique's own stats (minion attack and HP and mana per turn excepted), up to # ranks. It costs gold, bone dust and hearts of the boss or warden that drops it",
+   "Her derece eşsizin kendi niteliklerine %# ekler (hizmetkâr saldırısı ve canı ile tur başına mana hariç), en çok # dereceye kadar. Altın, kemik tozu ve onu düşüren boss ya da muhafızın kalplerine mal olur"
   ],
   [
-   "Each rank adds #% to the unique's own stats (army slots and mana per turn excepted), up to # ranks. It costs gold, bone dust and hearts of the boss or warden that drops it. Five ranks of a Rat Warren unique cost about #k gold, of a Throne of Ash unique about #k. \"Sell all\" keeps the hearts your uniques still need",
-   "Her derece eşsizin kendi niteliklerine %# ekler (ordu yerleri ve tur başına mana hariç), en çok # dereceye kadar. Altın, kemik tozu ve onu düşüren boss ya da muhafızın kalplerine mal olur. Bir Rat Warren eşsizinin beş derecesi yaklaşık #k altın, bir Throne of Ash eşsizininki yaklaşık #k tutar. \"Tümünü sat\" eşsizlerinin hâlâ ihtiyaç duyduğu kalpleri tutar"
+   "Each rank adds #% to the unique's own stats (minion attack and HP and mana per turn excepted), up to # ranks. It costs gold, bone dust and hearts of the boss or warden that drops it. Five ranks of a Rat Warren unique cost about #k gold, of a Throne of Ash unique about #k. \"Sell all\" keeps the hearts your uniques still need",
+   "Her derece eşsizin kendi niteliklerine %# ekler (hizmetkâr saldırısı ve canı ile tur başına mana hariç), en çok # dereceye kadar. Altın, kemik tozu ve onu düşüren boss ya da muhafızın kalplerine mal olur. Bir Rat Warren eşsizinin beş derecesi yaklaşık #k altın, bir Throne of Ash eşsizininki yaklaşık #k tutar. \"Tümünü sat\" eşsizlerinin hâlâ ihtiyaç duyduğu kalpleri tutar"
   ],
   [
    "One per gate boss and Tower warden. Fixed stats and a unique power. A unique you already carry never drops again: you get ordinary gear (or gold, from a warden) instead. Cannot be sold, salvaged or enchanted, and ignores the bag limit Gold, bone dust and its boss's hearts awaken it instead",
@@ -8263,8 +8265,8 @@
    "Ceset Avlusu iki kat hızlı eğitir"
   ],
   [
-   "+# army slot, and the slot cap rises by one",
-   "+# ordu yeri ve yer sınırı bir artar"
+   "+#% minion attack and HP",
+   "+%# hizmetkâr saldırısı ve canı"
   ],
   [
    "Trophy forging makes a masterwork #% more often, and the Tower forge an extra line",
@@ -12027,8 +12029,8 @@
    "Arka sırada düşük can ve saldırıyla durur ve her vuruşu bir durum bırakır: varsayılan olarak bir Büyü ya da özelliğinin yarası (Kırağıdoğan üşütür, Zehirli zehirler, Nekrotik çürütür, Küldoğan yakar)"
   ],
   [
-   "At most one hexer for every four army places brings its conditions; more fight plainly",
-   "Her dört ordu yerine en çok bir lanetçi durumlarını getirir; fazlası sade dövüşür"
+   "At most one hexer for every three army places brings its conditions; more fight plainly",
+   "Her üç ordu yerine en çok bir lanetçi durumlarını getirir; fazlası sade dövüşür"
   ],
   [
    "As a foe it hexes your side",
@@ -24577,8 +24579,8 @@
    "Kayıt kodunu buraya yapıştır"
   ],
   [
-   "Mana (# per point), one army slot per # points, #% raise chance per point, #% minion power per point, and #% less chance per point that a downed minion shatters (never below #%)",
-   "Mana (puan başına #), her # puanda bir ordu yeri, puan başına %# diriltme şansı, puan başına %# hizmetkâr gücü ve puan başına yere düşen bir hizmetkârın parçalanma şansında %# azalma (asla %#'in altına inmez)"
+   "Mana (# per point), #% minion attack and HP per # points, #% raise chance per point, #% minion power per point, and #% less chance per point that a downed minion shatters (never below #%)",
+   "Mana (puan başına #), her # puanda %# hizmetkâr saldırısı ve canı, puan başına %# diriltme şansı, puan başına %# hizmetkâr gücü ve puan başına yere düşen bir hizmetkârın parçalanma şansında %# azalma (asla %#'in altına inmez)"
   ],
   [
    "Orders always show what they would do now: Taunt how many planned blows it pulls, Bone Shield the ward it adds, Focus breaks this on a charging boss, and Execute on foes below #% HP",

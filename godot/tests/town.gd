@@ -76,9 +76,9 @@ static func _top():
 				var P_ = (L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player"))
 				J.fcall(setLvl, [60.0])
 				J.sk((P_.get("stats") if P_ is Dictionary else J.g(P_, "stats")), "will", 100.0)
-				J.fcall(eq, [L_GamePlayer.slots(), L_GamePlayer.ARMY_CAP])
+				J.fcall(eq, [L_GamePlayer.host(), L_GamePlayer.ARMY_CAP])
 				J.sk((L_GameData.S.get("build") if L_GameData.S is Dictionary else J.g(L_GameData.S, "build")), "crypt", 2.0)
-				J.fcall(eq, [L_GamePlayer.slots(), J.add(L_GamePlayer.ARMY_CAP, 2.0), "Crypt lifts the cap"])
+				J.fcall(eq, [L_GamePlayer.host(), J.add(L_GamePlayer.ARMY_CAP, 2.0), "Crypt lifts the cap"])
 				var it = J.fcall(give, ["3-wa"])
 				var r0 = L_GameRuns.reforgeCost(it)
 				var e0 = L_GamePhasesTown.enchCost(it)
@@ -138,7 +138,7 @@ static func _top():
 					L_UiIcons.ui["bsel"] = k
 					h += renderAll.call("town now")
 				L_UiIcons.ui["bsel"] = null
-				for s in J.iter([(("Now: +1 army slot, +" + J.s(L_GamePlayer.RESERVE_CRYPT)) + " Reserve places."), "Now: reforging and enchanting 30% cheaper.", "Now: +9% raise chance.", "Now: +10% max mana, Bone Altar 24% cheaper."]):
+				for s in J.iter([(("Now: +14% minion attack and HP, +" + J.s(L_GamePlayer.RESERVE_CRYPT)) + " Reserve places."), "Now: reforging and enchanting 30% cheaper.", "Now: +9% raise chance.", "Now: +10% max mana, Bone Altar 24% cheaper."]):
 					pass
 				if L_GameData.S is Dictionary: L_GameData.S["build"] = {}
 				else: J.sk(L_GameData.S, "build", {})
@@ -542,11 +542,11 @@ static func _top():
 				J.sk((P__2.get("stats") if P__2 is Dictionary else J.g(P__2, "stats")), "will", 200.0)
 				if L_GameData.S is Dictionary: L_GameData.S["build"] = {"crypt": 5.0, "forge": 5.0, "ossuary": 5.0, "altar": 5.0}
 				else: J.sk(L_GameData.S, "build", {"crypt": 5.0, "forge": 5.0, "ossuary": 5.0, "altar": 5.0})
-				var s0 = L_GamePlayer.slots()
+				var s0 = L_GamePlayer.host()
 				var r0_1 = L_GamePhasesTown.reserveMax()
 				if L_GameData.S is Dictionary: L_GameData.S["spec"] = {"crypt": {"3": "a", "5": "b"}}
 				else: J.sk(L_GameData.S, "spec", {"crypt": {"3": "a", "5": "b"}})
-				J.fcall(eq_2, [L_GamePlayer.slots(), J.add(s0, 1.0), "Throne Crypt"])
+				J.fcall(eq_2, [L_GamePlayer.host(), J.add(s0, 1.0), "Throne Crypt"])
 				J.fcall(eq_2, [L_GamePhasesTown.reserveMax(), J.add(r0_1, 4.0), "Ossuary Halls"])
 				var m = J.fcall(mkMinion_2, [{"lvl": 30.0}])
 				if L_GameData.S is Dictionary: L_GameData.S["spec"] = {}

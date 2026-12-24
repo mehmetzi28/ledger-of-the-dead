@@ -306,7 +306,7 @@ static func apprLoy(a = null, n = null):
 
 static func apprSelf(a = null):
 	var s = L_GamePlayer.mobStats(0.0, J.m_max_v([1.0, J.bor((a.get("lvl") if a is Dictionary else J.g(a, "lvl")), 0.0)]), 1.0, 1.0, false, false)
-	return {"atk": (s.get("atk") if s is Dictionary else J.g(s, "atk")), "maxHp": (s.get("hp") if s is Dictionary else J.g(s, "hp"))}
+	return {"atk": J.n(s.atk) * J.n(L_GamePlayer.hostK()), "maxHp": J.n(s.hp) * J.n(L_GamePlayer.hostK())}
 
 static func apprUnits(a = null):
 	return J.mc_concat(((a.get("army") if a is Dictionary else J.g(a, "army")) if J.t((a.get("army") if a is Dictionary else J.g(a, "army"))) else []), [apprSelf(a)])
