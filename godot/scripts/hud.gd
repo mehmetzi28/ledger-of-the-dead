@@ -102,11 +102,22 @@ static func room_pips() -> Control:
 	var c := Control.new()
 	c.custom_minimum_size = Vector2(260, 34)
 	c.mouse_filter = Control.MOUSE_FILTER_PASS
-	var v := {"room": 0, "rooms": 0, "boss": false, "txt": "", "wx": ""}
+	var v := {"room": 0, "rooms": 0, "boss": false, "txt": "", "wx": "", "late": ""}
 	c.set_meta("v", v)
 	c.draw.connect(func():
 		var y := c.size.y / 2.0
 		var mid := c.size.x / 2.0
+		if v.late != "":   # who comes in next turn: a skull and how many, under the row
+			var lf: Font = Gothic.heading_font()
+			var lw := lf.get_string_size(v.late, HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.TEXT).x
+			var la := Vector2(mid - lw / 2.0 + 11, y + 36)
+			var sk := la + Vector2(-15, -7)
+			c.draw_circle(sk, 9.5, Color("0b0908"))
+			c.draw_circle(sk + Vector2(0, -1), 6.5, HP.lightened(0.25))
+			c.draw_rect(Rect2(sk + Vector2(-3.5, 3), Vector2(7, 4)), HP.lightened(0.25))
+			for e in [-2.5, 2.5]: c.draw_circle(sk + Vector2(e, -1), 1.8, Color("0b0908"))
+			c.draw_string_outline(lf, la, v.late, HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.TEXT, 6, Color(0, 0, 0, 0.95))
+			c.draw_string(lf, la, v.late, HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.TEXT, BONE)
 		if v.rooms < 2:
 			var f: Font = Gothic.heading_font()
 			var tw := f.get_string_size(v.txt, HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.TEXT).x
@@ -142,6 +153,7 @@ static func room_pips() -> Control:
 		v.rooms = int(r.get("rooms", 0)) if str(r.get("place", "gate")) in ["gate", "trial", "site"] else 0
 		v.boss = str(r.get("place", "gate")) == "gate"
 		v.txt = str(r.get("gate", ""))
+		v.late = str(T.call("%d more next turn" % int(r.late))) if int(r.get("late", 0)) > 0 else ""
 		var wx: Dictionary = s.get("wx", {}) if s.get("wx") is Dictionary and bool(s.get("wx", {}).get("seen", false)) else {}
 		v.wx = str(wx.get("k", "")) if str(wx.get("k", "clear")) != "clear" else ""
 		var tip := v.txt as String

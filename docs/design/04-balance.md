@@ -501,6 +501,7 @@ $B '{"days":60,"modes":["full"],"tune":{"GameData.NGP_MATCH":0.25}}'  # a tuned 
 python3 godot/dev/duels_par.py '{"trials":1}' OUT/*.saves           # the rival in every gate and sieges from bot saves ("saveAt"), in ~2 minutes; "reach":12 searches how strong they should be (C2)
 LOTD_RLOG=1 python3 godot/dev/bots_par.py OUT OPTS SEED N            # also OUT/<seed>.rlog: one line per rival duel (R107)
 python3 godot/dev/bots_par.py OUT '{"days":100,"modes":["full"],"nights":"fair"}' 7700 12 && python3 godot/dev/nights_sum.py OUT   # the campaign as it is now, won by night
+python3 godot/dev/rooms_sum.py OUT 61   # how many actions its rooms took from day 61
 python3 godot/dev/duels_par.py '{"trials":1,"kinds":["night"]}' OUT/*.saves   # the fights of a night alone ("whats", "with")
 $B '{"log":"path/to/play-log.json"}'                         # replay a human play log (Records, Export play log)
 $B '{"bots":1,"days":30,"modes":["full"],"saveAt":[10,20,30]}'         # also print the bot's saves on those days

@@ -56,6 +56,7 @@ const L_GameStory = preload("res://game/game_story.gd")
 const L_GameTown2 = preload("res://game/game_town2.gd")
 const L_GameValley = preload("res://game/game_valley.gd")
 const L_GameVillages = preload("res://game/game_villages.gd")
+const L_GameWake = preload("res://game/game_wake.gd")
 const L_GameWorkshop = preload("res://game/game_workshop.gd")
 const L_GameWx = preload("res://game/game_wx.gd")
 const L_Scenes = preload("res://game/scenes.gd")
@@ -348,6 +349,7 @@ static func spawnRoom():
 	var list = (_t1 if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else buildRoom(room, (r.get("roomKind") if r is Dictionary else J.g(r, "roomKind"))))
 	if r is Dictionary: r["pre"] = null
 	else: J.sk(r, "pre", null)
+	L_GameWake.wake(r, list, boss)
 	L_GameFights.courtSetup(r, boss)
 	if r is Dictionary: r["enemies"] = list
 	else: J.sk(r, "enemies", list)
