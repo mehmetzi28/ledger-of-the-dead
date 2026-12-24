@@ -12,7 +12,7 @@
  "MAKE_V": {"wa": 24, "wb": 16, "aa": 16, "ab": 10, "ta": 1, "tb": 6, "tc": 28},
  "MAKE_TIER": [0.6, 0.7, 0.8, 0.9, 1, 1, 1],
  "SET_RULE": {
-  "0": {"name": "The Swarm", "desc": "your minions deal 2% more damage for each of them standing"},
+  "0": {"name": "The Swarm", "desc": "your minions deal 4% more damage for each of them standing"},
   "1": {"name": "The Vault", "desc": "foes begin each room chilled for 2 turns"},
   "2": {"name": "Smoulder", "desc": "poison, blight, bleeding and burns on your foes deal 50% more"},
   "3": {"name": "The Choir", "desc": "each skill you cast heals every minion for 4% of its max HP"},

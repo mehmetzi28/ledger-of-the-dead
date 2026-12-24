@@ -885,7 +885,7 @@ static func spkPitNemFoes(o = null):
 		return C
 	var I = L_GamePit.pitKindInfo((N.get("kind") if N is Dictionary else J.g(N, "kind")))
 	var s = L_GamePlayer.mobStats((I.get("rankI") if I is Dictionary else J.g(I, "rankI")), (N.get("lvl") if N is Dictionary else J.g(N, "lvl")), (I.get("hf") if I is Dictionary else J.g(I, "hf")), (I.get("af") if I is Dictionary else J.g(I, "af")), false, true)
-	var k = (L_GamePit.PIT_K[3] if L_GamePit.PIT_K is Array and L_GamePit.PIT_K.size() > 3 else J.gi(L_GamePit.PIT_K, 3.0))
+	var k = J.n(L_GamePit.PIT_K[3]) * J.n(L_GamePlayer.hostK())
 	var hp = J.m_round(((J.n((s.get("hp") if s is Dictionary else J.g(s, "hp"))) * J.n(k)) * 1.3))
 	var e = {"n": (N.get("name") if N is Dictionary else J.g(N, "name")), "kind": (N.get("kind") if N is Dictionary else J.g(N, "kind")), "role": (I.get("role") if I is Dictionary else J.g(I, "role")), "hp": hp, "maxHp": hp, "atk": J.m_round(((J.n((s.get("atk") if s is Dictionary else J.g(s, "atk"))) * J.n(k)) * 1.2)), "tr": ((N.get("trait") if N is Dictionary else J.g(N, "trait")) if J.t(J.gi(L_GamePit.PIT_TR, (N.get("trait") if N is Dictionary else J.g(N, "trait")))) else ""), "side": "f", "j": 0.0, "nem": 1.0}
 	var _f1 = func(u = null, j = null):

@@ -111,8 +111,9 @@ triangles a stone, cutting one shape from another); `make.py`, `arms.py` and `to
   (`Model.over`). To see any of them in any gate's lair: `--shot=PNG --at=enter --gate=N --bossas=NAME`. The smoke test
   fails if a boss with a title has no body.
 - A boss without a body of its own (the rival's lieutenant) wears a dark gold crown, elites a torc. Corpses on the raise screen keep their living shape.
-- Your raised dead stand at 0.86 of a foe's size and a raised boss at 1.3 times that (a foe boss is 1.7); a row of more
-  than four is staggered and spread wider (`arena.slot_pos`), so a full army of ten does not overlap (Mehmet, Dec 17).
+- Your raised dead stand at 1.14 of a foe's size and a raised boss at 1.25 times that (a foe boss is 1.7), since an army is
+  six at most (Dec 24; it was 0.86 with up to 13). A side of eight or fewer in up to three files stands 1.3 times wider apart (`arena.WIDE`); a row of
+  more than four, which foes still have, is staggered (`arena.slot_pos`).
 
 ## Rounds
 

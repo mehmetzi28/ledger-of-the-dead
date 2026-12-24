@@ -24,6 +24,7 @@
   "skill damage": "skill",
   "minion attack": "matk",
   "minion HP": "mhp",
+  "minion attack and HP": "matk",
   "raise": "raise",
   "minions": "mpow"
  },

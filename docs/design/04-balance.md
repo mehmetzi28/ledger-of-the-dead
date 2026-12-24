@@ -33,6 +33,27 @@ a campaign is measured with `"nights":"fair"`; every older table is of the campa
 
 ## 4.2 Current measurements
 
+### Fewer, stronger minions (Godot, 2026-12-24, full bot, 100 days, nights "fair", 8 bots each on the same seeds)
+
+An army is six at most and every host point past 2 gives each minion +14% ([04-army.md](systems/04-army.md)).
+
+| Band | Target | Before (up to 13) | After (up to 6) | Met? |
+|---|---|---|---|---|
+| Full clears | 1-3 over market | 87% (E 89 D 80 C 79 B 74 A 76 S 95 SS 99) | 86% (E 90 D 78 C 80 B 74 A 71 S 95 SS 98) | as before |
+| Tower full | ~85-90 | 88.9 | 84.1 | just under |
+| Hero level, day 100 | - | 55.0 | 53.4 | near |
+| Sieges held | 80-87% | 82% of 65 | 92% of 61 | a little easy; noise is about 5 points |
+| Rival won | 65-75% | 59% | 72% | yes |
+| Expedition nights held | 75-80% | 80% of 510 | 81% of 450 | yes |
+| Crypt raids driven off | - | 74% | 79% | |
+| Abbey opened | around day 75-80 | 8 of 8, median 77 | 8 of 8, median 88 | late by a week |
+| Campaign nights won | 60-75% | 71% | 70% | yes |
+| Gold in the evening, days 81-100 | 10-20k | 6.8k | 8.4k | still low |
+| Turns a room, D / C / A / S / SS | not shorter | 4.8 / 4.5 / 3.6 / 3.5 / 1.7 | 4.2 / 4.0 / 3.7 / 3.1 / 1.6 | slightly shorter; late rooms stay too short |
+
+**Half an army away is felt.** Three of six on an expedition weakened the runs, so the bot fell behind from day 30 (level 50, Tower 76) at any strength
+tried. It now sends the Reserve's strongest first, as a player would, and keeps its best at home; that alone gave the Tower 5 floors.
+
 ### Round 8, the campaign won by night (Godot, 2026-12-24, full bot, 100 days)
 
 The bot now goes down at night ([`night_walker.gd`](../../godot/dev/night_walker.gd)): for the campaign's next gate when it has its level, else every

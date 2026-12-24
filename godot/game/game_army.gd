@@ -60,7 +60,7 @@ static func _top():
 	NAME_MAX = 10.0
 	NAME_K = 0.01
 	HEX_T = 2.0
-	HEX_PER = 4.0
+	HEX_PER = 3.0
 	SEER_K = 0.1
 	SPECS = J.data("game_army", "SPECS")
 	SPEC_AT = 2.0

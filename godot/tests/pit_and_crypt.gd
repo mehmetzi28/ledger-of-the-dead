@@ -500,6 +500,7 @@ static func _top():
 			J.fcall(ok_1, [(not J.t(L_GameCrypt.crAdd("maze"))), "the cap"])
 			J.fcall(ok_1, [J.mc_includes(L_GameCrypt.crAddWhy("maze"), "4 rooms")])
 			J.sk((L_GameData.S.get("build") if L_GameData.S is Dictionary else J.g(L_GameData.S, "build")), "crypt", 5.0)
+			L_GamePlayer.syncArmy()
 			J.fcall(eq_1, [L_GameCrypt.cryptCap(), 8.0])
 			J.fcall(ok_1, [L_GameCrypt.crRetype(0.0, "maze")])
 			J.fcall(eq_1, [J.g(J.gi((C.get("rooms") if C is Dictionary else J.g(C, "rooms")), 0.0), "t"), "maze"])

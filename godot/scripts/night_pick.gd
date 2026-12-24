@@ -68,7 +68,7 @@ func _ready() -> void:
 	for m in _d.who:
 		g.add_child(_tile(m))
 	if _d.who.is_empty():
-		g.add_child(_para(T.call("You have nobody to take. Raise someone first.")))
+		g.add_child(_para(T.call("Your army is empty. Raise someone, or bring them from the Reserve.")))
 	if not _d.holds.is_empty():
 		v.add_child(_starts())
 	v.add_child(_shelf())

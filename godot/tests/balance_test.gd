@@ -1017,7 +1017,7 @@ static func town(B = null):
 			L_GameExp.expChoose(i_8, ("press" if not (not J.t(J.g(B.get("off"), "sbell")) and J.t(L_GamePhasesTown.siegeTonight())) and J.ge(L_GameExp.expNightOdds((x_5.get("units") if x_5 is Dictionary else J.g(x_5, "units")), (x_5.get("t") if x_5 is Dictionary else J.g(x_5, "t")), {"pressed": ((x_5.get("pressed") if x_5 is Dictionary else J.g(x_5, "pressed")) if J.t((x_5.get("pressed") if x_5 is Dictionary else J.g(x_5, "pressed"))) else 0.0)}), 0.7) else "home"))
 			pass
 		pass
-	if (((((J.t((B.get("full") if B is Dictionary else J.g(B, "full"))) and not J.t(J.g((B.get("off") if B is Dictionary else J.g(B, "off")), "raid"))) and J.eq(J.typeof_(J.fv(L_GameSkillsMarket.sendRaid)), "function")) and not J.t(J.length_(((L_GameData.S.get("raidOrders") if L_GameData.S is Dictionary else J.g(L_GameData.S, "raidOrders")) if J.t((L_GameData.S.get("raidOrders") if L_GameData.S is Dictionary else J.g(L_GameData.S, "raidOrders"))) else [])))) and (J.length_((L_GameData.S.get("army") if L_GameData.S is Dictionary else J.g(L_GameData.S, "army"))) >= 5.0)) and J.eq((L_GameData.S.get("watches") if L_GameData.S is Dictionary else J.g(L_GameData.S, "watches")), 1.0) and not (not J.t(J.g(B.get("off"), "sbell")) and J.t(L_GamePhasesTown.siegeTonight()))):
+	if (((((J.t((B.get("full") if B is Dictionary else J.g(B, "full"))) and not J.t(J.g((B.get("off") if B is Dictionary else J.g(B, "off")), "raid"))) and J.eq(J.typeof_(J.fv(L_GameSkillsMarket.sendRaid)), "function")) and not J.t(J.length_(((L_GameData.S.get("raidOrders") if L_GameData.S is Dictionary else J.g(L_GameData.S, "raidOrders")) if J.t((L_GameData.S.get("raidOrders") if L_GameData.S is Dictionary else J.g(L_GameData.S, "raidOrders"))) else [])))) and (J.length_((L_GameData.S.get("army") if L_GameData.S is Dictionary else J.g(L_GameData.S, "army"))) >= 4.0)) and J.eq((L_GameData.S.get("watches") if L_GameData.S is Dictionary else J.g(L_GameData.S, "watches")), 1.0) and not (not J.t(J.g(B.get("off"), "sbell")) and J.t(L_GamePhasesTown.siegeTonight()))):
 		var _f59 = func(m_10 = null):
 			var _t60 = L_GameSkillsMarket.isCommander(m_10)
 			return ((not J.t(L_GameSkillsMarket.inOrder(m_10))) if (_t60 is Array or _t60 is Dictionary or (_t60 and _t60 == _t60)) else _t60)
@@ -1030,6 +1030,10 @@ static func town(B = null):
 			var _f63 = func(a_17 = null, b_15 = null):
 				return (J.n(cval(a_17)) - J.n(cval(b_15)))
 			var pool = J.mc_sort(J.mc_filter((L_GameData.S.get("army") if L_GameData.S is Dictionary else J.g(L_GameData.S, "army")), _f62), _f63)
+			# an army is six at most: the strongest of the Reserve go first, so that the best stay for the runs
+			var spare_ = J.mc_filter(L_GameData.S.reserve if L_GameData.S.get("reserve") is Array else [], _f62)
+			spare_.sort_custom(func(a_, b_): return J.n(cval(a_)) > J.n(cval(b_)))
+			pool = spare_ + pool
 			var max_ = J.m_min_v([2.0, (J.n(L_GameSkillsMarket.squadMax(c_7)) - 1.0)])
 			var fol = []
 			if (J.t((B.get("off") if B is Dictionary else J.g(B, "off"))) and J.t(J.g((B.get("off") if B is Dictionary else J.g(B, "off")), "exp"))):

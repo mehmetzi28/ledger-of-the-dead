@@ -3982,7 +3982,7 @@ func _night_smoke() -> void:
 	_show_menu()
 	for n in int(opts.night):
 		if opts.has("own"):   # from the gate's page of a saved game; every third night follows the one before
-			if n % 3 == 0 or state.get("mode") != "town":
+			if n % 3 == 0 or state.get("mode") != "town" or load("res://game/game_data.gd").S.army.is_empty():   # an army of six can be lost in two nights
 				_night_end()
 				await _load_file("res://tests/fixtures/saves/%s.json" % ["day26", "day101"][n % 2])
 				load("res://game/game_data.gd").S.abbey["open"] = 1.0   # neither has found all of its keys

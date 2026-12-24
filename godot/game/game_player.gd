@@ -31,6 +31,7 @@ const L_GameMap = preload("res://game/game_map.gd")
 const L_GameMarks = preload("res://game/game_marks.gd")
 const L_GameModes = preload("res://game/game_modes.gd")
 const L_GameNemesis = preload("res://game/game_nemesis.gd")
+const L_GameNight = preload("res://game/game_night.gd")
 const L_GameNights = preload("res://game/game_nights.gd")
 const L_GamePacing = preload("res://game/game_pacing.gd")
 const L_GamePack = preload("res://game/game_pack.gd")
@@ -697,7 +698,8 @@ static func cmdPow(army = null):
 			return J.add(t, (J.gi(m_1, k) if J.is_finite_(J.gi(m_1, k)) else 0.0))
 		return J.mc_reduce(a, _f4, 0.0)
 	var sum = _f3
-	return {"a": J.m_round(J.div(J.n(J.fcall(sum, ["atk"])), J.n(CMD_TOP))), "h": J.m_round(J.div(J.n(J.fcall(sum, ["maxHp"])), J.n(CMD_TOP)))}
+	var one: float = J.n(CMD_TOP) * J.n(hv("host"))   # the hero draws on what they are, not on what the host makes of them
+	return {"a": J.m_round(J.n(J.fcall(sum, ["atk"])) / one), "h": J.m_round(J.n(J.fcall(sum, ["maxHp"])) / one)}
 
 static func cmd():
 	var c = (J.g(L_GameData.S.get("player"), "cmd") if J.t((L_GameData.S.get("player") if (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) else L_GameData.S)) else (L_GameData.S.get("player") if (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) else L_GameData.S))
@@ -733,8 +735,26 @@ static func pDr():
 static func critChance():
 	return J.add(J.add((0.1 + J.div(J.n(J.add(J.add(J.fcall(L_GameData.G, ["crit"]), strCrit()), (L_GameFaithStory.RENDING if J.t(L_GameFaithStory.hasMod("edge", "a")) else 0.0))), 100.0)), L_GameRift.sigCrit()), L_GameValley.mistCrit())
 
-static func slots():
-	return J.m_min_v([J.add(J.add(ARMY_CAP, L_GamePhasesTown.bl("crypt")), L_GameTown2.cryptSlot()), J.add(J.add(J.add(J.add(((1.0 + J.m_floor(J.div((J.n(L_GameData.A("will")) * 2.0), 5.0))) + J.m_floor(J.div(J.n(J.g(L_GameData.S.get("player"), "lvl")), 4.0))), J.fcall(L_GameData.G, ["slot"])), L_GamePhasesTown.bl("crypt")), L_GameTown2.cryptSlot()), L_GameScars.scarSlot())])
+## Fewer dead, and stronger ones. What used to be a place in the army (2.5 Will, 4 levels, a Crypt level, some gear) is a
+## point of host(): every second one is a place, up to ARMY_MAX, and each one past HOST_FROM makes all your minions
+## HOST_K stronger in attack and health. So a host of 16 is six dead, each worth more than two of the old.
+const ARMY_MAX := 6.0
+const HOST_FROM := 2.0
+static var HOST_K := 0.14
+
+static func host() -> float:
+	var town: float = J.n(L_GamePhasesTown.bl("crypt")) + J.n(L_GameTown2.cryptSlot())
+	var own: float = 1.0 + floorf(J.n(L_GameData.A("will")) * 2.0 / 5.0) + floorf(J.n(J.g(L_GameData.S.get("player"), "lvl")) / 4.0)
+	return minf(J.n(ARMY_CAP) + town, own + J.n(J.fcall(L_GameData.G, ["slot"])) / HOST_PCT + town + J.n(L_GameScars.scarSlot()))
+
+static var HOST_PCT := roundf(HOST_K * 100.0)   # gear says it in percent
+
+static func slots() -> float:
+	return clampf(1.0 + floorf(host() / 2.0), 1.0, ARMY_MAX)
+
+## What the host makes of every minion's attack and health. The title screen's trial brings a party of its own.
+static func hostK() -> float:
+	return 1.0 if L_GameNight.on and not L_GameNight.real else 1.0 + HOST_K * maxf(0.0, host() - HOST_FROM)
 
 static func pRankI():
 	var l = J.g(L_GameData.S.get("player"), "lvl")
@@ -783,8 +803,8 @@ static func syncMinion(m = null):
 	var s = L_GameData.minionBase(m)
 	var gg = gearBonus(m)
 	var b = ((1.0 + (0.02 * J.n(hv("will")))) * (1.0 + J.div(J.n(J.add(J.add(hv("mpow"), (gg.get("mpow") if gg is Dictionary else J.g(gg, "mpow"))), (6.0 * J.n(hv("gravepact"))))), 100.0)))
-	var nh = J.m_round((((((((J.n(J.add(((J.n((s.get("hp") if s is Dictionary else J.g(s, "hp"))) * J.n(b)) * J.n(L_GameSkillsMarket.stageMul(m, "hp"))), (gg.get("hp") if gg is Dictionary else J.g(gg, "hp")))) * (1.25 if J.t(L_GameSkillsMarket.hasTrait(m, "thick")) else 1.0)) * J.n((J.add(1.0, L_GameGateRules.UNMARRED_K) if J.t(L_GameSkillsMarket.hasTrait(m, "unmarred")) else 1.0))) * J.n((L_GameGateRules.STITCH_MAX if J.t(L_GameSkillsMarket.hasTrait(m, "stitched")) else 1.0))) * J.n(L_GamePhasesTown.siegeHpMul(m))) * J.n((J.add(1.0, L_GamePhasesTown.MEM_HP) if J.t(hv("remembered")) else 1.0))) * (1.0 + J.div(J.n(hv("con")), 100.0))) * J.n(L_GameFaithStory.extraMul(m, "hp")) * J.n(hv("bone"))))
-	var na = J.m_round(((((J.n(J.add(((J.n((s.get("atk") if s is Dictionary else J.g(s, "atk"))) * J.n(b)) * J.n(L_GameSkillsMarket.stageMul(m, "atk"))), (gg.get("atk") if gg is Dictionary else J.g(gg, "atk")))) * (1.2 if J.t(L_GameSkillsMarket.hasTrait(m, "vicious")) else 1.0)) * J.n((J.add(1.0, L_GameGateRules.UNMARRED_K) if J.t(L_GameSkillsMarket.hasTrait(m, "unmarred")) else 1.0))) * (1.0 + J.div(J.n(hv("stat")), 100.0))) * J.n(L_GameFaithStory.extraMul(m, "atk"))))
+	var nh = J.m_round((((((((J.n(J.add(((J.n((s.get("hp") if s is Dictionary else J.g(s, "hp"))) * J.n(b)) * J.n(L_GameSkillsMarket.stageMul(m, "hp"))), (gg.get("hp") if gg is Dictionary else J.g(gg, "hp")))) * (1.25 if J.t(L_GameSkillsMarket.hasTrait(m, "thick")) else 1.0)) * J.n((J.add(1.0, L_GameGateRules.UNMARRED_K) if J.t(L_GameSkillsMarket.hasTrait(m, "unmarred")) else 1.0))) * J.n((L_GameGateRules.STITCH_MAX if J.t(L_GameSkillsMarket.hasTrait(m, "stitched")) else 1.0))) * J.n(L_GamePhasesTown.siegeHpMul(m))) * J.n((J.add(1.0, L_GamePhasesTown.MEM_HP) if J.t(hv("remembered")) else 1.0))) * (1.0 + J.div(J.n(hv("con")), 100.0))) * J.n(L_GameFaithStory.extraMul(m, "hp")) * J.n(hv("bone")) * J.n(hv("host"))))
+	var na = J.m_round(((((J.n(J.add(((J.n((s.get("atk") if s is Dictionary else J.g(s, "atk"))) * J.n(b)) * J.n(L_GameSkillsMarket.stageMul(m, "atk"))), (gg.get("atk") if gg is Dictionary else J.g(gg, "atk")))) * (1.2 if J.t(L_GameSkillsMarket.hasTrait(m, "vicious")) else 1.0)) * J.n((J.add(1.0, L_GameGateRules.UNMARRED_K) if J.t(L_GameSkillsMarket.hasTrait(m, "unmarred")) else 1.0))) * (1.0 + J.div(J.n(hv("stat")), 100.0))) * J.n(L_GameFaithStory.extraMul(m, "atk")) * J.n(hv("host"))))
 	if (((m.get("maxHp") if m is Dictionary else J.g(m, "maxHp")) != null) and J.gt(nh, (m.get("maxHp") if m is Dictionary else J.g(m, "maxHp")))):
 		var _o1 = m
 		var _t2 = J.add((_o1.get("hp") if _o1 is Dictionary else J.g(_o1, "hp")), (J.n(nh) - J.n((m.get("maxHp") if m is Dictionary else J.g(m, "maxHp")))))
@@ -813,6 +833,7 @@ static func hv(key: String) -> Variant:
 		"remembered": v = L_GamePhasesTown.remembered()
 		"con": v = conMinion()
 		"stat": v = statMinion()
+		"host": v = hostK()
 		"head": v = L_GamePhasesTown.headBonus()
 		"fallen": v = L_GameAbbey.fallenK()
 		"insc": v = L_GameCollection.inscArmy()
@@ -853,7 +874,7 @@ static func notify(m = null, c = null):
 static func freshState():
 	var _f1 = func(k = null):
 		return [k, 0.0]
-	return {"v": 2.0, "day": 1.0, "watches": L_GameData.WATCHES, "uid": 0.0, "mode": "town", "run": null, "notices": [], "runs": 0.0, "kills": {}, "tower": {"best": 0.0, "got": {}}, "inv": [], "equip": {"weapon": null, "armor": null, "relic": null}, "player": {"id": "p", "name": "You", "lvl": 1.0, "xp": 0.0, "pts": 3.0, "hp": 0.0, "mana": 0.0, "shield": 0.0, "stats": {"strength": 4.0, "constitution": 4.0, "intelligence": 4.0, "will": 4.0}, "sp": 0.0, "skills": {}, "skMod": {}, "cmd": {"a": 0.0, "h": 0.0}}, "army": [], "quest": {"kills": 0.0, "rooms": 0.0, "clears": 0.0, "claimed": false}, "gold": 0.0, "trophies": {}, "belt": {"hp": 0.0, "mp": 0.0}, "stash": {}, "prep": {}, "comm": null, "bm": null, "spec": {}, "embalm": [], "dread": L_GameDread.DREAD_START, "orders": null, "unpaid": {}, "shop": null, "bagLv": 0.0, "salts": 0.0, "tips": {}, "ngp": 0.0, "firstRaise": 1.0, "mod": null, "hist": [], "story": {}, "life": J.call_static("Object", "fromEntries", [J.mc_map(L_GameGateRules.LIFE_KEYS, _f1)]), "build": {}, "dust": 0.0, "bounty": null, "heat": {}, "heatMax": {}, "raids": [], "raidOrders": [], "raidLog": [], "abbey": L_GameAbbey.abbeyFix(null), "inscriptions": [], "endHist": [], "ending": null, "lastPage": 0.0, "cycle": null, "rift": {"best": 0.0}, "siege": {"next": 0.0, "pending": false, "dmg": null, "warned": 0.0}, "reserve": [], "waiting": [], "memorial": [], "honor": null, "loadouts": [{"n": "", "s": null}, {"n": "", "s": null}, {"n": "", "s": null}], "rival": L_GameRivalTrials.rivalDef(), "trials": L_GameRivalTrials.trialDef(), "pacts": [], "ally": null}
+	return {"v": 2.0, "day": 1.0, "watches": L_GameData.WATCHES, "uid": 0.0, "mode": "town", "run": null, "notices": [], "runs": 0.0, "kills": {}, "tower": {"best": 0.0, "got": {}}, "inv": [], "equip": {"weapon": null, "armor": null, "relic": null}, "player": {"id": "p", "name": "You", "lvl": 1.0, "xp": 0.0, "pts": 3.0, "hp": 0.0, "mana": 0.0, "shield": 0.0, "stats": {"strength": 4.0, "constitution": 4.0, "intelligence": 4.0, "will": 4.0}, "sp": 0.0, "skills": {}, "skMod": {}, "cmd": {"a": 0.0, "h": 0.0}}, "army": [], "quest": {"kills": 0.0, "rooms": 0.0, "clears": 0.0, "claimed": false}, "gold": 0.0, "trophies": {}, "belt": {"hp": 0.0, "mp": 0.0}, "stash": {}, "prep": {}, "comm": null, "bm": null, "spec": {}, "embalm": [], "dread": L_GameDread.DREAD_START, "orders": null, "unpaid": {}, "shop": null, "bagLv": 0.0, "salts": 0.0, "tips": {}, "ngp": 0.0, "firstRaise": 1.0, "few": 1.0, "mod": null, "hist": [], "story": {}, "life": J.call_static("Object", "fromEntries", [J.mc_map(L_GameGateRules.LIFE_KEYS, _f1)]), "build": {}, "dust": 0.0, "bounty": null, "heat": {}, "heatMax": {}, "raids": [], "raidOrders": [], "raidLog": [], "abbey": L_GameAbbey.abbeyFix(null), "inscriptions": [], "endHist": [], "ending": null, "lastPage": 0.0, "cycle": null, "rift": {"best": 0.0}, "siege": {"next": 0.0, "pending": false, "dmg": null, "warned": 0.0}, "reserve": [], "waiting": [], "memorial": [], "honor": null, "loadouts": [{"n": "", "s": null}, {"n": "", "s": null}, {"n": "", "s": null}], "rival": L_GameRivalTrials.rivalDef(), "trials": L_GameRivalTrials.trialDef(), "pacts": [], "ally": null}
 
 static func newGame():
 	L_GameData.S = freshState()
@@ -1541,6 +1562,7 @@ static func validSave(g = null):
 static func applyLoaded(g = null):
 	L_GameData.S = g
 	syncArmy()
+	L_GamePhasesTown.fewer()
 	var P_ = L_GameData.S.get("player")
 	if P_ is Dictionary: P_["hp"] = (J.m_min_v([(P_.get("hp") if P_ is Dictionary else J.g(P_, "hp")), pMax()]) if J.gt((P_.get("hp") if P_ is Dictionary else J.g(P_, "hp")), 0.0) else pMax())
 	else: J.sk(P_, "hp", (J.m_min_v([(P_.get("hp") if P_ is Dictionary else J.g(P_, "hp")), pMax()]) if J.gt((P_.get("hp") if P_ is Dictionary else J.g(P_, "hp")), 0.0) else pMax()))
@@ -1926,6 +1948,7 @@ static func endDay():
 	closeDay()
 
 static func closeDay():
+	L_GamePhasesTown.fewer()   # a save that was loaded inside a gate
 	L_GamePlaylog.chSeeded(J.fv(closeDay0), (L_GamePlaylog.CH_SYS.get("dawn") if L_GamePlaylog.CH_SYS is Dictionary else J.g(L_GamePlaylog.CH_SYS, "dawn")), J.add(L_GameData.S.get("day"), 1.0))
 	L_GamePlaylog.chHistNote()
 	L_GamePlaylog.plogFlush()
