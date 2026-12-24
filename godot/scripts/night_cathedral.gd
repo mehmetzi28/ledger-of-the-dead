@@ -231,7 +231,6 @@ func _room_relics(r: Node3D, i: int) -> void:
 func _room_stalls(r: Node3D, _i: int) -> void:
 	for x in [-4.5, 2.4, 4.75]:
 		_own("cath_stalls", Vector3(x, 0, -2.8), 0.0, 0.76, r)
-	_own("cath_stalls", Vector3(4.2, 0, 2.9), PI, 0.5, r)
 	_own("cath_hymn_rack", Vector3(-1.0, 0, -3.2), 0.0, 0.6, r)
 	_candles(Vector3(3.6, 0, -1.7), 4, r)
 	_candles(Vector3(-4.6, 0, -1.7), 3, r)
@@ -245,4 +244,3 @@ func _room_altar(r: Node3D, _i: int) -> void:
 		_own("candle_stand", Vector3(3.7 + s * 1.7, 0, -2.5), 0.0, 0.75, r)
 	_light_on(Vector3(3.7, 2.6, -2.2), Color("d04a38"), 5.4, 1.7, r)
 	_light_on(Vector3(3.7, 1.2, -1.6), Color("ffc080"), 4.0, 0.9, r)
-	_own("cath_stalls", Vector3(4.0, 0, 3.0), PI, 0.5, r)

@@ -3958,6 +3958,9 @@ func _night_smoke() -> void:
 	rnd.seed = int(opts.get("seed", 1))
 	var ends := []
 	var bad := []
+	var rooms: String = load("res://dev/roomcheck.gd").run(NightS.GATES)
+	if rooms != "":
+		bad.append(rooms)
 	var gate := -1
 	var first := -1
 	_show_menu()

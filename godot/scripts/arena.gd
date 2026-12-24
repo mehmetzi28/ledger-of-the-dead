@@ -536,6 +536,7 @@ func set_theme(gate: int, night := false, room := 0) -> void:
 	_amb = Color("3a3f52").darkened(0.2) if yard else (NIGHT_AMB if night else th[2].darkened(0.55))
 	_env.ambient_light_color = _amb
 	_rng.seed = 7919 * (gate + 3) + 104729 * room
+	_plan = PLANS[posmod(room + gate, PLANS.size())] if gate in DOORS else {"deep": [], "door": -1, "side": -1}
 	var stone := StandardMaterial3D.new()
 	stone.albedo_color = th[0]
 	stone.roughness = 0.95
@@ -595,10 +596,13 @@ func set_theme(gate: int, night := false, room := 0) -> void:
 		12: _add_siege(th)
 		-1: _add_yard(th)
 		_: _add_gate_room(gate, th)
-	if gate in [1, 3, 5, 6, 10, 7, 8, 9]:
+	if gate in [1, 3, 5, 6, 10, 7, 8, 9] or _of_stone():
 		_kit_walls(gate, th)
+	if gate in DOORS:
+		_ways(gate, th)
 	_q_dress(gate, th)   # props and plants round the field's edges
 	_a9_dress(gate, th)   # graveyard pieces and more clutter round the edges; bats, rats
+	_clear_ways()
 	# the room's still pieces drawn in bulk (a hundred stones and candles as a few draws); what moves stays apart
 	for fl in _flames:
 		fl[0].set_meta("live", true)
@@ -771,7 +775,8 @@ func _add_props(th: Array) -> void:
 func _edge(which: String, t: float, inset := 0.0) -> Vector3:
 	match which:
 		"back":
-			return Vector3(lerpf(-5.6, 5.6, t), 0, -4.35 + inset)
+			var x := lerpf(-5.6, 5.6, t)
+			return Vector3(x, 0, -4.35 + inset - (_deep_at(x) if inset < -0.15 else 0.0))   # what stands against the wall goes back with it
 		"left":
 			return Vector3(-6.35 + inset, 0, lerpf(-3.6, 3.6, t))
 		"front":
@@ -866,7 +871,7 @@ func _add_gate_room(gate: int, th: Array) -> void:
 ## Rat Warren: walls of packed earth full of burrows (eyes in some), pit props, puddles, straw, a green damp in the air.
 func _room_warren(th: Array) -> void:
 	var banks := ["earth_burrow", "earth_bank", "earth_burrows"]
-	for j in 9:
+	for j in 0 if _of_stone() else 9:
 		_own(banks[_rng.randi() % 3 if j % 2 else 0], _edge("back", j / 8.0, _rng.randf_range(-0.45, -0.2)), _rng.randf_range(-0.12, 0.12), _rng.randf_range(0.85, 1.12))
 	for j in 6:
 		_own(banks[(j + 1) % 3], _edge("left", j / 5.0, _rng.randf_range(-0.5, -0.25)), PI / 2.0 + _rng.randf_range(-0.12, 0.12), _rng.randf_range(0.85, 1.12))
@@ -909,7 +914,7 @@ func _room_crypt(th: Array) -> void:
 
 ## Ashen Barrow: grave mounds with stone doors, a ring of standing stones, ash heaps, embers in the cracks and the air.
 func _room_barrow(th: Array) -> void:
-	for t in [0.12, 0.42, 0.72]:
+	for t in [] if _of_stone() else [0.12, 0.42, 0.72]:
 		_own("barrow_mound", _edge("back", t, -0.75), _rng.randf_range(-0.1, 0.1), _rng.randf_range(0.9, 1.1))
 	for t in [0.3, 0.8]:
 		_own("barrow_mound", _edge("left", t, -0.75), PI / 2.0 + _rng.randf_range(-0.1, 0.1), _rng.randf_range(0.9, 1.1))
@@ -929,7 +934,9 @@ func _room_barrow(th: Array) -> void:
 ## Hollow Cathedral: pointed arches with a stained-glass window, pews down the side, an altar, clusters of candles.
 func _room_cathedral(th: Array) -> void:
 	for j in 7:
-		_own(_pier(1 if j in [2, 4] else 0), _edge("back", j / 6.0, -0.2), 0.0, 0.66).scale.y = 1.08
+		var foot := _edge("back", j / 6.0, -0.1)
+		if _deep_at(foot.x) == 0.0:   # none before the chapel
+			_own(_pier(1 if j in [2, 4] else 0), foot, 0.0, 0.66).scale.y = 1.08
 	var wc := _edge("back", 0.5, -0.4)
 	_own("great_window", wc, 0.0, 0.92)
 	var wl := OmniLight3D.new()
@@ -955,9 +962,9 @@ func _room_orchard(th: Array) -> void:
 	var spots := [_edge("back", 0.08, 0.2), _edge("back", 0.4, 0.1), _edge("back", 0.75, 0.3), _edge("left", 0.3, 0.3), _edge("left", 0.8, 0.2), _edge("front", 0.08, 0.2)]
 	for j in spots.size():
 		_own("iron_tree_b" if j % 2 else "iron_tree", spots[j], _rng.randf_range(0, TAU), _rng.randf_range(0.8, 1.15))
-	for j in 6:   # a fence of spears behind them
+	for j in 0 if _of_stone() else 6:   # a fence of spears behind them
 		_own("spear_fence", _edge("back", (j + 0.5) / 6.0, -0.4), 0.0, 0.95)
-	for j in 4:
+	for j in 0 if _of_stone() else 4:
 		_own("spear_fence", _edge("left", (j + 0.5) / 4.0, -0.4), PI / 2.0, 0.95)
 	for at in [Vector3(-5.5, 0, 3.6), Vector3(5.6, 0, -3.6)]:
 		_brazier(at, th[3])
@@ -984,6 +991,8 @@ func _room_throne(th: Array) -> void:
 ## Vane Abbey: shelves of books along the walls, lecterns with open books, pools of spilt ink, pages in the air.
 func _room_abbey(th: Array) -> void:
 	for j in 5:
+		if posmod(j + _room, 2) == 0 or _deep_at(_edge("back", (j + 0.5) / 5.0).x) > 0.0:
+			continue   # the abbey's own walls show between them
 		_own("great_bookcase", _edge("back", (j + 0.5) / 5.0, -0.1), _rng.randf_range(-0.03, 0.03), 0.95)
 	for j in 3:
 		_own("great_bookcase", _edge("left", (j + 0.5) / 3.0, -0.1), PI / 2.0 + _rng.randf_range(-0.03, 0.03), 0.95)
@@ -2982,6 +2991,127 @@ func _apron() -> Array:
 				continue
 			var p := Vector3((x - COLS / 2.0 + 0.5) * TILE, -0.125 + r.randf_range(-0.03, 0.03) - (0.04 * far if open_side else 0.0), (z - ROWS / 2.0 + 0.5) * TILE)
 			out.append([p, (0.95 - 0.24 * far if open_side else 0.85) * r.randf_range(0.8, 1.1), r.randf_range(-0.03, 0.03) * far])
+	for x in range(-4, COLS):   # and out where the room goes on: a part set back, and the way beyond a door
+		for z in range(-4, ROWS):
+			var at := Vector3((x - COLS / 2.0 + 0.5) * TILE, 0, (z - ROWS / 2.0 + 0.5) * TILE)
+			if x < -2 and _plan.side >= 0 and absf(at.z - _bay_z(_plan.side)) < BAY / 2.0 + 0.3 or z < -1 and (_deep_at(at.x - 0.4) + _deep_at(at.x + 0.4) > 0.0 or _plan.door >= 0 and absf(at.x - _bay_x(_plan.door)) < BAY / 2.0 + 0.3):
+				out.append([at + Vector3(0, -0.125 + r.randf_range(-0.03, 0.03), 0), 0.85 * r.randf_range(0.8, 1.1), 0.0])
+	return out
+
+
+## How this room is built. deep: which of the five bays of its back wall are set back (from the left; the last two never
+## are, a boss's lair stands there); door: the bay the gate's own doorway stands in; side: the same in the left wall.
+const PLANS := [
+	{"deep": [], "door": 1, "side": -1},
+	{"deep": [1, 2], "door": -1, "side": 2},
+	{"deep": [0, 1, 2], "door": 2, "side": -1},
+	{"deep": [], "door": -1, "side": 1},
+	{"deep": [0, 1], "door": -1, "side": -1},
+	{"deep": [1, 2], "door": 1, "side": -1},
+]
+const BAY := 2.48
+const SET_BACK := 1.86
+const WALL_Z := -4.95
+const WALL_X := -6.95
+const DOORS := {0: "drain_door", 1: "cry_door", 2: "barrow_door", 3: "cath_door", 4: "orch_door", 5: "pal_door", 6: "abb_door"}
+## The walls that belong to one gate (dev/blender/night_walls.py); the others are built from BAYS.
+const HOUSE := {
+	0: ["drain_wall", "drain_wall_pipe", "drain_wall", "drain_wall_gnawed"],
+	2: ["barrow_wall_corbel", "barrow_wall_cell", "barrow_wall_corbel"],
+	3: ["cath_wall", "cath_wall_glass", "cath_wall_tomb", "cath_wall_glass", "cath_wall_curtain", "cath_wall_worn"],
+	4: ["orch_wall", "orch_hedge", "orch_wall"],
+	5: ["pal_wall", "pal_wall_hanging", "pal_wall_kings", "pal_wall_mirror", "pal_wall_burnt"],
+	6: ["abb_wall_books", "abb_wall", "abb_wall_panes", "abb_wall_painted", "abb_wall_ink"],
+}
+## What stands in the part set back: [own model, scale], a different one from room to room.
+const ALCOVE := {
+	0: [["nest_eggs", 1.3], ["earth_root", 0.9], ["barrel_tipped", 0.9]],
+	1: [["coffin_effigy", 0.62], ["grave_angel", 0.8], ["ossuary", 0.62]],
+	2: [["barrow_cairn", 0.8], ["standing_stone_face", 1.0], ["ash_pyre", 1.4]],
+	3: [["cath_reliquary", 0.8], ["cath_relic_heap", 0.8], ["cath_saint", 0.8]],
+	4: [["stump_shrine", 1.0], ["calvary", 0.7], ["tree_offering", 0.7]],
+	5: [["gold_heap", 1.2], ["gold_chest", 1.2], ["thr_drift", 0.8]],
+	6: [["abb_desk_lit", 0.8], ["abb_faces", 0.75], ["shrine", 0.7]],
+}
+var _plan := {"deep": [], "door": -1, "side": -1}
+
+
+## Every other room in the earth has walls: the Warren meets the city's drains, the Barrow and the Orchard old stone.
+func _of_stone() -> bool:
+	return _theme in [0, 2, 4] and posmod(_room, 2) == 1
+
+
+static func _bay_x(j: int) -> float:
+	return -6.0 + (j + 0.5) * BAY
+
+
+static func _bay_z(j: int) -> float:
+	return WALL_Z + (j + 0.5) * BAY
+
+
+## How far the back wall is set back there.
+func _deep_at(x: float) -> float:
+	return SET_BACK if floori((x + 6.0) / BAY) in _plan.deep else 0.0
+
+
+## Where the ways out of the room lead, and what stands in the part of it that is set back.
+func _ways(gate: int, th: Array) -> void:
+	var root := Node3D.new()
+	root.set_meta("walls", true)
+	_props_root.add_child(root)
+	var plain: String = {0: "drain_wall", 1: "room_wall", 2: "barrow_wall_corbel"}.get(gate, HOUSE.get(gate, [""])[0])
+	var s := 0.62
+	if _plan.door >= 0:
+		var at := Vector3(_bay_x(_plan.door), 0, WALL_Z - _deep_at(_bay_x(_plan.door)))
+		_own(DOORS[gate], at, 0.0, s, root)
+		for k in [-1.0, 1.0]:
+			_own(plain, at + Vector3(k * (BAY / 2.0 + 0.12), 0, -BAY / 2.0 - 0.2), -k * PI / 2.0, s, root).scale.y = s * 0.8   # lower than the arch
+	if _plan.side >= 0:
+		var at := Vector3(WALL_X, 0, _bay_z(_plan.side))
+		_own(DOORS[gate], at, PI / 2.0, s, root)
+		_own(plain, at + Vector3(-BAY / 2.0 - 0.2, 0, -BAY / 2.0 - 0.12), 0.0, s, root).scale.y = s * 0.8
+	_wall_look(root, th)
+	if _plan.deep.is_empty():
+		return
+	var from: float = -6.0 + _plan.deep[0] * BAY
+	var to: float = -6.0 + (_plan.deep[-1] + 1) * BAY
+	if gate in HOUSE and gate in [0, 4] and not _of_stone():   # the earth, or the fence, goes round the corner too
+		for x in ([to] if _plan.deep[0] == 0 else [from, to]):
+			var yaw := PI / 2.0 if x == from else -PI / 2.0
+			_own("earth_bank" if gate == 0 else "spear_fence", Vector3(x + (-0.35 if x == from else 0.35), 0, -4.9), yaw, 0.95)
+			if gate == 0:
+				_own("earth_burrow", Vector3(x + (-0.35 if x == from else 0.35), 0, -5.9), yaw, 1.0)
+	var free: Array = _plan.deep.filter(func(j): return j != _plan.door)
+	var mid := 0.0
+	for j in free:
+		mid += _bay_x(j) / free.size()
+	var it: Array = ALCOVE[gate][posmod(floori(_room / float(PLANS.size())) + _room, ALCOVE[gate].size())]
+	var spot := Vector3(mid, 0, WALL_Z - 0.55)
+	_own(it[0], spot, 0.0, it[1]).set_meta("alcove", true)
+	_light(spot + Vector3(0.9, 1.5, 0.6), th[3], 4.5)
+
+
+## Nothing taller than a skull stands in a doorway, nor before what the part set back was built for.
+func _clear_ways() -> void:
+	var stay := (_flames + _bobbers + _critters).map(func(f): return f[0])
+	for n in _props_root.get_children():
+		if not (n is Node3D) or n is Light3D or n is CPUParticles3D or n.has_meta("walls") or n.has_meta("alcove") or n in stay or n.is_queued_for_deletion():
+			continue
+		var box := _bounds(n)
+		if box.end.y < 0.25 or box.position.y > 3.0:
+			continue
+		for at in ([_bay_x(_plan.door)] if _plan.door >= 0 else []):
+			if box.position.z < -3.7 and box.end.x > at - 0.75 and box.position.x < at + 0.75:
+				n.queue_free()
+		if _plan.side >= 0 and box.position.x < -5.7 and box.end.z > _bay_z(_plan.side) - 0.75 and box.position.z < _bay_z(_plan.side) + 0.75:
+			n.queue_free()
+
+
+static func _bounds(n: Node3D) -> AABB:
+	var out := AABB(n.global_position, Vector3.ZERO)
+	for m in [n] + n.find_children("*", "MeshInstance3D", true, false):
+		if m is MeshInstance3D and m.mesh:
+			out = out.merge(m.global_transform * m.get_aabb())
 	return out
 
 
@@ -3068,13 +3198,23 @@ func _pier(j: int) -> String:
 	return str(PIERS[posmod(_room, PIERS.size())][j % 2])
 
 
+## One look for every wall piece, so their copies are drawn together.
+func _wall_look(root: Node3D, th: Array) -> void:
+	var wm := StandardMaterial3D.new()
+	wm.vertex_color_use_as_albedo = true
+	wm.albedo_color = Color(1, 1, 1).lerp(th[0].lightened(0.4), 0.35)
+	wm.roughness = 0.95
+	for n in root.find_children("*", "MeshInstance3D", true, false):
+		n.set_surface_override_material(0, wm)   # the second surface is what glows: glass and flames
+
+
 ## Built rooms get stone walls behind the far edges, a different run of bays in every room, with pillars between them; the
 ## tower and the abbey higher. The room's own furniture stands in front.
 func _kit_walls(gate: int, th: Array) -> void:
 	var s := 0.62
 	var r := RandomNumberGenerator.new()
 	r.seed = 5200 + gate + 977 * _room
-	var bays: Array = (BAYS.get(gate, BAYS_ANY) as Array).duplicate()
+	var bays: Array = HOUSE[gate].duplicate() if gate in HOUSE else (BAYS.get(gate, BAYS_ANY) as Array).map(func(b): return "room_wall" + ("" if b == "" else "_" + str(b)))
 	for i in range(bays.size() - 1, 0, -1):   # shuffled by the room's own dice
 		var j := r.randi_range(0, i)
 		var b = bays[i]
@@ -3086,31 +3226,39 @@ func _kit_walls(gate: int, th: Array) -> void:
 			bays[i] = bays[i + 1]
 			bays[i + 1] = b2
 	if gate == 5:   # nothing may stand out of the wall behind the throne
-		bays[bays.find("")] = bays[3]
-		bays[3] = ""
-	var bay := func(j: int) -> String: return "own/room_wall" + ("" if bays[j % bays.size()] == "" else "_" + str(bays[j % bays.size()]))
-	var tint := Color(1, 1, 1).lerp(th[0].lightened(0.4), 0.35)
+		bays[bays.find("pal_wall")] = bays[3]
+		bays[3] = "pal_wall"
 	var wall_root := Node3D.new()
 	wall_root.set_meta("walls", true)
 	_props_root.add_child(wall_root)
+	var high: float = s * [1.0, 1.18, 0.9, 1.1][r.randi() % 4]   # one room lower, one higher
+	var bay := func(j: int, at: Vector3, yaw: float, wide := 1.0) -> void:
+		_own(bays[j % bays.size()], at, yaw, s, wall_root).scale = Vector3(s * wide, high, s)
 	for j in 5:   # along the back edge
-		var x := -6.0 + j * 2.48 + 1.24
-		_kit(bay.call(j), Vector3(x, 0, -4.95), 0.0, s, wall_root)
-	for j in 4:   # along the left edge
-		var z := -4.95 + 1.24 + j * 2.48
-		if z > 4.4:
+		if j != _plan.door:
+			bay.call(j, Vector3(_bay_x(j), 0, WALL_Z - _deep_at(_bay_x(j))), 0.0)
+	if not _plan.deep.is_empty():   # the two short walls of the part set back
+		var from: float = -6.0 + _plan.deep[0] * BAY
+		var to: float = -6.0 + (_plan.deep[-1] + 1) * BAY
+		var z := WALL_Z - SET_BACK / 2.0
+		bay.call(6, Vector3(WALL_X if _plan.deep[0] == 0 else from - 0.31, 0, z), PI / 2.0, SET_BACK / BAY)
+		bay.call(7, Vector3(to + 0.31, 0, z), -PI / 2.0, SET_BACK / BAY)
+	for j in 4:   # along the left edge (the Warren's and the Barrow's is earth)
+		if _bay_z(j) > 4.4 or gate in [0, 2]:
 			break
-		_kit(bay.call(j + 5), Vector3(-6.95, 0, z), PI / 2.0, s, wall_root)
-	_kit("own/" + _pier(0), Vector3(-6.95, 0, -4.95), 0.0, s * 0.8, wall_root)
-	for j in 4:
-		_kit("own/" + _pier(j + 1), Vector3(-6.0 + (j + 1) * 2.48, 0, -4.95), 0.0, s * 0.5, wall_root)
-	var wm := StandardMaterial3D.new()   # one look for every wall piece, so their copies are drawn together
-	wm.vertex_color_use_as_albedo = true
-	wm.albedo_color = tint
-	wm.roughness = 0.95
-	for n in wall_root.find_children("*", "MeshInstance3D", true, false):
-		n.set_surface_override_material(0, wm)   # the second surface is what glows: glass and flames
-	for at in [Vector3(-3.7, 1.55, -4.6), Vector3(3.7, 1.55, -4.6)]:   # torches on the wall
+		if j != _plan.side:
+			bay.call(j + 5, Vector3(WALL_X, 0, _bay_z(j)), PI / 2.0)
+	if not gate in [0, 2, 4]:
+		_kit("own/" + _pier(0), Vector3(WALL_X, 0, WALL_Z - (SET_BACK if 0 in _plan.deep else 0.0)), 0.0, s * 0.8, wall_root)
+		for j in 4:
+			var x := -6.0 + (j + 1) * BAY
+			var edge := _deep_at(x - 0.1) != _deep_at(x + 0.1)
+			if edge or not gate in HOUSE:   # the gates' own walls have their posts in them
+				_kit("own/" + _pier(j + 1), Vector3(x, 0, WALL_Z - minf(_deep_at(x - 0.1), _deep_at(x + 0.1))), 0.0, s * 0.5, wall_root)
+	_wall_look(wall_root, th)
+	if gate == 4:   # too low for torches
+		return
+	for at in [Vector3(-3.7, 1.55, -4.6 - _deep_at(-3.7)), Vector3(3.7, 1.55, -4.6)]:   # torches on the wall
 		_kit("torch_mounted", at, 0.0, 0.7)
 		_light(at + Vector3(0, 0.4, 0.4), th[3], 5.0)
 
