@@ -104,3 +104,11 @@ front at once, the rest on turn 2); a Relic Bearer's banner keeps its rank from 
 waves of two ranks, and the Grand Inquisitor holds at 66% (Absolution) and 33% (the Last Rite). A Brutal gate boss's
 court joins on turn 2. In the crypt the posts strike first in vaults, on stairs and where they outrank the band. A Pit
 bout can be fought turn by turn, an order each turn.
+
+**A gate you have outgrown wakes** (`game_wake.gd`, late runs only). From level 30 (`FROM`), in a gate whose level you have, a room with less
+health than `EASY` (1.5) rounds of your damage calls a second rank from below: as many again (three guards for a boss), there
+on your second turn, or at once when the first have fallen. Together they hold `LAST` (2.5) rounds of your damage, their blows are weighed
+on your side's bodies (`BITE`), and the boss holds at least `BOSS` (4) rounds. A round (`round_of`) is the army's plain blows and
+the better of your Strike and your Siphon; with Corpse Explosion learned it counts every foe in the room, since the first rank's bodies burst among the second.
+Crits, orders and the other skills are not weighed, so a better build is still faster. The fight's screen says "N more next turn" under the
+rooms. Nights, the Tower, the Rift, sieges, Trials and duels set their own foes and never wake.

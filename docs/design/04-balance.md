@@ -33,6 +33,28 @@ a campaign is measured with `"nights":"fair"`; every older table is of the campa
 
 ## 4.2 Current measurements
 
+### Late rooms that last (Godot, 2026-12-24, full bot, 100 days, nights "fair")
+
+From level 30 a gate you have outgrown sends a second rank ([03-combat.md](systems/03-combat.md)). Army of six and keepsakes in both columns; "before" is
+`"off":["wake"]` on 4 of the 8 seeds.
+
+| Band | Target | Before (4 bots) | After (8 bots) | Met? |
+|---|---|---|---|---|
+| Actions in an ordinary room, day 61-100 | 3-5 | 1.5; 94% over within two | 4.4; 1% over within two, a tenth over 6 | yes |
+| Actions in a boss room, day 61-100 | - | 2.5; 70% within two | 6.4; none within two | |
+| Your health left after a room | - | 98% | 97% | late rooms ask for more turns, not yet for more care |
+| Full clears | 1-3 over market | 90% | 89% (E 88 D 85 C 85 B 77 A 79 S 95 SS 100) | yes |
+| Tower full | ~85-90 | 85.2 | 88.9 | yes |
+| Hero level, day 100 | - | 55.2 | 60.9 | the second rank pays XP |
+| Sieges held | 80-87% | 93% of 29 | 95% of 57 | too easy, as before |
+| Rival won | 65-75% | 70% | 82% | a little easy |
+| Expedition nights held | 75-80% | 77% | 80% | yes |
+| Abbey opened | around day 75-80 | 3 of 4 (days 63-77) | 8 of 8, median 73.5 | yes: the keepsakes brought it back from day 88 |
+| Gold in the evening, days 81-100 | 10-20k | 8.1k | 12.6k | yes |
+
+**Health alone did not do it.** With Corpse Explosion the first rank's bodies hit every foe of the second at once, so a rank weighed on the army's blows still
+fell to one press (81% within two); it is weighed on that blast now. Without the level floor it hurt a young game: one bot was level 21 on day 83.
+
 ### Fewer, stronger minions (Godot, 2026-12-24, full bot, 100 days, nights "fair", 8 bots each on the same seeds)
 
 An army is six at most and every host point past 2 gives each minion +14% ([04-army.md](systems/04-army.md)).
@@ -501,6 +523,7 @@ $B '{"days":60,"modes":["full"],"tune":{"GameData.NGP_MATCH":0.25}}'  # a tuned 
 python3 godot/dev/duels_par.py '{"trials":1}' OUT/*.saves           # the rival in every gate and sieges from bot saves ("saveAt"), in ~2 minutes; "reach":12 searches how strong they should be (C2)
 LOTD_RLOG=1 python3 godot/dev/bots_par.py OUT OPTS SEED N            # also OUT/<seed>.rlog: one line per rival duel (R107)
 python3 godot/dev/bots_par.py OUT '{"days":100,"modes":["full"],"nights":"fair"}' 7700 12 && python3 godot/dev/nights_sum.py OUT   # the campaign as it is now, won by night
+python3 godot/dev/rooms_sum.py OUT 61   # how many actions its rooms took from day 61
 python3 godot/dev/duels_par.py '{"trials":1,"kinds":["night"]}' OUT/*.saves   # the fights of a night alone ("whats", "with")
 $B '{"log":"path/to/play-log.json"}'                         # replay a human play log (Records, Export play log)
 $B '{"bots":1,"days":30,"modes":["full"],"saveAt":[10,20,30]}'         # also print the bot's saves on those days

@@ -154,7 +154,7 @@ static func rankIn(r = null):
 		L_GamePlayer.tally("rank2")
 		var _f1 = func(e = null):
 			return (e.get("name") if e is Dictionary else J.g(e, "name"))
-		J.fcall(L_GameRuns.log_, [(("The second rank comes over the wall: " + J.mc_join(J.mc_map(L_, _f1), ", ")) + "."), "bad"])
+		J.fcall(L_GameRuns.log_, [((("The second rank comes over the wall: " if J.t(r.get("siege")) else "More come up from below: ") + J.mc_join(J.mc_map(L_, _f1), ", ")) + "."), "bad"])
 		L_Fx.fxe("boss", (L_[0] if L_ is Array and L_.size() > 0 else J.gi(L_, 0.0)))
 		return true
 	if J.t((r.get("addT") if r is Dictionary else J.g(r, "addT"))):

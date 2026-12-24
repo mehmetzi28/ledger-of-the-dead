@@ -3415,14 +3415,18 @@ func _auto() -> void:
 	var bad := RegEx.create_from_string("undefined|\\bNaN\\b|\\[object")
 	for tab in ["army", "market", "skills", "gear", "lore", "codex", "vmap", "town"]:
 		await _press("tab", tab)
+		if tab == "town" and not L_GamePhasesTown.townOpen():   # a young save has no Town tab yet
+			continue
 		var blocks: Array = PageView.flatten(state.get("page", []))
-		if blocks.size() < 3:
+		if blocks.all(func(b): return str(b.get("t", "")) == "screen" and str(b.get("k", "")) in ["notes", "homes"]):
 			fail.call("the %s page is empty" % tab)
 			return
 		var text := JSON.stringify(blocks) + JSON.stringify(state.get("screens", {}))   # native screens' words too
 		if bad.search(text):
 			fail.call("the %s page shows %s" % [tab, bad.search(text).get_string()])
 			return
+		if tab == "army" and state.army.is_empty():   # nobody to show: only the notes and the tabs
+			continue
 		if _sheet_box.get_child_count() < 3 or _sheet_box.get_combined_minimum_size().y < 300:
 			fail.call("the %s page drew nothing" % tab)
 			return
@@ -3442,28 +3446,11 @@ func _auto() -> void:
 		if want != "" and (not arena.world.visible or arena.world.scene != want):
 			fail.call("the %s page did not draw the %s in 3D" % [tab, want])
 			return
-	# B3: the army's board opens a minion's card and moves it to the other row
-	await _press("tab", "army")
-	var lane_of := func(uid: String) -> String:
-		for l in state.get("screens", {}).get("aboard", {}).get("lanes", []):
-			if l.tiles.any(func(t): return t.uid == uid):
-				return str(l.id)
-		return ""
-	var movers: Array = state.get("screens", {}).get("aboard", {}).get("lanes", []).filter(func(l): return l.id in ["f", "b"]).map(func(l): return l.tiles.filter(func(t): return not t.wall)).reduce(func(x, y): return x + y, [])
-	if movers.is_empty():
-		fail.call("the Army tab shows no board")
-		return
-	var mover := str(movers[-1].uid)
-	await _press("apick", mover)
-	if str(state.screens.aboard.pan.uid) != mover:
-		fail.call("the army's board did not open %s" % movers[-1].name)
-		return
-	var from: String = lane_of.call(mover)
-	await _press("mrow", mover)
-	if lane_of.call(mover) == from:
-		fail.call("the army's board could not move %s" % movers[-1].name)
-		return
-	await _press("mrow", mover)   # and back
+	if not state.army.is_empty():
+		var wrong: String = await _smoke_board()
+		if wrong != "":
+			fail.call(wrong)
+			return
 	var was: String = str(state.get("lang", "en"))   # the page in the other language and back (--lang=tr starts in Turkish)
 	var other := "en" if was == "tr" else "tr"
 	var was_txt := JSON.stringify([state.page, state.screens])
@@ -3475,6 +3462,29 @@ func _auto() -> void:
 	print("pages OK")
 	print("SMOKE OK")
 	_leave(0)
+
+
+## B3: the army's board opens a minion's card and moves it to the other row; what went wrong, "" if nothing.
+func _smoke_board() -> String:
+	await _press("tab", "army")
+	var lane_of := func(uid: String) -> String:
+		for l in state.get("screens", {}).get("aboard", {}).get("lanes", []):
+			if l.tiles.any(func(t): return t.uid == uid):
+				return str(l.id)
+		return ""
+	var movers: Array = state.get("screens", {}).get("aboard", {}).get("lanes", []).filter(func(l): return l.id in ["f", "b"]).map(func(l): return l.tiles.filter(func(t): return not t.wall)).reduce(func(x, y): return x + y, [])
+	if movers.is_empty():
+		return "the Army tab shows no board"
+	var mover := str(movers[-1].uid)
+	await _press("apick", mover)
+	if str(state.screens.aboard.pan.uid) != mover:
+		return "the army's board did not open %s" % movers[-1].name
+	var from: String = lane_of.call(mover)
+	await _press("mrow", mover)
+	if lane_of.call(mover) == from:
+		return "the army's board could not move %s" % movers[-1].name
+	await _press("mrow", mover)   # and back
+	return ""
 
 
 ## --keys (with --smoke, from the town): what is wrong with the pages' keys or their memory, "" if nothing.

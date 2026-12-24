@@ -2447,6 +2447,7 @@ static func playRun(B = null, rec = null):
 	var rl = null
 	if RLOG != null and run_.get("rival"):
 		rl = {"ngp": J.n(J.g(L_GameData.S, "ngp")), "day": J.g(L_GameData.S, "day"), "lvl": lvl, "army": J.length_(J.g(L_GameData.S, "army")), "rules": L_GameAsc.ascRules(), "w0": L_GamePlayer.T_("rivalWins"), "l0": L_GamePlayer.T_("rivalLosses"), "succ": J.t(L_GameAfter.succLive()), "step": J.g(L_GameRivalTrials.rv(), "step"), "gi": gi, "top": L_GamePhasesTown.topGate(), "rec": L_GameData.gateRec(gi), "unl": J.g(J.gi(L_GameData.RK, gi), "unlock")}
+	var _acts := 0
 	var guard_ = 0.0
 	var _first13 = true
 	while true:
@@ -2471,6 +2472,7 @@ static func playRun(B = null, rec = null):
 			if rl != null: rlogFoe(rl)
 			L_GameRuns.act(decide(B))
 			var _o16 = run_
+			_acts += 1
 			var _t17 = J.n((_o16.get("turns") if _o16 is Dictionary else J.g(_o16, "turns")))
 			if _o16 is Dictionary: _o16["turns"] = _t17 + 1.0
 			else: J.sk(_o16, "turns", _t17 + 1.0)
@@ -2481,6 +2483,11 @@ static func playRun(B = null, rec = null):
 			var _t19 = J.n((_o18.get("rooms") if _o18 is Dictionary else J.g(_o18, "rooms")))
 			if _o18 is Dictionary: _o18["rooms"] = _t19 + 1.0
 			else: J.sk(_o18, "rooms", _t19 + 1.0)
+			if J.t(B.get("nights")) and not NLOG.is_empty():   # how long every room lasted: day, gate, level, difficulty, your actions, was it the boss's, health left, how many fell
+				var R_: Dictionary = L_GameData.S.run
+				NLOG.back().rooms.append([L_GameData.S.day, gi, lvl, J.n(run_.get("heat")), _acts, 1 if J.t(R_.get("cleared")) else 0,
+					snappedf(J.n(L_GameData.S.player.hp) / J.n(L_GamePlayer.pMax()), 0.01), J.iter(R_.get("corpses")).size(), J.n(R_.get("room"))] + L_GameWake.seen)
+			_acts = 0
 			J.mc_push((run_.get("hpEnd") if run_ is Dictionary else J.g(run_, "hpEnd")), J.div(J.n(J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "hp")), J.n(L_GamePlayer.pMax())))
 			playEvent(B)
 			raisePhase(B)
@@ -2974,6 +2981,7 @@ static func simBot(seed_ = null, B = null, days = null):
 	if (not J.eq(J.typeof_(L_GameCuts.CUTS_ON), "undefined")):
 		L_GameCuts.CUTS_ON = (not J.t(J.g((B.get("off") if B is Dictionary else J.g(B, "off")), "cuts")))
 		pass
+	L_GameWake.ON = not J.t(J.g(B.get("off"), "wake"))
 	if (not J.eq(J.typeof_(L_GameData.PACE_ON), "undefined")):
 		L_GameData.PACE_ON = (not J.t(J.g((B.get("off") if B is Dictionary else J.g(B, "off")), "pace")))
 		pass
@@ -2989,7 +2997,7 @@ static func simBot(seed_ = null, B = null, days = null):
 	else:
 		L_GamePlayer.newGame()
 		pass
-	var nl := {"nights": [], "book": {}, "days": [], "runs": [], "sieges": []}
+	var nl := {"nights": [], "book": {}, "days": [], "runs": [], "sieges": [], "rooms": []}
 	if J.t(B.get("nights")):
 		if not J.eq(B.nights, "none"): L_GameNights.fix(L_GameData.S)
 		NLOG.append(nl)
