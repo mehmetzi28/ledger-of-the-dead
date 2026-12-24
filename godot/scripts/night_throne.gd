@@ -436,7 +436,8 @@ func _room_throne(r: Node3D, _i: int) -> void:
 	r.add_child(_seat)
 	_king = _body({"kind": "The Pale Sovereign", "key": "sovereign", "boss": true, "role": "vanguard", "mat": ["bone", "#d8d0c4"]}, true, Vector3.ZERO, 0.0, _seat)
 	_hold(_king, "sit")
-	_own("book", SEAT + Vector3(0, 1.45, 0.62), 0.0, 0.9, r)
+	var b := _own("book", SEAT + Vector3(0, 1.3, 0.62), 0.0, 0.8, r)   # on his knees, open to him
+	b.basis = Basis(Vector3.UP, PI) * Basis(Vector3.RIGHT, -1.25) * Basis.from_scale(b.scale)
 	_own("thr_shackle", SEAT + Vector3(-0.75, 0.62, 0.55), 0.35, 0.9, r)
 	_own("thr_chain_plate", Vector3(1.9, 0, -2.6), 0.0, 0.55, r)
 	for s in [-1.0, 1.0]:

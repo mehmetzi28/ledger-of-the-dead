@@ -241,4 +241,21 @@ def small_stone(out):
     done("small_stone", out, None, moss=.5, dist=.4, gain=1.7, sink=0)
 
 
-ALL = (linnet, ferryman, hand_lantern, tale_clips, boat, landing, small_stone)
+def book_stand(out):
+    """A desk to read at standing up, with a flat top: the Ledger lies on it, open to whoever stands behind (night_place.gd ledger_on)."""
+    reset(652)
+    box("stone2", .74, .62, .12, T(), .03, .008)
+    turned("beam", [(.12, .2), (.2, .19), (.28, .1), (.62, .085), (.68, .12), (.74, .085), (1.0, .1), (1.1, .2)], 8)
+    for z in (.3, .96):
+        turned("iron", [(z - .025, .125), (z + .025, .125)], 8)
+    for q in range(4):   # four brackets under the top
+        a = q * TAU / 4 + TAU / 8
+        tube("wood", [(.08 * cos(a), .08 * sin(a), .8), (.2 * cos(a), .2 * sin(a), .95), (.36 * cos(a), .3 * sin(a), 1.1)], [.035, .04, .03], 5)
+    box("wood", .96, .7, .07, T(0, 0, 1.1), .02, .006)
+    box("beam", 1.0, .06, .1, T(0, -.35, 1.085), .012, .004)
+    box("beam", 1.0, .06, .1, T(0, .35, 1.085), .012, .004)
+    skull(T(0, -.12, .86), "bone2", .2, False, 1)
+    done("book_stand", out, None, dist=.4, sink=0)
+
+
+ALL = (linnet, ferryman, hand_lantern, tale_clips, boat, landing, small_stone, book_stand)
