@@ -32,6 +32,7 @@ const L_GameModes = preload("res://game/game_modes.gd")
 const L_GameNemesis = preload("res://game/game_nemesis.gd")
 const L_GameNights = preload("res://game/game_nights.gd")
 const L_GamePacing = preload("res://game/game_pacing.gd")
+const L_GamePack = preload("res://game/game_pack.gd")
 const L_GamePantheon = preload("res://game/game_pantheon.gd")
 const L_GamePhasesTown = preload("res://game/game_phases_town.gd")
 const L_GamePhyl = preload("res://game/game_phyl.gd")
@@ -1709,6 +1710,7 @@ static func wearTitle(id = null):
 static func tally(k = null, n = null):
 	L_GameData.S["ti"] = (L_GameData.S.get("ti") if J.t(L_GameData.S.get("ti")) else {})
 	J.si(L_GameData.S.get("ti"), k, J.add((J.gi(L_GameData.S.get("ti"), k) if J.t(J.gi(L_GameData.S.get("ti"), k)) else 0.0), (1.0 if (n == null) else n)))
+	L_GamePack.on(L_GameData.S, str(k))
 
 static func titleHidden(t = null):
 	return ((not ((((L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) and J.t(L_GameData.S.get("ti"))) and J.t(J.g(L_GameData.S.get("ti"), "got"))) and J.t(J.gi(J.g(L_GameData.S.get("ti"), "got"), (t.get("id") if t is Dictionary else J.g(t, "id")))))) if J.t(J.ge((t.get("r") if t is Dictionary else J.g(t, "r")), HIDDEN_FROM)) else J.ge((t.get("r") if t is Dictionary else J.g(t, "r")), HIDDEN_FROM))

@@ -1,7 +1,8 @@
 extends SceneTree
 ## Plays whole nights without a screen, to weigh them (scripts/night_rules.gd, game/game_night.gd):
 ##   godot --headless --path godot -s res://dev/night_bot.gd -- '{"n":20,"plans":["story","brute"],"gate":1,"nights":1,"seed":1}'
-## With "save":"day26" the nights are walked in that saved game (tests/fixtures/saves), and it prints what they bring home.
+## With "save":"day26" the nights are walked in that saved game (tests/fixtures/saves), and it prints what they bring home;
+## "pack":["coal","rope"] go down too (game/game_pack.gd).
 ## Plans: story (does what your dead ask for), two (learns two things), brute (fights everything, never talks), thief
 ## (loot and out), peek (two rooms and home), wander (any choice at all). Prints how the nights end and what fights cost.
 const Rules := preload("res://scripts/night_rules.gd")
@@ -46,11 +47,14 @@ func go() -> void:
 					D.S.abbey["open"] = 1.0
 				was = [D.S.gold, xp_all(), float(D.S.army.size()), D.S.armory.size() + D.S.bag.size() if D.S.get("bag") is Array and D.S.get("armory") is Array else 0]
 				var who: Array = N.roster(s.gate).who
-				if not N.begin(float(s.gate), who.slice(0, 4).map(func(m): return m.uid)):
+				var pack: Array = a.get("pack", [])
+				D.S["pack"] = {"have": pack.reduce(func(o, k): o[k] = 1.0; return o, {}), "day": {}}
+				if not N.begin(float(s.gate), who.slice(0, 5).map(func(m): return m.uid), "", pack):
 					printerr("the night did not begin")
 				var m: Dictionary = N.members()
 				s.start(int(a.get("nights", 1)), rnd.seed, m.who)
 				s.book(m.book)
+				s.carry(N.pack_of(D.S.night))
 			else:
 				s.start(int(a.get("nights", 1)), rnd.seed)
 				G.begin(s.first, s.gate)
@@ -133,10 +137,10 @@ func night(s: Rules, plan: String) -> float:
 		for x in s.fixes:
 			match x[0]:
 				"gone": G.gone(x[1])
-				"mend": G.mend(x[1], Rules.FALLEN_HP)
+				"mend": G.mend(x[1], x[2] if x.size() > 2 else Rules.FALLEN_HP)
 				"scorch": G.scorch(x[1])
 				"rest": G.rest(0.4, 0.4, 0.6)
-				"join": G.cmd({"do": "join", "who": {"id": x[1].id, "n": x[1].n, "k": x[1].k, "hp": 0.6}})
+				"join": G.cmd({"do": "join", "who": {"id": x[1].id, "n": x[1].n, "k": x[1].k, "hp": 0.6, "elite": x[1].get("elite", false)}})
 		s.fixes = []
 	return caught
 

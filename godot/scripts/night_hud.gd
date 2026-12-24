@@ -6,6 +6,7 @@ const Gothic = preload("res://scripts/gothic.gd")
 const Pick = preload("res://scripts/night_pick.gd")
 const Rules = preload("res://scripts/night_rules.gd")
 const Signs = preload("res://scripts/night_signs.gd")
+const Pack = preload("res://game/game_pack.gd")
 const PadS = preload("res://scripts/pad.gd")
 
 const BONE := Gothic.BONE
@@ -22,6 +23,7 @@ var _room: Label
 var _lantern: Control
 var _cover: Button
 var _loot: Container
+var _carried: Container   # what you brought down and have not used yet
 var _map: Control
 var _signs: HBoxContainer
 var _party: HBoxContainer
@@ -94,6 +96,8 @@ func _ready() -> void:
 	left.add_child(opts)
 	_loot = HBoxContainer.new()
 	left.add_child(_loot)
+	_carried = HBoxContainer.new()
+	left.add_child(_carried)
 	var right := VBoxContainer.new()
 	right.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	right.offset_left = -340
@@ -199,6 +203,13 @@ func refresh() -> void:
 		_loot.add_child(Signs.sign_of("loot", 30, GOLD))
 		_loot.add_child(_words(str(r.loot), Gothic.HEAD, GOLD))
 		_loot.tooltip_text = T.call("Loot %d" % r.loot)
+	for c in _carried.get_children():
+		c.queue_free()
+	for k in r.pack:
+		var s := Signs.sign_of(k, 30, GOLD)
+		s.mouse_filter = Control.MOUSE_FILTER_STOP
+		s.tooltip_text = Gothic.wrap_tip(T.call(Pack.THINGS[k].n) + ". " + T.call(Pack.THINGS[k].s))
+		_carried.add_child(s)
 	PadS.keyed(_cover, T.call(r.say_.cover[0]), "C", "Y")
 	_cover.tooltip_text = Gothic.wrap_tip(T.call(r.say_.cover[1]))
 	_cover.visible = r.should_cover() and not N.place.walking
@@ -467,9 +478,9 @@ func _draw_exits() -> void:
 	_exits = {}
 	_point = -1
 	var r: Rules = N.rules
-	if N.place.walking or r.over != "" or not r.can_walk():
+	if N.place.walking or r.over != "" or not (r.can_walk() or r.can_leave()):
 		return
-	var to: Array = r.to[r.at].duplicate()
+	var to: Array = r.to[r.at].duplicate() if r.can_walk() else []   # the Rift thread leads out of anything
 	to.sort()
 	for k in to.size():
 		var i: int = to[k]
@@ -496,7 +507,7 @@ func _draw_exits() -> void:
 		h.add_child(arrow)
 		if met:
 			h.add_child(Signs.sign_of("skull", 20, RED))
-		h.add_child(_words(T.call(r.room_name(i)) if r.seen.has(i) else "?", Gothic.TEXT, RED if met else (BONE if r.seen.has(i) else DIM)))
+		h.add_child(_words(T.call(r.room_name(i)) if r.shows(i) else "?", Gothic.TEXT, RED if met else (BONE if r.seen.has(i) else DIM)))
 		for n in mini(2, r.depth(i)):
 			h.add_child(Signs.sign_of("water", 20, Color("7fb8b0")))
 		h.add_child(Signs.sign_of("light", 18, FLAME))
@@ -813,16 +824,26 @@ func _draw_lantern() -> void:
 	_lantern.draw_string(ft, Vector2(w - 48, 24), str(roundi(_light)), HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.NAME, c)
 
 
+## Two signs at most for what a room you have not seen can bring or cost.
+func _in_room(r: Rules, i: int) -> Array:
+	var all := []
+	for o in r.choices.get(r.what[i], []):
+		for x in Signs.read(str(o.s), "")[0]:
+			if x[0] != "light" or str(x[1]).begins_with("+"):
+				all.append(x[0])
+	return ["hoard", "foes", "light", "heal", "loot"].filter(func(k): return all.has(k)).slice(0, 2)
+
+
 const ROOM := Vector2(42, 28)   # a room on the map
 
 func _draw_map() -> void:
 	var r: Rules = N.rules
 	var k := Vector2(_map.size.x / 30.0, _map.size.y / 12.0)
 	var spot := func(b: Vector2i) -> Vector2: return Vector2((b.x + 3) * k.x, (b.y + 6) * k.y)
-	var known := func(i: int) -> bool: return r.seen.has(i) or r.to[i].any(func(x): return r.seen.has(x))
+	var known := func(i: int) -> bool: return r.shows(i) or r.to[i].any(func(x): return r.seen.has(x))
 	for i in 9:
 		for j in r.to[i]:
-			if j > i and (r.seen.has(i) or r.seen.has(j)):
+			if j > i and (r.shows(i) or r.shows(j)):
 				var pts: Array = [spot.call(N.place.spot[i])] + N.place.turns.get("%d-%d" % [i, j], []).map(func(t): return spot.call(t)) + [spot.call(N.place.spot[j])]
 				for n in pts.size() - 1:
 					_map.draw_line(pts[n], pts[n + 1], Color("6b5a3a"), 3.0)
@@ -848,7 +869,11 @@ func _draw_map() -> void:
 		if i == Rules.STAIR or r.what[i] == "door":   # the way home, and where the night is decided
 			if i != r.at:
 				Signs.draw(_map, "stair" if i == Rules.STAIR else "skull", box.get_center(), 8.0, DIM)
-		elif not r.seen.has(i):
+		elif r.shows(i) and not r.seen.has(i):   # the Scout's map: what there is, before you go
+			var s := _in_room(r, i)
+			for n in s.size():
+				Signs.draw(_map, s[n], box.get_center() + Vector2((n - (s.size() - 1) / 2.0) * 18.0, 0), 7.0, Color(BONE, 0.75))
+		elif not r.shows(i):
 			_map.draw_string(Gothic.strong_font(), box.position + Vector2(0, 20), "?", HORIZONTAL_ALIGNMENT_CENTER, box.size.x, Gothic.NOTE, Gothic.OFF)
 		if i == _point:
 			_map.draw_rect(box.grow(3), GOLD, false, 2.0)

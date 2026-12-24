@@ -12,6 +12,7 @@ const L_GameLastPage = preload("res://game/game_last_page.gd")
 const L_GameMap = preload("res://game/game_map.gd")
 const L_GameModes = preload("res://game/game_modes.gd")
 const L_GameNight = preload("res://game/game_night.gd")
+const L_GamePack = preload("res://game/game_pack.gd")
 const L_GamePhasesTown = preload("res://game/game_phases_town.gd")
 const L_GamePlayer = preload("res://game/game_player.gd")
 const L_GameRace = preload("res://game/game_race.gd")
@@ -100,6 +101,7 @@ static func run_open(di) -> bool:
 
 ## An older save, from when a run was enough, or a new campaign.
 static func fix(g: Dictionary) -> void:
+	L_GamePack.fix(g)
 	if J.t(g.get("iron")):
 		g.erase("kept")
 	elif not g.get("kept") is Dictionary:
@@ -171,7 +173,10 @@ static func _night_fix(g: Dictionary) -> void:
 		and N.get("key") is String and J.t(L_GamePlayer.fin(N.get("n"))) and J.t(L_GamePlayer.fin(N.get("seed"))) and N.r.get("loot") is Array and N.r.get("spoils") is Array
 	if not ok or (N.walk != "" and not str_to_var(N.walk) is Dictionary):
 		g["night"] = null
-	elif N.has("race") and not (N.race is Dictionary and N.race.get("n") is String and N.race.get("knows") is Array and N.race.get("walk") is String):
+		return
+	if N.has("pack") and not (N.pack is Array and N.pack.all(func(k): return L_GamePack.THINGS.has(k))):
+		N.erase("pack")
+	if N.has("race") and not (N.race is Dictionary and N.race.get("n") is String and N.race.get("knows") is Array and N.race.get("walk") is String):
 		N.erase("race")
 
 
@@ -229,10 +234,15 @@ static func roster(di) -> Dictionary:
 	var S_: Dictionary = L_GameData.S
 	var list: Array = S_.army.filter(func(m): return not J.t(m.get("thrall")))
 	list.sort_custom(func(a, b): return J.n(a.atk) * J.n(a.maxHp) > J.n(b.atk) * J.n(b.maxHp))
-	return {"most": START, "di": di, "n": _or(J.gi(_or(S_.get("nights"), {}), di), 0.0), "below": below(di).map(func(m): return J.s(m.nick)), "race": L_GameRace.seen(di),
+	return {"most": START, "pack": L_GamePack.shelf(S_), "slots": L_GamePack.SLOTS, "di": di, "n": _or(J.gi(_or(S_.get("nights"), {}), di), 0.0), "below": below(di).map(func(m): return J.s(m.nick)), "race": L_GameRace.seen(di),
 		"holds": holds(di).keys().map(func(k): return {"key": k, "n": J.s(holds(di)[k].m.nick)}),
 		"who": list.map(func(m): return {"uid": m.uid, "n": J.s(m.nick), "k": _pic(m), "kind": J.s(m.get("name")), "lvl": m.lvl, "hp": maxf(0.0, J.n(m.hp)), "max": m.maxHp,
 			"atk": m.atk, "epi": epi(m), "nights": _nights(m), "does": does(m), "can": CAN[does(m)], "pal": J.s(_or(L_GameFaithStory.bondName(m), ""))})}
+
+
+## What went down with you tonight.
+static func pack_of(N: Dictionary) -> Array:
+	return _or(N.get("pack"), [])
 
 
 static func below(di) -> Array:
@@ -249,17 +259,19 @@ static func _pic(m: Dictionary) -> String:
 
 
 # ------------------------------------------------------------------ down
-static func begin(di, uids: Array, key := "") -> bool:
+static func begin(di, uids: Array, key := "", pack: Array = []) -> bool:
 	if not can(di):
 		return false
 	var S_: Dictionary = L_GameData.S
 	var went: Array = []
+	var most := START + (1 if pack.has("earth") and L_GamePack.count(S_, "earth") > 0 else 0)
 	for u in uids:
 		for m in S_.army:
-			if J.eq(m.uid, float(u)) and not went.has(m) and not J.t(m.get("thrall")) and went.size() < START:
+			if J.eq(m.uid, float(u)) and not went.has(m) and not J.t(m.get("thrall")) and went.size() < most:
 				went.append(m)
 	if went.is_empty():
 		return false
+	pack = L_GamePack.take(S_, pack)
 	if not J.t(L_GameMap.mapGo(L_GameMap.gateNode(di))):
 		var at := L_GameMap.mapSt() as Dictionary
 		at["pos"] = L_GameMap.gateNode(di)
@@ -293,7 +305,7 @@ static func begin(di, uids: Array, key := "") -> bool:
 	L_GameRace.begin(di, race)
 	S_.nights[J.s(di)] = n + 1.0
 	S_["night"] = {"di": float(di), "ids": ids, "went": went.map(func(m): return _id(m)), "held": old.map(func(m): return _id(m)), "hold": hold, "key": key, "walk": "", "n": n,
-		"seed": J.m_floor(J.m_random() * 1000000.0), "lost": 0.0, "pow": power(went),
+		"seed": J.m_floor(J.m_random() * 1000000.0), "lost": 0.0, "pow": power(went.slice(0, START)), "pack": pack,   # a fifth is help, not another foe
 		"r": {"di": float(di), "room": 1.0, "rooms": 9.0, "enemies": [], "corpses": [], "events": [], "log": [], "turn": 1.0, "target": null, "pending": 0.0, "fx": {}, "kills": 0.0,
 			"raised": 0.0, "cleared": false, "gained": 0.0, "ups": 0.0, "loot": [], "spoils": [], "lostLoot": [], "mod": null, "heat": 0.0, "roomKind": "fight", "night": true}}
 	S_.night.merge(race)
@@ -445,13 +457,13 @@ static func fought(how: String) -> void:
 
 
 ## Someone raised below, from a body of this kind. It has no name of its own until it has seen a morning.
-static func rise(id: String, nick: String, k: String, hp: float) -> void:
+static func rise(id: String, nick: String, k: String, hp: float, elite := false) -> void:
 	var S_: Dictionary = L_GameData.S
 	var r: Dictionary = S_.night.r
-	var c = L_GameGateRules.corpseOf(L_GameNight._foe({"k": k}))
+	var c = L_GameGateRules.corpseOf(L_GameNight._foe({"k": k, "elite": elite}))
 	S_["uid"] = J.n(S_.uid) + 1.0
 	var m := {"uid": S_.uid, "armed": false, "eq": null, "nick": nick, "name": J.s(J.g(c, "name")), "kind": J.s(J.g(c, "base")), "role": J.g(c, "role"), "rankI": J.g(c, "rankI"),
-		"lvl": J.g(c, "lvl"), "lvl0": J.g(c, "lvl"), "xp": 0.0, "boss": false, "elite": false, "hf": J.g(c, "hf"), "af": J.g(c, "af"), "tw": null, "hp": 1.0, "maxHp": null, "atk": 0.0,
+		"lvl": J.g(c, "lvl"), "lvl0": J.g(c, "lvl"), "xp": 0.0, "boss": false, "elite": elite, "hf": J.g(c, "hf"), "af": J.g(c, "af"), "tw": null, "hp": 1.0, "maxHp": null, "atk": 0.0,
 		"stage": 0.0, "traits": [L_GameSkillsMarket.rollTrait([])]}
 	L_GameStory.stRaise(m, c, r)
 	L_GamePlayer.syncMinion(m)
@@ -537,7 +549,8 @@ static func finish(e: Dictionary) -> void:
 	var di: float = J.n(N.di)
 	var how := J.s(e.over)
 	var good := how in ["won", "broke", "home"]
-	var stay: Array = e.taken if good else e.taken + e.dead
+	var rope: bool = not good and pack_of(N).has("rope") and not e.dead.is_empty()   # those with you climb it, you are carried
+	var stay: Array = e.taken if good or rope else e.taken + e.dead
 	var left := []
 	for id in stay:
 		if L_GameNight.dead.has(id):
@@ -561,6 +574,8 @@ static func finish(e: Dictionary) -> void:
 			S_["below"] = {}
 		S_.below[J.s(di)] = left
 	var lines := []
+	if rope:
+		lines.append(["The rope held. Those who walked with you carried you home.", "ok"])
 	var walked: Array = S_.army.filter(func(m): return e.dead.has(_id(m)) and L_GameNight.dead.has(_id(m))) if good else []
 	if good:
 		if how in ["won", "broke"]:   # his hoard is yours, whether he fell or gave way

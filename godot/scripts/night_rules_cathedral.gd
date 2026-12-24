@@ -327,6 +327,13 @@ func _lose_them() -> void:
 	w = _toward(DOOR)
 
 
+func _passed() -> void:
+	super._passed()
+	heard = DOOR
+	still = 0.0
+	deaf = DEAF
+
+
 func _step_back() -> void:
 	super._step_back()
 	heard = DOOR

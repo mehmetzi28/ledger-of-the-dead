@@ -187,6 +187,7 @@ func walk(i: int) -> Array:
 			if not m.get("does", "") in ["bless", "hear"]:   # the drowned and the small
 				dead.erase(m)
 				taken.append(m)
+				_slip(m)
 				out.append(["The current takes {n} by the legs. You hold out the lantern, and there is only water.", {"n": m.n}, "bad"])
 				break
 	return out

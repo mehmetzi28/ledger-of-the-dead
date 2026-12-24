@@ -83,6 +83,11 @@ static func draw(ci: CanvasItem, kind: String, c: Vector2, r: float, col: Color)
 		for i in range(0, a.size(), 2):
 			pts.append(at.call(a[i], a[i + 1]))
 		ci.draw_polyline(pts, col, w, true)
+	var line_in := func(a: Array) -> void:   # a line cut into a filled shape
+		var pts := PackedVector2Array()
+		for i in range(0, a.size(), 2):
+			pts.append(at.call(a[i], a[i + 1]))
+		ci.draw_polyline(pts, Gothic.INK, w * 0.8, true)
 	var fill := func(a: Array, k: Color) -> void:
 		var pts := PackedVector2Array()
 		for i in range(0, a.size(), 2):
@@ -151,6 +156,65 @@ static func draw(ci: CanvasItem, kind: String, c: Vector2, r: float, col: Color)
 				line.call([x, 0.38 if x == 0.0 else 0.24, x * 1.25, 0.72 if x == 0.0 else 0.55])
 		"stair":
 			line.call([-0.8, 0.75, -0.8, 0.3, -0.27, 0.3, -0.27, -0.15, 0.27, -0.15, 0.27, -0.6, 0.8, -0.6])
+		"coal":   # a lump with fire in it
+			fill.call([-0.75, 0.55, -0.6, -0.2, -0.1, -0.5, 0.55, -0.3, 0.8, 0.35, 0.45, 0.75, -0.4, 0.8], col)
+			line_in.call([-0.35, 0.5, -0.1, 0.1, 0.1, 0.35, 0.4, -0.05])
+			fill.call([-0.1, -0.62, 0.05, -0.98, 0.2, -0.6], col)
+		"thread":   # a spool with its end hanging
+			line.call([-0.55, -0.8, 0.55, -0.8])
+			line.call([-0.55, 0.5, 0.55, 0.5])
+			for k in 4:
+				line.call([-0.4, -0.5 + k * 0.27, 0.4, -0.62 + k * 0.27])
+			line.call([0.4, 0.2, 0.75, 0.45, 0.45, 0.7, 0.8, 0.95])
+		"page":   # a torn leaf with writing
+			line.call([-0.55, -0.85, 0.55, -0.85, 0.55, 0.6, 0.3, 0.85, 0.05, 0.6, -0.25, 0.85, -0.55, 0.6, -0.55, -0.85])
+			for k in 3:
+				line.call([-0.3, -0.5 + k * 0.32, 0.3, -0.5 + k * 0.32])
+		"chain":
+			for k in 3:
+				ci.draw_arc(at.call(-0.5 + k * 0.5, 0.45 - k * 0.45), r * 0.36, 0, TAU, 18, col, w * 1.2, true)
+		"picks":   # two bent wires on a ring
+			ci.draw_arc(at.call(-0.5, -0.6), r * 0.3, 0, TAU, 16, col, w, true)
+			line.call([-0.3, -0.4, 0.6, 0.5, 0.85, 0.3])
+			line.call([-0.5, -0.3, 0.1, 0.75, 0.35, 0.65])
+		"tallow":   # a candle
+			fill.call([-0.32, -0.15, 0.32, -0.15, 0.32, 0.65, -0.32, 0.65], col)
+			line.call([-0.7, 0.8, 0.7, 0.8])
+			fill.call([0, -0.95, 0.2, -0.5, 0, -0.27, -0.2, -0.5], col)
+		"powder":   # a keg with a fuse
+			fill.call([-0.45, -0.4, 0.45, -0.4, 0.62, 0.2, 0.45, 0.85, -0.45, 0.85, -0.62, 0.2], col)
+			line_in.call([-0.58, 0.02, 0.58, 0.02])
+			line_in.call([-0.56, 0.45, 0.56, 0.45])
+			line.call([0, -0.4, 0.15, -0.7, 0.5, -0.75])
+			ci.draw_circle(at.call(0.62, -0.8), r * 0.14, col)
+		"map":   # a folded sheet with a way on it
+			line.call([-0.85, -0.55, -0.3, -0.75, 0.3, -0.55, 0.85, -0.75, 0.85, 0.55, 0.3, 0.75, -0.3, 0.55, -0.85, 0.75, -0.85, -0.55])
+			line.call([-0.55, 0.3, -0.2, -0.1, 0.15, 0.15, 0.5, -0.3])
+			ci.draw_circle(at.call(0.5, -0.3), r * 0.15, col)
+		"list":   # a scale: what somebody pays
+			line.call([0, -0.85, 0, 0.75])
+			line.call([-0.4, 0.8, 0.4, 0.8])
+			line.call([-0.7, -0.5, 0.7, -0.65])
+			for s in [-1.0, 1.0]:
+				ci.draw_arc(at.call(0.68 * s, -0.05), r * 0.27, 0, PI, 12, col, w, true)
+				line.call([0.42 * s, -0.05, 0.68 * s, -0.55, 0.94 * s, -0.05])
+		"robe":   # a hood with nobody in it
+			fill.call([0, -0.95, 0.42, -0.6, 0.45, -0.1, 0.8, 0.85, -0.8, 0.85, -0.45, -0.1, -0.42, -0.6], col)
+			fill.call([0, -0.65, 0.22, -0.42, 0.2, -0.08, 0, 0.08, -0.2, -0.08, -0.22, -0.42], Gothic.INK)
+		"earth":   # a mound with a stone
+			fill.call([-0.9, 0.75, -0.5, 0.35, 0.5, 0.35, 0.9, 0.75], col)
+			fill.call([-0.32, 0.25, -0.32, -0.5, 0, -0.85, 0.32, -0.5, 0.32, 0.25], col)
+			line_in.call([0, -0.55, 0, -0.05])
+			line_in.call([-0.16, -0.38, 0.16, -0.38])
+		"rope":   # a noose that saves
+			line.call([0, -0.95, 0, -0.25])
+			ci.draw_arc(at.call(0, 0.3), r * 0.52, 0, TAU, 22, col, w * 1.3, true)
+			for k in 2:
+				line.call([-0.16, -0.55 + k * 0.22, 0.16, -0.65 + k * 0.22])
+		"salt":   # a bowl heaped with black grains
+			fill.call([-0.8, 0.1, 0.8, 0.1, 0.5, 0.75, -0.5, 0.75], col)
+			for g in [[-0.4, -0.08], [0, -0.08], [0.4, -0.08], [-0.2, -0.35], [0.2, -0.35], [0, -0.62]]:
+				ci.draw_circle(at.call(g[0], g[1]), r * 0.14, col)
 		"skull":
 			ci.draw_circle(at.call(0, -0.2), r * 0.65, col)
 			fill.call([-0.36, 0.2, 0.36, 0.2, 0.36, 0.8, -0.36, 0.8], col)

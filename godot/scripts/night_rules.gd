@@ -39,8 +39,10 @@ var say_ := {}            # the lines every gate has, in its own words
 # --- where the night stands
 var at := 0
 var from := 0
-var light := 100
-var loot := 0
+var light := 100:
+	set = _set_light
+var loot := 0:
+	set = _set_loot
 var dead: Array = []      # those who walk with you
 var roll: Array = []      # everyone who did tonight
 var taken: Array = []     # those locked in the cells
@@ -51,7 +53,8 @@ var left := {}            # room -> the kinds of the bodies you left there
 var bodies: Array = []    # the kinds of the bodies lying here now
 var w := DOOR             # where the hunter is
 var near := 0.0
-var caught := false
+var caught := false:
+	set = _set_caught
 var gone := false         # the hunter hunts no more
 var over := ""            # home, won, broke, fell, locked
 var fight := {}           # the fight to be fought now: {foes, boss, what}
@@ -69,9 +72,12 @@ var hold := {}            # room -> the one of yours who holds it
 var voices := Voices.new()   # what they say aloud: it only looks on
 var guest := ""           # "guest": somebody else's scene comes before the room's own (scripts/night_race.gd writes and answers it)
 
-## What of a night is written down (keep, take_up).
+var pack := {}            # what you carried down and have not used yet: key -> true (game/game_pack.gd says what they are)
+var used: Array = []      # what one of them just did, to be said: lines (unpacked)
+
+## What of a night is written down (keep, take_up). The pack last: reading the others must not set it off.
 const KEPT := ["at", "from", "light", "loot", "dead", "roll", "taken", "signs", "done", "seen", "left", "bodies", "w", "near", "caught", "gone", "over", "fight", "what",
-	"fallen", "to", "steps", "burnt", "_uid", "most", "holding", "hold", "guest"]
+	"fallen", "to", "steps", "burnt", "_uid", "most", "holding", "hold", "guest", "used", "pack"]
 
 
 ## The night as text, and back again: where you stood, who was with you, what you had learned.
@@ -93,6 +99,60 @@ func take_up(s: String) -> void:
 	for m in dead + taken + hold.values():
 		all[m.id] = m
 	roll = roll.map(func(m): return all.get(m.id, m))
+
+
+# ------------------------------------------------------------------ what you carry down
+## These go down with you. In your own game only, and only when the night begins.
+func carry(keys: Array) -> void:
+	for k in keys:
+		pack[k] = true
+	var new := sign_words.keys().filter(func(k): return not signs.has(k))
+	if not new.is_empty() and _use("page"):
+		signs[new[rng.randi() % new.size()]] = true
+
+
+## Uses one up, if you have it: then says so.
+func _use(k: String, line: Array = []) -> bool:
+	if not pack.erase(k):
+		return false
+	if not line.is_empty():
+		used.append(line)
+	return true
+
+
+## What there is to say of them since the last time.
+func unpacked() -> Array:
+	var out := used
+	used = []
+	return out
+
+
+func _set_light(n: int) -> void:
+	light = n
+	if n <= 0 and _use("coal", ["The lantern goes out. Then the Tower coal catches.", {}, "good"]):
+		light = 60
+
+
+func _set_loot(n: int) -> void:
+	loot = loot + ceili((n - loot) * 1.5) if n > loot and pack.has("list") else n
+
+
+func _set_caught(on: bool) -> void:
+	caught = on
+	if on and _use("robe", ["He looks at the robe, and takes you for somebody else. He goes on.", {}, "good"]):
+		caught = false
+		_passed()
+
+
+## He went past you: away, towards his own door.
+func _passed() -> void:
+	w = _homeward()
+	near = -2.0
+
+
+## Is this room on your map?
+func shows(i: int) -> bool:
+	return seen.has(i) or pack.has("map")
 
 
 func _kept() -> Array:   # a gate's own
@@ -158,7 +218,7 @@ func step_cost(i: int) -> int:
 	var n := 5.0
 	for m in dead:   # one who has been through enough of this carries half their own light
 		n += 1.1 if m.get("epi", "") != "" else 2.2
-	return ceili(n / (2.0 if seen.has(i) else 1.0))
+	return ceili(n * (0.67 if pack.has("tallow") else 1.0) / (2.0 if seen.has(i) else 1.0))
 
 
 func dist(a: int, b: int) -> int:   # the hunter never climbs the stair
@@ -198,7 +258,7 @@ func can_walk(i := -1) -> bool:
 
 
 func can_leave() -> bool:
-	return over == "" and bodies.is_empty() and fight.is_empty() and not caught and steps > 0 and (at == STAIR or hold.has(at))
+	return over == "" and bodies.is_empty() and fight.is_empty() and steps > 0 and (pack.has("thread") or not caught and (at == STAIR or hold.has(at)))
 
 
 # ------------------------------------------------------------------ what happens
@@ -304,7 +364,15 @@ func _drag(m: Dictionary) -> Array:
 		return [say_.locked]
 	dead.erase(m)
 	taken.append(m)
+	_slip(m)
 	return [say_.drag, {"n": m.n}]
+
+
+## The first one led off comes back by themselves.
+func _slip(m: Dictionary) -> void:
+	if _use("picks", ["A lock clicks. {n} is behind you again.", {"n": m.n}, "good"]):
+		taken.erase(m)
+		dead.append(m)
 
 
 func _sign(k: String) -> Array:
@@ -316,6 +384,12 @@ func _fight(foes: Array, why: String, boss = null, grab := 0) -> void:
 	var list := foes.map(func(f): return f.duplicate())
 	if band() == 2 and boss == null:   # something else comes to a dying light
 		list.append(stranger.duplicate())
+	if boss == null and pack.has("list"):   # others want it too; not two of the kind that goes for you first
+		var plain := foes.filter(func(f): return f.k != stranger.k)
+		list.append((plain if not plain.is_empty() else foes)[0].duplicate())
+	if boss == null and _use("powder", ["You roll the powder in first. They are still burning when you follow.", {}, "good"]):
+		for f in list:
+			f["hp"] = float(f.get("hp", 1.0)) * 0.5
 	fight = {"foes": list, "boss": boss, "what": why, "at": at, "grab": grab}   # grab: loot already in your bag that you drop if you run
 
 
@@ -517,7 +591,9 @@ func fought(res: Dictionary) -> Array:
 	for m in dead.duplicate():
 		if float(res.hp.get(m.id, 1.0)) > 0.0:
 			continue
-		if m.get("crack", false):
+		if _use("chain", ["The Pit chain takes the blow. {n} gets up unhurt.", {"n": m.n}, "good"]):
+			fixes.append(["mend", m.id, 1.0])
+		elif m.get("crack", false):
 			broken.append(m.n)
 			_lose(m)
 			_sulk(m)
@@ -551,6 +627,7 @@ func fought(res: Dictionary) -> Array:
 			dead.erase(m)
 			taken.append(m)
 			out.append(["{n} was the last in line, and is not behind you any more.", {"n": m.n}, "bad"])
+			_slip(m)
 		return out
 	match f.what:
 		"left": return out + _arrive(true)
@@ -589,6 +666,8 @@ func _join(k: String) -> void:
 	_uid += 1
 	dead.append(m)
 	roll.append(m)
+	if _use("salt", ["The black salt burns white. It is bigger than it was.", {}, "good"]):
+		m["elite"] = true
 	fixes.append(["join", m])
 
 

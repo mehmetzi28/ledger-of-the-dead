@@ -194,7 +194,7 @@ static func state() -> Dictionary:
 	S_["mode"] = "town"
 	if real:
 		var o := look()
-		o["real"] = {"di": di, "n": S_.night.n, "seed": S_.night.seed, "walk": S_.night.walk, "who": L_GameNights.members(), "race": S_.night.get("race")}
+		o["real"] = {"di": di, "n": S_.night.n, "seed": S_.night.seed, "walk": S_.night.walk, "who": L_GameNights.members(), "race": S_.night.get("race"), "pack": L_GameNights.pack_of(S_.night)}
 		return {"mode": "night", "day": S_.day, "watches": 0.0, "gold": S_.gold, "lang": L_Scenes.VIEW.get("lang"), "hero": L_Inside.unit(S_.player, "ally"),
 			"army": dead.values().map(func(m): return L_Inside.unit(m, "ally")), "world": {}, "looks": {}, "wx": {}, "night": o,
 			"guide": {"on": not L_GameGuide.off()}, "dawn_mode": L_GameBoard.dawnMode()}   # both are choices on the Options panel
@@ -267,10 +267,10 @@ static func cmd(c: Dictionary) -> Dictionary:
 	match str(c.get("do")):
 		"begin": begin(c.who, float(c.get("gate", 1.0)))
 		"join":
-			if real: L_GameNights.rise(str(c.who.id), str(c.who.n), str(c.who.k), float(c.who.get("hp", 1.0)))
+			if real: L_GameNights.rise(str(c.who.id), str(c.who.n), str(c.who.k), float(c.who.get("hp", 1.0)), bool(c.who.get("elite", false)))
 			else: join(c.who)
 		"roster": return L_GameNights.roster(float(c.gate))
-		"go": return {"ok": L_GameNights.begin(float(c.gate), c.who, str(c.get("key", "")))}
+		"go": return {"ok": L_GameNights.begin(float(c.gate), c.who, str(c.get("key", "")), c.get("pack", []))}
 		"lastpage": return L_GameLastPage.scene()
 		"lastword": return {"ok": L_GameLastPage.choose(str(c.page))}
 		"keep":

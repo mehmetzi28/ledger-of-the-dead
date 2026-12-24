@@ -16,6 +16,7 @@ const J := preload("res://game/j.gd")
 const N := preload("res://game/game_nights.gd")
 const G := preload("res://game/game_night.gd")
 const D := preload("res://game/game_data.gd")
+const Pack := preload("res://game/game_pack.gd")
 const TURNS := 80
 
 var style := "fair"
@@ -36,7 +37,7 @@ func _init(style_: String, book_: Dictionary, battle_: Callable) -> void:
 
 ## The whole night in gate di, from the stair and home again. Returns what there is to count, or {} if it did not begin.
 func night(di: float, who: Array) -> Dictionary:
-	if not N.begin(di, who):
+	if not N.begin(di, who, "", Pack.THINGS.keys().filter(func(k): return Pack.count(D.S, k) > 0).slice(0, 3)):
 		return {}
 	var S: Dictionary = D.S
 	var run: Dictionary = S.night.r
@@ -47,6 +48,7 @@ func night(di: float, who: Array) -> Dictionary:
 	s.roll += s.taken
 	s.set_holds(m.hold, m.key)
 	s.book(m.book)
+	s.carry(N.pack_of(S.night))
 	r = null
 	if S.night.get("race") is Dictionary:
 		r = Race.new()
@@ -224,8 +226,8 @@ func _fix() -> void:
 	for x in s.fixes:
 		match x[0]:
 			"gone": G.gone(x[1])
-			"mend": G.mend(x[1], Rules.FALLEN_HP)
+			"mend": G.mend(x[1], x[2] if x.size() > 2 else Rules.FALLEN_HP)
 			"scorch": G.scorch(x[1])
 			"rest": G.rest(0.4, 0.4, 0.6)
-			"join": G.cmd({"do": "join", "who": {"id": x[1].id, "n": x[1].n, "k": x[1].k, "hp": 0.6}})
+			"join": G.cmd({"do": "join", "who": {"id": x[1].id, "n": x[1].n, "k": x[1].k, "hp": 0.6, "elite": x[1].get("elite", false)}})
 	s.fixes = []
