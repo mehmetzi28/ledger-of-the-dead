@@ -23,6 +23,7 @@ static var GSRC = null
 # Dev only (LOTD_RLOG=1 in dev/bots.gd): one line per rival duel (cycle, levels, army, rules, rival stats, won).
 static var RLOG = null
 # The nights of the campaign ("nights": "kind", "fair" or "cold" in dev/bots.gd): one entry per bot (simBot), see playNight.
+# "none" keeps the old campaign, where a run wins a gate, and only writes the same log, to compare with.
 const NightWalker := preload("res://dev/night_walker.gd")
 static var NLOG := []
 static var RUN = null   # the last run playRun began
@@ -2338,7 +2339,7 @@ static func nightGate(B: Dictionary) -> float:
 # The last watch of the day is a night (dev/night_walker.gd walks it, and the bot's own hand fights).
 static func playNight(B: Dictionary, L: Dictionary) -> bool:
 	var S = L_GameData.S
-	if not J.eq(S.mode, "town") or not J.le(S.watches, 1.0): return false
+	if not J.eq(S.mode, "town") or not J.le(S.watches, 1.0) or J.eq(B.nights, "none"): return false
 	var g := nightGate(B)
 	if g < 0.0: return false
 	var next: bool = not L_GameNights.kept(g)
@@ -2658,6 +2659,7 @@ static func fightSiege(B = null):
 	var guard_ = 0.0
 	var st = (J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "tier") if J.t(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "tier")) else 1.0)
 	var w0 = L_GamePlayer.T_("siegeWins")
+	var at := [L_GameData.S.day, L_GameData.S.player.lvl, L_GameData.S.army.size(), st]
 	var pg = (not not J.t(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "purge")))
 	while true:
 		var _t4 = J.n(guard_)
@@ -2689,6 +2691,7 @@ static func fightSiege(B = null):
 	var _t7 = J.n((_o6.get("n") if _o6 is Dictionary else J.g(_o6, "n")))
 	if _o6 is Dictionary: _o6["n"] = _t7 + 1.0
 	else: J.sk(_o6, "n", _t7 + 1.0)
+	if J.t(B.get("nights")) and not NLOG.is_empty(): NLOG.back().sieges.append(at + [1 if J.gt(L_GamePlayer.T_("siegeWins"), w0) else 0])
 	if J.gt(L_GamePlayer.T_("siegeWins"), w0):
 		var _o8 = z
 		var _t9 = J.n((_o8.get("w") if _o8 is Dictionary else J.g(_o8, "w")))
@@ -2966,9 +2969,9 @@ static func simBot(seed_ = null, B = null, days = null):
 	else:
 		L_GamePlayer.newGame()
 		pass
-	var nl := {"nights": [], "book": {}, "days": [], "runs": []}
+	var nl := {"nights": [], "book": {}, "days": [], "runs": [], "sieges": []}
 	if J.t(B.get("nights")):
-		L_GameNights.fix(L_GameData.S)
+		if not J.eq(B.nights, "none"): L_GameNights.fix(L_GameData.S)
 		NLOG.append(nl)
 	if (J.gt((B.get("ngp") if B is Dictionary else J.g(B, "ngp")), 0.0) and J.eq(J.typeof_(J.fv(L_GameAsc.ascBegin)), "function")):
 		if L_GameData.S is Dictionary: L_GameData.S["ngp"] = (B.get("ngp") if B is Dictionary else J.g(B, "ngp"))
@@ -3128,7 +3131,7 @@ static func simBot(seed_ = null, B = null, days = null):
 				playRun(B, rec)
 				if rec.size() > was[3]: nl.runs.append({"day": d, "gate": rec.back().gate, "lvl": was[2], "bank": float(J.n(J.g(RUN, "goldTot"))) if J.t(J.g(RUN, "goldTot")) else 0.0, "gear": J.iter(J.g(RUN, "spoils")).size(), "got": float(J.n(J.g(RUN, "gained"))) / float(J.n(L_GameData.need__f(was[2]))), "won": 1 if rec.back().cleared else 0, "died": 1 if rec.back().died else 0, "turns": rec.back().turns,
 					"gold": float(J.n(L_GameData.S.gold)) - was[0], "xp": (allXp() - was[1]) / float(J.n(L_GameData.need__f(was[2])))})
-			if not J.eq(L_GameData.S.day, d): nl.days.append([d, L_GameData.S.player.lvl, L_GameData.S.gold, J.keys(L_GameData.S.kept).size(), L_GameLastPage.count(), L_GameData.S.army.size()])
+			if not J.eq(L_GameData.S.day, d): nl.days.append([d, L_GameData.S.player.lvl, L_GameData.S.gold, (L_GameData.S.kept.size() if L_GameData.S.get("kept") is Dictionary else 0), L_GameLastPage.count(), L_GameData.S.army.size()])
 		else:
 			playRun(B, rec)
 		if J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "siege"):

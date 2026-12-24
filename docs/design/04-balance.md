@@ -20,6 +20,8 @@ bot (the Godot port plays the same dice, checked in R52 and at the cut-over).
 | Rival challenges won (full) | ~65-75% | They should win sometimes |
 | Expedition nights held (full) | ~75-80% | A reliable but risky order |
 | Gold in the evening, days 81-100 (full) | 10-20k | There is always something worth buying, and the purse never piles up |
+| Nights that move the campaign (`"nights":"fair"`) | won 60-75% at the first try or later; the last of the six gates falls around day 45 | The story's fights can be lost, and a lost one costs days, not the game |
+| A won night's pay | about two runs at the same level, gold and XP | A night replaces runs; paid less, it leaves the army behind (round 8) |
 | Vane Abbey (full, 100 days) | opens late in about half the games | The seventh gate is a late-game goal, not a post-game one |
 | The Purge (full) | fought in some games; 70-80% held | The top of the Inquisition's arc is reachable |
 | Stat builds (Will + one other) | within ~4 points of each other on gates | No dead stat |
@@ -370,7 +372,10 @@ Open problems first; the B-numbers are named by the roadmap.
 | `CON_*`, `STR_*`, `INT_*` | `game_player.gd` | What each stat point gives |
 | `RAISE_*`, `SHATTER_*` | `game_runs.gd` | Army growth and loss |
 | `SIEGE_*` | `game_phases_town.gd` | Siege strength and pay |
-| `RIVAL_*` | `game_rival_trials.gd` | Rival strength, schedule, stash; `RIVAL_NGP` (R107; 1 since C2) its HP and attack in New Game+; `RIVAL_BASE`, `RIVAL_RISE`, `RIVAL_RISE_AT` how it grows with you (C2) |
+| `RIVAL_*` | `game_rival_trials.gd` | Rival strength, schedule, stash; `RIVAL_NGP` (R107; 1 since C2) its HP and attack in New Game+; `RIVAL_BASE`, `RIVAL_RISE`, `RIVAL_RISE_AT` how it grows with you (C2; base 0.13 since round 8) |
+| `CLEARS`, `WORTH`, `DAY_XP`, `HOLD_PAY` | `game_nights.gd` | What a night pays: drops, gold, XP, held rooms (round 8) |
+| `RISE`, `WEAK`, `NEVER`, `RAGE` | `game_nights.gd` | Night foes: the gate's own, the hunter in doubt, the one who has never lost and how his blows grow from turn 9 |
+| `MANY` | `game_last_page.gd` | How many named ones burned make which ending |
 | `TW_XP_FADE`, `TW_XP_MIN` | `game_runs.gd` | How fast the Tower's floor XP bonus fades on foes below the hero (R104); through the hero's level it moves the rival (`SB_GROW`), the empower ceiling (hero level + 2) and so the late purse |
 | `ARC_*`, `RECL_K`, `BOOK_K` | `game_rival_arc.gd` | The rival's war: chapters, their siege, their gate, the Reckoning |
 | `TRIAL_*` | `game_rival_trials.gd` | Trial strength, par, hearts |
@@ -381,7 +386,7 @@ Open problems first; the B-numbers are named by the roadmap.
 | Capstone and pact constants | `game_progression.gd` | Paths and New Game+ |
 | `NGP_FOE`, `NGP_REWARD`, `REC_NGP`, `ASC_*` | `game_data.gd`, `game_asc.gd` | Foe growth per ascension level (+15%), rewards (+20%, R106), how far the advice moves with it (.35, R106), and each rule's cost and reward |
 | `NGP_GATE`, `NGP_MATCH` | `game_data.gd` | R106: each gate's share of that growth (Warren .35, Crypt .7) and the share of fights built from the hero's level (sieges, the rival: 0) |
-| `STIER_K`, `SIEGE_RISE`, `SIEGE_RISE_AT`, `STIER_PAY`, `STIER_NOTICE` | `game_siege2.gd` | Siege tier strength (C2: 1.2/2.8/5/4.7/3.2, times 6% a level from 8 to 32 past the hardest gate) and pay; the deeds that count as held sieges (R102) |
+| `STIER_K`, `SIEGE_RISE`, `SIEGE_RISE_AT`, `STIER_PAY`, `STIER_NOTICE` | `game_siege2.gd` | Siege tier strength (0.85/2.6/5/4.7/3.2 since round 8, times 6% a level from 8 to 32 past the hardest gate) and pay; the deeds that count as held sieges (R102) |
 | `CR_POW`, `CR_GAP`, `CR_TRAP` | `game_crypt.gd` | Crypt raid bands' strength (R41: 1.3), the gap between raids, trap costs |
 | `RANK_TIER`, `PG_TW_FLOOR`, `GI_GATES`, `PURGE_TBL` | `game_fights.gd` | R39: from which siege tier waves come in ranks, the Tower floor the phase gate starts on, the Grand Inquisitor's gates, the Purge's waves |
 | `EXP_*`, `RAID_K`, `RAID_MIN`/`MAX` | `game_exp.gd` | Expedition odds per step (cover, types, bonds, curse, press, the Inquisition's patrols `EXP_PATROL`) |
@@ -400,7 +405,7 @@ Open problems first; the B-numbers are named by the roadmap.
 The balance bot is `godot/tests/balance_test.gd`, run by `godot/dev/bots.gd`. It takes one JSON argument and prints
 `BOTS {...}` with its results. It is slow in Godot (a 2-bot, 30-day market run takes about 2.5 minutes; a full 100-day
 bot about 5), so run big ones in the background and write the output to a file. `python3 godot/dev/bots_par.py OUT OPTS
-SEED N [SEED N...]` runs one bot per core from a copy of `godot/` and prints a pooled summary (24 full bots x 100 days
+SEED N [SEED N...]` (a first seed and how many, in pairs) runs one bot per core from a copy of `godot/` and prints a pooled summary (24 full bots x 100 days
 take about 50 minutes on 4 cores); `--sum OUT` re-reads a finished run, and a `"cycles"` run is summed per cycle (its sieges, rival and expedition counts are lifetime tallies, so read a cycle as the difference from the one before).
 
 ```sh
@@ -415,10 +420,15 @@ $B '{"days":100,"modes":["full"],"cycles":5,"cycleDays":60}'          # one bot 
 $B '{"days":60,"modes":["full"],"tune":{"GameData.NGP_MATCH":0.25}}'  # a tuned copy: sets rules constants first
 python3 godot/dev/duels_par.py '{"trials":1}' OUT/*.saves           # the rival in every gate and sieges from bot saves ("saveAt"), in ~2 minutes; "reach":12 searches how strong they should be (C2)
 LOTD_RLOG=1 python3 godot/dev/bots_par.py OUT OPTS SEED N            # also OUT/<seed>.rlog: one line per rival duel (R107)
+python3 godot/dev/bots_par.py OUT '{"days":100,"modes":["full"],"nights":"fair"}' 7700 12 && python3 godot/dev/nights_sum.py OUT   # the campaign as it is now, won by night
+python3 godot/dev/duels_par.py '{"trials":1,"kinds":["night"]}' OUT/*.saves   # the fights of a night alone ("whats", "with")
 $B '{"log":"path/to/play-log.json"}'                         # replay a human play log (Records, Export play log)
 $B '{"bots":1,"days":30,"modes":["full"],"saveAt":[10,20,30]}'         # also print the bot's saves on those days
 ```
 
+- `"nights"`: `"fair"` burns the nameless and, when it is nearly dark, its own; `"kind"` burns nobody, `"cold"` anybody; `"none"` keeps
+  the campaign of before (a run wins a gate) and only writes the log. `"again":3`: another night in a won gate every third day. The bot learns a
+  gate as it goes (`dev/night_walker.gd`). Without the option it plays the old campaign, so older tables stay comparable.
 - `"stats":[...]`, `"mods":"a"|"b"`, `"mod":"skill:a"`, `"faith"`, `"ult"`, `"heat"` measure builds and choices.
 - A change that should not move the rules (a speed or clean-up rewrite) must give the same bot output on a fixed seed
   before and after: run `{"bots":1,"days":30,"modes":["full"],"saveAt":[10,20,30]}` on main and on the branch and compare.

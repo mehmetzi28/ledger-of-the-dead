@@ -31,7 +31,7 @@ const L_GameStory = preload("res://game/game_story.gd")
 
 const START := 4            # who goes down with you; bodies raised below come on top
 static var CLEARS := 2.0    # a night pays what two runs would
-static var DAY_XP := 0.17   # of a level, whichever gate it was
+static var DAY_XP := 0.3    # of a level, whichever gate it was: with what the fights teach, two runs again
 static var WORTH := 0.065   # gold a point of loot, for each hero level twice over: what runs pay grows as fast
 const LVL_ABOVE := 2.0      # foes above the gate's own level
 const LVL_BEHIND := 4.0     # and never further than this behind yours

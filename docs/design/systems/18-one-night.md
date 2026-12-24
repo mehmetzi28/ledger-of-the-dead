@@ -164,7 +164,7 @@ nothing to press: it fades by itself.
 - **The hunter who has never lost is no fight for strength** (your own game only): several times the health of the one who doubts,
   and from turn 9 on every turn makes his blows a fifth harder (`RAGE`, `RAGE_AT`); the log says so once. Leave, or learn.
 - **Home**: a point of loot is worth 0.065 gold times your level squared (`WORTH`, soft after the gold cap), as the pay of runs grows; a night that settles the hunter
-  pays a quarter of a level and three of his drops. Fights teach at once. Whoever was burnt or broken is on the Memorial.
+  pays three tenths of a level (`DAY_XP`) and three of his drops. Fights teach at once. Whoever was burnt or broken is on the Memorial.
 - **A room can be held** (`hold`, `can_hold`, `post`, `relieve`): leave one of yours in a quiet room (from its card) and no
   hunter comes in, you can climb out of it with your loot, another night can begin there (the page to choose who goes),
   and it sends up 3 points of loot in gold every dawn (`HOLD_PAY`). Two rooms a gate, not the way in, the cells or the last door.
