@@ -75,9 +75,9 @@ front in a fight) and drawn panels on the right. The look is set in
   Options can show the game's paintings instead (`figure_style`).
 - **Over each fighter**: an HP bar with a ghost, conditions as drawn signs (up to six), and a foe's intent sign with the
   damage it will do beside it (R115; only once the bestiary knows that much of its kind, as on its card). A fighter of
-  yours that is aimed at shows the total coming at it. The target wears its name and HP; a foe you can't reach has a
+  yours that is aimed at shows the total coming at it. The target wears only its ring (its name and HP are on the hover card); a foe you can't reach has a
   faint bar; a boss's bar is wider. A dead with a power of its own wears a gold seal while the power is ready: click it to
-  use it. Other names appear on hover or with *Names over fighters*.
+  use it. Names appear on hover or with *Names over fighters*.
 - **Animation**: idle, attacks by role, casting, hits, deaths, walking; skeletons and golems break apart.
 
 ## Fight feel
