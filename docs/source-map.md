@@ -61,6 +61,7 @@ JavaScript names. How the halves fit together: [design/07-godot.md](design/07-go
 - `game_rival_trials.gd`: the Rival, who fields the bodies they stole, and weekly Trials
 - `game_progression.gd`: mastery paths, capstones, New Game+ pacts
 - `game_abbey.gd`: R3: Vane Abbey, the seventh gate, and the endings (ENDINGS, INSCRIPTIONS)
+- `game_tale.gd`: your own story: which of its scenes is due, which are seen, what an old save gets
 - `game_last_page.gd`: who was burned at night, and which of the eight endings that gives you (PAGES)
 - `game_forge.gd`: R4 PR A: heart-forging and the late economy (softLv, HF_LINES, HF_POW)
 - `game_brew.gd`: R4 PR B: brewing, the belt, run prep, commissions and the black market
@@ -142,6 +143,7 @@ R40 gave each home its own page file:
 - `world.gd`: the valley map and the town plan in 3D, daylight by the watches.
 - `pad.gd`: the controller: what can be chosen, the way from one to the next, its buttons, the letters on the screen and the signs it draws (tested by `dev/padcheck.gd`)
 - `folk.gd`, `dress.gd`: R112: who moves about on those two maps, and the still pieces that show level, damage and trade.
+- `tale.gd`, `tale_place.gd`, `tale_body.gd`: the scenes of your own story (opening, a memory for each gate, the red book): words, places, people. `night_small.gd`: Linnet in the nights.
 - `ending.gd`, `ending_place.gd`: the last page as a scene: its words and buttons, and the hall in 3D.
 - `figure.gd`: one fighter on the field: HP bar with its ghost, intent and condition signs, threat, hover.
 - `model.gd`: a fighter's body: a KayKit or Quaternius model when one fits, otherwise built from the packs' pieces or

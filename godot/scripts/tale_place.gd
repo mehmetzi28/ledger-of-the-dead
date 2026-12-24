@@ -3,8 +3,6 @@ extends "res://scripts/ending_place.gd"
 ## landing and its boat by day and in the flood, and the small stone in the orchard. Each is a set, built when it is first
 ## asked for; one is seen at a time. scripts/tale.gd leads it and has the words.
 
-const TaleBody = preload("res://scripts/tale_body.gd")
-
 const B := 0.68          # the boat's size, by the people in it
 const WATER_Z := 0.0
 const DECK := 0.37       # how high the landing stands over the water
@@ -28,7 +26,6 @@ const HOURS := {
 const WHERE := {"chapel": "chapel", "waiting": "chapel", "came": "chapel", "here": "corner", "dent": "corner", "book": "corner", "behind": "corner",
 	"morning": "river", "evening": "river", "flood": "river", "hum": "river", "red": "river", "stone": "grave"}
 
-var small: Node3D        # Linnet, in the place that is seen
 var _d := {}
 var _sets := {}          # place -> {root, and who stands there}
 var _in := ""
@@ -49,6 +46,7 @@ func raise(d: Dictionary) -> void:
 	add_child(_by)
 	_lamp_on = _by
 	_lamp.omni_range = 8.0
+	_lamp.light_specular = 0.15
 
 
 ## Does this act need the picture to go dark first?
@@ -101,16 +99,6 @@ func _air_now(back: Color, amb: Color, low: float) -> void:
 	_air.background_color = back
 	_air.ambient_light_color = amb
 	_air.ambient_light_energy = low
-
-
-## A person of the story. head: another's on this body (dev/blender/people.py).
-func _soul(who: String, at: Vector3, yaw: float, root: Node3D, warm := true, head := "") -> Node3D:
-	var m := TaleBody.new()
-	m.raise(who, warm, head)
-	m.position = at
-	m.rotation.y = yaw
-	root.add_child(m)
-	return m
 
 
 func _cam_now(at: Vector3, dist: float, tilt := PITCH) -> void:
@@ -486,25 +474,25 @@ func act(what: String) -> void:
 			_rock = 0.02
 			_boat.position = HULL + Vector3(0.3, 0, 0)
 			_now.you.visible = false
-			_now["you"] = _body(_d.hero, false, Vector3(-3.9, DECK, 0.75), 0.35, _now.root, Color("6a5a48"))
+			_now["you"] = _body(_d.hero, false, Vector3(-4.95, DECK, 0.8), 0.35, _now.root, Color("6a5a48"))
 			_hero = _now.you
-			_own("barrel", Vector3(-3.15, DECK, 1.25), 0.4, 0.5, _now.root)
-			_now["pages"] = _own("book", Vector3(-3.15, DECK + 0.72, 1.25), 0.3, 0.8, _now.root)
-			var red := _light_on(Vector3(-3.15, DECK + 1.3, 1.5), Color("ff5a40"), 2.4, 1.5, _now.root)
+			_own("barrel", Vector3(-4.3, DECK, 1.25), 0.4, 0.5, _now.root)
+			_now["pages"] = _own("book", Vector3(-4.3, DECK + 0.72, 1.25), 0.3, 0.8, _now.root)
+			var red := _light_on(Vector3(-4.3, DECK + 1.3, 1.5), Color("ff5a40"), 2.4, 1.5, _now.root)
 			red.set_meta("key", true)
 			_cam_now(Vector3(-2.4, 1.4, 0.4), 13.0, -13.0)
-			_look_at_spot(Vector3(-2.8, 1.2, 0.6), 9.5, -14.0)
+			_look_at_spot(Vector3(-3.7, 1.2, 0.6), 9.5, -14.0)
 		"owed":
-			_look_at_spot(Vector3(-3.2, 1.15, 1.2), 4.8, -24.0)
+			_look_at_spot(Vector3(-4.3, 1.15, 1.2), 4.8, -24.0)
 			_hero.gesture("work")
 		"pen":
 			_look_at_spot(Vector3(-2.2, 1.2, 0.0), 11.5, -12.0)
-			_send(_hero, [Vector3(-3.55, DECK, 0.7)], 0.7, Vector3(6, 0, -3))
+			_send(_hero, [Vector3(-4.95, DECK, 0.7)], 0.7, Vector3(6, 0, -3))
 		"both":
 			_look_at_spot(Vector3(-2.7, 1.1, 0.6), 9.0, -12.0)
 			var o := _soul("rival", Vector3(-7.0, DECK, 1.6), PI / 2.0, _now.root)
-			_send(o, [Vector3(-4.75, DECK, 1.6)], 1.0, Vector3(6, 0, -3))
-			_send(_hero, [Vector3(-3.75, DECK, 0.7)], 0.7, Vector3(6, 0, -3))
+			_send(o, [Vector3(-5.9, DECK, 1.45)], 1.0, Vector3(6, 0, -3))
+			_send(_hero, [Vector3(-4.95, DECK, 0.7)], 0.7, Vector3(6, 0, -3))
 
 
 func _corner_light() -> void:

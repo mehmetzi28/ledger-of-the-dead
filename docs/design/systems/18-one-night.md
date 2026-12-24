@@ -268,6 +268,7 @@ Bots (2026-12-24, 16 nights a plan in three gates, with and without): no clear d
 | `game/game_night.gd` (`L_GameNight`) | The game's side: the ready-made party and the real fights, by the command `{cmd: "night", do: begin, join, fight, flee, rest, mend, gone, end}`. While it is on, `roomWon`, `defeat` and `flee` end in `over()`: no gold, XP, history or saves. `end()` gives the play log back as it was |
 | `game/game_nights.gd` (`L_GameNights`) | A night in your own game: who may go, foes and pay by your strength, who stays below; commands `roster, go, keep, finish` |
 | `scripts/night_voices.gd` | Voices in the dark: every line, who says it and when; `hear` after a step, `last` for the end page |
+| `scripts/night_small.gd` | Linnet, in your own nights: up to three times she stands by the door toward a secret not learned yet; only looks on, own dice, nothing saved ([15-story](15-story.md)) |
 | `game/game_race.gd` (`L_GameRace`), `scripts/night_race.gd`, `scripts/night_rival.gd` | The rival's race: which nights and what is remembered; their walk; how it looks |
 | `scripts/night_pick.gd` | The page to choose who goes, and what goes with them |
 | `game/game_pack.gd` (`L_GamePack`) | What you carry down: what there is, where it comes from, how many you have |

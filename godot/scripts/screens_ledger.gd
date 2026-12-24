@@ -167,6 +167,13 @@ func _story(d: Dictionary, width: float) -> Control:
 	var tl: Label = s._label(str(cur.text), Gothic.BONE if not cur.get("off", false) else Gothic.DIM, Gothic.NAME, Gothic.body_font())
 	tl.add_theme_constant_override("line_spacing", 6)
 	pv.add_child(tl)
+	if cur.has("scene"):
+		var again := Button.new()
+		again.text = main.T("See it again")
+		again.focus_mode = Control.FOCUS_NONE
+		again.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		again.pressed.connect(func(): main._ending_open(str(cur.scene)))
+		pv.add_child(again)
 	sd[3].add_child(p)
 	return v
 

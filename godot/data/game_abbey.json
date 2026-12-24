@@ -121,13 +121,13 @@
   "act": 6,
   "id": "abbey5",
   "t": "What the book wore",
-  "m": "It has no face of its own, so it wore theirs. Your dead, the ones the Ledger kept for you: it read them out one by one and they stood up in gold ink, wearing the shape you remembered and looking at you as if they did not know your name. That is what the Hunger is. It is the remembering, with nothing behind it."
+  "m": "It has no face of its own, so it wore theirs. Your dead, the ones the Ledger kept for you: it read them out one by one and they stood up in gold ink, looking at you as if they did not know your name. Last of all it tried a child with a lantern. Your own dead stepped in front of her, all of them at once, so that you would not have to see it done badly."
  },
  "STORY+#4": {
   "act": 6,
   "id": "g6",
   "t": "The last entry",
-  "m": "The Hunger came apart the way a sentence does when you stop reading it. Where it stood there is only the Ledger, open to its last page, and the last page is blank. Oswin wanted no one forgotten. The thing under the book wanted to be everyone. Now the pen is in your hand, and for the first time since the drowned chapel, the book is waiting for you instead of the other way round."
+  "m": "The Hunger came apart the way a sentence does when you stop reading it. Among the faces it gave back was a wet child's with a lantern. She was never lost. She has walked behind you since the first page. The last page is blank now, and the pen is in your hand, and somebody is holding the light."
  },
  "ENDINGS.kept": {
   "name": "Keep writing",
@@ -140,24 +140,24 @@
   "act": 6,
   "id": "end_closed",
   "t": "The quiet valley",
-  "m": "You wrote your own name on the last page, in your own hand, and the Ledger closed on it like a door on a warm room. All over the valley the dead lay down. Not dead again: finished. The ones in your army looked at you once, the way a crew looks at a captain on the last morning, and then they were bones, and the bones were only bones. The town woke to a silence it had forgotten. Someone opened a window. Someone laughed. The river ran the right way, and no one could remember it ever running the other."
+  "m": "You wrote your own name on the last page, under all the others, and the Ledger closed on it like a door on a warm room. All over the valley the dead lay down. Not dead again: finished. The town woke to a silence it had forgotten. Someone opened a window. Someone laughed. On the sill of the boathouse stood a lantern, still warm, and nobody could say who had lit it."
  },
  "STORY+#6": {
   "act": 6,
   "id": "end_kept",
   "t": "The open book",
-  "m": "You did not write your name. You turned the page instead, and the page was not blank any more: it had a line on it, in your hand, that you do not remember writing. The Ledger is not finished with you. Your dead felt it; they stood a little straighter. The valley will not rest, and neither will you, and somewhere under the river the thing that wanted to be everyone has learned that it will never be you. Write. The book is listening."
+  "m": "You did not write your name. You turned the page instead, and the page was not blank any more. Your dead felt it; they stood a little straighter. The valley will not rest, and neither will you. Behind you somebody small picked up the lantern without being asked, because it is a long way, and you never could see in the dark."
  },
  "STORY+#7": {
   "act": 6,
   "id": "end_laid",
   "t": "Put down",
-  "m": "Nobody had to ask them. They took the Ledger out of your hands, one at each end, as if it weighed what it weighs, and walked into the river with it. Six keepers had asked how to put it down, and the answer was that one person cannot. You stood on the bank until the water was flat again. There was nothing in your hands, and it took you a while to know what to do with them."
+  "m": "Nobody had to ask them. They took the Ledger, one at each end, as if it weighed what it weighs, and walked into the river with it, and Linnet went ahead with the lantern. Six keepers had asked how to put it down, and the answer was that one person cannot. You stood on the bank until the water was flat again. You had let go of her hand once. This time she told you when."
  },
  "STORY+#8": {
   "act": 6,
   "id": "end_ashes",
   "t": "The brightest night",
-  "m": "You had given the lantern so many names, one at a time. That night you gave it all of them. The book burned for an hour, and everyone in it burned along: those you wrote down, those written before you, those still standing at your side. In the valley people came to their windows and thought it was morning. When it was, there was ash on the river, and you could not remember who you had been talking to."
+  "m": "You had given the lantern so many names, one at a time. That night you gave it all of them. The book burned for an hour, and everyone in it burned along, and the first name in it burned the longest. In the valley people came to their windows and thought it was morning. When it was, there was ash on the river, and you could not remember who you had been talking to."
  }
 }

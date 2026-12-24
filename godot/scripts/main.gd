@@ -3950,6 +3950,12 @@ func _night_play(steps: Array) -> void:
 				_night.place.changed(_night.rules, true)
 				_night.refresh()
 				await get_tree().create_timer(0.3).timeout
+			"E":   # Linnet stands by the way to something not learned yet; E6: as one who knows so many memories
+				_night.small.stage = int(a)
+				_night.small._last = -9
+				_night.small._rng.seed = 0   # and she does come
+				await _night._after([])
+				await get_tree().create_timer(2.0).timeout
 			"Y":   # the rival comes in (with --rival)
 				_night.race.trail.append([int(a), _night.rules.at])
 				_night.race.at = _night.rules.at

@@ -31,6 +31,7 @@ by the last keeper. So 1 to 6 is a careful game, 0 a decision, and seven stays t
 The abbey's hall of seven seats, open to the river. Your strongest eight stand on the left; those you burned stand on the
 right, glowing, by name. You press an answer twice, then watch three short beats: they carry the ending, one line each.
 Then the inscription, if you earned one, and a card with eight seals: the endings you have had, and a hint at one you have not.
+Linnet ([15-story](15-story.md)) stands by you with the lantern in all eight; what becomes of her is the last line of each.
 Keys: 1 to 9 for the choice with that number, Space goes on, N for not yet.
 
 ## Testing it

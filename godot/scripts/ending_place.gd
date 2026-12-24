@@ -5,6 +5,8 @@ extends "res://scripts/night_place.gd"
 
 const Throne = preload("res://scripts/night_throne.gd")   # its kneeling and sitting
 
+const TaleBody = preload("res://scripts/tale_body.gd")
+
 const DESK := Vector3(0, 0, 0.35)
 const YOU := Vector3(0, 0, -0.75)
 const SEAT := Vector3(0, 0, -2.75)
@@ -17,6 +19,7 @@ const DOZEN := 12        # how many of the burned are seen
 
 var yours: Array = []    # their bodies, the strongest first
 var burned: Array = []
+var small: Node3D        # Linnet, who has the light
 var _book: Node3D
 var _pages: Node3D       # the open book on the desk
 var _glow: OmniLight3D   # the light those you burned give
@@ -85,6 +88,9 @@ func raise(d: Dictionary) -> void:
 	_glow.set_meta("key", true)
 	_hero = _body(d.hero, false, YOU, 0.0, self, Color("6a5a48"))
 	_lamp_on = _hero
+	small = _soul("linnet", Vector3(-1.2, 0, -0.3), 0.75, self, false)
+	small.take_lamp(1.5, 4.5)
+	small.hold("hold", 0.0)
 	for k in d.army.size():
 		var u: Dictionary = d.army[k].unit
 		yours.append(_body(u, false, _stand_at(k, -1.0), 0.9, self, Figure.kind_color(str(u.kind), false).lerp(Figure.BONE, 0.35)))
@@ -95,6 +101,16 @@ func raise(d: Dictionary) -> void:
 		m.visible = false
 		burned.append(m)
 	_place_cam(1.0)
+
+
+## A person of the story. head: another's on this body (dev/blender/people.py).
+func _soul(who: String, at: Vector3, yaw: float, root: Node3D, warm := true, head := "") -> Node3D:
+	var m := TaleBody.new()
+	m.raise(who, warm, head)
+	m.position = at
+	m.rotation.y = yaw
+	root.add_child(m)
+	return m
 
 
 ## Mist over the far water, thicker with height, so that the river has no edge.
@@ -180,9 +196,15 @@ func act(what: String) -> void:
 				_later(0.3 + k * 0.75, _lie_down.bind(yours[k]))
 		"morning":
 			_look_at_spot(Vector3(0, 1.3, -1.2), FAR + 1.0)
-			_dawn(1.0)
+			small.hold("high")
+			_later(2.2, func():   # hers is the last to go down, and then there is no need of it
+				small.drop_lamp()
+				_lie_down(small))
+			_later(3.0, _dawn.bind(1.0))
 		"names":
 			_look_at_spot(Vector3(1.4, 1.1, -0.5), 13.0)
+			small.hold("high")
+			create_tween().tween_property(small.lamp_light, "light_energy", 2.8, 2.0)
 			for k in burned.size():
 				_later(0.6 + k * 0.7, _go_out.bind(burned[k]))
 			_to_light(_glow, 0.0, 0.6 + burned.size() * 0.7)
@@ -200,6 +222,9 @@ func act(what: String) -> void:
 			for m in burned + yours + [_hero]:
 				m.visible = false
 			_shut_book()
+			small.position = DESK + Vector3(-1.05, 0, 0.15)
+			small.rotation.y = 0.35
+			small.hold("wait", 0.0)
 			_glow.light_energy = 0.0
 			_lamp_to = 0.0
 			_dawn(0.4, 4.0, COLD)
@@ -207,10 +232,13 @@ func act(what: String) -> void:
 			_look_at_spot(Vector3(-2.4, 1.0, -0.4), 12.0)
 			_pages.visible = false
 			_send(_hero, [Vector3(-3.4, 0, -1.6), Vector3(-6.4, 0, -1.6)], 1.7)
+			small.hold("high")
+			_send(small, [Vector3(-3.4, 0, -0.9), Vector3(-7.5, 0, -1.3)], 1.75)
 			for k in yours.size():
 				_send(yours[k], [Vector3(-3.0 - (0.5 if k % 2 else 0.0), 0, -1.2 - (k % 2) * 0.75), Vector3(-5.2 + floorf(k / 2.0) * 1.05, 0, -1.2 - (k % 2) * 0.75)], 1.5)
 		"up":
 			_look_at_spot(Vector3(-6.2, 1.6, -1.2), 12.0)
+			_send(small, [Vector3(-9.0, 0, 0.2), Vector3(-9.0, 0.3, -2.6)], 1.75, Vector3.INF, func(): small.visible = false)
 			_send(_hero, [Vector3(-9.0, 0, 0.2), Vector3(-9.0, 0.3, -2.6)], 1.7, Vector3.INF, func(): _hero.visible = false)
 			for k in yours.size():
 				_send(yours[k], [Vector3(-9.0, 0, 0.2), Vector3(-9.0, 0.3, -2.6)], 1.5, Vector3.INF, func(): yours[k].visible = false)
@@ -242,8 +270,12 @@ func act(what: String) -> void:
 			for m in burned:
 				_later(_rng.randf() * 1.5, _go_out.bind(m))
 			_dim(_glow, 0.0)
+			_later(1.4, func(): small.visible = small.position.x > 2.0)   # unless she is at the door by now
 		"waits":
-			_look_at_spot(SEAT + Vector3(0, 1.35, 0), 6.5)
+			_look_at_spot(SEAT + Vector3(0, 1.35, 0), 7.0)
+			small.position = Vector3(3.4, 0, 0.4)   # she comes in by the stair, like anybody
+			small.visible = true
+			_send(small, [Vector3(1.15, 0, -1.25)], 0.55, SEAT)
 			_dim(_moon, 0.15)
 			_air_to(Color("020202"), 0.06, 3.0)
 			_lamp_to = 1.4
@@ -262,6 +294,8 @@ func act(what: String) -> void:
 				_send(two[k], ([Vector3(0.9, 0, -0.2)] if k else []) + [Vector3(0.9, 0, -1.6), Vector3(0.9, 0, -3.8), last], 1.35, Vector3(0.6, 0, -7.6))
 			_book.visible = true
 			_carried = two
+			small.hold("high")
+			_send(small, [Vector3(0.1, 0, -1.6), Vector3(0.1, 0, -3.6), Vector3(0.35, -0.5, -8.3)], 1.6)
 			for k in range(2, yours.size()):
 				_send(yours[k], [Vector3(-3.2 + (k - 2) * 0.95 + (2.6 if k > 4 else 0.0), 0, -3.2 + (k % 2) * 0.7)], 1.2, Vector3(0, 0, -9))
 			if two.size() > 1:
@@ -269,6 +303,7 @@ func act(what: String) -> void:
 		"afloat":
 			_look_at_spot(Vector3(0, 1.4, -2.6), FAR)
 			_carried = []
+			small.rotation.y = 0.0   # she looks back at you
 			_book.create_tween().tween_property(_book, "position", Vector3(0.5, -0.35, -9.6), 4.0 / rush)
 			_dawn(1.0, 4.5)
 		"feed":
@@ -278,6 +313,9 @@ func act(what: String) -> void:
 		"names_burn":
 			_look_at_spot(Vector3(0, 1.1, -0.6), 12.5)
 			_fire_to(2.0, 11.0, 2.5)
+			_send(small, [small.position], 1.0, YOU)
+			_to_light(small.lamp_light, 0.0, 2.0)
+			_later(9.0, func(): small.visible = false)
 			for k in yours.size():
 				_later(0.4 + k * 0.45, _lie_down.bind(yours[k], false))
 			for k in burned.size():

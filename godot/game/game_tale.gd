@@ -53,6 +53,12 @@ static func rival_end() -> String:
 	return ""
 
 
+## The scene that goes with a passage, if you have seen it, or "".
+static func beside(passage: String) -> String:
+	var id: String = WITH.get(passage, "red" if passage in ["rend", "rspare"] else "")
+	return id if book().seen.has(id) else ""
+
+
 ## A keeper is settled for the first time. how: "won" when you knew what to say, "broke" when it was force.
 static func settled(di: float, how: String) -> void:
 	var h: Dictionary = book().how

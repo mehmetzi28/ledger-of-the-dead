@@ -24,6 +24,7 @@ const L_GamePlayer = preload("res://game/game_player.gd")
 const L_GameRivalTrials = preload("res://game/game_rival_trials.gd")
 const L_GameSiege2 = preload("res://game/game_siege2.gd")
 const L_GameSkillsMarket = preload("res://game/game_skills_market.gd")
+const L_GameTale = preload("res://game/game_tale.gd")
 const L_PageReader = preload("res://game/page_reader.gd")
 const L_Scenes = preload("res://game/scenes.gd")
 const L_Screens = preload("res://game/screens.gd")
@@ -177,6 +178,9 @@ static func story_html() -> String:
 		for x in A.got:
 			ids.append(J.s(J.g(x, "id")))
 			o.rows.append({"id": ids[-1], "name": tx(J.g(x, "t")), "day": tx("Day " + J.s(day.call(x))), "text": tx(L_GameCuts.storyM(x))})
+			var scene := L_GameTale.beside(ids[-1])
+			if scene != "":
+				o.rows[-1]["scene"] = scene
 		o["left"] = int(A.n) - A.got.size()
 		o["left_tip"] = tx(str(o.left) + " more in this act.")
 	var pick := L_Screens._picked("story", ids, ids[-1] if not ids.is_empty() else "")
