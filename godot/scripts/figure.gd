@@ -172,18 +172,18 @@ func build(u: Dictionary, cam_basis: Basis, art: Texture2D = null) -> void:
 	area.add_child(cs)
 	area.input_ray_pickable = true
 	area.input_event.connect(_on_input)
-	area.mouse_entered.connect(func():
-		_hover = true
-		show_details(true)
-		hovered.emit(key, true))
-	area.mouse_exited.connect(func():
-		_hover = false
-		show_details(side == "foe" or key == "p")
-		hovered.emit(key, false))
+	area.mouse_entered.connect(hover.bind(true))
+	area.mouse_exited.connect(hover.bind(false))
 	add_child(area)
 
 	_build_overhead(cam_basis)
 	refresh(u)
+
+
+func hover(on: bool) -> void:   # the pointer, or a controller's frame, is on it
+	_hover = on
+	show_details(on or side == "foe" or key == "p")
+	hovered.emit(key, on)
 
 
 ## R101: the bars and signs turned to a new camera (the fight's lens looks from the front, the yard's from the corner).

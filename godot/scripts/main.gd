@@ -38,6 +38,9 @@ extends Node
 ##   --gfx=LEVEL      draw at low, medium or high (tests and shots draw at high otherwise); --perf prints the level (R100)
 ##   --rival          with --shot --at=night --own=SAVE: a night on which the rival is in the gate too
 ##   --night=N        with --smoke: N trial nights through the buttons on the screen; --shot --at=night --steps=W1,C1: a picture of one
+##   --pad            with --smoke: the title, every page, a fight, the maps and nights played by controller events alone
+##   --padbrand=ps    whose signs its buttons wear (xbox, ps, nin), whatever is plugged in
+##   --padshot=B,B    with --shot: these controller buttons pressed first (A B X Y LB RB LT RT L R U D START BACK, WAIT)
 ##   --keys           with --smoke, in town: every home and page opened by its key, and each reopening as it was left
 
 const Arena = preload("res://scripts/arena.gd")
@@ -53,6 +56,7 @@ const GuideS = preload("res://scripts/guide.gd")
 const NightS = preload("res://scripts/night.gd")
 const NightPick = preload("res://scripts/night_pick.gd")
 const EndingS = preload("res://scripts/ending.gd")
+const PadS = preload("res://scripts/pad.gd")   # the controller
 const Saves = preload("res://scripts/saves.gd")   # C1: the save files on disk
 const SETTINGS_PATH := "user://settings.json"
 const UI_ONLY := ["asort", "view", "mdet", "mtab", "renameo", "rename", "renamex", "keys", "lostv", "settings", "spell"]
@@ -103,6 +107,8 @@ var _page
 var _veil: ColorRect
 var _banner: Label
 var _banner_tw: Tween
+var _pad: PadS
+var _check: RefCounted   # dev: what plays the controller in a test
 var _guide   # R105: the first hour's card and pointer (scripts/guide.gd)
 
 
@@ -117,6 +123,8 @@ func _ready() -> void:
 	arena.inspect.connect(_inspect)
 	arena.world.picked.connect(func(a, k): _press(a, k))
 	_build_ui()
+	_pad = PadS.new(self)
+	add_child(_pad)
 	_load_sound()
 	Bridge.failed.connect(func(m): _say(m, BAD))
 	if not _test_run():
@@ -145,6 +153,9 @@ func _ready() -> void:
 		await _shot()
 	elif opts.has("smoke") and opts.has("night"):
 		_night_smoke.call_deferred()
+	elif opts.has("smoke") and opts.has("pad"):
+		_check = load("res://dev/padcheck.gd").new()
+		_check.run.call_deferred(self)
 	elif opts.has("smoke") and opts.has("ending"):
 		_ending_smoke.call_deferred()
 	elif opts.has("smoke") or opts.has("shot") or opts.has("listen") or opts.has("hunt"):
@@ -608,7 +619,15 @@ const OPTS_TABS := ["Game", "Saves", "Display", "Graphics", "Sound", "Controls"]
 const GFX_ROWS := {"shadows": "Shadows", "lights": "Lights at once", "scale": "3D resolution", "effects": "Effects and scenery",
 		"glow": "Glow", "msaa": "Smooth edges"}
 
+## What a controller's buttons do, for the Options panel's Controls.
+const PAD_KEYS := [[["PAD", "LS"], "Move to the next button, foe or place"], [["A"], "Press it"], [["RS"], "Turn the view, scroll the page"], [["B"], "Back, or close the guide's card"],
+	[["X"], "The page's main button; Strike in a fight"], [["Y"], "Raise the dead; Soul Siphon; cover the lantern"], [["LB", "RB"], "The ten pages; next target in a fight"], [["LT", "RT"], "The parts of a page; nearer and further in a fight"],
+	[["LS"], "Pressed: bring the field closer"], [["RS"], "Pressed: turn the view back"], [["BACK"], "Look: choose signs that only explain"], [["START"], "Options"]]
+var _ctl_pad := false   # the controller's list is shown, not the keys
+
 func _show_options(again := false) -> void:
+	if not again:
+		_ctl_pad = PadS.on
 	if _opts_layer and is_instance_valid(_opts_layer):
 		_close_options()
 		if not again:
@@ -681,6 +700,7 @@ func _show_options(again := false) -> void:
 		tb.add_theme_font_size_override("font_size", Gothic.NAME)
 		if Gothic.heading_font():
 			tb.add_theme_font_override("font", Gothic.heading_font())
+		tb.set_meta("padtab", true)   # a controller's shoulders go through them
 		tab_row.add_child(tb)
 		tabs[t] = tb
 	show_tab.call(_opts_tab)
@@ -810,7 +830,11 @@ func _show_options(again := false) -> void:
 	# --- Controls
 	# the keys as key caps, each with what it does
 	pages["Controls"].columns = 4   # B7: two keys to a line
-	for k in [["1 – 3", "Strike, Soul Siphon, Bone Ward"], ["1 – 0", "In town: the ten pages"], ["4 – 9", "Skills"], ["Shift  1 – 9", "In town: the parts of a page"],
+	for k in PAD_KEYS if _ctl_pad else []:
+		var kl: Label = row.call("Controls", T(k[1]), PadS.sign_of(k[0]))
+		kl.custom_minimum_size.x = 250
+		kl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	for k in [] if _ctl_pad else [["1 – 3", "Strike, Soul Siphon, Bone Ward"], ["1 – 0", "In town: the ten pages"], ["4 – 9", "Skills"], ["Shift  1 – 9", "In town: the parts of a page"],
 			["A  S  D ...", "The other skills"], ["Enter", "The page's main button"], ["Q  W  E  T", "Potions"], ["Space", "Raise the dead"], ["Z  X  C  V", "Orders"],
 			["R", "Ultimate"], ["G", "Guard"], ["T", "Signature"], ["Tab", "Next target"], ["L", "Fight log"], [T("Mouse wheel"), "Bring the field closer"],
 			[T("Right button"), "Drag: turn the view. Twice: turn it back"],
@@ -818,6 +842,9 @@ func _show_options(again := false) -> void:
 		var kl: Label = row.call("Controls", T(k[1]), _keys_row([[k[0], ""]]))
 		kl.custom_minimum_size.x = 210
 		kl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	row.call("Controls", T("Show instead"), _button(T("Mouse and keyboard" if _ctl_pad else "Controller"), func():
+		_ctl_pad = not _ctl_pad
+		_show_options(true)))
 
 	var foot := Control.new()
 	foot.custom_minimum_size.y = 4
@@ -1160,6 +1187,24 @@ func _title_screen() -> void:
 	var help := _keys_row([[T("Click") + " / Tab", T("Target")], ["1 – 9", T("Blows and skills")], ["Q W", T("Potions")], [T("Wheel"), T("Come closer")], [T("Right button"), T("Turn the view")],
 		["F11", T("Full screen")], ["Esc", T("Options")]])
 	help.tooltip_text = Gothic.wrap_tip(T("In a fight: click a foe or press Tab to target, 1 to 9 for blows and skills, Q and W for potions, the mouse wheel to come closer, the right button held to turn the view. F11: full screen. Esc: options."))
+	PadS.keycap(help)
+	var signs := HBoxContainer.new()   # the same row for a controller
+	signs.add_theme_constant_override("separation", 22)
+	for k in [[["LS"], "Move"], [["A"], "Press"], [["B"], "Back"], [["LB", "RB"], "Pages and targets"], [["RS"], "Turn the view"], [["START"], "Options"]]:
+		var one := HBoxContainer.new()
+		one.add_child(PadS.sign_of(k[0]))
+		var w := Label.new()
+		w.text = T(k[1])
+		w.add_theme_font_size_override("font_size", Gothic.TEXT)
+		w.add_theme_color_override("font_color", DIM)
+		one.add_child(w)
+		signs.add_child(one)
+	signs.add_to_group("padcap")
+	signs.visible = PadS.on
+	var keys := help
+	help = VBoxContainer.new()
+	help.add_child(keys)
+	help.add_child(signs)
 	help.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	help.offset_left = 90
 	help.offset_right = -90
@@ -2275,10 +2320,18 @@ func _unhandled_input(e: InputEvent) -> void:
 		if not b.disabled:
 			b.pressed.emit()
 	elif e.keycode == KEY_TAB:
-		var live: Array = state.get("foes", []).filter(func(f): return f.hp > 0 and f.get("reach", true))
-		if live.size() > 1:
-			var i: int = live.map(func(f): return str(f.key)).find(str(state.get("target", "")))
-			_press("target", str(live[(i + 1) % live.size()].key))
+		next_target(1)
+
+
+func live_foes() -> Array:   # those that can be hit
+	return state.get("foes", []).filter(func(f): return f.hp > 0 and f.get("reach", true))
+
+
+func next_target(by: int) -> void:
+	var live := live_foes()
+	if live.size() > 1:
+		var i: int = live.map(func(f): return str(f.key)).find(str(state.get("target", "")))
+		_press("target", str(live[posmod(maxi(i, 0) + by if i >= 0 or by < 0 else 0, live.size())].key))
 
 
 # ------------------------------------------------------------------ B7: the pages by key
@@ -2299,31 +2352,61 @@ func _page_key(e: InputEventKey) -> bool:
 	var d := _digit(e)
 	if mode == "town" and d >= 0:
 		d = 10 if d == 0 else d
-		var scr: Dictionary = state.get("screens", {}) if state.get("screens") is Dictionary else {}
-		var tabs: Array = scr.get("hsubs" if e.shift_pressed else "homes", {}).get("tabs", []).filter(func(t): return str(t.a) == "tab")
+		var tabs := page_tabs("hsubs" if e.shift_pressed else "homes")
 		if d <= tabs.size() and bool(tabs[d - 1].get("on", true)):
 			_press("tab", tabs[d - 1].k)
 		return true
 	if e.shift_pressed:
 		return false
 	if e.keycode in [KEY_ENTER, KEY_KP_ENTER]:
-		match mode:
-			"town":
-				if state.get("screens") is Dictionary and state.screens.has("board"):
-					return _press_goal("||quest")
-				return _press_first(["dawnx", "raid", "enter", "nightpick"] + (["rest"] if int(state.get("watches", 1)) == 0 else []))
-			"siege":
-				return _press_first(["siegego"])
-			"defeat":
-				return _press_first(["town"])
-			"raise":   # on to the next room, or home from the last one; where there are doors, their numbers choose
-				if _shown_btn("door") == null:
-					return _press_first(["descend", "town"])
-	elif e.keycode == KEY_SPACE and mode == "raise":
-		return _press_first(["raisebest", "raise", "raiseres"])
-	elif e.keycode == KEY_R and mode == "defeat":
-		return _press_first(["retry"])
+		if mode == "town" and state.get("screens") is Dictionary and state.screens.has("board"):
+			return _press_goal("||quest")
+		return _press_btn(main_btn())
+	elif (e.keycode == KEY_SPACE and mode == "raise") or (e.keycode == KEY_R and mode == "defeat"):
+		return _press_btn(second_btn())
 	return false
+
+
+func page_tabs(what: String) -> Array:   # the ten pages ("homes"), or the parts of the one that is open ("hsubs")
+	var scr: Dictionary = state.get("screens", {}) if state.get("screens") is Dictionary else {}
+	return scr.get(what, {}).get("tabs", []).filter(func(t): return str(t.a) == "tab")
+
+
+func main_btn() -> Button:   # what the page is for: Enter presses it
+	match str(state.get("mode", "")):
+		"town":
+			return _first_btn(["dawnx", "raid", "enter", "nightpick"] + (["rest"] if int(state.get("watches", 1)) == 0 else []))
+		"siege":
+			return _first_btn(["siegego"])
+		"defeat":
+			return _first_btn(["town"])
+		"raise":   # on to the next room, or home from the last one; where there are doors, their numbers choose
+			if _shown_btn("door") == null:
+				return _first_btn(["descend", "town"])
+	return null
+
+
+func second_btn() -> Button:   # Space raises the dead, R tries again
+	match str(state.get("mode", "")):
+		"raise":
+			return _first_btn(["raisebest", "raise", "raiseres"])
+		"defeat":
+			return _first_btn(["retry"])
+	return null
+
+
+func _press_btn(b: Button) -> bool:
+	if b != null:
+		b.pressed.emit()
+	return b != null
+
+
+func _first_btn(acts: Array) -> Button:
+	for a in acts:
+		var b := _shown_btn(a)
+		if b:
+			return b
+	return null
 
 
 func _shown_btn(a: String) -> Button:   # the first button on the page that presses a, if it can be pressed now
@@ -2334,12 +2417,7 @@ func _shown_btn(a: String) -> Button:   # the first button on the page that pres
 
 
 func _press_first(acts: Array) -> bool:
-	for a in acts:
-		var b := _shown_btn(a)
-		if b:
-			b.pressed.emit()
-			return true
-	return false
+	return _press_btn(_first_btn(acts))
 
 
 ## A goal's card: its page, the Board, or the Status under it, which the rail scrolls to and lights for a moment.
@@ -3731,6 +3809,9 @@ func _times() -> void:
 
 
 func _shot() -> void:
+	if opts.has("padshot"):
+		_check = load("res://dev/padcheck.gd").new()
+		await _check.keys(self, str(opts.padshot).split(","))
 	if opts.has("options"):   # R87: --options: the Options panel open over the page
 		if str(opts.options) in OPTS_TABS:
 			_opts_tab = str(opts.options)
@@ -4265,7 +4346,7 @@ func _insp_card(u: Dictionary) -> PanelContainer:
 		v.add_child(_insp_row(Figure.intent_icon(str(it.k)), str(it.get("txt", "")) + ((" · " + Hud.num(float(u.dmg), _lg())) if float(u.get("dmg", 0)) > 0 else ""), str(it.get("tip", "")), Color("ff8f6b"), mk))
 	if _powers.has(str(u.get("key", ""))) and str(state.get("mode", "")) == "battle":
 		var pw: Dictionary = _powers[str(u.key)]
-		v.add_child(_insp_row(Figure.power_icon(str(pw.g).trim_prefix("ma_")), T("Click") + ": " + str(pw.name), str(pw.get("tip", "")), Gothic.GOLD, mk))
+		v.add_child(_insp_row(Figure.power_icon(str(pw.g).trim_prefix("ma_")), T("Press" if PadS.on else "Click") + ": " + str(pw.name), str(pw.get("tip", "")), Gothic.GOLD, mk))
 	for pl in u.get("pills", []):
 		v.add_child(_insp_row(Figure.status_icon(str(pl.get("k", ""))), str(pl.get("l", "")), str(pl.get("t", "")), Gothic.BONE, mk))
 	return p

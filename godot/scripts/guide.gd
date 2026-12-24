@@ -159,6 +159,8 @@ func _make_card(c: Dictionary) -> PanelContainer:
 	col.add_child(head)
 	var words := Label.new()
 	words.text = str(c.get("m", ""))
+	if main.PadS.on and str(c.get("id", "")) == "battle":   # it numbers the blows by their keys
+		words.text = RegEx.create_from_string("(?<=^| )[1-3] ").sub(words.text, "", true)
 	words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	words.add_theme_font_size_override("font_size", Gothic.TEXT)
 	words.add_theme_color_override("font_color", Gothic.BONE.darkened(0.05))

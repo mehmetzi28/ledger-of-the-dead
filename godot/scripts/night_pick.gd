@@ -5,6 +5,7 @@ extends Control
 const Gothic = preload("res://scripts/gothic.gd")
 const Rules = preload("res://scripts/night_rules.gd")
 const Signs = preload("res://scripts/night_signs.gd")
+const PadS = preload("res://scripts/pad.gd")
 const COLS := 5
 
 var main: Node
@@ -70,8 +71,8 @@ func _ready() -> void:
 	row.add_theme_constant_override("separation", 10)
 	row.alignment = BoxContainer.ALIGNMENT_END
 	v.add_child(row)
-	row.add_child(_button(T.call("Not tonight") + "  (Esc)", close))
-	_go = _button(T.call("Go down") + "  (Space)", go)
+	row.add_child(PadS.keyed(_button("", close), T.call("Not tonight"), "Esc", "B"))
+	_go = PadS.keyed(_button("", go), T.call("Go down"), "Space", "X")
 	_go.custom_minimum_size = Vector2(200, 46)
 	_go.add_theme_font_size_override("font_size", Gothic.NAME)
 	row.add_child(_go)

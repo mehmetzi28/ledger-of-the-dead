@@ -140,6 +140,7 @@ R40 gave each home its own page file:
 - `arena.gd`: the 3D field: fights, the yard at night, each gate's room, the Tower, the Rift, sieges; blows, missiles,
   impacts, weather, ambience, the boss's entrance, the fallen on the floor, the title's camp.
 - `world.gd`: the valley map and the town plan in 3D, daylight by the watches.
+- `pad.gd`: the controller: what can be chosen, the way from one to the next, its buttons, the letters on the screen and the signs it draws (tested by `dev/padcheck.gd`)
 - `folk.gd`, `dress.gd`: R112: who moves about on those two maps, and the still pieces that show level, damage and trade.
 - `ending.gd`, `ending_place.gd`: the last page as a scene: its words and buttons, and the hall in 3D.
 - `figure.gd`: one fighter on the field: HP bar with its ghost, intent and condition signs, threat, hover.
