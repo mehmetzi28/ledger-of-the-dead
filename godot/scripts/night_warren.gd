@@ -116,6 +116,8 @@ func _process(dt: float) -> void:
 		var near := _hero != null and room_at(i).distance_to(_hero.position) < 16.0
 		for c in _packs[i]:
 			c[0].visible = near and _has[i]
+			if c[5]:
+				c[5].active = c[0].visible
 			if c[0].visible:   # out, a rest, back, a rest
 				var u := fmod((_t + c[1]) * 0.35, 2.0)
 				_run(c, c[2].lerp(c[3], smoothstep(0.0, 0.7, u) if u < 1.0 else 1.0 - smoothstep(1.0, 1.7, u)))

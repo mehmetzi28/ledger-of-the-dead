@@ -756,6 +756,7 @@ func _process(dt: float) -> void:
 	_talk_step(dt)
 	var m := _red.material as ShaderMaterial
 	var now: float = m.get_shader_parameter("a") if m.get_shader_parameter("a") != null else 0.0
+	_red.visible = _hunt > 0.0 or now > 0.004   # unseen, it would still be laid over the whole screen
 	m.set_shader_parameter("a", lerpf(now, _hunt * (0.8 + 0.2 * sin(Time.get_ticks_msec() / 160.0)), 1.0 - exp(-dt * 4.0)))
 	if not _exits.is_empty():
 		_place_exits()
