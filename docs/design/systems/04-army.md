@@ -67,6 +67,11 @@ stronger, twice (I, II, III). The Charms page shows the ones you have not yet, a
 | Pit collar | the Bone Pit: 5, 15, 30 bouts won | the hardest hitting foe can strike nobody else, and hits it 25, 35, 45% lighter |
 | Judge's hourglass | Weekly Trials: 1, 5, 10 hearts | strikes twice on the first turn (80, 100, 125%) |
 
+Weighed on 2026-12-24 with `dev/worth_par.py SAVE GATE keeps 30 reach` on the army of six: how much tougher foes can be
+when one minion wears it in place of its ordinary charm (one reading is good to about 10). Day 26: +3 to +31%. Day 101:
+Ember splinter +8 to +16, Iron root +2 to +13, all others within the noise of a good ordinary charm. So a keepsake is
+a choice of how to fight, not a must.
+
 A hunter's keepsake comes with a night won there, settled or by force, and each more night won there makes it stronger. An activity's comes with the
 next thing done there once the mark is passed, so an older save gets what it has earned already. Every number is a share of the wearer's own, so
 army size and strength do not touch them. New Game+ begins without them; Ironman, which has no nights, has the last four only. A save
