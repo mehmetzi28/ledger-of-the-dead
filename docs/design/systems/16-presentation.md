@@ -27,7 +27,8 @@ front in a fight) and drawn panels on the right. The look is set in
   the field shuts it). The tiles shrink before the bar would leave the window (`screens.cb_size`).
 - **Log** (right, in a fight): one line per event with a sign per kind and a rule at each turn. Shut by default (R115):
   L or the corner sign opens it, and the choice is kept (*Fight log* in Options > Display). While it is shut, only bad
-  news and story lines show, one at a time, over the field (`main._tell`).
+  news and story lines show, one at a time, over the field on a small
+  dark plate (`main._tell`); two leaders gathering at once share one line, each with its blow.
 - **Guide card** (R105, `scripts/guide.gd`): one card over the field, between the rail and the sheet (or the fight's
   log): the welcome on a fresh game, a tip or the next first step, with a gold ring and arrow on the button it means.
   Every pressable control wears its press as meta `"ak"` (`main.tag_ak`), which is how the guide finds it. Tabs of
