@@ -545,6 +545,10 @@ func next(from, way: Vector2, pool: Array):
 	var here: Rect2 = _where_is(from)
 	var home: ScrollContainer = scroller(from) if from is Control else null
 	var d := Vector2(signf(way.x), 0) if absf(way.x) > absf(way.y) else Vector2(0, signf(way.y))
+	if home != null and d.y != 0 and pool.any(func(c): return c[2] != home):   # up and down a page to its end, before leaving it for what lies over or under its frame
+		var in_it = next(from, way, pool.filter(func(c): return c[2] == home))
+		if in_it != null:
+			return in_it
 	var best = null
 	var least := INF
 	for c in pool:
