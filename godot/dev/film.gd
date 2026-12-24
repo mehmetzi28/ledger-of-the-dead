@@ -178,6 +178,11 @@ func step(i: int) -> void:
 	await wait(0.1)
 
 
+## How near the night's camera stands, the same in a small room and a wide one (each room has a distance of its own).
+func near(z: float) -> float:
+	return z * 17.5 / m._night.place._far
+
+
 # ------------------------------------------------------------------ the clips
 func title_yard() -> void:
 	ui(false)
@@ -284,9 +289,9 @@ func room(gate: int, at := 8, t := 2.2) -> void:   # the keeper in the last room
 	await on()
 	var tw := create_tween().set_parallel(true)
 	tw.tween_method(pl.set_turn, Vector2(-16, 8), Vector2(6, 14), t)
-	tw.tween_property(pl, "zoom", 0.6, t).from(0.85)
+	tw.tween_property(pl, "zoom", near(0.6), t).from(near(0.85))
 	tw.tween_property(pl.cam, "h_offset", 2.3, t).from(0.8)   # towards the keeper, who stands by the far wall
-	tw.tween_property(pl.cam, "v_offset", 1.3, t).from(0.4)
+	tw.tween_property(pl.cam, "v_offset", 2.0, t).from(1.1)
 	await wait(t)
 
 
@@ -322,7 +327,7 @@ func hunted() -> void:   # the Warden comes in
 	var n: Node = m._night
 	n.rules.light = 40
 	n.place.light(40, true)
-	n.wheel(0.8)
+	n.place.zoom = near(0.8)
 	n.rules.w = 4
 	n.place.hunter(4, true)
 	await wait(1.0)
@@ -339,7 +344,7 @@ func burnt() -> void:
 	var n: Node = m._night
 	n.rules.light = 12
 	n.place.light(12, true)
-	n.wheel(0.72)
+	n.place.zoom = near(0.72)
 	await wait(1.0)
 	await on()
 	await wait(1.2)
@@ -351,7 +356,7 @@ func burnt() -> void:
 func talk() -> void:   # two friends on the way; the lines are the game's own (night_voices.gd TALK)
 	await night(1, [5])
 	var n: Node = m._night
-	n.wheel(0.72)
+	n.place.zoom = near(0.72)
 	await wait(1.2)
 	await on()
 	await wait(0.6)
