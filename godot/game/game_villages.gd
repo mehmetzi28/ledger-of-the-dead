@@ -502,7 +502,7 @@ static func vilAct(id = null, k = null):
 		return null
 	vilMet(v)
 	if J.mc_includes(["salt", "draught", "ore", "charm", "relic", "incense"], k):
-		stand(v, (J.n(VIL_TRADE) * J.n(L_GameResearch.rsTrade())))
+		stand(v, VIL_TRADE)
 		L_GamePlayer.tally("vilTrade")
 	L_GamePlayer.notify(m, "ok")
 	return m

@@ -804,10 +804,9 @@ static func trophyKey(e = null):
 static func killLoot(e = null, r = null):
 	L_GameForge.hfKill(e)
 	L_GameTown2.townKill(e)
-	if J.t((e.get("secret") if e is Dictionary else J.g(e, "secret"))):
-		L_GameResearch.rsGain((L_GameResearch.RS_SRC.get("secret") if L_GameResearch.RS_SRC is Dictionary else J.g(L_GameResearch.RS_SRC, "secret")), "a secret master")
 	var cursed = (L_GameGateRules.MOD_GOLD if J.t(L_GameGateRules.runMod()) else 1.0)
 	var coin = J.m_max_v([1.0, J.m_round(((((((((((((((1.0 + (J.n(L_GameForge.softLv((e.get("lvl") if e is Dictionary else J.g(e, "lvl")))) * 0.5)) * (1.0 + (J.n((e.get("rankI") if e is Dictionary else J.g(e, "rankI"))) * 0.5))) * (5.0 if J.t((e.get("boss") if e is Dictionary else J.g(e, "boss"))) else 1.0)) * J.n((L_GameData.SB_REWARD if J.t((e.get("secret") if e is Dictionary else J.g(e, "secret"))) else 1.0))) * ((J.n(L_GameRivalTrials.RIVAL_GOLD) * J.n(L_GameAfter.erGold())) if J.t((e.get("rival") if e is Dictionary else J.g(e, "rival"))) else 1.0)) * (2.0 if J.t((e.get("elite") if e is Dictionary else J.g(e, "elite"))) else 1.0)) * J.n(L_GameData.rnd(0.7, 1.3))) * J.n(L_GameData.ngpReward())) * J.n(cursed)) * J.n(L_GameGateRules.heatK("gold"))) * J.n((L_GameRift.riftRew() if J.t((r.get("rift") if r is Dictionary else J.g(r, "rift"))) else L_GameRift.rbGoldOut()))) * J.n((L_GameGateRules.ELITE_GOLD if J.eq(L_GameGateRules.roomKind(), "elite") else 1.0))) * (1.0 + J.div(J.n(L_GameFaithStory.xb("goldp")), 100.0))) * J.n((L_GameFaithStory.POCKETS if ((J.t((e.get("boss") if e is Dictionary else J.g(e, "boss"))) or J.t((e.get("elite") if e is Dictionary else J.g(e, "elite")))) and J.t(L_GameFaithStory.hasMod("robber", "a"))) else 1.0))))])
+	coin = J.n(J.m_round(J.n(coin) * L_GameResearch.rsTithe()))
 	J.sk_acc(r, "gold", J.add((J.g(r, "gold") if J.t(J.g(r, "gold")) else 0.0), coin))
 	if ((J.eq(L_GameGateRules.omen(), "boneharvest") and not J.t((r.get("trial") if r is Dictionary else J.g(r, "trial")))) and (J.t((e.get("boss") if e is Dictionary else J.g(e, "boss"))) or J.lt(J.m_random(), L_GameGateRules.HARVEST_DUST))):
 		if r is Dictionary: r["bdust"] = J.add(((r.get("bdust") if r is Dictionary else J.g(r, "bdust")) if J.t((r.get("bdust") if r is Dictionary else J.g(r, "bdust"))) else 0.0), (L_GameGateRules.HARVEST_DUST_BOSS if J.t((e.get("boss") if e is Dictionary else J.g(e, "boss"))) else 1.0))
@@ -1587,7 +1586,6 @@ static func riftCleared(r = null):
 	else: J.sk(_o1, "clears", _t2 + 1.0)
 	L_GamePlayer.tally("rifts")
 	L_GameData.S["rift"] = (L_GameData.S.get("rift") if J.t(L_GameData.S.get("rift")) else {"best": 0.0})
-	L_GameDeep.dpSigils()
 	if J.gt((r.get("rift") if r is Dictionary else J.g(r, "rift")), J.g(L_GameData.S.get("rift"), "best")):
 		J.sk(L_GameData.S.get("rift"), "best", (r.get("rift") if r is Dictionary else J.g(r, "rift")))
 		if r is Dictionary: r["riftRec"] = true
@@ -1603,7 +1601,6 @@ static func riftCleared(r = null):
 		L_GamePlayer.tally("flawless")
 	L_GameGateRules.riftFast(r)
 	L_GameRift.riftPay(r)
-	L_GameDeep.dpSigils()
 	L_GameDeep.dpRiftVil(r)
 	return J.m_round(((J.n(J.g((L_GameData.RK[5] if L_GameData.RK is Array and L_GameData.RK.size() > 5 else J.gi(L_GameData.RK, 5.0)), "clear")) * (1.0 + (0.15 * J.n((r.get("rift") if r is Dictionary else J.g(r, "rift")))))) * J.n(L_GameRift.riftRew())))
 

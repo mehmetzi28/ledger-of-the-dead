@@ -263,7 +263,7 @@ static func ordersOn():
 	return (J.gt(L_GamePhasesTown.builtLevels(), 0.0) if J.t((not not (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)))) else (not not (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S))))
 
 static func plunderGold():
-	return J.m_round((J.n(L_GamePhasesTown.siegeGoldPay()) * 0.5))
+	return J.m_round((J.n(L_GamePhasesTown.siegeGoldPay()) * 0.5 * L_GameResearch.rsErrand()))
 
 static func ordHash(n = null):
 	var a = J.ushr(J.bxor(J.bxor(J.m_imul(J.add(L_GameData.S.get("day"), 11.0), 2654435761.0), J.m_imul(J.add(n, 5.0), 40503.0)), J.m_imul(J.add((L_GameData.S.get("ngp") if J.t(L_GameData.S.get("ngp")) else 0.0), 3.0), 97.0)), 0.0)
@@ -272,11 +272,11 @@ static func ordHash(n = null):
 	return J.div(J.ushr(J.bxor(a, J.ushr(a, 13.0)), 0.0), 4294967296.0)
 
 static func harvest_dust() -> float:
-	return ORD_DUST * J.n(L_GamePhasesTown.topGate() + 3.0)
+	return J.n(J.m_round(ORD_DUST * J.n(L_GamePhasesTown.topGate() + 3.0) * L_GameResearch.rsErrand()))
 
 
 static func hold_gold() -> float:
-	return 100.0 * J.n(L_GamePhasesTown.topGate() + 1.0)
+	return 100.0 * J.n(L_GamePhasesTown.topGate() + 1.0) * L_GameResearch.rsErrand()
 
 
 ## The day's errands, of which you take one: a hunt on most days, plunder in a terrified town, and what the day's dice add.

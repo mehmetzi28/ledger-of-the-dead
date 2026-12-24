@@ -886,10 +886,7 @@ func _apprentice(p: Dictionary, width: float) -> Control:   # who they are, what
 
 
 func _research(d: Dictionary, v: Container, width: float) -> void:   # four trees of nodes, tier under tier; the picked node's card beside them
-	var right := [_sum(float(d.rp), "rp", false, str(d.rp_t))]
-	if d.has("study"):
-		right.append(s._small(s._btn(d.study)))
-	v.add_child(s._head_row(s._head_hint(Gothic.heading("%s %d/%d" % [d.h, int(d.n), int(d.max)], Gothic.HEAD), str(d.q)), right))
+	v.add_child(s._head_row(s._head_hint(Gothic.heading("%s %d/%d" % [d.h, int(d.n), int(d.max)], Gothic.HEAD), str(d.q)), []))
 	var sd := _sides(width, 0.68)
 	v.add_child(sd[0])
 	var r := _row(6)
@@ -899,24 +896,6 @@ func _research(d: Dictionary, v: Container, width: float) -> void:   # four tree
 		r.add_child(_tree(d.trees[i], nw * wide[i] + 8.0, nw))
 	sd[1].add_child(r)
 	sd[3].add_child(_node_card(d.pan, sd[4]))
-	if d.has("lens"):
-		var t: Dictionary = d.lens
-		var b := _press_btn(t, Vector2(sd[4], 32))
-		b.add_child(_costs([["shards", t.shards]], 7, bool(t.on)))
-		var c: Control = b.get_child(-1)
-		c.add_child(_quiet(_word("→", Gothic.DIM, Gothic.NOTE)))
-		c.add_child(s._price_row(float(t.rp), "rp", false, Gothic.NOTE))
-		sd[3].add_child(b)
-	if d.has("runes"):
-		var l := _row(6)
-		var h := _para(str(d.rune_h), Gothic.DIM, Gothic.NOTE)
-		l.add_child(h)
-		for t in d.runes:
-			var b := _press_btn(t, Vector2(54, 28))
-			b.add_child(_costs([[t.c, t.n]], 5, true))
-			b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-			l.add_child(b)
-		sd[3].add_child(l)
 
 
 func _tree(t: Dictionary, w: float, nw: float) -> Control:

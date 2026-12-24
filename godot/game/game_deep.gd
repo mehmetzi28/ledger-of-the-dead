@@ -117,23 +117,6 @@ static func dpRiftVil(r = null):
 	L_GameVillages.stand("grey", DP_RIFT_GREY, "Riftstone tools")
 	L_GamePlayer.tally("dpRiftVil")
 
-static func dpSigils():
-	if (not J.t(dpOn()) or (not J.eq(J.typeof_(J.fv(L_GameRift.sigOpenN)), "function"))):
-		return 0.0
-	var s = dpSt()
-	var n = L_GameRift.sigOpenN()
-	if (not J.eq(J.typeof_((s.get("sg") if s is Dictionary else J.g(s, "sg"))), "number")):
-		if s is Dictionary: s["sg"] = n
-		else: J.sk(s, "sg", n)
-		return 0.0
-	if J.le(n, (s.get("sg") if s is Dictionary else J.g(s, "sg"))):
-		return 0.0
-	var k = (J.n(n) - J.n((s.get("sg") if s is Dictionary else J.g(s, "sg"))))
-	if s is Dictionary: s["sg"] = n
-	else: J.sk(s, "sg", n)
-	L_GamePlayer.tally("dpSigRP", k)
-	return (L_GameResearch.rsGain((J.n(DP_SIG_RP) * J.n(k)), "new sigils") if J.eq(J.typeof_(J.fv(L_GameResearch.rsGain)), "function") else 0.0)
-
 static func dpTowerMile(f0 = null, f = null):
 	if not J.t(dpOn()):
 		return null

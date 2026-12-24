@@ -346,7 +346,7 @@ static func library_html() -> String:
 	if J.t(L_GameAppr.APPR_ON) and J.t(L_GameAppr.apprOpen()): _apprentices(o)
 	else: o["none"] = tx("Apprentices come to the Library at level 2.")
 	var html := L_ScreensArmy._done("lbboard", o)
-	if J.t(L_GameResearch.RESEARCH_ON) and (J.t(_S("rp")) or J.t(_S("research")) or J.n(L_GamePhasesTown.bl("library")) >= 1.0): o["rs"] = _research()
+	if J.t(L_GameResearch.RESEARCH_ON) and (J.t(_S("research")) or J.n(L_GamePhasesTown.bl("library")) >= 1.0): o["rs"] = _research()
 	return html
 
 static func _apprentices(o: Dictionary) -> void:
@@ -462,19 +462,8 @@ static func _jobs(a, i: int) -> Dictionary:   # the gates they can work, the pos
 static func _research() -> Dictionary:
 	var ids := _list(L_GameResearch.RS_IDS)
 	var has := func(id) -> bool: return J.t(L_GameResearch.rsHas(id))
-	var o := {"h": tx("Research"), "rp": _n(_S("rp")), "rp_t": tx("Research points"), "n": ids.filter(has).size(), "max": ids.size(), "trees": [],
-		"q": tx("Research points come from study at the Library, bestiary pages reaching Ledgered, torn pages, apprentices' study, a boss kind's second phase seen and secret masters slain. Each node ties two systems; a node needs two of the tier below in its branch. Research is knowledge: it stays through New Game+.")}
-	if _town() and J.n(L_GamePhasesTown.bl("library")) >= 1.0:
-		var w = L_GameResearch.rsStudyWhy()
-		o["study"] = {"a": "rsstudy", "k": null, "on": not J.t(w), "primary": true, "label": tx("Study") + "  +" + J.s(L_GameResearch.rsStudyRP()), "tip": tx("Study at the Library (a watch, +" + J.s(L_GameResearch.rsStudyRP()) + " points)") + ("\n" + tx(w) if J.t(w) else "")}
-		for b in L_ScreensHero._btns(L_UiPanels.psLensBtns()):
-			var n := minf(_n(L_GamePurse.psShards()), _n(L_GamePurse.psLensLeft()))
-			o["lens"] = {"a": b.a, "k": b.k, "on": b.on, "shards": n, "rp": n * J.n(L_GamePurse.PS_LENS_RP), "tip": b.label + "\n" + tx(b.tip)}
-		var rn := L_ScreensHero._btns(L_GameMarks.mkRuneBtn())
-		if not rn.is_empty():
-			var rp := not J.eq(_S("runeTo"), "dust")
-			o["rune_h"] = tx("A rune you already hold becomes:").trim_suffix(":")
-			o["runes"] = rn.map(func(b): return {"a": b.a, "k": b.k, "on": true, "sel": (J.s(b.k) == "rp") == rp, "c": J.s(b.k), "n": J.n(L_GameMarks.MK_RUNE_RP if J.s(b.k) == "rp" else L_GameData.RUNE_DUST), "tip": o.rune_h + ": " + b.label})
+	var o := {"h": tx("Research"), "n": ids.filter(has).size(), "max": ids.size(), "trees": [],
+		"q": tx("Every work costs gold, and the Library takes up one a day. Each ties two parts of the game together; a work needs two of the tier below in its branch.")}
 	var can := ""
 	for br in J.keys(L_GameResearch.RS_BR):
 		var B = J.gi(L_GameResearch.RS_BR, br)
@@ -484,7 +473,7 @@ static func _research() -> Dictionary:
 			tree.tiers.append(mine.filter(func(id): return J.eq(J.g(J.gi(L_GameResearch.RS_NODE, id), "t"), t + 1.0)).map(func(id):
 				var N = J.gi(L_GameResearch.RS_NODE, id)
 				var got: bool = has.call(id)
-				return {"a": "mkpick", "k": "node|" + J.s(id), "on": true, "id": J.s(id), "got": got, "can": not got and not J.t(L_GameResearch.rsWhy(id)), "cap": J.t(J.g(N, "cap")), "rp": _n(J.g(N, "rp")), "tip": tx(J.g(N, "name")) + "\n" + tx(J.g(N, "d"))}))
+				return {"a": "mkpick", "k": "node|" + J.s(id), "on": true, "id": J.s(id), "got": got, "can": not got and not J.t(L_GameResearch.rsWhy(id)), "cap": J.t(J.g(N, "cap")), "tip": tx(J.g(N, "name")) + "\n" + tx(J.g(N, "d"))}))
 			for x in tree.tiers[t]:
 				if x.can and can == "": can = x.id
 		o.trees.append(tree)
@@ -504,9 +493,7 @@ static func _research() -> Dictionary:
 		var w = L_GameResearch.rsWhy(sel)
 		p["btn"] = {"a": "rslearn", "k": sel, "on": not J.t(w), "primary": true, "label": tx("Research"), "tip": tx(w) if J.t(w) else ""}
 		if J.t(w): p["why"] = tx(w)
-		p["cost"] = [{"c": "rp", "n": _n(J.g(N, "rp")), "poor": _n(_S("rp")) < _n(J.g(N, "rp")), "tip": tx("Research points")}]
-		var c2 = J.gi(L_GamePurse.RS_COST2, sel)
-		if J.t(c2) and J.t(L_GamePurse.PURSE_ON): p.cost.append({"c": J.s(c2[0]), "n": _n(c2[1]), "poor": false, "tip": tx(J.gi(L_GamePurse.PS_CUR_NAME, c2[0]))})
+		p["cost"] = [{"c": "gold", "n": L_GameResearch.rsCost(sel), "poor": J.n(_S("gold")) < L_GameResearch.rsCost(sel), "tip": tx("Gold")}]
 	o["pan"] = p
 	return o
 

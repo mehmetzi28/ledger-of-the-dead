@@ -267,7 +267,7 @@ static func psAddSalt(n = null):
 	return (J.n((s.get("salt") if s is Dictionary else J.g(s, "salt"))) - J.n(was))
 
 static func psRP(n = null):
-	return (L_GameResearch.rsGain(n, "purse") if J.t(pOn()) else 0.0)
+	return (0.0 if J.t(pOn()) else 0.0)
 
 static func psRepelled(L_ = null, band = null, res = null):
 	if not J.t(pOn()):
@@ -462,7 +462,7 @@ static func psLens(n = null):
 	else: J.sk(_o3, "shards", _t4)
 	L_GamePlayer.tally("psShardsOut", n)
 	L_GamePlayer.tally("psLens", n)
-	return L_GameResearch.rsGain((J.n(n) * J.n(PS_LENS_RP)), "lens")
+	return 0.0
 
 static func psTrain(m = null, times = null, lv = null):
 	var _f1 = func(x = null):

@@ -186,7 +186,7 @@ static func tripSteps(id = null):
 	return J.m_max_v([0.0, (J.n(J.add(((J.n(d) - 1.0) if ((J.ge(d, 2.0) and J.t(L_GameData.S.get("map"))) and J.eq(J.g(L_GameData.S.get("map"), "ford"), L_GameData.S.get("day"))) else d), L_GameWx.wxLong(d))) - J.n((L_GamePurse.rsSalted(id) if J.ge(d, 1.0) else 0.0)))])
 
 static func mapStep():
-	return J.add(J.add(MAP_STEP, L_GameWx.wxStep()), L_GameResearch.rsStep())
+	return J.add(MAP_STEP, L_GameWx.wxStep())
 
 static func mapCan(id = null, need_ = null):
 	if not (MAP_ON is Array or MAP_ON is Dictionary or (MAP_ON and MAP_ON == MAP_ON)):

@@ -17,8 +17,7 @@ const L_GameWx = preload("res://game/game_wx.gd")
 @warning_ignore_restore("shadowed_global_identifier")
 
 static var RESEARCH_ON = null
-static var RS_SRC = null
-static var RS_LIB_LV = null
+static var RS_GOLD = 100.0   # gold for one point of a work's weight
 static var RS_TIER_NEED = null
 static var RS_BR = null
 static var RS_NODE = null
@@ -26,8 +25,6 @@ static var RS_IDS = null
 
 static func _top():
 	RESEARCH_ON = true
-	RS_SRC = {"study": 3.0, "ledger": 5.0, "page": 3.0, "appr": 2.0, "phase": 2.0, "secret": 10.0}
-	RS_LIB_LV = 2.0
 	RS_TIER_NEED = 2.0
 	RS_BR = J.data("game_research", "RS_BR")
 	RS_NODE = J.data("game_research", "RS_NODE")
@@ -76,13 +73,6 @@ static func rsN(br = null):
 		return (rsHas(id) if J.t(J.eq(J.g(J.gi(RS_NODE, id), "br"), br)) else J.eq(J.g(J.gi(RS_NODE, id), "br"), br))
 	return J.length_(J.mc_filter(RS_IDS, _f1))
 
-static func rsGain(n = null, _why = null):
-	if ((not (RESEARCH_ON is Array or RESEARCH_ON is Dictionary or (RESEARCH_ON and RESEARCH_ON == RESEARCH_ON)) or not (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S))) or not J.gt(n, 0.0)):
-		return 0.0
-	L_GameData.S["rp"] = J.add(J.bor(L_GameData.S.get("rp"), 0.0), n)
-	L_GamePlayer.tally("rpGot", n)
-	return n
-
 static func rsWhy(id = null):
 	var N = J.gi(RS_NODE, id)
 	if not (RESEARCH_ON is Array or RESEARCH_ON is Dictionary or (RESEARCH_ON and RESEARCH_ON == RESEARCH_ON)):
@@ -100,21 +90,28 @@ static func rsWhy(id = null):
 		var lo = J.length_(J.mc_filter(RS_IDS, _f1))
 		if J.lt(lo, RS_TIER_NEED):
 			return (((((("Needs " + J.s(RS_TIER_NEED)) + " nodes of tier ") + J.s((J.n((N.get("t") if N is Dictionary else J.g(N, "t"))) - 1.0))) + " in ") + J.s(J.g(J.gi(RS_BR, (N.get("br") if N is Dictionary else J.g(N, "br"))), "name"))) + ".")
-	if J.lt(J.bor(L_GameData.S.get("rp"), 0.0), (N.get("rp") if N is Dictionary else J.g(N, "rp"))):
-		return (("Needs " + J.s((N.get("rp") if N is Dictionary else J.g(N, "rp")))) + " research points.")
-	return L_GamePurse.rsWhy2(id)
+	if J.eq(L_GameData.S.get("rsDay"), L_GameData.S.get("day")): return "The Library takes up one work a day. Come back after a night."
+	if J.lt(L_GameData.S.get("gold"), rsCost(id)): return "Needs " + J.s(rsCost(id)) + " gold."
+	return ""
+
+## What a work costs in gold.
+static func rsCost(id) -> float:
+	return J.n(J.g(J.gi(RS_NODE, id), "rp")) * RS_GOLD
+
+## Road Maps: the day's errand pays more.
+static func rsErrand() -> float:
+	return 1.25 if J.t(rsHas("roads")) else 1.0
+
+## Tithe Rolls: more gold from every body.
+static func rsTithe() -> float:
+	return 1.05 if J.t(rsHas("tithe")) else 1.0
 
 static func rsLearn(id = null):
 	if J.t(rsWhy(id)):
 		return false
 	var N = J.gi(RS_NODE, id)
-	var _o1 = L_GameData.S
-	var _t2 = (J.n((_o1.get("rp") if _o1 is Dictionary else J.g(_o1, "rp"))) - J.n((N.get("rp") if N is Dictionary else J.g(N, "rp"))))
-	if _o1 is Dictionary: _o1["rp"] = _t2
-	else: J.sk(_o1, "rp", _t2)
-	L_GamePurse.rsLearn2(id)
-	if not J.t(L_GameData.S.get("rp")):
-		J.del(L_GameData.S, "rp")
+	L_GameData.S["gold"] = J.n(L_GameData.S.gold) - rsCost(id)
+	L_GameData.S["rsDay"] = L_GameData.S.day
 	L_GameData.S["research"] = J.call_static("Object", "assign", [{}, L_GameData.S.get("research"), {J.key(id): 1.0}])
 	L_GamePlayer.tally("rsNodes")
 	if J.t((N.get("cap") if N is Dictionary else J.g(N, "cap"))):
@@ -126,33 +123,6 @@ static func rsLearn(id = null):
 		L_GamePlayer.tally("rsAll")
 	L_GamePlayer.syncArmy()
 	return true
-
-static func rsStudyRP():
-	return J.add(J.add(J.add(J.add((RS_SRC.get("study") if RS_SRC is Dictionary else J.g(RS_SRC, "study")), J.m_max_v([0.0, (J.n(L_GamePhasesTown.bl("library")) - J.n(RS_LIB_LV))])), L_GameWx.wxK("research", "study", 0.0)), L_GameMarks.mkStudy()), L_GameDeep.dpRegRP())
-
-static func rsStudyWhy():
-	if not (RESEARCH_ON is Array or RESEARCH_ON is Dictionary or (RESEARCH_ON and RESEARCH_ON == RESEARCH_ON)):
-		return "off"
-	if (not J.eq(L_GameData.S.get("mode"), "town")):
-		return "Only in town."
-	if not J.ge(L_GamePhasesTown.bl("library"), 1.0):
-		return "Needs the Library."
-	if J.lt(L_GameData.S.get("watches"), 1.0):
-		return "Needs a watch."
-	return ""
-
-static func rsStudy():
-	if J.t(rsStudyWhy()):
-		return 0.0
-	var _o1 = L_GameData.S
-	var _t2 = J.n((_o1.get("watches") if _o1 is Dictionary else J.g(_o1, "watches")))
-	if _o1 is Dictionary: _o1["watches"] = _t2 + -1.0
-	else: J.sk(_o1, "watches", _t2 + -1.0)
-	L_GamePlayer.tally("rsStudy")
-	var g = rsGain(rsStudyRP(), "study")
-	if J.le(L_GameData.S.get("watches"), 0.0):
-		L_GamePlayer.endDay()
-	return g
 
 static func rsRaise():
 	return (3.0 if J.t(rsHas("clean")) else 0.0)
@@ -193,12 +163,6 @@ static func rsTro():
 static func rsEmb():
 	return (2.0 if J.t(rsHas("cold")) else 0.0)
 
-static func rsStep():
-	return (1.0 if J.t(rsHas("roads")) else 0.0)
-
-static func rsTrade():
-	return (2.0 if J.t(rsHas("tithe")) else 1.0)
-
 static func rsExp():
 	return (0.05 if J.t(rsHas("supply")) else 0.0)
 
@@ -238,22 +202,14 @@ static func rsDoctrineDone():
 static func rsDawn():
 	if (J.t(rsHas("yard")) and J.eq(J.mod(L_GameData.S.get("day"), 7.0), 0.0)):
 		L_GameTown2.yardDawn()
-	L_GamePurse.psPitDrills()
 
 static func rsKeep(keep = null):
-	if J.t(L_GameData.S.get("rp")):
-		if keep is Dictionary: keep["rp"] = L_GameData.S.get("rp")
-		else: J.sk(keep, "rp", L_GameData.S.get("rp"))
 	if J.t(L_GameData.S.get("research")):
 		if keep is Dictionary: keep["research"] = L_GameData.S.get("research")
 		else: J.sk(keep, "research", L_GameData.S.get("research"))
 
 static func rsFix(g = null):
-	if J.has_key(g, "rp"):
-		if g is Dictionary: g["rp"] = J.m_max_v([0.0, J.bor((g.get("rp") if g is Dictionary else J.g(g, "rp")), 0.0)])
-		else: J.sk(g, "rp", J.m_max_v([0.0, J.bor((g.get("rp") if g is Dictionary else J.g(g, "rp")), 0.0)]))
-		if not J.t((g.get("rp") if g is Dictionary else J.g(g, "rp"))):
-			J.del(g, "rp")
+	J.del(g, "rp")
 	if J.has_key(g, "research"):
 		var o = {}
 		if (J.t((g.get("research") if g is Dictionary else J.g(g, "research"))) and J.eq(J.typeof_((g.get("research") if g is Dictionary else J.g(g, "research"))), "object")):

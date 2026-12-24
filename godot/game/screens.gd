@@ -620,9 +620,7 @@ static func _market_altar(o: Dictionary) -> void:
 static func _market_spirits(o: Dictionary) -> void:
 	if not J.t(L_GameSpirit.SPIRIT_ON): return
 	var S_ := S()
-	var ess := J.n(J.bor(J.g(S_, "essence"), 0.0))
-	o["ess"] = ess
-	o["ess_w"] = tx("Soul Essence")
+	var ess := L_GameSpirit.spiritsN()
 	o["spirits_h"] = tx("Spirit Ledger")
 	var web := _tree(J.s(L_UiTown.spiritsHTML()))
 	o["spirits_q"] = tx(L_UiTown.spiritRules())
@@ -707,7 +705,7 @@ static func _market_spirits(o: Dictionary) -> void:
 		if c == null: t["sub"] = tx("Fully empowered")
 		else:
 			t["price"] = J.n(c)
-			t["coin"] = "ess"
+			t["coin"] = "spirits"
 			t["poor"] = ess < J.n(c)
 		socks.append(t)
 	if not socks.is_empty():
@@ -720,7 +718,7 @@ static func _market_spirits(o: Dictionary) -> void:
 		var t := _tile("bcall", n, tx(n), not J.t(why), tx(n) + (("\n" + tx(why)) if why is String and why != "" else ""))
 		t["ic"] = _ic(L_UiIcons.ico(n, 0.0, {"boss": true}))
 		t["price"] = J.n(L_GameSpirit.BOSS_CALL)
-		t["coin"] = "ess"
+		t["coin"] = "spirits"
 		t["poor"] = ess < J.n(L_GameSpirit.BOSS_CALL)
 		calls.append(t)
 	if not calls.is_empty():

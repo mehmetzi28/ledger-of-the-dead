@@ -182,7 +182,7 @@
    "t": 1,
    "rp": 10,
    "name": "Ledger Accounts",
-   "d": "Trophies sell for 10% more.",
+   "d": "What you take from bodies sells for 10% more.",
    "ties": [
     "Market",
     "Trophies"
@@ -204,9 +204,9 @@
    "t": 2,
    "rp": 20,
    "name": "Road Maps",
-   "d": "A watch buys one more step of travel.",
+   "d": "An errand paid in gold or bone dust pays a quarter more.",
    "ties": [
-    "Map",
+    "Errands",
     "Gates"
    ]
   },
@@ -215,9 +215,9 @@
    "t": 2,
    "rp": 25,
    "name": "Tithe Rolls",
-   "d": "Trade with a village gives twice the standing.",
+   "d": "Every body carries 5% more gold.",
    "ties": [
-    "Villages",
+    "Kills",
     "Market"
    ]
   },

@@ -501,7 +501,6 @@ static func apprDo(a = null):
 					var x = J.m_round(((J.n(((2.0 * J.n(n)) if J.eq((a.get("t") if a is Dictionary else J.g(a, "t")), "bookish") else n)) * (1.5 if J.eq((a.get("p") if a is Dictionary else J.g(a, "p")), "frost") else 1.0)) * J.n(L_GameDeep.dpStudyK((t.get("kind") if t is Dictionary else J.g(t, "kind"))))))
 					L_GameRuns.studyFoe((t.get("kind") if t is Dictionary else J.g(t, "kind")), (J.n(x) - 1.0))
 					apprXp(a, 8.0)
-					L_GameResearch.rsGain((L_GameResearch.RS_SRC.get("appr") if L_GameResearch.RS_SRC is Dictionary else J.g(L_GameResearch.RS_SRC, "appr")), "an apprentice's study")
 					m = (((("studied the " + J.s((t.get("kind") if t is Dictionary else J.g(t, "kind")))) + " (") + J.s(x)) + " kills' worth).")
 				else:
 					if J.eq((t.get("k") if t is Dictionary else J.g(t, "k")), "tend"):

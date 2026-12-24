@@ -515,11 +515,6 @@ func _market(d: Dictionary, width: float) -> Control:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 8)
 	var purse := [_price_row(float(d.get("gold", 0)), "gold", false, Gothic.NAME)]
-	if d.has("ess"):
-		var er := _price_row(float(d.ess), "ess", false, Gothic.NAME)
-		er.mouse_filter = Control.MOUSE_FILTER_PASS
-		er.tooltip_text = str(d.get("ess_w", ""))
-		purse.push_front(er)
 	v.add_child(_head_row(_head_hint(Gothic.heading(str(d.get("title", "")), Gothic.HEAD), str(d.get("lede", ""))), purse))
 	v.add_child(_homes({"kind": "secs", "tabs": d.get("secs", [])}, width))
 	_news(d, v)

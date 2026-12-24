@@ -23,7 +23,6 @@ static var DEAD_ON = null
 static var DM_ANC_ST = null
 static var DM_REST_CORR = null
 static var DM_STUDY = null
-static var DM_RP = null
 static var DM_BM_MAX = null
 static var DM_MILES = null
 static var DM_TJ = null
@@ -34,7 +33,6 @@ static func _top():
 	DM_ANC_ST = 2.0
 	DM_REST_CORR = 2.0
 	DM_STUDY = 15.0
-	DM_RP = 2.0
 	DM_BM_MAX = 60.0
 	DM_MILES = [10.0, 25.0, 50.0]
 	DM_TJ = 40.0
@@ -127,9 +125,6 @@ static func dmFall(r = null, rec = null):
 			if not J.mc_includes((s.get("bm") if s is Dictionary else J.g(s, "bm")), (fb.get("mv") if fb is Dictionary else J.g(fb, "mv"))):
 				if s is Dictionary: s["bm"] = J.mc_slice(J.mc_concat((s.get("bm") if s is Dictionary else J.g(s, "bm")), [(fb.get("mv") if fb is Dictionary else J.g(fb, "mv"))]), (-J.n(DM_BM_MAX)))
 				else: J.sk(s, "bm", J.mc_slice(J.mc_concat((s.get("bm") if s is Dictionary else J.g(s, "bm")), [(fb.get("mv") if fb is Dictionary else J.g(fb, "mv"))]), (-J.n(DM_BM_MAX))))
-				if (J.eq(J.typeof_(J.fv(L_GameResearch.rsGain)), "function") and J.t(L_GameResearch.rsGain(DM_RP, "a fall"))):
-					L_GamePlayer.notify((("You know how it ends now: +" + J.s(DM_RP)) + " research points."), "ok")
-				L_GamePlayer.tally("dmBossRP")
 	if ((J.t((r.get("lostN") if r is Dictionary else J.g(r, "lostN"))) and (not J.eq((s.get("cd") if s is Dictionary else J.g(s, "cd")), L_GameData.S.get("day")))) and J.eq(J.typeof_(J.fv(L_GamePantheon.deed)), "function")):
 		if s is Dictionary: s["cd"] = L_GameData.S.get("day")
 		else: J.sk(s, "cd", L_GameData.S.get("day"))
@@ -243,5 +238,5 @@ static func dmLedgerHTML():
 	return (("<p class=\"group-h\">The Ledger of the Dead, by kind</p><div class=\"mem-kinds\">" + J.mc_join(J.mc_map(J.mc_slice(L_, 0.0, ((float(L_.size()) if L_ is Array else J.length_(L_)) if J.t(L_UiIcons.ui.get("memAll")) else 12.0)), _f1), "")) + "</div>")
 
 static func dmCxHTML():
-	return ("<p class=\"group-h\">The dead remember</p>" + J.s(L_UiCodex.cxList([L_UiCodex.cxRow("Your own spirits", "A minion of Elder or older that falls leaves a spirit of its kind in the Spirit Ledger."), L_UiCodex.cxRow("Laying to rest", (("<span>At the Memorial, lay an ancestor to rest with its spirit: a free headstone tier and an ancestor counting double in its line.</span> <span>Corruption -" + J.s(DM_REST_CORR)) + ".</span>")), L_UiCodex.cxRow("A fall teaches", (((("<span>The kind that dealt the blow gains " + J.s(DM_STUDY)) + " kills' worth of study.</span> <span>The first fall to each boss move pays ") + J.s(DM_RP)) + " research points.</span> <span>A fall shared with a minion is a deed for the Choir, once a day.</span>")), L_UiCodex.cxRow("The Ledger counts its own", "At 10, 25 and 50 falls, the oldest name with no headstone gets one.")])))
+	return ("<p class=\"group-h\">The dead remember</p>" + J.s(L_UiCodex.cxList([L_UiCodex.cxRow("Your own spirits", "A minion of Elder or older that falls leaves a spirit of its kind in the Spirit Ledger."), L_UiCodex.cxRow("Laying to rest", (("<span>At the Memorial, lay an ancestor to rest with its spirit: a free headstone tier and an ancestor counting double in its line.</span> <span>Corruption -" + J.s(DM_REST_CORR)) + ".</span>")), L_UiCodex.cxRow("A fall teaches", "<span>The kind that dealt the blow gains " + J.s(DM_STUDY) + " kills\' worth of study.</span> <span>A fall shared with a minion is a deed for the Choir, once a day.</span>"), L_UiCodex.cxRow("The Ledger counts its own", "At 10, 25 and 50 falls, the oldest name with no headstone gets one.")])))
 

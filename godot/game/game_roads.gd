@@ -415,7 +415,7 @@ static func siteChoice(id = null, k = null, dry = null):
 				J.del(L_GameData.S.get("trophies"), t_1)
 			var i = J.bor(L_GameData.S.get("pages"), 0.0)
 			L_GameData.S["pages"] = J.add(i, 1.0)
-			L_GameResearch.rsGain((L_GameResearch.RS_SRC.get("page") if L_GameResearch.RS_SRC is Dictionary else J.g(L_GameResearch.RS_SRC, "page")), "a page")
+			pass
 			L_GamePlayer.tally("pages")
 			L_GamePlayer.moment(((("Torn page " + J.s(J.add(i, 1.0))) + "/") + J.s((float(L_GameFaithStory.LORE_PAGES.size()) if L_GameFaithStory.LORE_PAGES is Array else J.length_(L_GameFaithStory.LORE_PAGES)))), "gold")
 			return (((((("The hermit gives you a torn page of the Ledger (" + J.s(J.add(i, 1.0))) + "/") + J.s((float(L_GameFaithStory.LORE_PAGES.size()) if L_GameFaithStory.LORE_PAGES is Array else J.length_(L_GameFaithStory.LORE_PAGES)))) + "): \"") + J.s(J.g(J.gi(L_GameFaithStory.LORE_PAGES, i), "t"))) + "\". Read it on the Story page (the Ledger).")

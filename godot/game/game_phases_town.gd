@@ -284,7 +284,6 @@ static func checkPhase():
 				L_GameRivalArc.reckLastPage(e)
 			if not J.t(L_GamePlayer.T_(("rph_" + J.s((e.get("base") if e is Dictionary else J.g(e, "base")))))):
 				L_GamePlayer.tally(("rph_" + J.s((e.get("base") if e is Dictionary else J.g(e, "base")))))
-				L_GameResearch.rsGain((L_GameResearch.RS_SRC.get("phase") if L_GameResearch.RS_SRC is Dictionary else J.g(L_GameResearch.RS_SRC, "phase")), "a second phase")
 			var l = J.gi(PHASE_LINES, (e.get("base") if e is Dictionary else J.g(e, "base")))
 			J.fcall(L_GameRuns.log_, [(J.s((e.get("name") if e is Dictionary else J.g(e, "name"))) + (((": \"" + J.s(l)) + "\"") if (l is Array or l is Dictionary or (l and l == l)) else " rises in fury.")), "boss"])
 			var tw = L_GameBossKits.bossTwist(e)

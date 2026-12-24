@@ -559,7 +559,6 @@ static func findPage(src = null, r = null):
 		return false
 	L_GameData.S["pages"] = J.add(n, 1.0)
 	L_GamePlayer.tally("pages")
-	L_GameResearch.rsGain((L_GameResearch.RS_SRC.get("page") if L_GameResearch.RS_SRC is Dictionary else J.g(L_GameResearch.RS_SRC, "page")), "a page")
 	var P0 = J.gi(LORE_PAGES, n)
 	var m = (((((("You find a torn page of the Ledger (" + J.s(J.add(n, 1.0))) + "/") + J.s((float(LORE_PAGES.size()) if LORE_PAGES is Array else J.length_(LORE_PAGES)))) + "): \"") + J.s((P0.get("t") if P0 is Dictionary else J.g(P0, "t")))) + "\". Read it on the Story page (the Ledger).")
 	if ((r is Array or r is Dictionary or (r and r == r)) and J.t((r.get("events") if r is Dictionary else J.g(r, "events")))):

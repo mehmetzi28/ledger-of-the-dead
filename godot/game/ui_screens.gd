@@ -100,7 +100,7 @@ static func _top():
 		return (L_GameCrypt.cryptOpen() if (L_GameCrypt.CRYPT_ON is Array or L_GameCrypt.CRYPT_ON is Dictionary or (L_GameCrypt.CRYPT_ON and L_GameCrypt.CRYPT_ON == L_GameCrypt.CRYPT_ON)) else L_GameCrypt.CRYPT_ON)
 	var _f15 = func():
 		var _t16 = (L_GameAppr.apprOpen() if (L_GameAppr.APPR_ON is Array or L_GameAppr.APPR_ON is Dictionary or (L_GameAppr.APPR_ON and L_GameAppr.APPR_ON == L_GameAppr.APPR_ON)) else L_GameAppr.APPR_ON)
-		return (_t16 if (_t16 is Array or _t16 is Dictionary or (_t16 and _t16 == _t16)) else ((not not ((J.t(L_GameData.S.get("rp")) or J.t(L_GameData.S.get("research"))) or J.ge(L_GamePhasesTown.bl("library"), 1.0))) if (L_GameResearch.RESEARCH_ON is Array or L_GameResearch.RESEARCH_ON is Dictionary or (L_GameResearch.RESEARCH_ON and L_GameResearch.RESEARCH_ON == L_GameResearch.RESEARCH_ON)) else L_GameResearch.RESEARCH_ON))
+		return (_t16 if (_t16 is Array or _t16 is Dictionary or (_t16 and _t16 == _t16)) else ((not not (J.t(L_GameData.S.get("research")) or J.ge(L_GamePhasesTown.bl("library"), 1.0))) if (L_GameResearch.RESEARCH_ON is Array or L_GameResearch.RESEARCH_ON is Dictionary or (L_GameResearch.RESEARCH_ON and L_GameResearch.RESEARCH_ON == L_GameResearch.RESEARCH_ON)) else L_GameResearch.RESEARCH_ON))
 	var _f17 = func():
 		return L_GamePhasesTown.faithOpen()
 	var _f18 = func():

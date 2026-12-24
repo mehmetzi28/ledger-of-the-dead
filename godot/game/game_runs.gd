@@ -705,9 +705,6 @@ static func studyFoe(name = null, x = null):
 	var hit_ = _f4
 	if J.t(J.fcall(hit_, [L_GameData.KNOW_AT])):
 		L_GamePlayer.notify((("Bestiary: you have studied " + J.s(name)) + ". Its drop table is now known."), "ok")
-	for x_1 in J.iter(L_GameData.masteryRungs(name)):
-		if (J.eq(J.g((x_1.get("t") if x_1 is Dictionary else J.g(x_1, "t")), "id"), "ledgered") and J.t(J.fcall(hit_, [(x_1.get("at") if x_1 is Dictionary else J.g(x_1, "at"))]))):
-			L_GameResearch.rsGain((L_GameResearch.RS_SRC.get("ledger") if L_GameResearch.RS_SRC is Dictionary else J.g(L_GameResearch.RS_SRC, "ledger")), "a page Ledgered")
 	for x_2 in J.iter(L_GameData.masteryRungs(name)):
 		if ((not J.eq(J.g((x_2.get("t") if x_2 is Dictionary else J.g(x_2, "t")), "id"), "studied")) and J.t(J.fcall(hit_, [(x_2.get("at") if x_2 is Dictionary else J.g(x_2, "at"))]))):
 			L_GamePlayer.notify((((((("Mastery: " + J.s(name)) + " is now ") + J.s(J.g((x_2.get("t") if x_2 is Dictionary else J.g(x_2, "t")), "name"))) + ". ") + J.s(L_GameData.masteryGives((x_2.get("t") if x_2 is Dictionary else J.g(x_2, "t"))))) + "."), "ok")

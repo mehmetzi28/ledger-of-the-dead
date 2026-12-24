@@ -166,7 +166,7 @@ static func spiritsHTML():
 	var ks = J.mc_sort(J.mc_filter(J.call_static("Object", "keys", [(L_GameData.S.get("spirits") if J.t(L_GameData.S.get("spirits")) else {})]), _f1))
 	var sel = (L_UiIcons.ui.get("spk") if J.mc_includes(ks, L_UiIcons.ui.get("spk")) else null)
 	var alt = J.gt(L_GamePhasesTown.bl("altar"), 0.0)
-	var h = ((("<p class=\"group-h\">Spirit Ledger &middot; " + J.s((L_GameData.S.get("essence") if J.t(L_GameData.S.get("essence")) else 0.0))) + " Soul Essence</p>") + J.s(L_UiPanels.brief("spirits", spiritRules(), "q-note")))
+	var h = ("<p class=\"group-h\">Spirit Ledger</p>" + J.s(L_UiPanels.brief("spirits", spiritRules(), "q-note")))
 	if not (alt is Array or alt is Dictionary or (alt and alt == alt)):
 		h = (J.s(h) + "<p class=\"q-note\">Build the Altar to bind spirits.</p>")
 	if not J.t((float(ks.size()) if ks is Array else J.length_(ks))):
@@ -185,7 +185,7 @@ static func spiritsHTML():
 		h = (J.s(h) + (((((("<div class=\"q-note\">" + J.s((p_1.get("n") if p_1 is Dictionary else J.g(p_1, "n")))) + ": ") + J.s(L_UiHero.soKitName((p_1.get("n") if p_1 is Dictionary else J.g(p_1, "n"))))) + ". ") + J.mc_join(J.mc_map(L_GameData.GEAR_SLOTS, _f3), " &middot; ")) + "</div>"))
 		var ww = L_GameSpirit.wispWhy(sel)
 		var K = L_GameSpirit.spellKit(sel)
-		h = (J.s(h) + (((((((((((("<div class=\"btns\"><button class=\"btn small\" data-a=\"spslot\" data-k=\"" + J.s(sel)) + "\"") + (" disabled" if J.ge(J.length_(L_GameSpirit.spellsL()), L_GameSpirit.SPELL_MAX) else "")) + " title=\"") + J.s((J.g(J.gi(L_GameSpirit.SPELL, K), "d") if (K is Array or K is Dictionary or (K and K == K)) else ""))) + "\">Slot as a spell (") + J.s(J.length_(L_GameSpirit.spellsL()))) + "/") + J.s(L_GameSpirit.SPELL_MAX)) + ")</button>") + ("" if J.t(L_GameSpirit.spiritBoss((p_1.get("n") if p_1 is Dictionary else J.g(p_1, "n")))) else (((((((("<button class=\"btn small\" data-a=\"wisp\" data-k=\"" + J.s(sel)) + "\"") + (((" disabled title=\"" + J.s(ww)) + "\"") if (ww is Array or ww is Dictionary or (ww and ww == ww)) else "")) + ">Free as a wisp (") + J.s(J.gi(L_GameSpirit.WISP_TXT, J.gi(L_GameSpirit.WISP_OF, J.gi(L_GameKits.KIT_OF, (p_1.get("n") if p_1 is Dictionary else J.g(p_1, "n"))))))) + ") &middot; ") + J.s(L_GameSpirit.WISP_ESS)) + " essence</button>"))) + "</div>"))
+		h = (J.s(h) + (((((((((((("<div class=\"btns\"><button class=\"btn small\" data-a=\"spslot\" data-k=\"" + J.s(sel)) + "\"") + (" disabled" if J.ge(J.length_(L_GameSpirit.spellsL()), L_GameSpirit.SPELL_MAX) else "")) + " title=\"") + J.s((J.g(J.gi(L_GameSpirit.SPELL, K), "d") if (K is Array or K is Dictionary or (K and K == K)) else ""))) + "\">Slot as a spell (") + J.s(J.length_(L_GameSpirit.spellsL()))) + "/") + J.s(L_GameSpirit.SPELL_MAX)) + ")</button>") + ("" if J.t(L_GameSpirit.spiritBoss((p_1.get("n") if p_1 is Dictionary else J.g(p_1, "n")))) else (((((((("<button class=\"btn small\" data-a=\"wisp\" data-k=\"" + J.s(sel)) + "\"") + (((" disabled title=\"" + J.s(ww)) + "\"") if (ww is Array or ww is Dictionary or (ww and ww == ww)) else "")) + ">Free as a wisp (") + J.s(J.gi(L_GameSpirit.WISP_TXT, J.gi(L_GameSpirit.WISP_OF, J.gi(L_GameKits.KIT_OF, (p_1.get("n") if p_1 is Dictionary else J.g(p_1, "n"))))))) + ") &middot; ") + J.s(L_GameSpirit.WISP_COST)) + " more spirits</button>"))) + "</div>"))
 		var _f7 = func(sl_1 = null):
 			return J.gi(L_GameData.S.get("equip"), sl_1)
 		var _f8 = func(it = null):
@@ -214,7 +214,7 @@ static func spiritsHTML():
 	if J.t((float(bc.size()) if bc is Array else J.length_(bc))):
 		var _f14 = func(n = null):
 			return (((((("<button class=\"btn small\" data-a=\"bcall\" data-k=\"" + J.s(n)) + "\"") + (" disabled" if J.t(L_GameSpirit.bossCallWhy(n)) else "")) + ">") + J.s(n)) + "</button>")
-		h = (J.s(h) + (((("<p class=\"group-h\">Call a boss back &middot; " + J.s(L_GameSpirit.BOSS_CALL)) + " essence</p><div class=\"chips\">") + J.mc_join(J.mc_map(bc, _f14), "")) + "</div>"))
+		h = (J.s(h) + (((("<p class=\"group-h\">Call a boss back &middot; " + J.s(L_GameSpirit.BOSS_CALL)) + " spirits</p><div class=\"chips\">") + J.mc_join(J.mc_map(bc, _f14), "")) + "</div>"))
 	var _f15 = func(sl_3 = null):
 		return J.gi(L_GameData.S.get("equip"), sl_3)
 	var _f16 = func(it_2 = null):
@@ -225,7 +225,7 @@ static func spiritsHTML():
 	if J.t((float(so.size()) if so is Array else J.length_(so))):
 		var _f18 = func(it_4 = null):
 			var c = L_GameSpirit.soEmpCost(it_4)
-			return (((((("<div class=\"tt-row\"><div><h4>" + J.s(J.g(J.gi(L_GameData.ITEM, (it_4.get("id") if it_4 is Dictionary else J.g(it_4, "id"))), "name"))) + "</h4><div class=\"u-sub\">") + J.s(L_UiHero.soLineHTML(it_4))) + "</div></div>") + ("<span class=\"u-tag ok\">Fully empowered</span>" if (c == null) else (((((("<button class=\"btn small\" data-a=\"soemp\" data-k=\"" + J.s((it_4.get("u") if it_4 is Dictionary else J.g(it_4, "u")))) + "\"") + (" disabled" if J.lt((L_GameData.S.get("essence") if J.t(L_GameData.S.get("essence")) else 0.0), c) else "")) + ">Empower &middot; ") + J.s(c)) + " essence</button>"))) + "</div>")
+			return (((((("<div class=\"tt-row\"><div><h4>" + J.s(J.g(J.gi(L_GameData.ITEM, (it_4.get("id") if it_4 is Dictionary else J.g(it_4, "id"))), "name"))) + "</h4><div class=\"u-sub\">") + J.s(L_UiHero.soLineHTML(it_4))) + "</div></div>") + ("<span class=\"u-tag ok\">Fully empowered</span>" if (c == null) else (((((("<button class=\"btn small\" data-a=\"soemp\" data-k=\"" + J.s((it_4.get("u") if it_4 is Dictionary else J.g(it_4, "u")))) + "\"") + (" disabled" if L_GameSpirit.spiritsFor(c).is_empty() else "")) + ">Empower &middot; ") + J.s(c)) + " spirits</button>"))) + "</div>")
 		h = (J.s(h) + (("<p class=\"group-h\">Soul sockets</p><div class=\"items\">" + J.mc_join(J.mc_map(so, _f18), "")) + "</div>"))
 	return h
 

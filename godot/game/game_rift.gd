@@ -206,12 +206,10 @@ static func unlockCost():
 static func unlockSigil():
 	if (((not J.eq(L_GameData.S.get("mode"), "town")) or J.ge(sigOpenN(), (float(SIGIL_IDS.size()) if SIGIL_IDS is Array else J.length_(SIGIL_IDS)))) or J.lt(J.bor(L_GameData.S.get("dust"), 0.0), unlockCost())):
 		return false
-	L_GameDeep.dpSigils()
 	var c = unlockCost()
 	payDust(c)
 	J.sk(L_GameData.S.get("rift"), "xs", J.add((J.g(L_GameData.S.get("rift"), "xs") if J.t(J.g(L_GameData.S.get("rift"), "xs")) else 0.0), 1.0))
 	L_GamePlayer.tally("sigUnlocks")
-	L_GameDeep.dpSigils()
 	return J.gi(SIGIL_IDS, (J.n(sigOpenN()) - 1.0))
 
 # what the Rift pays: bone dust (it was Rift Shards until the town had only four currencies)
