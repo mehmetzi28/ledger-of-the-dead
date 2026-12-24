@@ -13,44 +13,44 @@ const ASK := ["The last page is blank, and the pen is in your hand. You burned n
 ## An answer: [what it says, its small print].
 const CHOICES := {"closed": ["Close the book", "Write your own name"], "kept": ["Keep writing", "Turn the page"],
 	"laid": ["Put it down", "All of you, together"], "ashes": ["Burn the book", "You know how names burn"]}
-const FIRST := "You write your own name. It is the last one in the book."
+const FIRST := "Hers is the first name in the book. You write yours under the last one."
 ## The eight: its name, how it is had, and what is seen: [the line, what the place does].
 const ENDS := {
 	"home": {"t": "Everyone came home", "how": "Burn nobody, and close the book.", "beats": [
 		[FIRST, "write"],
 		["One after another they lie down by themselves, like people at the end of a long day.", "lie"],
-		["Nobody is missing. Then it gets light.", "morning"]]},
+		["Linnet goes last, because somebody has to hold the light. Then it gets light by itself.", "morning"]]},
 	"places": {"t": "The empty places", "how": "Burn a few, and close the book.", "beats": [
 		[FIRST, "write"],
 		["Those who are left lie down.", "lie"],
-		["There is nothing of {list} to lay down. You say the names until it gets light.", "names"]]},
+		["There is nothing of {list} to lay down. You say the names, and she holds the lantern until it gets light.", "names"]]},
 	"house": {"t": "An empty house", "how": "Burn seven or more, and close the book.", "beats": [
 		["You write your own name. Those across the light cannot read it. You burned that, too.", "write"],
 		["They do not lie down. They come closer, because you are warm.", "closer"],
-		["In the morning there is a shut book, and nobody beside it.", "found"]]},
+		["In the morning there is a shut book, and a child beside it who does not know whom she is waiting for.", "found"]]},
 	"line": {"t": "The long line", "how": "Burn nobody, and keep writing.", "beats": [
 		["You turn the page, and it is not blank any more.", "write"],
 		["You do not have to ask. They fall in behind you, as on every other night.", "fall_in"],
-		["No keeper before you ever came back up with everyone.", "up"]]},
+		["Linnet goes in front with the lantern. “Higher,” you say.", "up"]]},
 	"chair": {"t": "The names you owe", "how": "Burn a few, and keep writing.", "beats": [
 		["You turn the page, and it is not blank any more. It says {n}, in your own hand.", "write"],
-		["You write until every one of them is on it. They wait until you are done.", "written"],
-		["When you look up, it is only you and the ones who are left.", "alone"]]},
+		["You write until every one of them is on it. Linnet spells the hard ones.", "written"],
+		["When you look up, it is only the two of you and the ones who are left.", "alone"]]},
 	"seat": {"t": "The seventh seat", "how": "Burn seven or more, and keep writing.", "beats": [
 		["The seventh seat has been dusted for you. It fits.", "sit"],
 		["Your lantern is hungry again. You look round at who is left.", "hungry"],
-		["One night somebody comes down here with a light. They will hear you before they see you.", "waits"]]},
+		["One night a wet child stands at the door with a light. You ask her who she is.", "waits"]]},
 	"laid": {"t": "Put down", "how": "Burn nobody, and ask the Hunger to give them back.", "beats": [
 		["You shut the book and hold it out. {n} takes one end, {m} takes the other.", "offer"],
-		["They carry it into the river, and the river lets them.", "river"],
-		["Six keepers asked how to put it down. It takes more than one.", "afloat"]]},
+		["Linnet goes ahead into the river with the lantern, and the river lets them.", "river"],
+		["“You can let go now,” she says. This time it is right.", "afloat"]]},
 	"ashes": {"t": "The brightest night", "how": "Burn seven or more, and then the book.", "beats": [
 		["You open the lantern and lay the book in it. You have done this often enough.", "feed"],
-		["Every name in it burns: theirs, the old ones, and those still beside you.", "names_burn"],
+		["Every name in it burns, the first one first. She does not take her eyes off you.", "names_burn"],
 		["In the valley they come to their windows, and think it is morning.", "brightest"]]}}
 ## Nobody there to carry it with you.
-const ALONE := ["You shut the book. It weighs what it weighs, and there is nobody to take the other end.", "You carry it into the river, and the river lets you.",
-	"Six keepers asked how to put it down. You never picked anyone up to help you hold it."]
+const ALONE := ["You shut the book and hold it out. There is nobody left to take the other end, so Linnet does.", "The two of you carry it into the river, and the river lets you.",
+	"“You can let go now,” she says. This time it is right."]
 const MUSIC := {"home": "town:calm", "laid": "town:calm", "line": "town:calm", "places": "town:uneasy", "chair": "town:uneasy", "house": "town:terror", "seat": "town:terror", "ashes": "town:afraid"}
 
 var main: Node
@@ -111,6 +111,20 @@ func redraw() -> void:   # in another language
 
 # ------------------------------------------------------------------ what is so now
 func draw() -> void:
+	_clear(id != "" and beat >= ENDS[id].beats.size())
+	if id == "":
+		_draw_ask()
+	elif beat < ENDS[id].beats.size():
+		_line(_words_of(beat))
+		_next = next
+		_foot.add_child(PadS.keyed(_button("", next), T.call("Go on"), "Space", "X"))
+	else:
+		_draw_end()
+	_rise()
+
+
+## Takes the words away and lays the dark at the foot of the picture for the next ones. boxed: they stand on a panel.
+func _clear(boxed := false) -> void:
 	for c in _ui.get_children():
 		_ui.remove_child(c)
 		c.queue_free()
@@ -127,9 +141,8 @@ func draw() -> void:
 	shade.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	shade.offset_top = -330
 	_ui.add_child(shade)
-	var end: bool = id != "" and beat >= ENDS[id].beats.size()
 	_foot = VBoxContainer.new()
-	var hold: Container = PanelContainer.new() if end else MarginContainer.new()
+	var hold: Container = PanelContainer.new() if boxed else MarginContainer.new()
 	hold.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	hold.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	hold.grow_horizontal = Control.GROW_DIRECTION_BOTH
@@ -139,14 +152,10 @@ func draw() -> void:
 	_foot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_ui.add_child(hold)
 	hold.add_child(_foot)
-	if id == "":
-		_draw_ask()
-	elif beat < ENDS[id].beats.size():
-		_line(_words_of(beat))
-		_next = next
-		_foot.add_child(PadS.keyed(_button("", next), T.call("Go on"), "Space", "X"))
-	else:
-		_draw_end()
+
+
+func _rise() -> void:
+	var hold: Control = _foot.get_parent()
 	hold.modulate.a = 0.0
 	hold.create_tween().tween_property(hold, "modulate:a", 1.0, 0.05 if main._test_run() or _sure != "" else 0.9)
 
@@ -226,7 +235,7 @@ func _line(txt: String) -> void:
 	l.add_theme_font_size_override("font_size", Gothic.TITLE)
 	l.add_theme_color_override("font_color", Gothic.BONE)
 	l.add_theme_constant_override("outline_size", 8)
-	l.custom_minimum_size.x = 1000
+	l.custom_minimum_size.x = 1180
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE

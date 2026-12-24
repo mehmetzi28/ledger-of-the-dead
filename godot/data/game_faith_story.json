@@ -21,73 +21,73 @@
   "act": 1,
   "id": "intro",
   "t": "The Ledger opens",
-  "m": "You found the book in a drowned chapel, its pages blank but warm. When you wrote your name inside, every grave in the valley turned over in its sleep. The Ledger wants names. It will give you the dead who answer to them."
+  "m": "You found the book in a drowned chapel, its pages blank but warm. When you wrote your name inside, every grave in the valley turned over in its sleep. The Ledger wants names. It will give you the dead who answer to them. There was nobody else in the chapel. The book told you so itself."
  },
  "STORY[1]": {
   "act": 1,
   "id": "g0",
   "t": "The Rat King",
-  "m": "The Rat King was a tanner once, buried under his own vats. He held his court of vermin for forty years, waiting for someone to tell him he could stop. The Ledger wrote his name in a careful hand, and somewhere beneath the city a second page filled itself in."
+  "m": "The Rat King was a tanner once, buried under his own vats. He held his court of vermin for forty years, waiting for someone to tell him he could stop. In his fist was a piece of wet rope. Your hands knew the knot before you did."
  },
  "STORY[2]": {
   "act": 1,
   "id": "g1",
   "t": "The Crypt Warden",
-  "m": "The Warden kept his post long after the family he guarded had rotted. He did not fight you for treasure. He fought because no one had ever relieved him of his watch. In the Ledger his entry ends with a single word: dismissed."
+  "m": "The Warden kept his post long after the family he guarded had rotted. He fought because no one had ever relieved him of his watch. In the Ledger his entry ends with a single word: dismissed. One key on his ring fits nothing in the crypt. You kept that one, and you could not have said why."
  },
  "STORY[3]": {
   "act": 2,
   "id": "g2",
   "t": "The Ember Knight",
-  "m": "The barrow burned because the Knight would not let it go out. He believed the fire kept something worse asleep beneath the mound. The Ledger does not say whether he was right. The ground is still warm."
+  "m": "The barrow burned because the Knight would not let it go out. He believed the fire kept something worse asleep beneath the mound. In the ash lay three wet coins. A crossing costs one. You know who paid you three, and what the river was like that night."
  },
  "STORY[4]": {
   "act": 2,
   "id": "g3",
   "t": "The Bishop of Teeth",
-  "m": "The Bishop preached that the dead should keep their voices. His choir sang for a century without breath. When he fell, the Ledger turned to a page already written, in your handwriting, that you do not remember writing."
+  "m": "The Bishop preached that the dead should keep their voices. His choir sang for a century without breath, and you knew the tune. Somebody hummed it in your boat. The boat went over, and you had two hands. The Ledger says that one of them was empty. You had not asked it."
  },
  "STORY[5]": {
   "act": 2,
   "id": "g4",
   "t": "The Orchard Mother",
-  "m": "The Mother planted iron in the ground and grew a forest of it, to fence in her children. You learn too late that her children were the graves of the valley, and that the Ledger had been eating them one name at a time."
+  "m": "The Mother planted iron in the ground and grew a forest of it, to fence the graves of the valley from the book. Inside the last ring of thorns stands one small stone. LINNET, it says. The Ledger turned its own page before you could read it twice."
  },
  "STORY[6]": {
   "act": 2,
   "id": "g5",
   "t": "The Pale Sovereign",
-  "m": "The Sovereign was the last to hold the Ledger before you. He wrote until there were no names left but his own, and then he wrote that one too. His court kneels to you now. The book has a new final page, and it is blank, and it is waiting."
+  "m": "The Sovereign was the last to hold the Ledger before you. “Read the first name in it,” he said. It is not yours. It is your sister's. You wrote her in to have her back, and paid with everything you knew of her. She stood up behind you, and you turned round and asked her who she was."
  },
  "STORY[7]": {
   "act": 3,
   "id": "t25",
   "t": "The burning stair",
-  "m": "Twenty-five floors into the Tower, the walls begin to whisper names from the Ledger. Some of them are yours. The dead you raised did not come from nowhere; the Tower has been sending them up for a very long time."
+  "m": "Twenty-five floors into the Tower, the walls begin to whisper names from the Ledger. There is one they will not finish. It begins like a small bird's, and there the Ledger turns a page, loudly, and tells you to climb on."
  },
  "STORY[8]": {
   "act": 3,
   "id": "t50",
   "t": "Halfway to the throne",
-  "m": "At the fiftieth floor you find a lectern of black iron, and on it a ledger like yours, open to a page of crossed-out names. Every name but one has a line through it. The last is the name of the Tower itself."
+  "m": "At the fiftieth floor you find a lectern of black iron, and on it a ledger like yours, open to a page of crossed-out names. Beside each stands what its keeper paid. A trade. A wife's voice. The way home. Nobody ever paid in gold."
  },
  "STORY[9]": {
   "act": 3,
   "id": "t75",
   "t": "The hollow choir",
-  "m": "The seraphs here were never holy. They were the Ledger's first keepers, burned for the names they would not give up. They sing your name as you climb, not in warning, but in welcome."
+  "m": "The seraphs here were never holy. They were the Ledger's first keepers, burned for the names they would not give up. One of them asks what you paid for yours. Nothing, you say. It is the only time you ever hear them stop singing."
  },
  "STORY[10]": {
   "act": 3,
   "id": "t100",
   "t": "The King of Hell",
-  "m": "Abaddon kept the other half of the book. When he falls, his pages fly to yours and stitch themselves in. The Ledger is whole for the first time in a thousand years, and every soul in it, above and below, now answers to you."
+  "m": "Abaddon kept the other half of the book. When he falls, his pages fly to yours and stitch themselves in. The Ledger is whole for the first time in a thousand years, and far too heavy for one. When you stumble under it, it does not fall. Somebody small has the other end."
  },
  "STORY[11]": {
   "act": 4,
   "id": "ngp",
   "t": "The book begins again",
-  "m": "You closed the Ledger and opened it again, and the first page was blank. Your titles remain, written in a margin no one else can read. The dead remember you. They will be harder to convince this time."
+  "m": "You closed the Ledger and opened it again, and it was open at the second page. Your titles remain, written in a margin no one else can read. The dead remember you. One of them remembers you better than you do, and is waiting behind you to be asked."
  },
  "STORY[24]": {
   "act": 3,

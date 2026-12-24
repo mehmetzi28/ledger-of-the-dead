@@ -20,6 +20,7 @@ const L_GameRace = preload("res://game/game_race.gd")
 const L_GameRuns = preload("res://game/game_runs.gd")
 const L_GameSkillsMarket = preload("res://game/game_skills_market.gd")
 const L_GameStory = preload("res://game/game_story.gd")
+const L_GameTale = preload("res://game/game_tale.gd")
 const L_GameVillages = preload("res://game/game_villages.gd")
 @warning_ignore_restore("shadowed_global_identifier")
 ## A night in a gate, played in your own game (docs/design/systems/18-one-night.md): who may go down, what the night's
@@ -612,6 +613,7 @@ static func finish(e: Dictionary) -> void:
 		L_GamePack.bring(S_, e.get("found", []))
 	if how in ["won", "broke"]:
 		S_["run"] = r
+		L_GameTale.settled(di, how)
 		var xp := maxf(J.n(L_GameRuns.gateCleared(r)) * CLEARS, J.m_round(DAY_XP * J.n(L_GameData.need__f(S_.player.lvl)))) + J.n(r.pending)
 		r["gained"] = J.n(r.gained) + xp
 		r["ups"] = J.n(r.ups) + J.n(L_GamePlayer.addXp(xp))
