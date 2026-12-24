@@ -123,9 +123,7 @@ func _build_chapel(r: Node3D) -> void:
 		_own("reeds", Vector3([-5.0, 5.1, -4.8, 4.9, -1.9, 2.3][k], 0.0, [-3.9, -3.7, 2.6, 2.7, -4.2, -4.2][k]), k, 0.5, r)
 	for s in [-1.0, 1.0]:
 		_own("pier_round", Vector3(s * 2.75, 0, -2.6), 0.0, 0.5, r)
-	_own("plinth", Vector3(0, -0.12, 0.45), 0.0, 0.62, r)
-	_own("lectern", DESK + Vector3(0, 0.05, 0), PI, 0.8, r)
-	_own("book", DESK + Vector3(0, 1.03, 0), 0.0, 0.85, r)
+	_ledger_on("book_stand", DESK + Vector3(0, 0.05, 0), 0.8, STAND_TOP, r)
 	_candles(Vector3(-2.7, 0.0, -1.7), 3, r, false)
 	_now["moon"] = _light_on(Vector3(0, 4.6, -4.0), COLD, 12.0, 3.2, r)
 	_now["ink"] = _light_on(DESK + Vector3(0, 1.5, 0.1), Color("7de0a0"), 3.6, 0.0, r)
@@ -180,13 +178,11 @@ func _build_corner(r: Node3D) -> void:
 			_own("throne", Vector3(2.3, 0, -2.0), -0.25, 0.62, r)
 			_own("thr_lamp", Vector3(4.0, 0, -2.2), 0.0, 0.62, r)
 			_own("thr_drift", Vector3(-3.8, 0, -2.4), 0.0, 0.7, r)
-			_own("lectern", Vector3(0.65, 0, 0.45), PI, 0.7, r)
-			_own("book", Vector3(0.65, 0.86, 0.45), 0.0, 0.75, r)
+			_ledger_on("book_stand", Vector3(0.65, 0, 0.45), 0.72, STAND_TOP, r)
 		6:
 			_own("great_bookcase", Vector3(-4.6, 0, -2.6), 0.0, 0.62, r)
 			_own("abb_seat", Vector3(4.4, 0, -2.3), -0.3, 0.66, r)
-			_own("lectern", Vector3(0.65, 0, 0.45), PI, 0.7, r)
-			_own("book", Vector3(0.65, 0.86, 0.45), 0.0, 0.75, r)
+			_ledger_on("book_stand", Vector3(0.65, 0, 0.45), 0.72, STAND_TOP, r)
 			_candles(Vector3(1.5, 0, 0.2), 3, r, false)
 	if not c.thing.is_empty():
 		_now["thing"] = _own(c.thing[0], Vector3(0.9, c.thing[2], 0.35 if di != 3 else -0.4), 0.3, c.thing[1], r)
@@ -476,8 +472,7 @@ func act(what: String) -> void:
 			_now.you.visible = false
 			_now["you"] = _body(_d.hero, false, Vector3(-4.95, DECK, 0.8), 0.35, _now.root, Color("6a5a48"))
 			_hero = _now.you
-			_own("barrel", Vector3(-4.3, DECK, 1.25), 0.4, 0.5, _now.root)
-			_now["pages"] = _own("book", Vector3(-4.3, DECK + 0.72, 1.25), 0.3, 0.8, _now.root)
+			_now["pages"] = _ledger_on("barrel", Vector3(-4.3, DECK, 1.25), 0.72, 0.9135, _now.root, PI + 0.3)
 			var red := _light_on(Vector3(-4.3, DECK + 1.3, 1.5), Color("ff5a40"), 2.4, 1.5, _now.root)
 			red.set_meta("key", true)
 			_cam_now(Vector3(-2.4, 1.4, 0.4), 13.0, -13.0)

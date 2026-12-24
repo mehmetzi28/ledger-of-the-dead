@@ -84,7 +84,7 @@ triangles a stone, cutting one shape from another); `make.py`, `arms.py` and `to
 | O15 | The Hollow Cathedral by night (`dev/blender/night_cathedral.py`): confessional, choir stalls, bell, fallen window, saint, reliquary, relic heap, hymn rack, organ | done |
 | O16 | The Throne of Ash by night (`dev/blender/night_throne.py`, models `thr_*`): the kneeling, the waiting and the seated dead, court robes, portraits, a wall of names, the desk, the table, the chain; and `thr_clips.glb`, three moves of our own for the shared rig (go down on your knees, kneel, sit), which only that night loads | done |
 | O17 | Walls and doorways of each gate (`dev/blender/night_walls.py`, 32 models): pale tracery, glass, tombs and curtains for the Cathedral, black panels and gold for the Throne, plaster, oak and books for the Abbey, small red brick for the Warren, great stones and cells for the Barrow, dry stone and hedge for the Orchard, a doorway for all seven; a floor step and the sides of a drop | done |
-| O18 | Your own story (`dev/blender/tale.py`, 9 models): Linnet, the ferryman, the boat with its oar, the landing, her lantern, her stone, and the poses they stand, sit and point in | done |
+| O18 | Your own story (`dev/blender/tale.py`, 10 models): the stand the Ledger lies on (`_ledger_on` in `ending_place.gd`), Linnet, the ferryman, the boat with its oar, the landing, her lantern, her stone, and the poses they stand, sit and point in | done |
 
 ## Who wears what (`scripts/kaykit.gd`)
 

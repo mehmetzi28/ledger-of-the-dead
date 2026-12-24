@@ -8,6 +8,7 @@ const Throne = preload("res://scripts/night_throne.gd")   # its kneeling and sit
 const TaleBody = preload("res://scripts/tale_body.gd")
 
 const DESK := Vector3(0, 0, 0.35)
+const STAND_TOP := 1.187  # book_stand's, at its own size
 const YOU := Vector3(0, 0, -0.75)
 const SEAT := Vector3(0, 0, -2.75)
 const EMBER := Color("ff6a2c")
@@ -71,8 +72,7 @@ func raise(d: Dictionary) -> void:
 	for k in 8:
 		_own("reeds", Vector3([-2.9, 3.0, -4.4, 4.6, -6.6, 6.9, 2.2, -1.9][k], -0.1, [-4.6, -4.7, -5.4, -5.6, -5.0, -5.0, -6.6, -7.0][k]), k, 0.6, self)
 	_seats()
-	_own("lectern", DESK, PI, 0.8)
-	_pages = _own("book", DESK + Vector3(0, 0.98, 0), 0.0, 0.85)
+	_pages = _ledger_on("book_stand", DESK, 0.8, STAND_TOP, self)
 	_candles(DESK + Vector3(-0.8, 0, 0.1), 4, self, false)
 	_candles(DESK + Vector3(0.85, 0, 0.0), 3, self, false)
 	_own("dead_stair", Vector3(-9.0, 0, -2.0), 0.0, 0.62)
@@ -111,6 +111,14 @@ func _soul(who: String, at: Vector3, yaw: float, root: Node3D, warm := true, hea
 	m.rotation.y = yaw
 	root.add_child(m)
 	return m
+
+
+## The Ledger lying open on something flat. top: how high that is at its own size; yaw: PI for a reader behind it.
+func _ledger_on(piece: String, at: Vector3, s: float, top: float, root: Node3D, yaw := PI) -> Node3D:
+	_own(piece, at, 0.0, s, root)
+	var b := _own("book", at + Vector3(0, top * s + 0.065, 0), 0.0, 0.85, root)
+	b.basis = Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, -PI / 2.0) * Basis.from_scale(b.scale)
+	return b
 
 
 ## Mist over the far water, thicker with height, so that the river has no edge.
@@ -394,7 +402,7 @@ func _shut_book() -> void:
 			n.material_override = _look(x[2], 0.8)
 			n.position = x[1]
 			_book.add_child(n)
-	_book.position = DESK + Vector3(0, 1.12, 0)
+	_book.position = DESK + Vector3(0, STAND_TOP * 0.8 + 0.12, 0)
 
 
 var _carried: Array = []   # who has the book between them
