@@ -225,6 +225,12 @@ godot --headless --path godot -s res://dev/race_probe.gd -- 40                  
 xvfb-run -a godot --path godot --rendering-driver opengl3 -- --shot=a.png --at=night --steps=W1,C1,W2 [--gate=0] [--lang=tr] [--own=day26 --rival]
 ```
 
+A step `Sname` saves a picture on the way, as `a-name.png`. In town, `--do=tab:tower;snap:one;tab:rift` does the same.
+
+What a choice costs or brings is a sign, not a sentence (`scripts/night_signs.gd`): "Two foes. Loud." is drawn as crossed
+blades with a 2 and a bell, and only the words no sign can say stay. A new line may use those sentences (`SAID`) as they are;
+its Turkish needs as many sentences, in the same order (tests/night_voices.gd checks it).
+
 The bot, 20 to 25 nights a plan (2026-12-23): doing what your dead ask for relieves him in 90% of nights; learning two
 things wins 40%; fighting everything never works; robbing the Crypt and leaving works 70% of the time. A won guard post
 takes 3.7 turns, the supper 5.8, the vault 7.4, the shaken Warden 8.9. In the Warren, 12 nights a plan: 83% by the story, 75% with two

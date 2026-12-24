@@ -680,7 +680,7 @@ func _drift(c: Color, up: float, amount: int, size: float) -> void:
 	var m := _glow(c, 3.0)
 	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	q.material = m
+	_spark(q, m)
 	p.mesh = q
 	var fade := Gradient.new()
 	fade.set_color(0, Color(1, 1, 1, 0))
@@ -841,7 +841,7 @@ func _fall(c: Color, amount: int, size: float, glow := 1.0) -> void:
 	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
-	q.material = m
+	_spark(q, m)
 	p.mesh = q
 	var fade := Gradient.new()
 	fade.set_color(0, Color(1, 1, 1, 0))
@@ -1073,7 +1073,7 @@ func _add_yard(_th: Array) -> void:
 	var qm := _glow(Color("ffb050"), 4.0)
 	qm.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
 	qm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	q.material = qm
+	_spark(q, qm)
 	sp.mesh = q
 	var fade := Gradient.new()
 	fade.set_color(0, Color(1, 1, 1, 1))
@@ -2107,7 +2107,7 @@ func _sparks(at: Vector3, c: Color, n := 14, up := 1.6) -> void:
 	var m := _fxmat(c, 4.0)
 	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
 	m.vertex_color_use_as_albedo = true
-	q.material = m
+	_spark(q, m)
 	p.mesh = q
 	var fade := Gradient.new()
 	fade.set_color(0, Color(1, 1, 1, 1))
@@ -2141,7 +2141,7 @@ func _motes(f: Figure, c: Color, n := 16) -> void:
 	var m := _fxmat(c, 3.5)
 	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
 	m.vertex_color_use_as_albedo = true
-	q.material = m
+	_spark(q, m)
 	p.mesh = q
 	var fade := Gradient.new()
 	fade.set_color(0, Color(1, 1, 1, 1))
@@ -2205,7 +2205,7 @@ func _missile(a: Vector3, b: Vector3, c: Color, t: float, kind := "orb") -> void
 	var qm := _fxmat(c, 3.0)
 	qm.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
 	qm.vertex_color_use_as_albedo = true
-	q.material = qm
+	_spark(q, qm)
 	trail.mesh = q
 	var fade := Gradient.new()
 	fade.set_color(0, Color(1, 1, 1, 0.9))
@@ -2747,6 +2747,20 @@ func _flakes(ext: Vector3, c: Color, amount: int, size: float, speed: float) -> 
 	p.color_ramp = fade
 
 
+static var _dot: GradientTexture2D
+
+## Sparks and motes are round: a bright heart in a soft glow, never a bare square. The square grows by half, as its edge is clear.
+func _spark(q: QuadMesh, m: StandardMaterial3D) -> void:
+	if _dot == null:
+		_dot = _soft_dot(Color(1, 1, 1, 1))
+		_dot.gradient.add_point(0.35, Color(1, 1, 1, 0.85))
+	m.albedo_texture = _dot
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.vertex_color_use_as_albedo = true
+	q.size *= 1.5
+	q.material = m
+
+
 func _soft_dot(inner: Color) -> GradientTexture2D:
 	var g := Gradient.new()
 	g.set_color(0, inner)
@@ -2822,7 +2836,7 @@ func _motes_rise(ext: Vector3, c: Color, amount: int) -> void:   # heat: warm du
 	q.size = Vector2(0.06, 0.06)
 	var m := _sky_mat(c, 2.0)
 	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	q.material = m
+	_spark(q, m)
 	p.mesh = q
 	var fade := Gradient.new()
 	fade.set_color(0, Color(1, 1, 1, 0))
@@ -2844,7 +2858,7 @@ func _fireflies(ext: Vector3, c: Color, amount: int) -> void:
 	q.size = Vector2(0.1, 0.1)
 	var m := _sky_mat(c, 4.0)
 	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	q.material = m
+	_spark(q, m)
 	p.mesh = q
 	var fade := Gradient.new()
 	fade.set_color(0, Color(1, 1, 1, 0))
@@ -3654,7 +3668,7 @@ func _lair_barrow(c: Vector3, r: RandomNumberGenerator) -> void:
 	q.size = Vector2(0.05, 0.05)
 	var m := _glow(Color("ffa040"), 4.0)
 	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	q.material = m
+	_spark(q, m)
 	p.mesh = q
 	_lair.add_child(p)
 
@@ -3731,7 +3745,7 @@ func _lair_abbey(c: Vector3, r: RandomNumberGenerator) -> void:
 	q.size = Vector2(0.09, 0.09)
 	var m := _glow(Color("b0ff90"), 2.0)
 	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	q.material = m
+	_spark(q, m)
 	p.mesh = q
 	_lair.add_child(p)
 
@@ -3948,7 +3962,7 @@ func _aura_on(f: Figure) -> void:
 	var m := _glow(PHASE_COL.lerp(Color("ffb060"), 0.3), 4.0)
 	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	q.material = m
+	_spark(q, m)
 	p.mesh = q
 	var fade := Gradient.new()
 	fade.set_color(0, Color(1, 1, 1, 1))

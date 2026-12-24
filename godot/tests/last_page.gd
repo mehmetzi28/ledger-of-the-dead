@@ -51,6 +51,10 @@ static func _top() -> void:
 		load_.call(L_Inside.save_text())
 		J.fcall(eq, [L_GameData.S.ending.s, "ashes"])
 		J.fcall(eq, [str(L_GameLastPage.seen()), str(["ashes"])])
+		L_UiIcons.ui["mkp"] = {"rec": "ends"}
+		L_ScreensLedger.rec_html()
+		J.fcall(eq, [str(L_Screens._lists["rec"].ends), str(["ashes"]), "the Records page has them too"])
+		L_UiIcons.ui.erase("mkp")
 		var s: Dictionary = L_GameLastPage.scene()
 		J.fcall(ok, [s.s == "ashes" and s.army.size() > 0 and s.offered.is_empty()])
 		# the next cycle starts with nobody burned, and remembers the page
