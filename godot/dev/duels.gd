@@ -2,9 +2,13 @@ extends SceneTree
 # How often the rival and a siege are beaten from bot saves, minutes instead of the hour whole bots take: every save meets
 # the rival in each gate it could wait in (a whole run, the bot playing), and fights its siege, "trials" times each.
 #   godot --headless --path godot -s res://dev/duels.gd -- '{"saves":["7700.saves"],"trials":3,"kinds":["rival","siege"]}'
+# "night" fights what a night in every gate that is open may hold (L_GameNight.fight), by the four strongest: "few" three of
+# the gate's own, "weak" the hunter who almost believes you, "strong" the one who has never lost.
 # "saves" are what bots_par.py writes for "saveAt" (<seed>.saves: {day: save}); "days" keeps only those days; "tune" is
 # bots.gd's. Prints one "DUEL {...}" line a fight; duels_par.py runs it on every core and sums up.
 const BOTS := preload("res://dev/bots.gd")
+const Walker := preload("res://dev/night_walker.gd")
+const Race := preload("res://scripts/night_race.gd")
 
 func bot() -> Dictionary:
 	return {"skills": true, "market": true, "full": true, "off": {}, "heat": 1.0, "stats": null, "hw": {}, "hwDay": {}}
@@ -88,6 +92,28 @@ func duel(g) -> String:   # "" when the rival cannot come
 	LT_BalanceTest.playRun(bot(), [])
 	return "won" if float(L_GamePlayer.T_("rivalWins")) > float(w0) else ("lost" if float(L_GamePlayer.T_("rivalLosses")) > float(l0) else "short")
 
+func night(snap: String, o: Dictionary, trials: int, opts_: Dictionary) -> void:
+	begin(snap, 1)
+	if not L_GameNights.leads(): return
+	var fine := range(7).filter(func(g): return L_GameNights.can(float(g)) and float(L_GameData.S.player.lvl) >= float(L_GameData.SAFE[g]))
+	for g in fine:
+		for what in opts_.get("whats", ["few", "weak", "strong"]):
+			for i in trials:
+				begin(snap, 5000 + i * 31 + g)
+				L_GameNights.begin(float(g), L_GameNights.roster(g).who.slice(0, 4).map(func(m): return m.uid))
+				var r = Walker.GATES[g].new()
+				var ids: Array = L_GameData.S.night.went
+				var foes: Array = (Race.WITH[g] + [Race.WITH[g][0]]).map(func(k): return r.foe_of(k)) if what == "few" else ([r.foe_of(Race.WITH[g][0]), r.foe_of(Race.WITH[g][1])].slice(0, int(opts_.get("with", 0))) if what == "strong" else [])
+				L_GameNight.fight(foes, ids, null if what == "few" else r.hunter[what])
+				var t := 0
+				while L_GameData.S.mode == "battle" and t < 80:
+					t += 1
+					L_GameRuns.act(LT_BalanceTest.decide(bot()))
+				if L_GameData.S.mode == "battle": L_GameNight.over("fled")
+				out(o.merged({"kind": "night", "gate": g, "what": what, "res": "won" if L_GameNight.out.how == "won" else "lost", "turns": L_GameNight.out.turns,
+					"fall": ids.filter(func(x): return float(L_GameNight.dead[x].hp) <= 0.0).size(), "hero": maxf(0.0, float(L_GameData.S.player.hp)) / float(L_GamePlayer.pMax()), "pow": L_GameData.S.night.pow}))
+				L_GameNight.end()
+
 func walls() -> bool:
 	var w0 = L_GamePlayer.T_("siegeWins")
 	L_GamePhasesTown.startSiege()
@@ -113,6 +139,7 @@ func _init() -> void:
 				for kind in kinds: reach(snap, tag, int(o.reach), kind)
 				continue
 			if kinds.has("rival"): rival(snap, tag, int(o.get("trials", 3)))
+			if kinds.has("night"): night(snap, tag, int(o.get("trials", 3)), o)
 			if kinds.has("siege"): siege(snap, tag, int(o.get("trials", 3)))
 	J.release()
 	quit(0)

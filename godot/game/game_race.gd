@@ -15,7 +15,7 @@ const L_GameRivalTrials = preload("res://game/game_rival_trials.gd")
 ## A save without either still opens: nobody walks then.
 
 const AFTER := 1.0     # nights you had to yourself first
-const REST := 3.0      # one night in so many they stay at home
+static var REST := 3.0      # one night in so many they stay at home
 
 
 ## Who walks this gate tonight beside you, or "". Known all day, so the page to choose who goes can say it.

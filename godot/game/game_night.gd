@@ -115,7 +115,7 @@ static func fight(foes: Array, party: Array, boss = null) -> void:
 		var b: Dictionary = L_GameRuns.makeEnemy(di, float(boss.lvl), true)
 		_scale(b, float(boss.get("hp", 1.0)) * _late("foes", 1.0), float(boss.get("atk", 1.0)) * _late("foes", 1.0))
 		if real:
-			L_GameNights.grown(b, L_GameNights.BOSS_ABOVE[str(boss.id)])
+			L_GameNights.grown(b, L_GameNights.BOSS_ABOVE[str(boss.id)], str(boss.id))
 		else:
 			_scale(b, TRIAL.get(int(di), [1.0, 1.0])[1], 1.0)
 		list.append(b)

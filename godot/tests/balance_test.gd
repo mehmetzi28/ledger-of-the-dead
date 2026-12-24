@@ -22,6 +22,10 @@ static var TW_BAND = 10.0
 static var GSRC = null
 # Dev only (LOTD_RLOG=1 in dev/bots.gd): one line per rival duel (cycle, levels, army, rules, rival stats, won).
 static var RLOG = null
+# The nights of the campaign ("nights": "kind", "fair" or "cold" in dev/bots.gd): one entry per bot (simBot), see playNight.
+const NightWalker := preload("res://dev/night_walker.gd")
+static var NLOG := []
+static var RUN = null   # the last run playRun began
 
 static func rlogFoe(rl = null):
 	if rl == null or rl.has("rhp"): return
@@ -1128,6 +1132,8 @@ static func pickGate(B = null):
 			i = J.n(i) + 1.0
 			pass
 		_first1 = false
+		if J.lt(i, float(L_GameData.DUNGEONS.size())) and not L_GameNights.run_open(i):
+			continue   # its keeper still stands: only a night goes there
 		if not (J.lt(i, (float(L_GameData.DUNGEONS.size()) if L_GameData.DUNGEONS is Array else J.length_(L_GameData.DUNGEONS)))):
 			break
 		if (((not J.t(L_GameAbbey.gateLocked(i))) if J.eq(J.typeof_(J.fv(L_GameAbbey.gateLocked)), "function") else J.ge(l, J.g(J.gi(L_GameData.RK, i), "unlock"))) and (J.t((B.get("push") if B is Dictionary else J.g(B, "push"))) or J.ge(l, J.add(J.gi(L_GameData.SAFE, i), (J.m_round(L_GameData.ngpRec(i)) if J.eq(J.typeof_(J.fv(L_GameData.ngpRec)), "function") else 0.0))))):
@@ -2309,6 +2315,45 @@ static func brewPolicy(_B = null):
 			pass
 		pass
 
+# Everything the hero ever learnt, in points.
+static func allXp() -> float:
+	var x := float(J.n(L_GameData.S.player.xp))
+	for l in range(1, int(J.n(L_GameData.S.player.lvl))): x += float(J.n(L_GameData.need__f(float(l))))
+	return x
+
+# Which gate tonight, or -1: the campaign's next, once your level is the one its runs advise; else, one night in
+# B.again (3) days, the hardest gate that is won. Never on the night the siege bell rings.
+static func nightGate(B: Dictionary) -> float:
+	var S = L_GameData.S
+	if J.t(L_GamePhasesTown.siegeTonight()) or S.army.size() < 2: return -1.0
+	var g := float(L_GameNights.next_gate())
+	if J.t(L_GameAbbey.abbeyOpen()) and not L_GameNights.kept(L_GameData.ABBEY): g = float(L_GameData.ABBEY)
+	if g >= 0.0 and L_GameNights.can(g) and J.ge(S.player.lvl, J.add(J.gi(L_GameData.SAFE, g), J.m_round(L_GameData.ngpRec(g)))): return g
+	var again := float(B.get("again", 3.0))
+	if again <= 0.0 or fmod(float(J.n(S.day)), again) != 0.0: return -1.0
+	for i in range(int(J.n(L_GameData.GATE_N)) - 1, -1, -1):
+		if L_GameNights.kept(float(i)) and L_GameNights.can(float(i)): return float(i)
+	return -1.0
+
+# The last watch of the day is a night (dev/night_walker.gd walks it, and the bot's own hand fights).
+static func playNight(B: Dictionary, L: Dictionary) -> bool:
+	var S = L_GameData.S
+	if not J.eq(S.mode, "town") or not J.le(S.watches, 1.0): return false
+	var g := nightGate(B)
+	if g < 0.0: return false
+	var next: bool = not L_GameNights.kept(g)
+	var had := [float(J.n(S.gold)), allXp(), float(J.n(S.player.lvl))]
+	var w = NightWalker.new(str(B.nights), L.book, func(): L_GameRuns.act(decide(B)))
+	var o: Dictionary = w.night(g, L_GameNights.roster(g).who.slice(0, 4).map(func(m): return m.uid))
+	if o.is_empty(): return false
+	o["lvl"] = had[2]
+	o["next"] = 1 if next else 0
+	o["got"] /= float(J.n(L_GameData.need__f(had[2])))
+	o["gold"] = float(J.n(L_GameData.S.gold)) - had[0]
+	o["xp"] = (allXp() - had[1]) / float(J.n(L_GameData.need__f(had[2])))
+	L.nights.append(o)
+	return true
+
 static func playRun(B = null, rec = null):
 	var _t1 = (L_GameRivalTrials.rivalToday() if J.t(J.eq(J.typeof_(J.fv(L_GameRivalTrials.rivalToday)), "function")) else J.eq(J.typeof_(J.fv(L_GameRivalTrials.rivalToday)), "function"))
 	var duel_ = (J.ge(J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "lvl"), J.g(J.gi(L_GameData.RK, J.g(L_GameRivalTrials.rv(), "gi")), "unlock")) if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else _t1)
@@ -2367,6 +2412,7 @@ static func playRun(B = null, rec = null):
 			pass
 		pass
 	L_GameRuns.startRun(gi)
+	RUN = L_GameData.S.get("run")
 	if (not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "battle")):
 		if L_GameData.S is Dictionary: L_GameData.S["watches"] = 0.0
 		else: J.sk(L_GameData.S, "watches", 0.0)
@@ -2920,6 +2966,10 @@ static func simBot(seed_ = null, B = null, days = null):
 	else:
 		L_GamePlayer.newGame()
 		pass
+	var nl := {"nights": [], "book": {}, "days": [], "runs": []}
+	if J.t(B.get("nights")):
+		L_GameNights.fix(L_GameData.S)
+		NLOG.append(nl)
 	if (J.gt((B.get("ngp") if B is Dictionary else J.g(B, "ngp")), 0.0) and J.eq(J.typeof_(J.fv(L_GameAsc.ascBegin)), "function")):
 		if L_GameData.S is Dictionary: L_GameData.S["ngp"] = (B.get("ngp") if B is Dictionary else J.g(B, "ngp"))
 		else: J.sk(L_GameData.S, "ngp", (B.get("ngp") if B is Dictionary else J.g(B, "ngp")))
@@ -3020,7 +3070,7 @@ static func simBot(seed_ = null, B = null, days = null):
 		J.call_static("Object", "defineProperty", [L_GameData.S, "gold", {"enumerable": true, "configurable": true, "get": _f3, "set": _f4}])
 	var goldWatch = _f2
 	while J.le((L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), days):
-		J.fcall(goldWatch, [])
+		if not J.t(B.get("nights")): J.fcall(goldWatch, [])   # dawn() writes the purse directly
 		if ((J.gt((L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), 70.0) and (not J.eq((B.get("thD") if B is Dictionary else J.g(B, "thD")), (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day"))))) and J.t(J.fcall(L_GameRivalTrials.rivalOpen, []))):
 			if B is Dictionary: B["thD"] = (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day"))
 			else: J.sk(B, "thD", (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")))
@@ -3072,7 +3122,15 @@ static func simBot(seed_ = null, B = null, days = null):
 				pass
 			town(B)
 			pass
-		playRun(B, rec)
+		if J.t(B.get("nights")):
+			var was := [float(J.n(L_GameData.S.gold)), allXp(), float(J.n(L_GameData.S.player.lvl)), float(rec.size())]
+			if not playNight(B, nl):
+				playRun(B, rec)
+				if rec.size() > was[3]: nl.runs.append({"day": d, "gate": rec.back().gate, "lvl": was[2], "bank": float(J.n(J.g(RUN, "goldTot"))) if J.t(J.g(RUN, "goldTot")) else 0.0, "gear": J.iter(J.g(RUN, "spoils")).size(), "got": float(J.n(J.g(RUN, "gained"))) / float(J.n(L_GameData.need__f(was[2]))), "won": 1 if rec.back().cleared else 0, "died": 1 if rec.back().died else 0, "turns": rec.back().turns,
+					"gold": float(J.n(L_GameData.S.gold)) - was[0], "xp": (allXp() - was[1]) / float(J.n(L_GameData.need__f(was[2])))})
+			if not J.eq(L_GameData.S.day, d): nl.days.append([d, L_GameData.S.player.lvl, L_GameData.S.gold, J.keys(L_GameData.S.kept).size(), L_GameLastPage.count(), L_GameData.S.army.size()])
+		else:
+			playRun(B, rec)
 		if J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "siege"):
 			fightSiege(B)
 			pass
@@ -4630,6 +4688,8 @@ static func run(opts_in = null):
 			var _f16 = func(k = null):
 				return [k, 1.0]
 			var B = {"skills": skills, "market": market, "full": full, "push": J.g(opts[0], "push"), "dread": J.g(opts[0], "dread"), "faith": (J.g(opts[0], "faith") if J.t(J.g(opts[0], "faith")) else ((J.gi(L_GamePantheon.GODS, J.mod(b, (float(L_GamePantheon.GODS.size()) if L_GamePantheon.GODS is Array else J.length_(L_GamePantheon.GODS)))) if (not J.eq(J.typeof_(L_GamePantheon.GODS), "undefined")) else ("dis" if J.t(J.mod(b, 2.0)) else "hon")) if (full is Array or full is Dictionary or (full and full == full)) else null)), "ult": J.g(opts[0], "ult"), "heat": (J.g(opts[0], "heat") if (J.g(opts[0], "heat") != null) else (1.0 if (full is Array or full is Dictionary or (full and full == full)) else 0.0)), "tiers": J.g(opts[0], "tiers"), "stats": J.g(opts[0], "stats"), "mods": J.g(opts[0], "mods"), "mod": J.g(opts[0], "mod"), "rival": J.g(opts[0], "rival"), "runes": J.g(opts[0], "runes"), "lean": J.g(opts[0], "lean"), "ngp": J.g(opts[0], "ngp"), "asc": J.g(opts[0], "asc"), "pacts": J.g(opts[0], "pacts"), "siege": J.g(opts[0], "siege"), "custom": J.g(opts[0], "custom"), "iron": J.g(opts[0], "iron"), "villages": J.g(opts[0], "villages"), "form": J.g(opts[0], "form"), "saveAt": J.g(opts[0], "saveAt"), "off": J.call_static("Object", "fromEntries", [J.mc_map((J.g(opts[0], "off") if J.t(J.g(opts[0], "off")) else []), _f16)])}
+			for k_n in ["nights", "again"]:
+				if J.g(opts[0], k_n) != null: B[k_n] = J.g(opts[0], k_n)
 			if J.gt(J.g(opts[0], "cycles"), 0.0):
 				J.sk((B.get("off") if B is Dictionary else J.g(B, "off")), "abbeyprobe", 1.0)
 				if B is Dictionary: B["ending"] = J.g(opts[0], "ending")

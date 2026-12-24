@@ -49,3 +49,14 @@ for kind in ("rival", "siege"):
     else:
         table(k, "tier", lambda r: r["tier"])
     table(k, "day", lambda r: r["day"])
+nights = [r for r in rows if r["kind"] == "night"]
+if nights:
+    print("night: won, turns, of yours who fall, your health at the end")
+    for what in ("few", "weak", "strong"):
+        for name, key in (("gate", lambda r: r["gate"]), ("level", lambda r: 10 * (r["lvl"] // 10)), ("gate and level", lambda r: f"{r['gate']}/{10 * (r['lvl'] // 10)}")):
+            by = defaultdict(list)
+            for r in nights:
+                if r["what"] == what:
+                    by[key(r)].append(r)
+            print(f"  {what} by {name}: " + " | ".join(f"{k} {100 * sum(r['res'] == 'won' for r in v) / len(v):.0f}% {sum(r['turns'] for r in v) / len(v):.1f}t "
+                  f"{sum(r['fall'] for r in v) / len(v):.1f}f {100 * sum(r['hero'] for r in v) / len(v):.0f}h ({len(v)})" for k, v in sorted(by.items())))

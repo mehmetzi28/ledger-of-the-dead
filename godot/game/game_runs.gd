@@ -1297,6 +1297,8 @@ static func act(kind = null):
 		return ((e_1.get("boss") if e_1 is Dictionary else J.g(e_1, "boss")) if J.t((e_1.get("tw") if e_1 is Dictionary else J.g(e_1, "tw"))) else (e_1.get("tw") if e_1 is Dictionary else J.g(e_1, "tw")))
 	if (J.eq((r.get("turn") if r is Dictionary else J.g(r, "turn")), 9.0) and J.mc_some(liveFoes(), _f26)):
 		J.fcall(log_, ["Wrath: the warden is enraged and hits harder every turn.", "bad"])
+	if J.eq(r.get("turn"), L_GameNights.RAGE_AT + 1.0) and liveFoes().any(func(e): return e.has("never")):
+		J.fcall(log_, ["Every blow falls harder than the last. This is not a fight for strength alone.", "bad"])
 	L_GameGateRules.planFoes()
 
 static func gateCleared(r = null):

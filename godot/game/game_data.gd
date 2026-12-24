@@ -16,6 +16,7 @@ const L_GameGateRules = preload("res://game/game_gate_rules.gd")
 const L_GameKits = preload("res://game/game_kits.gd")
 const L_GameMakes = preload("res://game/game_makes.gd")
 const L_GameModes = preload("res://game/game_modes.gd")
+const L_GameNights = preload("res://game/game_nights.gd")
 const L_GamePhasesTown = preload("res://game/game_phases_town.gd")
 const L_GamePhyl = preload("res://game/game_phyl.gd")
 const L_GamePlayer = preload("res://game/game_player.gd")
@@ -932,6 +933,7 @@ static func dmgMul():
 	return (J.n(pierceMul(0.0)) * J.n(L_GamePhyl.hungerDmgK()))
 
 static func enrage(e = null):
+	if e is Dictionary and e.has("never"): return L_GameNights.rage()
 	return ((1.0 + (J.m_max_v([0.0, (J.n(J.g(S.get("run"), "turn")) - 8.0)]) * (0.12 if J.eq((e.get("tw") if e is Dictionary else J.g(e, "tw")), 100.0) else 0.07))) if (J.t((e.get("tw") if e is Dictionary else J.g(e, "tw"))) and J.t((e.get("boss") if e is Dictionary else J.g(e, "boss")))) else 1.0)
 
 static func farmK(di = null, lvl = null):

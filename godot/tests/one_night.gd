@@ -338,6 +338,39 @@ static func _top() -> void:
 		L_GameNight.on = false
 		L_GameNight.real = false
 		J.fcall(J.g(h, "fresh"), [5.0])])
+	J.fcall(test, ["A night of your own: however far the gate, the one who has never lost does not tire, and only names are counted", func():
+		L_GamePlayer.applyLoaded(L_GamePlayer.normalizeSave(J.json_parse(FileAccess.get_file_as_string("res://tests/fixtures/saves/day26.json"))))
+		L_Inside._loaded()
+		var S_: Dictionary = L_GameData.S
+		S_.watches = 1.0
+		var map: Dictionary = L_GameMap.mapSt()
+		map["st"] = 50.0   # no run gets anywhere any more today
+		J.fcall(ok, [not J.t(L_GameMap.mapCan("g1")) and L_GameNights.can(1.0), "the last watch is enough for the way down"])
+		J.fcall(ok, [L_GameNights.begin(1.0, L_GameNights.roster(1.0).who.slice(0, 4).map(func(m): return m.uid))])
+		J.fcall(eq, [S_.map.pos, "g1"])
+		var r := Rules.new()
+		r.start(0, 1, L_GameNights.members().who)
+		var hp := {}
+		for what in ["weak", "strong"]:
+			L_GameNight.cmd({"do": "fight", "foes": [], "party": S_.night.went, "boss": r.hunter[what]})
+			var e: Dictionary = S_.run.enemies[0]
+			hp[what] = e.maxHp
+			S_.run["turn"] = L_GameNights.RAGE_AT
+			J.fcall(eq, [L_GameData.enrage(e), 1.0])
+			S_.run["turn"] = L_GameNights.RAGE_AT + 10.0
+			J.fcall(eq, [L_GameData.enrage(e) > 3.0, what == "strong"])
+			L_GameNight.over("fled")
+		J.fcall(ok, [hp.strong > hp.weak * 3.0])
+		r._join("Skeleton Guard")
+		r.burn("x0")
+		J.fcall(eq, [r.burnt.size(), 1])
+		J.fcall(eq, [r.given().size(), 0, "raised and burned in one night: no name, no line in the book"])
+		var first: Dictionary = r.dead[0]
+		r.burn(first.id)
+		J.fcall(eq, [str(r.given()), str([{"n": first.n, "k": first.k}])])
+		L_GameNight.on = false
+		L_GameNight.real = false
+		J.fcall(J.g(h, "fresh"), [5.0])])
 	J.fcall(test, ["One night: every night can be walked to its door, and always ends", func():
 		var rnd := RandomNumberGenerator.new()
 		var ends := {}
