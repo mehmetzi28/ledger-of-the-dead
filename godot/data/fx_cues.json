@@ -497,6 +497,10 @@
    "pose": "rear",
    "at": "p"
   },
+  "wail": {
+   "pose": "cast",
+   "at": "p"
+  },
   "sunder": {
    "pose": "rear",
    "at": "p"

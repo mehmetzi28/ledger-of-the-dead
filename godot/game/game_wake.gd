@@ -20,7 +20,7 @@ static var ON := true      # the balance bot's "off":["wake"]
 static var FROM := 30.0    # your level before any gate wakes: a young game keeps its own pace
 static var EASY := 1.5     # a room with less health than this many of your rounds (round_of) wakes
 static var LAST := 2.5     # and its second rank has this many rounds of health in all
-static var BITE := 0.12    # each of them hits for this share of the middling body on your side
+static var BITE := 0.16    # each of them hits for this share of the middling body on your side
 static var BOSS := 4.0     # a boss in such a room has at least this many rounds of health
 static var WIDE := 1.0     # with Corpse Explosion learned, every foe past the first counts for this much more
 const GUARDS := 3
@@ -86,7 +86,7 @@ static func wake(r: Dictionary, list: Array, boss) -> void:
 static func lead(late: Array) -> void:
 	for e in late:
 		if not J.t(e.get("lead")): continue
-		L_GameGateRules.giveAbility(e, e.lead)
+		L_GameGateRules.giveAbility(e, e.lead, 1.0)   # and again a turn sooner than a boss would
 		e.erase("lead")
 		e["abilT"] = 1.0
 		L_GameGateRules.bossTurn(e)
