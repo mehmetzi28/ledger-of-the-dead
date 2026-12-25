@@ -721,6 +721,13 @@ static func _top():
 				L_GameData.S.army = away
 				L_GamePlayer.cmdSync()
 				J.fcall(eq_3, [P_.hp, L_GamePlayer.pMax(), "and after sending the army away and calling it back"])
+				var said: Array = L_UiPanels.statGainList("constitution").filter(func(x): return x[0] == "Max HP")
+				var before := J.n(L_GamePlayer.pMax())
+				P_.pts = 1.0
+				L_GamePlayer.alloc("constitution")
+				L_GamePlayer.syncArmy()
+				L_GamePlayer.cmdSync()
+				J.fcall(eq_3, [said[0][1], J.n(L_GamePlayer.pMax()) - before, "a point gives what the page said, the army's share too"])
 				J.fcall(eq_3, [(L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), 2.0])
 				J.fcall(arena_3, [[J.fcall(foe_3, [])]])
 				L_GamePlayer.restDay()

@@ -239,6 +239,12 @@ static func markChips(m = null):
 		return ((((("<span class=\"trait mark\" title=\"" + J.s(L_GameSkillsMarket.markDesc(m, k))) + "\">") + J.s(J.g(J.gi(L_GameSkillsMarket.MARK, k), "name"))) + (" (empowered)" if J.gt(L_GameSkillsMarket.markLv(m, k), 1.0) else "")) + "</span>")
 	return (J.mc_join(J.mc_map(J.concat_all([J.to_array(J.new_obj("Set", [((m.get("marks") if m is Dictionary else J.g(m, "marks")) if J.t((m.get("marks") if m is Dictionary else J.g(m, "marks"))) else [])]))]), _f1), "") + ("<span class=\"trait mark-pend\" title=\"Choose its mark out of battle, on its card on the Army page\">Ready to choose</span>" if J.t(L_GameSkillsMarket.markPend(m)) else ""))
 
+static func _army_now() -> Array:
+	return J.iter(L_GameData.S.army).map(func(m):
+		var c: Dictionary = m.duplicate()
+		L_GamePlayer.syncMinion(c)
+		return c)
+
 static func statGainList(k = null):
 	var P_ = L_GameData.S.get("player")
 	var _f1 = func():
@@ -253,8 +259,11 @@ static func statGainList(k = null):
 	var _k4 = k
 	var _t5 = J.n(J.gi(_o3, _k4))
 	J.si(_o3, _k4, _t5 + 1.0)
+	var cmd = J.g(P_, "cmd")   # the hero draws on the army, which the point makes stronger too: tried on copies of them
+	P_["cmd"] = L_GamePlayer.cmdPow(_army_now())
 	var b = J.fcall(f, [])
 	var gb = J.fcall(g, [])
+	P_["cmd"] = cmd
 	var _o6 = (P_.get("stats") if P_ is Dictionary else J.g(P_, "stats"))
 	var _k7 = k
 	var _t8 = J.n(J.gi(_o6, _k7))
