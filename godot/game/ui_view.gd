@@ -320,12 +320,12 @@ static func trText1(s = null):
 	if (v == null):
 		var i = J.mc_indexOf(core, ": ")
 		var left: String = core.left(int(i)) if i > 0.0 else ""
-		if i > 0.0 and i < 40.0 and left.count("(") <= left.count(")"):   # a colon inside brackets is no heading
+		if i > 0.0 and i < 40.0 and left.count("(") <= left.count(")") and not (core.contains(". ") and trCore(core.get_slice(". ", 0)) != null):   # a colon inside brackets is no heading, nor one inside a sentence the dictionary knows
 			var b_1 = J.mc_slice(core, J.add(i, 2.0))
 			var tb = trCore(b_1)
 			if ((tb == null) and J.mc_includes(b_1, ". ")):
 				var t = trText(b_1)
-				if (not J.eq(t, b_1)):
+				if (not J.eq(t, b_1)) and not J.s(t).begins_with(b_1.get_slice(". ", 0)):   # its first sentence at least; else the heading belongs to a sentence of its own
 					tb = t
 			if (tb != null):
 				v = ((J.s(trText(J.mc_slice(core, 0.0, i))) + ": ") + J.s(tb))
