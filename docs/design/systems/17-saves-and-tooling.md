@@ -5,7 +5,7 @@
 - The game keeps one save as JSON in Godot's user folder (`user://lotd-save.json`, `main._autosave`, `scripts/saves.gd`), written on
   coming home and half a second after the last press in town (`_save_soon`; at once before the next press, the title or
   quitting). A run is not saved: Continue goes back to the town before it. An Ironman fall is the exception:
-  it is written on the defeat page (`L_GameModes.fallKept`), so quitting there does not undo it. Settings (language, volumes, interface size, full screen, fighters' look, names)
+  it is written on the defeat page (`L_GameModes.fallKept`), so quitting there does not undo it. Settings (language, volumes, fight speed, interface size, full screen, fighters' look, names)
   live beside it in `user://settings.json`.
 - **A crash never costs the game** (C1). `saves.gd` writes each save beside the old one (`.new`), reads it back and swaps
   it in by renaming, so a whole save is on disk at every moment. Beside it stay the save before (`lotd-save.prev.json`) and

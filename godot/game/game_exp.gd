@@ -553,8 +553,7 @@ static func expFix(x = null):
 	if (((J.eq((t.get("k") if t is Dictionary else J.g(t, "k")), "gate") and J.t((x.get("t") if x is Dictionary else J.g(x, "t")))) and J.ge(J.g((x.get("t") if x is Dictionary else J.g(x, "t")), "h"), 1.0)) and J.lt(J.g((x.get("t") if x is Dictionary else J.g(x, "t")), "h"), (float(L_GameGateRules.HEAT.size()) if L_GameGateRules.HEAT is Array else J.length_(L_GameGateRules.HEAT)))):
 		if t is Dictionary: t["h"] = J.m_floor(J.g((x.get("t") if x is Dictionary else J.g(x, "t")), "h"))
 		else: J.sk(t, "h", J.m_floor(J.g((x.get("t") if x is Dictionary else J.g(x, "t")), "h")))
-	var NL = J.mc_concat(expNights((t.get("k") if t is Dictionary else J.g(t, "k")), 0.0), expNights((t.get("k") if t is Dictionary else J.g(t, "k")), 1.0))
-	var nights = ((x.get("nights") if x is Dictionary else J.g(x, "nights")) if (J.mc_includes(NL, (x.get("nights") if x is Dictionary else J.g(x, "nights"))) or J.mc_includes(NL, (J.n((x.get("nights") if x is Dictionary else J.g(x, "nights"))) - 1.0))) else J.gi(expNights((t.get("k") if t is Dictionary else J.g(t, "k"))), 0.0))
+	var nights = _nights_kept(t, J.g(x, "nights"))
 	var out = {"t": t, "nights": nights, "night": L_GameData.clamp_(J.m_floor((J.n((x.get("night") if x is Dictionary else J.g(x, "night"))) if J.t(J.n((x.get("night") if x is Dictionary else J.g(x, "night")))) else 0.0)), 0.0, nights)}
 	if (J.t((x.get("sp") if x is Dictionary else J.g(x, "sp"))) and J.eq(J.typeof_((x.get("sp") if x is Dictionary else J.g(x, "sp"))), "object")):
 		var _f1 = func(id = null):
@@ -596,9 +595,14 @@ static func expFix(x = null):
 			J.si(o, k_3, J.gi(out, k_3))
 	return o
 
+# How long a loaded expedition stays out: any stay this target allows, and the night more that snow or a pact may have added.
+static func _nights_kept(t, n):
+	var base := J.to_array(expNights(J.g(t, "k"), 0.0))
+	return n if [0.0, 1.0, 2.0].any(func(more): return J.mc_includes(base, J.n(n) - more)) else J.gi(expNights(J.g(t, "k")), 0.0)
+
 static func expOrderFix(o = null):
 	var t = (J.call_static("Object", "assign", [{"k": J.g((o.get("t") if o is Dictionary else J.g(o, "t")), "k"), "di": J.g((o.get("t") if o is Dictionary else J.g(o, "t")), "di")}, ({"f": J.m_max_v([10.0, (J.m_floor(J.div(J.n((J.n(J.g((o.get("t") if o is Dictionary else J.g(o, "t")), "f")) if J.t(J.n(J.g((o.get("t") if o is Dictionary else J.g(o, "t")), "f"))) else 10.0)), 10.0)) * 10.0)])} if J.eq(J.g((o.get("t") if o is Dictionary else J.g(o, "t")), "k"), "band") else {}), ({"kind": J.g((o.get("t") if o is Dictionary else J.g(o, "t")), "kind")} if (J.eq(J.g((o.get("t") if o is Dictionary else J.g(o, "t")), "k"), "hunt") and J.eq(J.typeof_(J.g((o.get("t") if o is Dictionary else J.g(o, "t")), "kind")), "string")) else {}), ({"h": J.m_floor(J.g((o.get("t") if o is Dictionary else J.g(o, "t")), "h"))} if ((J.eq(J.g((o.get("t") if o is Dictionary else J.g(o, "t")), "k"), "gate") and J.ge(J.g((o.get("t") if o is Dictionary else J.g(o, "t")), "h"), 1.0)) and J.lt(J.g((o.get("t") if o is Dictionary else J.g(o, "t")), "h"), (float(L_GameGateRules.HEAT.size()) if L_GameGateRules.HEAT is Array else J.length_(L_GameGateRules.HEAT)))) else {})]) if ((J.t((o.get("t") if o is Dictionary else J.g(o, "t"))) and J.mc_includes(EXP_TARGETS, J.g((o.get("t") if o is Dictionary else J.g(o, "t")), "k"))) and J.t(J.gi(L_GameData.RK, J.g((o.get("t") if o is Dictionary else J.g(o, "t")), "di")))) else null)
-	return ({"t": t, "nights": ((o.get("nights") if o is Dictionary else J.g(o, "nights")) if J.mc_includes(expNights((t.get("k") if t is Dictionary else J.g(t, "k"))), (o.get("nights") if o is Dictionary else J.g(o, "nights"))) else J.gi(expNights((t.get("k") if t is Dictionary else J.g(t, "k"))), 0.0))} if (t is Array or t is Dictionary or (t and t == t)) else {})
+	return {"t": t, "nights": _nights_kept(t, J.g(o, "nights"))} if J.t(t) else {}
 
 static func resolveRaid(x = null):
 	if not J.t((x.get("t") if x is Dictionary else J.g(x, "t"))):

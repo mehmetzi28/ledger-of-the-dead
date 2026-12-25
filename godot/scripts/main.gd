@@ -571,6 +571,8 @@ func _load_sound() -> void:
 		get_window().content_scale_factor = float(st.get("ui_scale", 1.0))
 	if bool(st.get("fullscreen", false)) and not opts.has("smoke") and not opts.has("shot") and not opts.has("hunt"):
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+	if not _test_run():
+		speed = clampf(float(st.get("speed", 1.0)), 1.0, 4.0)
 	arena.figure_style = str(opts.get("figures", st.get("figures", "models")))
 	_sound_labels()
 
@@ -623,7 +625,12 @@ func _save_setting(k: String, v) -> void:
 
 
 func _cycle_speed() -> void:
-	speed = {1.0: 2.0, 2.0: 4.0, 4.0: 1.0}[speed]
+	_set_speed({1.0: 2.0, 2.0: 4.0}.get(speed, 1.0))
+
+
+func _set_speed(v: float) -> void:
+	speed = v
+	_save_setting("speed", v)
 	_speed_btn.text = T("Speed") + " ×%d" % int(speed)
 	_sound_labels()
 	for b in _corner.get_children():
@@ -752,9 +759,7 @@ func _show_options(again := false) -> void:
 			_close_options()
 			_title_screen()
 			_show_options()))
-	row.call("Game", T("Fight speed"), _opt_seg([["×1", 1.0], ["×2", 2.0], ["×4", 4.0]], speed, func(v):
-		speed = v
-		_speed_btn.text = T("Speed") + " ×%d" % int(speed)))
+	row.call("Game", T("Fight speed"), _opt_seg([["×1", 1.0], ["×2", 2.0], ["×4", 4.0]], speed, func(v): _set_speed(v)))
 	row.call("Game", T("Screen shake"), _opt_seg([[T("Off"), 0.0], [T("Soft"), 0.5], [T("Full"), 1.0]], Arena.shake_amt, func(v):   # R101
 		Arena.shake_amt = v
 		_save_setting("shake", v)))

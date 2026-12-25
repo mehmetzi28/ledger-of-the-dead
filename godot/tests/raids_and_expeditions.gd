@@ -1128,6 +1128,8 @@ static func _top():
 				J.fcall(eq_1, [J.length_((h_15.get("log") if h_15 is Dictionary else J.g(h_15, "log"))), 1.0])
 				J.fcall(eq_1, [J.mc_join(J.call_static("Object", "keys", [J.g(J.gi((h_15.get("log") if h_15 is Dictionary else J.g(h_15, "log")), 0.0), "roll")])), "fight"])
 				J.fcall(eq_1, [J.call_static("JSON", "stringify", [L_GameExp.expOrderFix({"t": {"k": "band", "di": 5.0, "f": 37.0}, "nights": 1.0})]), J.call_static("JSON", "stringify", [{"t": {"k": "band", "di": 5.0, "f": 30.0}, "nights": 2.0}])])
+				for nn in [3.0, 9.0]:   # snow adds a night to an order, and a load keeps it; nonsense is still turned down
+					J.fcall(eq_1, [L_GameExp.expOrderFix({"t": {"k": "gate", "di": 1.0}, "nights": nn}).nights, 3.0 if nn == 3.0 else 1.0])
 			var _f145 = func():
 				J.fcall(war, [30.0])
 				var u_5 = J.fcall(squad, [])
