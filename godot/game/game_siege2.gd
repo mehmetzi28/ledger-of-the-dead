@@ -419,7 +419,7 @@ static func siegeTwist(e = null):
 		return null
 	var n = 0.0
 	for f in J.iter(L_GameRuns.liveFoes()):
-		var h = J.m_min_v([(J.n((f.get("maxHp") if f is Dictionary else J.g(f, "maxHp"))) - J.n((f.get("hp") if f is Dictionary else J.g(f, "hp")))), J.m_round((J.n((f.get("maxHp") if f is Dictionary else J.g(f, "maxHp"))) * J.n(ABSOLVE_HEAL)))])
+		var h = J.m_min_v([(J.n((f.get("maxHp") if f is Dictionary else J.g(f, "maxHp"))) - J.n((f.get("hp") if f is Dictionary else J.g(f, "hp")))), J.m_round((J.n((f.get("maxHp") if f is Dictionary else J.g(f, "maxHp"))) * J.n(ABSOLVE_HEAL)) * J.n(L_GameGateRules.blightK(f)))])
 		if J.gt(h, 0.0):
 			var _o1 = f
 			var _t2 = J.add((_o1.get("hp") if _o1 is Dictionary else J.g(_o1, "hp")), h)

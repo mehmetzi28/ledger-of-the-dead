@@ -388,7 +388,7 @@ static func guardMove(e = null, mv = null):
 						else:
 							if (mv is String and mv == "hymnbrass"):
 								var k = J.m_min_v([GUARD_LITANY_MAX, (J.n(GUARD_LITANY) * J.length_(L_GameRuns.liveFoes()))])
-								var h = J.m_round((J.n((e.get("maxHp") if e is Dictionary else J.g(e, "maxHp"))) * J.n(k)))
+								var h = minf(J.n(e.get("maxHp")) - J.n(e.get("hp")), J.m_round((J.n((e.get("maxHp") if e is Dictionary else J.g(e, "maxHp"))) * J.n(k)) * J.n(L_GameGateRules.blightK(e))))
 								if e is Dictionary: e["hp"] = J.m_min_v([(e.get("maxHp") if e is Dictionary else J.g(e, "maxHp")), J.add((e.get("hp") if e is Dictionary else J.g(e, "hp")), h)])
 								else: J.sk(e, "hp", J.m_min_v([(e.get("maxHp") if e is Dictionary else J.g(e, "maxHp")), J.add((e.get("hp") if e is Dictionary else J.g(e, "hp")), h)]))
 								J.fcall(L_GameRuns.log_, [(((J.s((e.get("name") if e is Dictionary else J.g(e, "name"))) + " sings the Litany of Brass and mends ") + J.s(h)) + "."), "bad"])
@@ -418,7 +418,7 @@ static func guardMove(e = null, mv = null):
 													return (not J.eq(x_2, b))
 												if r is Dictionary: r["corpses"] = J.mc_filter((r.get("corpses") if r is Dictionary else J.g(r, "corpses")), _f9)
 												else: J.sk(r, "corpses", J.mc_filter((r.get("corpses") if r is Dictionary else J.g(r, "corpses")), _f9))
-												var h_1 = J.m_round((J.n((e.get("maxHp") if e is Dictionary else J.g(e, "maxHp"))) * J.n(GUARD_SWALLOW)))
+												var h_1 = minf(J.n(e.get("maxHp")) - J.n(e.get("hp")), J.m_round((J.n((e.get("maxHp") if e is Dictionary else J.g(e, "maxHp"))) * J.n(GUARD_SWALLOW)) * J.n(L_GameGateRules.blightK(e))))
 												if e is Dictionary: e["hp"] = J.m_min_v([(e.get("maxHp") if e is Dictionary else J.g(e, "maxHp")), J.add((e.get("hp") if e is Dictionary else J.g(e, "hp")), h_1)])
 												else: J.sk(e, "hp", J.m_min_v([(e.get("maxHp") if e is Dictionary else J.g(e, "maxHp")), J.add((e.get("hp") if e is Dictionary else J.g(e, "hp")), h_1)]))
 												J.fcall(L_GameRuns.log_, [(((((J.s((e.get("name") if e is Dictionary else J.g(e, "name"))) + " swallows the body of ") + J.s((b.get("name") if b is Dictionary else J.g(b, "name")))) + " and mends ") + J.s(h_1)) + "."), "bad"])
@@ -431,6 +431,7 @@ static func guardMove(e = null, mv = null):
 												if r is Dictionary: r["cnt"] = ((r.get("cnt") if r is Dictionary else J.g(r, "cnt")) if J.t((r.get("cnt") if r is Dictionary else J.g(r, "cnt"))) else {})
 												else: J.sk(r, "cnt", ((r.get("cnt") if r is Dictionary else J.g(r, "cnt")) if J.t((r.get("cnt") if r is Dictionary else J.g(r, "cnt"))) else {}))
 												var pool = J.mc_slice(liveM)
+												if liveM.is_empty(): J.fcall(L_GameRuns.log_, [J.s(e.get("name")) + " counts, but no minion stands to be counted.", "ok"])
 												var n = (2.0 if J.eq((e.get("twist") if e is Dictionary else J.g(e, "twist")), "counttwo") else 1.0)
 												var i = 0.0
 												while (J.lt(i, n) and J.t((float(pool.size()) if pool is Array else J.length_(pool)))):
@@ -451,7 +452,7 @@ static func guardMove(e = null, mv = null):
 													var _f12 = func(a_2 = null, b_1 = null):
 														return J.add(a_2, b_1)
 													var n_1 = J.mc_reduce(J.call_static("Object", "values", [((r.get("cnt") if r is Dictionary else J.g(r, "cnt")) if J.t((r.get("cnt") if r is Dictionary else J.g(r, "cnt"))) else {})]), _f12, 0.0)
-													var h_2 = J.m_round(((J.n((e.get("maxHp") if e is Dictionary else J.g(e, "maxHp"))) * J.n(GUARD_TALLY)) * J.m_max_v([1.0, n_1])))
+													var h_2 = minf(J.n(e.get("maxHp")) - J.n(e.get("hp")), J.m_round(((J.n((e.get("maxHp") if e is Dictionary else J.g(e, "maxHp"))) * J.n(GUARD_TALLY)) * J.m_max_v([1.0, n_1])) * J.n(L_GameGateRules.blightK(e))))
 													if e is Dictionary: e["hp"] = J.m_min_v([(e.get("maxHp") if e is Dictionary else J.g(e, "maxHp")), J.add((e.get("hp") if e is Dictionary else J.g(e, "hp")), h_2)])
 													else: J.sk(e, "hp", J.m_min_v([(e.get("maxHp") if e is Dictionary else J.g(e, "maxHp")), J.add((e.get("hp") if e is Dictionary else J.g(e, "hp")), h_2)]))
 													J.fcall(L_GameRuns.log_, [(((J.s((e.get("name") if e is Dictionary else J.g(e, "name"))) + " tallies its counts and mends ") + J.s(h_2)) + "."), "bad"])

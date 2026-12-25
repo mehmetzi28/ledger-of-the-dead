@@ -2978,6 +2978,19 @@ static func _kept() -> void:
 		L_GameGateRules.cleanse(m)
 		J.fcall(eq, [str(m.st.keys()), "[\"hasted\"]"])
 	])
+	J.fcall(J.g(h, "test"), ["One fight's marks end with it: a Tower floor, a siege wave and a room all start clean", func():
+		J.fcall(J.g(h, "fresh"), [40.0])
+		var S_: Dictionary = L_GameData.S
+		S_.tower = {"best": 1.0}
+		S_.watches = 3.0
+		L_GameRuns.startTower(1.0)
+		J.fcall(eq, [S_.mode, "battle"])
+		var used := {"maU": {"1": 1.0}, "cloud": 12.0, "guard": 1.0, "mirU": 1.0, "lcU": 1.0, "soA": 1.0, "spU": 1.0}
+		S_.run.merge(used, true)
+		S_.run.tw = 2.0
+		L_GameData.spawnFloor()
+		J.fcall(eq, [str(used.keys().filter(func(k): return J.t(S_.run.get(k)))), "[]"])
+	])
 
 static var _RE0 = J.re("fled", "")
 static var _RE1 = J.re("succumbs", "")

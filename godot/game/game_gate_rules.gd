@@ -35,6 +35,7 @@ const L_GameRuns = preload("res://game/game_runs.gd")
 const L_GameScars = preload("res://game/game_scars.gd")
 const L_GameSiege2 = preload("res://game/game_siege2.gd")
 const L_GameSkillsMarket = preload("res://game/game_skills_market.gd")
+const L_GameSpirit = preload("res://game/game_spirit.gd")
 const L_GameTown2 = preload("res://game/game_town2.gd")
 const L_GameValley = preload("res://game/game_valley.gd")
 const L_GameWake = preload("res://game/game_wake.gd")
@@ -423,15 +424,15 @@ static func fireAbility(e = null, mv = null):
 					if r is Dictionary: r["silence"] = L_GamePantheon.silenceT(3.0)
 					else: J.sk(r, "silence", L_GamePantheon.silenceT(3.0))
 					var _f6 = func(f_1 = null):
-						if f_1 is Dictionary: f_1["hp"] = J.m_min_v([(f_1.get("maxHp") if f_1 is Dictionary else J.g(f_1, "maxHp")), J.add((f_1.get("hp") if f_1 is Dictionary else J.g(f_1, "hp")), J.m_round((J.n((f_1.get("maxHp") if f_1 is Dictionary else J.g(f_1, "maxHp"))) * 0.1)))])
-						else: J.sk(f_1, "hp", J.m_min_v([(f_1.get("maxHp") if f_1 is Dictionary else J.g(f_1, "maxHp")), J.add((f_1.get("hp") if f_1 is Dictionary else J.g(f_1, "hp")), J.m_round((J.n((f_1.get("maxHp") if f_1 is Dictionary else J.g(f_1, "maxHp"))) * 0.1)))]))
+						if f_1 is Dictionary: f_1["hp"] = J.m_min_v([(f_1.get("maxHp") if f_1 is Dictionary else J.g(f_1, "maxHp")), J.add((f_1.get("hp") if f_1 is Dictionary else J.g(f_1, "hp")), J.m_round((J.n((f_1.get("maxHp") if f_1 is Dictionary else J.g(f_1, "maxHp"))) * 0.1) * J.n(blightK(f_1))))])
+						else: J.sk(f_1, "hp", J.m_min_v([(f_1.get("maxHp") if f_1 is Dictionary else J.g(f_1, "maxHp")), J.add((f_1.get("hp") if f_1 is Dictionary else J.g(f_1, "hp")), J.m_round((J.n((f_1.get("maxHp") if f_1 is Dictionary else J.g(f_1, "maxHp"))) * 0.1) * J.n(blightK(f_1))))]))
 					J.mc_forEach(foes, _f6)
 					J.fcall(L_GameRuns.log_, [(J.s((e.get("name") if e is Dictionary else J.g(e, "name"))) + " sings the Hymn of Silence. Your skills are silenced for 2 turns and every foe mends."), "bad"])
 				else:
 					if (mv is String and mv == "seedfall"):
 						var _f7 = func(f_2 = null):
-							if f_2 is Dictionary: f_2["hp"] = J.m_min_v([(f_2.get("maxHp") if f_2 is Dictionary else J.g(f_2, "maxHp")), J.add((f_2.get("hp") if f_2 is Dictionary else J.g(f_2, "hp")), J.m_round((J.n((f_2.get("maxHp") if f_2 is Dictionary else J.g(f_2, "maxHp"))) * 0.15)))])
-							else: J.sk(f_2, "hp", J.m_min_v([(f_2.get("maxHp") if f_2 is Dictionary else J.g(f_2, "maxHp")), J.add((f_2.get("hp") if f_2 is Dictionary else J.g(f_2, "hp")), J.m_round((J.n((f_2.get("maxHp") if f_2 is Dictionary else J.g(f_2, "maxHp"))) * 0.15)))]))
+							if f_2 is Dictionary: f_2["hp"] = J.m_min_v([(f_2.get("maxHp") if f_2 is Dictionary else J.g(f_2, "maxHp")), J.add((f_2.get("hp") if f_2 is Dictionary else J.g(f_2, "hp")), J.m_round((J.n((f_2.get("maxHp") if f_2 is Dictionary else J.g(f_2, "maxHp"))) * 0.15) * J.n(blightK(f_2))))])
+							else: J.sk(f_2, "hp", J.m_min_v([(f_2.get("maxHp") if f_2 is Dictionary else J.g(f_2, "maxHp")), J.add((f_2.get("hp") if f_2 is Dictionary else J.g(f_2, "hp")), J.m_round((J.n((f_2.get("maxHp") if f_2 is Dictionary else J.g(f_2, "maxHp"))) * 0.15) * J.n(blightK(f_2))))]))
 						J.mc_forEach(foes, _f7)
 						var a_3 = summonAdd(e)
 						if ((a_3 is Array or a_3 is Dictionary or (a_3 and a_3 == a_3)) and J.t((e.get("kit") if e is Dictionary else J.g(e, "kit")))):
@@ -1429,7 +1430,13 @@ static func shadowK():
 static func foeCrit():
 	return J.add(J.add((0.25 - J.n((ECLIPSE_CRIT if J.eq(omen(), "eclipse") else 0.0))), L_GameRift.sigCrit()), L_GameValley.mistCrit())
 
+## What one fight did to the run: none of it follows you into the next (its turns count from one again).
+const ONE_FIGHT := ["cloud", "dirge", "conf", "widen", "fold", "cnt", "iron", "lname", "requiem", "guard", "hold", "rally", "serm", "warded", "spSt", "spTh",
+	"lcU", "mirU", "mirS", "flU", "rsD", "rsD2", "maU", "pwU", "naveU", "stk", "gcR", "mst", "qr", "hvR", "hv", "csl"]
+
 static func roomStart(list = null):
+	if L_GameData.S.get("run") is Dictionary:
+		for k in ONE_FIGHT: L_GameData.S.run.erase(k)
 	L_GamePlayer.cmdSync()
 	L_GamePhyl.formRoom(list)
 	L_GameWorkshop.consRoom()
@@ -1452,6 +1459,7 @@ static func roomStart(list = null):
 	planFoes()
 	L_GameProgression.progRoom()
 	L_GameMakes.room()
+	L_GameSpirit.soRoom(L_GameData.S.get("run"))
 
 static func foeRise(list = null):
 	L_GameProgression.progFoes(list)
