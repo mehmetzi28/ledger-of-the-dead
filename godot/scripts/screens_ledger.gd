@@ -1068,7 +1068,12 @@ func _card_of(c: Dictionary, w: float) -> Control:
 		if str(c.get("tag", "")) != "":
 			var tg: Label = s._label(str(c.tag), GREEN.darkened(0.15), Gothic.NOTE, null, false)
 			tg.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-			hr.add_child(tg)
+			if tg.get_combined_minimum_size().x > w * 0.45:   # a move many bosses share names them all: under its own name
+				tg.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				v.add_child(tg)
+			else:
+				hr.add_child(tg)
 		v.add_child(hr)
+		v.move_child(hr, 0)
 	v.add_child(s._label(str(c.text), Gothic.BONE.darkened(0.2), Gothic.NOTE))
 	return p

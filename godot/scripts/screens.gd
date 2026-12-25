@@ -2821,6 +2821,11 @@ func _rec(r: Dictionary, w: float) -> Control:
 			var tl := _label(str(ln.tail), Gothic.DIM, Gothic.NOTE, Gothic.body_font(), false)
 			tl.size_flags_vertical = Control.SIZE_SHRINK_END
 			row.add_child(tl)
+		for l: Label in row.get_children():   # a run's rules can fill lines
+			if l.get_combined_minimum_size().x > w - 84.0:
+				l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				l.custom_minimum_size.x = w - 84.0
+				l.add_theme_font_size_override("font_size", Gothic.NOTE)
 		v.add_child(row)
 	return box
 
