@@ -107,6 +107,11 @@ static func _top():
 			var h = J.fcall(renderAll[0], ["war table"])
 			J.fcall(ok[0], [LT_GameTests.says(h, ["War table", "Tonight", "Cancel"]) and J.mc_test(_RE5, h)])
 			J.fcall(eq[0], [float(L_Screens.data()["warb"].tonight[0].p), J.n(J.m_round((J.n(L_GameExp.expNightOdds(L_GameSkillsMarket.orderSquad(J.gi((L_GameData.S.get("raidOrders") if L_GameData.S is Dictionary else J.g(L_GameData.S, "raidOrders")), 0.0)), J.g(J.gi((L_GameData.S.get("raidOrders") if L_GameData.S is Dictionary else J.g(L_GameData.S, "raidOrders")), 0.0), "t"), J.gi((L_GameData.S.get("raidOrders") if L_GameData.S is Dictionary else J.g(L_GameData.S, "raidOrders")), 0.0))) * 100.0))), "the odds of a night"])
+			var tonight: int = int(L_Screens.data()["warb"].tonight[0].p)
+			L_Screens._lists.erase("aboard"); L_ScreensArmy.army_html()
+			J.fcall(ok[0], [(" · " + str(tonight) + "%: ") in L_Screens._lists["aboard"].war.tip, "the Army page names the same odds: " + J.s(L_Screens._lists["aboard"].war.tip)])
+			var at_gate := J.s(L_UiValley.gateHTML(0.0))
+			J.fcall(ok[0], [not ("Raid odds" in at_gate), "no second offer while an order stands"])
 			var _f13 = func():
 				var _o14 = J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "stats")
 				var _t15 = J.add((_o14.get("will") if _o14 is Dictionary else J.g(_o14, "will")), 20.0)
