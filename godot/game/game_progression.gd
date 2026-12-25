@@ -83,7 +83,7 @@ static func _top():
 	var _f11 = func():
 		return (("Foes regain " + J.s(capPct(PACT_REGEN))) + " of their max HP at the end of every turn. A foe mender's heal also clears its target's wounds and conditions.")
 	var _f12 = func():
-		return (("Your raise chance is " + J.s(PACT_RAISE)) + " points lower. A boss's body needs a Soul to raise.")
+		return (("Your raise chance is " + J.s(PACT_RAISE)) + " points lower. On a run, a boss's body needs a Soul to raise.")
 	var _f13 = func():
 		return "You cannot drink potions. Draughts still work, at half effect."
 	var _f14 = func():
