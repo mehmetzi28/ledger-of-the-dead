@@ -681,6 +681,13 @@ static func _top():
 				if C_2 is Dictionary: C_2["next"] = d
 				else: J.sk(C_2, "next", d)
 				var _spare = J.fcall(res, [{"lvl": 3.0}])
+				var kept_ = J.json_parse(J.json_stringify(L_GameData.S.reserve))
+				for m_t in L_GameData.S.reserve: m_t["charm"] = {"k": "t"}
+				L_GameData.S["charms"] = []
+				L_GameCrypt.crRobbed({"rooms": []}, {"day": d}, "thieves")
+				J.fcall(ok_1, [L_GameData.S.reserve.size() == kept_.size() - 1 and L_GameData.S.charms.size() == 1, "a body stolen, what it wore stays"])
+				L_GameData.S["reserve"] = kept_
+				L_GameData.S["charms"] = []
 				var nn = J.length_((L_GameData.S.get("reserve") if L_GameData.S is Dictionary else J.g(L_GameData.S, "reserve")))
 				var L3 = L_GameCrypt.cryptNight()
 				if (((L3 is Array or L3 is Dictionary or (L3 and L3 == L3)) and not J.t((L3.get("won") if L3 is Dictionary else J.g(L3, "won")))) and J.t((L3.get("stole") if L3 is Dictionary else J.g(L3, "stole")))):

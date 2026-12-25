@@ -626,6 +626,10 @@ static func godOmenRoom(list = null):
 			if _o1 is Dictionary: _o1["abilT"] = _t2 + 1.0
 			else: J.sk(_o1, "abilT", _t2 + 1.0)
 
+## The Choir's night comes and goes without a press of yours (the omen read at dawn, a trial or a siege begun or left): the army's numbers follow.
+static func nightSync() -> void:
+	if J.eq(J.g(L_GameData.S.get("omen"), "id"), "choirnight"): L_GamePlayer.syncArmy()
+
 static func nightK():
 	return (CHOIR_NIGHT if (((((L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) and J.t(L_GameData.S.get("omen"))) and J.eq(J.g(L_GameData.S.get("omen"), "day"), L_GameData.S.get("day"))) and J.eq(J.g(L_GameData.S.get("omen"), "id"), "choirnight")) and not (J.t(L_GameData.S.get("run")) and (J.t(J.g(L_GameData.S.get("run"), "siege")) or J.t(J.g(L_GameData.S.get("run"), "trial"))))) else 1.0)
 

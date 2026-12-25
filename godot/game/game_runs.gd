@@ -1786,6 +1786,7 @@ static func returnTown():
 	L_GameData.S["mode"] = "town"
 	if (rd is Array or rd is Dictionary or (rd and rd == rd)):
 		L_GamePlayer.syncArmy()
+	L_GamePantheon.nightSync()
 	L_GamePacing.unlkTick(true)
 	if J.le(L_GameData.S.get("watches"), 0.0):
 		L_GamePlayer.endDay()

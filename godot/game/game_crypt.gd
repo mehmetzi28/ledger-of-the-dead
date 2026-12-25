@@ -7,6 +7,7 @@ const J = preload("res://game/j.gd")
 const L_GameAfter = preload("res://game/game_after.gd")
 const L_GameData = preload("res://game/game_data.gd")
 const L_GameDread = preload("res://game/game_dread.gd")
+const L_GameFaithStory = preload("res://game/game_faith_story.gd")
 const L_GameFights = preload("res://game/game_fights.gd")
 const L_GameForge = preload("res://game/game_forge.gd")
 const L_GameMarks = preload("res://game/game_marks.gd")
@@ -783,7 +784,9 @@ static func crRobbed(C = null, L_ = null, band = null, _res = null):
 			var m_1 = J.gi(pool, J.mod(L_GameRivalTrials.dayHash((L_.get("day") if L_ is Dictionary else J.g(L_, "day")), 1969.0), (float(pool.size()) if pool is Array else J.length_(pool))))
 			var _f3 = func(x = null):
 				return (not J.eq(x, m_1))
+			L_GameRuns.returnGear(m_1)   # they carry off the body, not what you gave it to wear
 			L_GameData.S["reserve"] = J.mc_filter(L_GameData.S.get("reserve"), _f3)
+			L_GameFaithStory.bondsClean()
 			if L_ is Dictionary: L_["stole"] = (m_1.get("nick") if m_1 is Dictionary else J.g(m_1, "nick"))
 			else: J.sk(L_, "stole", (m_1.get("nick") if m_1 is Dictionary else J.g(m_1, "nick")))
 			L_GamePlayer.tally("crStolen")

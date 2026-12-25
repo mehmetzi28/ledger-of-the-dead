@@ -438,6 +438,7 @@ static func _top():
 			L_GamePlayer.closeDay()
 			J.fcall(eq, [(L_GameData.S.get("watches") if L_GameData.S is Dictionary else J.g(L_GameData.S, "watches")), J.add(w0, 1.0), "Long Night: a watch more"])
 			J.fcall(eq, [L_GameGateRules.omen(), "longnight"])
+			J.fcall(eq, [L_GamePlayer.normalizeSave(J.json_parse(J.json_stringify(L_GameData.S))).watches, L_GameData.S.watches, "kept by a save"])
 			var e_2 = J.fcall(foe, [{"hp": 1000.0}])
 			if e_2 is Dictionary: e_2["maxHp"] = 1000.0
 			else: J.sk(e_2, "maxHp", 1000.0)
@@ -520,6 +521,17 @@ static func _top():
 			else: J.sk(L_GameData.S, "omen", {"day": (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), "id": "choirnight"})
 			L_GamePlayer.syncArmy()
 			J.fcall(near, [J.div(J.n(J.g(J.gi((L_GameData.S.get("army") if L_GameData.S is Dictionary else J.g(L_GameData.S, "army")), 0.0), "atk")), J.n(a0_1)), L_GamePantheon.CHOIR_NIGHT, 0.02, "minions +15%"])
+			var d_n = L_GameData.S.day
+			var atks := []
+			for day_ in [d_n + 1.0, d_n + 2.0]:   # nobody presses anything: the dawn's omen itself lifts them, and the next one sets them down
+				L_GameData.S["omenNext"] = {"day": day_, "id": "choirnight" if day_ == d_n + 1.0 else null}
+				L_GameData.S["day"] = day_
+				L_GameGateRules.dayOmen()
+				atks.append(L_GameData.S.army[0].atk)
+			J.fcall(ok, [atks[1] == a0_1 and J.n(atks[0]) > J.n(a0_1) * 1.14, "for that day alone"])
+			L_GameData.S["day"] = d_n
+			L_GameData.S["omen"] = {"day": d_n, "id": "choirnight"}
+			L_GamePlayer.syncArmy()
 			var b_2 = J.fcall(foe, [{"hp": 1000000.0, "boss": true, "abil": "sunder", "rankI": 2.0}])
 			J.fcall(arena, [[b_2]])
 			if b_2 is Dictionary: b_2["abilT"] = 3.0

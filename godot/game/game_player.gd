@@ -1095,7 +1095,7 @@ static func normalizeSave(src = null):
 		if ((J.t(J.gi(L_GameFaithStory.SKILL_MODS, k_2)) and (J.eq(J.gi(sm, k_2), "a") or J.eq(J.gi(sm, k_2), "b"))) and J.ge(J.gi((P_.get("skills") if P_ is Dictionary else J.g(P_, "skills")), k_2), L_GameSkillsMarket.SK_MAX)):
 			J.si((P_.get("skMod") if P_ is Dictionary else J.g(P_, "skMod")), k_2, J.gi(sm, k_2))
 	J.sk(g[0], "day", J.m_max_v([1.0, num(J.g(g[0], "day"), 1.0)]))
-	J.sk(g[0], "watches", L_GameData.clamp_(num(J.g(g[0], "watches"), L_GameData.WATCHES), 0.0, L_GameData.WATCHES))
+	J.sk(g[0], "watches", L_GameData.clamp_(num(J.g(g[0], "watches"), L_GameData.WATCHES), 0.0, L_GameData.WATCHES + (1.0 if J.eq(J.g(J.g(g[0], "omen"), "id"), "longnight") and J.eq(J.g(J.g(g[0], "omen"), "day"), J.g(g[0], "day")) else 0.0)))
 	J.sk(g[0], "runs", num(J.g(g[0], "runs"), 0.0))
 	for k_3 in J.iter(["notices", "inv", "army"]):
 		if not J.call_static("Array", "isArray", [J.gi(g[0], k_3)]):

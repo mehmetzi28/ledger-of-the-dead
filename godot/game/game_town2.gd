@@ -508,6 +508,7 @@ static func callOmen():
 		return (not J.eq(k, cur))
 	var ids = J.mc_filter(L_GameGateRules.OMEN_NAT, _f1)
 	L_GameData.S["omen"] = {"day": L_GameData.S.get("day"), "id": L_GameData.pick(ids)}
+	if J.eq(cur, "choirnight"): L_GamePlayer.syncArmy()
 	L_GameData.S["omenCall"] = L_GameData.S.get("day")
 	L_GamePlayer.tally("omensCalled")
 	J.fcall(L_Scenes.sfx, ["skill"])
