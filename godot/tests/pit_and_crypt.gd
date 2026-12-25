@@ -625,6 +625,9 @@ static func _top():
 			var a_4 = L_GameCrypt.crSim([{"t": "maze", "tr": ["snare"], "posts": [J.fcall(res, [{"lvl": 20.0}])]}, {"t": "treasure", "tr": [], "posts": []}], J.fcall(party, []), false, 77.0)
 			var b_4 = L_GameCrypt.crSim([{"t": "maze", "tr": ["snare"], "posts": [J.gi((L_GameData.S.get("reserve") if L_GameData.S is Dictionary else J.g(L_GameData.S, "reserve")), (J.length_((L_GameData.S.get("reserve") if L_GameData.S is Dictionary else J.g(L_GameData.S, "reserve"))) - 1.0))]}, {"t": "treasure", "tr": [], "posts": []}], J.fcall(party, []), false, 77.0)
 			J.fcall(eq_1, [J.length_((a_4.get("lines") if a_4 is Dictionary else J.g(a_4, "lines"))), J.length_((b_4.get("lines") if b_4 is Dictionary else J.g(b_4, "lines"))), "seeded"])
+			for seed_1 in 12:   # all lost in the maze: they still walk on to the treasure
+				var maze: Dictionary = L_GameCrypt.crSim([{"t": "maze", "tr": [], "posts": [{"uid": 900.0, "nick": "Wall", "role": "vanguard", "maxHp": 1e9, "atk": 1.0, "lvl": 1.0}]}, {"t": "treasure", "tr": [], "posts": []}], J.fcall(party, []), false, seed_1 + 1.0)
+				J.fcall(ok_1, [maze.lines.any(func(l): return J.eq(l[0], 1.0)), "maze, seed %d" % seed_1])
 		J.fcall(test_1, ["The night, room by room: traps fire, a lockbreaker disarms the first, the shrine haunts unless an exorcist comes; strong posts hold, an empty crypt falls", _f85])
 		var _f95 = func():
 			if not J.t(J.fcall(open_1, [])):

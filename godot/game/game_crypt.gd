@@ -605,6 +605,7 @@ static func crSim(rooms = null, party = null, watch = null, seed_ = null):
 			return J.gt((u_17.get("hp") if u_17 is Dictionary else J.g(u_17, "hp")), 0.0)
 		if (J.t(J.length_(J.fcall(alive, []))) and J.mc_some(posts, _f29)):
 			J.mc_push(lines, [ri, "They push past your posts."])
+		for lost in party: J.del(lost, "gone")   # whoever the maze swallowed walks on to the next room
 	var _f30 = func(u_18 = null):
 		return J.gt((u_18.get("hp") if u_18 is Dictionary else J.g(u_18, "hp")), 0.0)
 	var won = (not J.mc_some(party, _f30))
