@@ -8,7 +8,9 @@ extends RefCounted
 @warning_ignore_start("shadowed_global_identifier")
 const J = preload("res://game/j.gd")
 const L_GameArmy = preload("res://game/game_army.gd")
+const L_GameCuts = preload("res://game/game_cuts.gd")
 const L_GameData = preload("res://game/game_data.gd")
+const L_GameExp = preload("res://game/game_exp.gd")
 const L_GameFaithStory = preload("res://game/game_faith_story.gd")
 const L_GameGarden = preload("res://game/game_garden.gd")
 const L_GameGateRules = preload("res://game/game_gate_rules.gd")
@@ -88,8 +90,9 @@ static func army_html() -> String:
 	for x in J.to_array(L_GameSkillsMarket.raidOrders()):
 		var u := J.to_array(L_GameSkillsMarket.orderSquad(x))
 		if u.is_empty(): continue
-		var where := tx(J.g(J.gi(L_GameData.DUNGEONS, J.g(x, "di")), "name"))
-		squads.append(where + " · " + str(int(J.m_round(J.n(L_GameSkillsMarket.raidOdds(u, J.g(x, "di"))) * 100.0))) + "%: " + ", ".join(PackedStringArray(u.map(func(m): return J.s(J.g(m, "nick"))))))
+		var t = J.g(x, "t") if J.t(J.g(x, "t")) else {"k": "gate", "di": J.g(x, "di")}
+		var where := (tx(J.g(J.gi(L_GameData.DUNGEONS, J.g(x, "di")), "name")) + tx(L_GameCuts.cutHeatName(t))) if J.eq(J.g(t, "k"), "gate") else tx(L_GameExp.tName(t))
+		squads.append(where + " · " + str(int(J.m_round(J.n(L_GameExp.expNightOdds(u, t, x)) * 100.0))) + "%: " + ", ".join(PackedStringArray(u.map(func(m): return J.s(J.g(m, "nick"))))))
 		for m in u: out[J.s(J.g(m, "uid"))] = where
 	if not squads.is_empty() or J.t(J.mc_some(L_GameSkillsMarket.raidPool(), J.fv(L_GameSkillsMarket.isCommander))):
 		o["war"] = {"a": "war", "k": null, "on": true, "label": tx("War table") + ((" · " + str(squads.size())) if not squads.is_empty() else ""),
