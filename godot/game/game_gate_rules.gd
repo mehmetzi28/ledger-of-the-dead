@@ -1098,10 +1098,11 @@ static func hasteStrikes():
 			tg_1 = gv
 			d_1 = J.m_round((J.n(d_1) * J.n(L_GameFaithStory.SB_TAKE)))
 		L_GameRuns.BLOW = {"n": (e.get("name") if e is Dictionary else J.g(e, "name")), "k": "haste"}
+		var felt_d1 = L_GameRuns.blowOn(tg_1, d_1, L_GameData.foeHitType(e))
 		L_GameRuns.hurtAlly(tg_1, d_1, L_GameData.foeHitType(e))
 		L_GameRuns.BLOW = null
 		L_Fx.fxe("hurt", tg_1, {"by": (e.get("id") if e is Dictionary else J.g(e, "id"))})
-		J.fcall(L_GameRuns.log_, [(((((J.s((e.get("name") if e is Dictionary else J.g(e, "name"))) + " is hasted and strikes ") + J.s(("you" if J.eq((tg_1.get("id") if tg_1 is Dictionary else J.g(tg_1, "id")), "p") else L_GameRuns.nameOf(tg_1)))) + " again for ") + J.s(d_1)) + "."), "bad"])
+		J.fcall(L_GameRuns.log_, [(((((J.s((e.get("name") if e is Dictionary else J.g(e, "name"))) + " is hasted and strikes ") + J.s(("you" if J.eq((tg_1.get("id") if tg_1 is Dictionary else J.g(tg_1, "id")), "p") else L_GameRuns.nameOf(tg_1)))) + " again for ") + J.s(felt_d1)) + "."), "bad"])
 		if (J.le((tg_1.get("hp") if tg_1 is Dictionary else J.g(tg_1, "hp")), 0.0) and (not J.eq((tg_1.get("id") if tg_1 is Dictionary else J.g(tg_1, "id")), "p"))):
 			J.fcall(L_GameRuns.log_, [(J.s((tg_1.get("nick") if tg_1 is Dictionary else J.g(tg_1, "nick"))) + " is down."), "bad"])
 		if J.le(J.g(L_GameData.S.get("player"), "hp"), 0.0):

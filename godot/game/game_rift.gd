@@ -473,8 +473,9 @@ static func guardEndTurn():
 		J.fcall(L_GameRuns.log_, ["The bell rings on its own. Your skills are silenced for a turn.", "bad"])
 	if (J.t(L_GameBossKits.hazardOn("shrink")) and J.gt(J.g(L_GameData.S.get("player"), "hp"), 0.0)):
 		var d = J.m_max_v([1.0, J.m_round((J.n(L_GamePlayer.pMax()) * J.n(GUARD_SHRINK)))])
+		var felt_d = L_GameRuns.blowOn(L_GameData.S.get("player"), d, "shad")
 		L_GameRuns.hurtAlly(L_GameData.S.get("player"), d, "shad")
-		J.fcall(L_GameRuns.log_, [(("The Rift shrinks around you: " + J.s(d)) + " HP."), "bad"])
+		J.fcall(L_GameRuns.log_, [(("The Rift shrinks around you: " + J.s(felt_d)) + " HP."), "bad"])
 
 static func guardFold(u = null):
 	var _t1 = (not not (((L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) and J.t(L_GameData.S.get("run"))) and J.t(J.g(L_GameData.S.get("run"), "fold"))))

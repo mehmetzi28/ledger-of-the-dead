@@ -294,7 +294,7 @@ static func expSpoils(x = null, k = null):
 						i_1 += 1.0
 					J.fcall(gear, [1.0])
 					if J.lt(J.m_random(), EXP_WARDEN):
-						J.fcall(tro[0], [("b:" + J.s(J.gi(L_GameData.TW_BOSS, J.mod(J.div(J.n((t.get("f") if t is Dictionary else J.g(t, "f"))), 10.0), (float(L_GameData.TW_BOSS.size()) if L_GameData.TW_BOSS is Array else J.length_(L_GameData.TW_BOSS)))))), 1.0])
+						J.fcall(tro[0], [("b:" + J.s(J.gi(L_GameData.TW_BOSS, J.mod((J.div(J.n((t.get("f") if t is Dictionary else J.g(t, "f"))), 10.0) - 1.0), (float(L_GameData.TW_BOSS.size()) if L_GameData.TW_BOSS is Array else J.length_(L_GameData.TW_BOSS)))))), 1.0])
 				else:
 					if J.eq((t.get("k") if t is Dictionary else J.g(t, "k")), "cache"):
 						if sp is Dictionary: sp["g"] = ((J.n(g0) * 0.5) * J.n(k))

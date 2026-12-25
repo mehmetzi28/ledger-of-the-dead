@@ -421,9 +421,10 @@ static func edictLands(e = null):
 	if not (m is Array or m is Dictionary or (m and m == m)):
 		var d = J.m_round(((J.n(L_GamePlayer.pMax()) * 0.35) * J.n(L_GameData.enrage(e))))
 		L_GameRuns.BLOW = {"n": (e.get("name") if e is Dictionary else J.g(e, "name")), "k": "sig", "mv": "edict"}
+		var felt_d = L_GameRuns.blowOn(L_GameData.S.get("player"), d)
 		L_GameRuns.hurtAlly(L_GameData.S.get("player"), d)
 		L_GameRuns.BLOW = null
-		J.fcall(L_GameRuns.log_, [(((J.s((e.get("name") if e is Dictionary else J.g(e, "name"))) + "'s Edict of Ash finds no one named and strikes you for ") + J.s(d)) + "."), "bad"])
+		J.fcall(L_GameRuns.log_, [(((J.s((e.get("name") if e is Dictionary else J.g(e, "name"))) + "'s Edict of Ash finds no one named and strikes you for ") + J.s(felt_d)) + "."), "bad"])
 		return null
 	var g = (L_GameFaithStory.guardFront() if J.t(J.eq((r.get("guard") if r is Dictionary else J.g(r, "guard")), (r.get("turn") if r is Dictionary else J.g(r, "turn")))) else J.eq((r.get("guard") if r is Dictionary else J.g(r, "guard")), (r.get("turn") if r is Dictionary else J.g(r, "turn"))))
 	var _f3 = func(x_1 = null):
@@ -435,10 +436,11 @@ static func edictLands(e = null):
 		if ((g is Array or g is Dictionary or (g and g == g)) and J.eq(sub, g)):
 			J.del(r, "guard")
 		var d_1 = J.fcall(L_GameRuns.hit, [((J.n((e.get("atk") if e is Dictionary else J.g(e, "atk"))) * J.n(BK_EDICT_HIT)) * J.n(L_GameData.enrage(e)))])
+		var felt_d1 = L_GameRuns.blowOn(sub, d_1)
 		L_GameRuns.hurtAlly(sub, d_1)
 		L_Fx.fxe("hurt", sub, {"crit": 1.0})
 		L_GamePlayer.tally("edictSaved")
-		J.fcall(L_GameRuns.log_, [(((((J.s((sub.get("nick") if sub is Dictionary else J.g(sub, "nick"))) + " steps under the Edict of Ash for ") + J.s((m.get("nick") if m is Dictionary else J.g(m, "nick")))) + " and takes ") + J.s(d_1)) + "."), "ok"])
+		J.fcall(L_GameRuns.log_, [(((((J.s((sub.get("nick") if sub is Dictionary else J.g(sub, "nick"))) + " steps under the Edict of Ash for ") + J.s((m.get("nick") if m is Dictionary else J.g(m, "nick")))) + " and takes ") + J.s(felt_d1)) + "."), "ok"])
 		if J.le((sub.get("hp") if sub is Dictionary else J.g(sub, "hp")), 0.0):
 			J.fcall(L_GameRuns.log_, [(J.s((sub.get("nick") if sub is Dictionary else J.g(sub, "nick"))) + " is down."), "bad"])
 		return null
@@ -454,9 +456,10 @@ static func mirrorLands(e = null):
 	if not (id is Array or id is Dictionary or (id and id == id)):
 		var d = J.m_round(((J.n(L_GamePlayer.pMax()) * 0.45) * J.n(L_GameData.enrage(e))))
 		L_GameRuns.BLOW = {"n": (e.get("name") if e is Dictionary else J.g(e, "name")), "k": "sig", "mv": "decree"}
+		var felt_d = L_GameRuns.blowOn(P_, d)
 		L_GameRuns.hurtAlly(P_, d)
 		L_GameRuns.BLOW = null
-		J.fcall(L_GameRuns.log_, [(((J.s((e.get("name") if e is Dictionary else J.g(e, "name"))) + " has nothing of yours to copy and speaks a Royal Decree for ") + J.s(d)) + "."), "bad"])
+		J.fcall(L_GameRuns.log_, [(((J.s((e.get("name") if e is Dictionary else J.g(e, "name"))) + " has nothing of yours to copy and speaks a Royal Decree for ") + J.s(felt_d)) + "."), "bad"])
 		return null
 	var nm = J.g(J.gi(L_GameSkillsMarket.SKILL, id), "name")
 	if (id is String and id == "mend"):
@@ -478,10 +481,11 @@ static func mirrorLands(e = null):
 			else:
 				var d_1 = J.m_round(((J.n(L_GamePlayer.pMax()) * J.n(BK_MIRROR)) * J.n(L_GameData.enrage(e))))
 				L_GameRuns.BLOW = {"n": (e.get("name") if e is Dictionary else J.g(e, "name")), "k": "sig", "mv": "mirror"}
+				var felt_d1 = L_GameRuns.blowOn(P_, d_1, "shad")
 				L_GameRuns.hurtAlly(P_, d_1, "shad")
 				L_GameRuns.BLOW = null
 				L_Fx.fxe("hurt", P_, {"crit": 1.0})
-				J.fcall(L_GameRuns.log_, [(((((J.s((e.get("name") if e is Dictionary else J.g(e, "name"))) + " turns your ") + J.s(nm)) + " back on you for ") + J.s(d_1)) + "."), "bad"])
+				J.fcall(L_GameRuns.log_, [(((((J.s((e.get("name") if e is Dictionary else J.g(e, "name"))) + " turns your ") + J.s(nm)) + " back on you for ") + J.s(felt_d1)) + "."), "bad"])
 
 static func bossHurt(e = null, d = null, ty = null):
 	bossHurt2(e, d, ty)
@@ -729,10 +733,11 @@ static func fireKitMove2(e = null, mv = null):
 										if (mv is String and mv == "crescendo"):
 											var d_2 = J.m_round((J.n(L_GamePlayer.pMax()) * (0.08 + (0.04 * J.n(((e.get("verses") if e is Dictionary else J.g(e, "verses")) if J.t((e.get("verses") if e is Dictionary else J.g(e, "verses"))) else 0.0))))))
 											L_GameRuns.BLOW = {"n": (e.get("name") if e is Dictionary else J.g(e, "name")), "k": "sig", "mv": mv}
+											var felt_d2 = L_GameRuns.blowOn(P_, d_2, "shad")
 											L_GameRuns.hurtAlly(P_, d_2, "shad")
 											L_GameRuns.BLOW = null
 											L_Fx.fxe("hurt", P_, {"crit": 1.0})
-											J.fcall(L_GameRuns.log_, [(((J.s((e.get("name") if e is Dictionary else J.g(e, "name"))) + " swells into a Crescendo for ") + J.s(d_2)) + "."), "bad"])
+											J.fcall(L_GameRuns.log_, [(((J.s((e.get("name") if e is Dictionary else J.g(e, "name"))) + " swells into a Crescendo for ") + J.s(felt_d2)) + "."), "bad"])
 										else:
 											if (mv is String and mv == "echoes"):
 												var got_1 = []
@@ -776,10 +781,11 @@ static func fireKitMove2(e = null, mv = null):
 															if (mv is String and mv == "nothing"):
 																var d_3 = J.m_round(((J.n(L_GamePlayer.pMax()) * 0.4) * J.n(L_GameData.enrage(e))))
 																L_GameRuns.BLOW = {"n": (e.get("name") if e is Dictionary else J.g(e, "name")), "k": "sig", "mv": mv}
+																var felt_d3 = L_GameRuns.blowOn(P_, d_3, "shad")
 																L_GameRuns.hurtAlly(P_, d_3, "shad")
 																L_GameRuns.BLOW = null
 																L_Fx.fxe("hurt", P_, {"crit": 1.0})
-																J.fcall(L_GameRuns.log_, [(((J.s((e.get("name") if e is Dictionary else J.g(e, "name"))) + " speaks the Decree of Nothing for ") + J.s(d_3)) + "."), "bad"])
+																J.fcall(L_GameRuns.log_, [(((J.s((e.get("name") if e is Dictionary else J.g(e, "name"))) + " speaks the Decree of Nothing for ") + J.s(felt_d3)) + "."), "bad"])
 															else:
 																if (mv is String and mv == "heads"):
 																	var tot_3 = 0.0

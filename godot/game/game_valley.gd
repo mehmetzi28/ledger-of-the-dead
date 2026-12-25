@@ -311,15 +311,13 @@ static func valleyEv(ev = null, ch = null):
 			L_GamePhasesTown.memorialize(m_1, {"g": (r.get("di") if r is Dictionary else J.g(r, "di"))})
 			return {"m": (J.s((m_1.get("nick") if m_1 is Dictionary else J.g(m_1, "nick"))) + " sinks into the fever pit and does not come back."), "c": "bad"}
 		var old = (J.gi((m_1.get("traits") if m_1 is Dictionary else J.g(m_1, "traits")), (J.length_((m_1.get("traits") if m_1 is Dictionary else J.g(m_1, "traits"))) - 1.0)) if J.t(J.length_((m_1.get("traits") if m_1 is Dictionary else J.g(m_1, "traits")))) else null)
-		var _f7 = func(t = null):
-			return (not J.eq(t, old))
-		var nt = L_GameSkillsMarket.rollTrait(J.mc_filter((m_1.get("traits") if m_1 is Dictionary else J.g(m_1, "traits")), _f7))
+		var nt = L_GameSkillsMarket.rollTrait((m_1.get("traits") if m_1 is Dictionary else J.g(m_1, "traits")))   # never the one it loses
 		if (old is Array or old is Dictionary or (old and old == old)):
 			J.si((m_1.get("traits") if m_1 is Dictionary else J.g(m_1, "traits")), (J.length_((m_1.get("traits") if m_1 is Dictionary else J.g(m_1, "traits"))) - 1.0), nt)
 		else:
 			J.mc_push((m_1.get("traits") if m_1 is Dictionary else J.g(m_1, "traits")), nt)
 		L_GamePlayer.syncMinion(m_1)
-		return {"m": ((((J.s((m_1.get("nick") if m_1 is Dictionary else J.g(m_1, "nick"))) + " crawls out of the pit changed: ") + ((J.s(J.g(J.gi(L_GameSkillsMarket.TRAITS, old), "name")) + " is gone, ") if (old is Array or old is Dictionary or (old and old == old)) else "")) + J.s(J.g(J.gi(L_GameSkillsMarket.TRAITS, nt), "name"))) + " instead."), "c": "ok"}
+		return {"m": ((((J.s((m_1.get("nick") if m_1 is Dictionary else J.g(m_1, "nick"))) + " crawls out of the pit changed: ") + ((J.s(J.g(J.gi(L_GameSkillsMarket.TRAITS, old), "name")) + " is gone, ") if (old is Array or old is Dictionary or (old and old == old)) else "")) + J.s(J.g(J.gi(L_GameSkillsMarket.TRAITS, nt), "name"))) + (" instead." if J.t(old) else ".")), "c": "ok"}
 	if ((id is String and id == "wagon") and (ch is String and ch == "cargo")):
 		var row = J.gi(J.g(J.gi(L_GameData.DUNGEONS, (r.get("di") if r is Dictionary else J.g(r, "di"))), "mobs"), 0.0)
 		var key = (row[0] if row is Array and row.size() > 0 else J.gi(row, 0.0))
