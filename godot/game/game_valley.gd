@@ -386,8 +386,8 @@ static func valleyChain(id = null, ch = null, go = null, end = null):
 			return (not J.t((m.get("thrall") if m is Dictionary else J.g(m, "thrall"))))
 		var R = J.mc_filter((L_GameData.S.get("reserve") if J.t(L_GameData.S.get("reserve")) else []), _f5)
 		for m_1 in J.iter(R):
-			if m_1 is Dictionary: m_1["lvl"] = J.m_min_v([J.add(J.g(L_GameData.S.get("player"), "lvl"), 2.0), J.add((m_1.get("lvl") if m_1 is Dictionary else J.g(m_1, "lvl")), 1.0)])
-			else: J.sk(m_1, "lvl", J.m_min_v([J.add(J.g(L_GameData.S.get("player"), "lvl"), 2.0), J.add((m_1.get("lvl") if m_1 is Dictionary else J.g(m_1, "lvl")), 1.0)]))
+			if m_1 is Dictionary: m_1["lvl"] = L_GamePlayer.lvlUp((m_1.get("lvl") if m_1 is Dictionary else J.g(m_1, "lvl")), 1.0)
+			else: J.sk(m_1, "lvl", L_GamePlayer.lvlUp((m_1.get("lvl") if m_1 is Dictionary else J.g(m_1, "lvl")), 1.0))
 			L_GamePlayer.syncMinion(m_1)
 		J.fcall(end, [])
 		L_GamePlayer.tally("lastWatch")

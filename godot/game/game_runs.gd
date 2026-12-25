@@ -2040,15 +2040,15 @@ static func tryRaise(id = null, salt = null, bench = null):
 			return J.eq((x_1.get("nick") if x_1 is Dictionary else J.g(x_1, "nick")), (c.get("mem") if c is Dictionary else J.g(c, "mem")))
 		var m = {"uid": (_t10 + 1.0), "armed": (not not J.t((c.get("armed") if c is Dictionary else J.g(c, "armed")))), "eq": ({"weapon": null, "armor": null, "relic": null} if J.t((c.get("armed") if c is Dictionary else J.g(c, "armed"))) else null), "nick": ((c.get("mem") if c is Dictionary else J.g(c, "mem")) if (J.t((c.get("mem") if c is Dictionary else J.g(c, "mem"))) and not J.mc_some(J.mc_concat(L_GameData.S.get("army"), L_GameData.S.get("reserve")), _f11)) else freeNick()), "name": (c.get("name") if c is Dictionary else J.g(c, "name")), "kind": (c.get("base") if c is Dictionary else J.g(c, "base")), "role": (c.get("role") if c is Dictionary else J.g(c, "role")), "rankI": (c.get("rankI") if c is Dictionary else J.g(c, "rankI")), "lvl": (c.get("lvl") if c is Dictionary else J.g(c, "lvl")), "xp": 0.0, "boss": (c.get("boss") if c is Dictionary else J.g(c, "boss")), "elite": (c.get("elite") if c is Dictionary else J.g(c, "elite")), "hf": (c.get("hf") if c is Dictionary else J.g(c, "hf")), "af": (c.get("af") if c is Dictionary else J.g(c, "af")), "tw": (c.get("tw") if c is Dictionary else J.g(c, "tw")), "hp": 1.0, "maxHp": null, "atk": 0.0}
 		if J.t(L_GameData.hasFlag("bindsouls")):
-			if m is Dictionary: m["lvl"] = J.m_min_v([J.add(J.g(L_GameData.S.get("player"), "lvl"), 2.0), J.add((m.get("lvl") if m is Dictionary else J.g(m, "lvl")), 2.0)])
-			else: J.sk(m, "lvl", J.m_min_v([J.add(J.g(L_GameData.S.get("player"), "lvl"), 2.0), J.add((m.get("lvl") if m is Dictionary else J.g(m, "lvl")), 2.0)]))
+			if m is Dictionary: m["lvl"] = L_GamePlayer.lvlUp((m.get("lvl") if m is Dictionary else J.g(m, "lvl")), 2.0)
+			else: J.sk(m, "lvl", L_GamePlayer.lvlUp((m.get("lvl") if m is Dictionary else J.g(m, "lvl")), 2.0))
 		if J.t(L_GameFaithStory.hasMod("mastery", "a")):
-			if m is Dictionary: m["lvl"] = J.m_max_v([(m.get("lvl") if m is Dictionary else J.g(m, "lvl")), J.m_min_v([J.add(J.g(L_GameData.S.get("player"), "lvl"), 2.0), J.add((m.get("lvl") if m is Dictionary else J.g(m, "lvl")), L_GameFaithStory.GRAVECALLER)])])
-			else: J.sk(m, "lvl", J.m_max_v([(m.get("lvl") if m is Dictionary else J.g(m, "lvl")), J.m_min_v([J.add(J.g(L_GameData.S.get("player"), "lvl"), 2.0), J.add((m.get("lvl") if m is Dictionary else J.g(m, "lvl")), L_GameFaithStory.GRAVECALLER)])]))
+			if m is Dictionary: m["lvl"] = L_GamePlayer.lvlUp((m.get("lvl") if m is Dictionary else J.g(m, "lvl")), L_GameFaithStory.GRAVECALLER)
+			else: J.sk(m, "lvl", L_GamePlayer.lvlUp((m.get("lvl") if m is Dictionary else J.g(m, "lvl")), L_GameFaithStory.GRAVECALLER))
 		var ml = L_GameData.masteryLv((c.get("base") if c is Dictionary else J.g(c, "base")))
 		if (ml is Array or ml is Dictionary or (ml and ml == ml)):
-			if m is Dictionary: m["lvl"] = J.m_max_v([(m.get("lvl") if m is Dictionary else J.g(m, "lvl")), J.m_min_v([J.add(J.g(L_GameData.S.get("player"), "lvl"), 2.0), J.add((m.get("lvl") if m is Dictionary else J.g(m, "lvl")), ml)])])
-			else: J.sk(m, "lvl", J.m_max_v([(m.get("lvl") if m is Dictionary else J.g(m, "lvl")), J.m_min_v([J.add(J.g(L_GameData.S.get("player"), "lvl"), 2.0), J.add((m.get("lvl") if m is Dictionary else J.g(m, "lvl")), ml)])]))
+			if m is Dictionary: m["lvl"] = L_GamePlayer.lvlUp((m.get("lvl") if m is Dictionary else J.g(m, "lvl")), ml)
+			else: J.sk(m, "lvl", L_GamePlayer.lvlUp((m.get("lvl") if m is Dictionary else J.g(m, "lvl")), ml))
 		if m is Dictionary: m["lvl0"] = (m.get("lvl") if m is Dictionary else J.g(m, "lvl"))
 		else: J.sk(m, "lvl0", (m.get("lvl") if m is Dictionary else J.g(m, "lvl")))
 		if m is Dictionary: m["stage"] = 0.0
