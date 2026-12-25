@@ -515,6 +515,12 @@ static func _top():
 			var _t76 = (L_GameCrypt.crPost((b_3.get("uid") if b_3 is Dictionary else J.g(b_3, "uid")), 0.0) if (_t75 is Array or _t75 is Dictionary or (_t75 and _t75 == _t75)) else _t75)
 			J.fcall(ok_1, [(L_GameCrypt.crPost((c_3.get("uid") if c_3 is Dictionary else J.g(c_3, "uid")), 0.0) if (_t76 is Array or _t76 is Dictionary or (_t76 and _t76 == _t76)) else _t76)])
 			J.fcall(ok_1, [(not J.t(L_GameCrypt.crPost(J.g(J.fcall(res, []), "uid"), 0.0))), "three a room"])
+			var back = J.fcall(res, [])
+			back["post"] = 0.0
+			L_GameData.S["reserve"].erase(back)
+			L_GamePhasesTown.placeMinion(back, true)
+			J.fcall(eq_1, [back.get("post"), null, "home from an expedition to a full room: no post"])
+			L_GameData.S["reserve"].erase(back)
 			J.fcall(ok_1, [L_GameCrypt.crPost((a_3.get("uid") if a_3 is Dictionary else J.g(a_3, "uid")), (-1.0))])
 			J.fcall(ok_1, [((a_3.get("post") if a_3 is Dictionary else J.g(a_3, "post")) == null)])
 			J.fcall(ok_1, [L_GameCrypt.crTrap(0.0, "spikes")])

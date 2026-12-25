@@ -219,6 +219,7 @@ static func wxOf(d = null):
 	if not J.t(WX_ON) or not J.t(S_): return "clear"
 	var call_ = J.g(S_, "wxCall")
 	if J.t(call_) and J.eq(J.g(call_, "d"), d) and J.t(J.gi(WEATHER, J.g(call_, "k"))): return J.g(call_, "k")
+	if J.t(call_) and J.t(J.g(call_, "was")) and J.eq(J.g(call_, "d"), J.add(d, 1.0)): return J.g(call_, "was")
 	var ngp = J.bor(J.g(S_, "ngp"), 0.0)
 	var wxs = J.bor(J.g(S_, "wxs"), 0.0)
 	var key := ("%s|%s|%s" % [J.num_s(J.n(d)), J.num_s(ngp), J.num_s(wxs)]) if (d is float or d is int) else ""   # no day: its season comes from S, so not kept
@@ -519,7 +520,10 @@ static func wxCall():
 		return false
 	var id = wxCallGod()
 	var k = J.gi(WX_CALLS, id)
+	var old = L_GameData.S.get("wxCall")
+	var called: bool = old is Dictionary and J.eq(old.get("d"), L_GameData.S.get("day"))   # today is last week's call: it stays
 	L_GameData.S["wxCall"] = {"d": J.add(L_GameData.S.get("day"), 1.0), "k": k, "w": L_GameVillages.vilWeek()}
+	if called: L_GameData.S["wxCall"]["was"] = old.k
 	L_GamePlayer.tally("wxCalls")
 	L_GamePlayer.notify((((J.s(J.g(J.gi(L_GamePantheon.FAITH, id), "short")) + " answers: tomorrow will be ") + J.mc_toLowerCase(J.g(J.gi(WEATHER, k), "name"))) + "."), "ok")
 	return true
@@ -529,6 +533,7 @@ static func wxCallFix(g = null):
 	if ((((c is Array or c is Dictionary or (c and c == c)) and J.eq(J.typeof_(c), "object")) and J.t(J.gi(WEATHER, (c.get("k") if c is Dictionary else J.g(c, "k"))))) and J.call_static("Number", "isInteger", [(c.get("d") if c is Dictionary else J.g(c, "d"))])):
 		if g is Dictionary: g["wxCall"] = {"d": (c.get("d") if c is Dictionary else J.g(c, "d")), "k": (c.get("k") if c is Dictionary else J.g(c, "k")), "w": J.m_floor((J.n((c.get("w") if c is Dictionary else J.g(c, "w"))) if J.t(J.n((c.get("w") if c is Dictionary else J.g(c, "w")))) else 0.0))}
 		else: J.sk(g, "wxCall", {"d": (c.get("d") if c is Dictionary else J.g(c, "d")), "k": (c.get("k") if c is Dictionary else J.g(c, "k")), "w": J.m_floor((J.n((c.get("w") if c is Dictionary else J.g(c, "w"))) if J.t(J.n((c.get("w") if c is Dictionary else J.g(c, "w")))) else 0.0))})
+		if J.t(J.gi(WEATHER, J.g(c, "was"))): J.g(g, "wxCall")["was"] = J.g(c, "was")
 	else:
 		J.del(g, "wxCall")
 

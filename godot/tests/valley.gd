@@ -3494,6 +3494,12 @@ static func _top():
 			J.fcall(eq_6, [L_GameWx.wxOf(11.0), "clear"])
 			J.fcall(eq_6, [J.g((L_GameData.S.get("wxCall") if L_GameData.S is Dictionary else J.g(L_GameData.S, "wxCall")), "d"), 11.0])
 			J.fcall(ok_6, [(not J.t(L_GameWx.wxCall())), "once a week"])
+			var wk = L_GameData.S["wxCall"]
+			L_GameData.S["wxCall"] = {"d": 10.0, "k": "fog", "w": -1.0}
+			J.fcall(ok_6, [L_GameWx.wxCall()])
+			J.fcall(eq_6, [L_GameWx.wxNow(), "fog", "a new week's call leaves today's called weather alone"])
+			J.fcall(eq_6, [J.g(J.g(L_GamePlayer.normalizeSave(J.json_parse(J.s(J.call_static("JSON", "stringify", [L_GameData.S])))), "wxCall"), "was"), "fog"])
+			L_GameData.S["wxCall"] = wk
 			J.sk((L_GameData.S.get("faith") if L_GameData.S is Dictionary else J.g(L_GameData.S, "faith")), "id", "vesh")
 			if L_GameData.S is Dictionary: L_GameData.S["wxCall"] = null
 			else: J.sk(L_GameData.S, "wxCall", null)

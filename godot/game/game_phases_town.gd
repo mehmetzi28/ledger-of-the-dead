@@ -11,6 +11,7 @@ const L_GameAsc = preload("res://game/game_asc.gd")
 const L_GameBoard = preload("res://game/game_board.gd")
 const L_GameBossKits = preload("res://game/game_boss_kits.gd")
 const L_GameCollection = preload("res://game/game_collection.gd")
+const L_GameCrypt = preload("res://game/game_crypt.gd")
 const L_GameCuts = preload("res://game/game_cuts.gd")
 const L_GameData = preload("res://game/game_data.gd")
 const L_GameDead = preload("res://game/game_dead.gd")
@@ -516,6 +517,8 @@ static func swapReserve(ua = null, ur = null):
 
 static func placeMinion(m = null, res = null):
 	benchRest(m)
+	if m.get("post") != null and J.ge(J.length_(L_GameCrypt.crPosts(m.post)), L_GameCrypt.CR_POST):   # the Crypt room filled up while it was away
+		J.del(m, "post")
 	if ((res is Array or res is Dictionary or (res and res == res)) and J.t(reserveRoom())):
 		J.mc_push(L_GameData.S.get("reserve"), m)
 		return "reserve"
@@ -526,6 +529,7 @@ static func placeMinion(m = null, res = null):
 	if J.t(reserveRoom()):
 		J.mc_push(L_GameData.S.get("reserve"), m)
 		return "reserve"
+	J.del(m, "post")
 	var _t1 = (L_GameData.S.get("waiting") if J.t(L_GameData.S.get("waiting")) else [])
 	L_GameData.S["waiting"] = _t1
 	J.mc_push(_t1, m)
