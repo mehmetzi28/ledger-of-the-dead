@@ -118,7 +118,10 @@ static func _top():
 				if _o14 is Dictionary: _o14["will"] = _t15
 				else: J.sk(_o14, "will", _t15)
 			L_GameRuns.vitals(_f13)
+			L_GameData.S["raidOrders"][0]["bn"] = "bn_courage"
 			J.fcall(ok[0], [L_GameSkillsMarket.recallRaid(0.0)])
+			J.fcall(eq[0], [L_GameBrew.stashN("bn_courage"), 1.0, "its banner comes back"])
+			L_GameData.S["stash"] = {}
 			J.fcall(eq[0], [J.length_((L_GameData.S.get("raidOrders") if L_GameData.S is Dictionary else J.g(L_GameData.S, "raidOrders"))), 0.0])
 			J.fcall(eq[0], [J.length_((L_GameData.S.get("army") if L_GameData.S is Dictionary else J.g(L_GameData.S, "army"))), 4.0, "cancelled at no cost"])
 			J.fcall(invariants[0], ["cancelled after Will changed"])

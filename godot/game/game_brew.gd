@@ -412,6 +412,12 @@ static func drinkDraught(k = null):
 static func bannerOn(id = null):
 	return (not not ((J.t(L_GameData.S.get("prep")) and J.eq(J.g(L_GameData.S.get("prep"), "banner"), id)) and J.gt(stashN(id), 0.0)))
 
+## An order that never marches gives its banner back.
+static func bannerBack(o = null) -> void:
+	if not J.t(J.g(o, "bn")): return
+	if not J.t(L_GameData.S.get("stash")): L_GameData.S["stash"] = {}
+	L_GameData.S.stash[o.bn] = J.n(stashN(o.bn)) + 1.0
+
 static func bannerTake(o = null):
 	var id = (J.g(L_GameData.S.get("prep"), "banner") if J.t(L_GameData.S.get("prep")) else L_GameData.S.get("prep"))
 	if (not (id is Array or id is Dictionary or (id and id == id)) or not J.t(stashN(id))):

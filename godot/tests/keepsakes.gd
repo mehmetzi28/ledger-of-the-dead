@@ -19,6 +19,9 @@ static func _top() -> void:
 				"hp": 9000.0, "maxHp": 9000.0, "atk": 100.0 + i * 50.0, "hf": 1.0, "af": 1.0, "stage": 0.0, "traits": []})
 		L_GameKeep.give(k, strength)
 		J.fcall(ok, [L_GameArmy.giveCharm(S_.army[0].uid, 0.0), "given like any charm"])
+		L_GameArmy.takeCharm(S_.army[0].uid)
+		L_GameArmy.giveCharm(S_.army[0].uid, 0.0)
+		J.fcall(eq, [S_.army[0].sty.filter(func(x): return x[1] == "ch").size(), 1, "off and on again is one line of its story"])
 		L_GameRuns.startRun(0.0)
 		var r: Dictionary = S_.run
 		r["enemies"] = r.enemies.slice(0, 1)
