@@ -5,6 +5,7 @@ extends RefCounted
 const J = preload("res://game/j.gd")
 const L_GameAbbey = preload("res://game/game_abbey.gd")
 const L_GameData = preload("res://game/game_data.gd")
+const L_GameDread = preload("res://game/game_dread.gd")
 const L_GameFaithStory = preload("res://game/game_faith_story.gd")
 const L_GameForge = preload("res://game/game_forge.gd")
 const L_GameGateRules = preload("res://game/game_gate_rules.gd")
@@ -22,6 +23,7 @@ const L_GameSkillsMarket = preload("res://game/game_skills_market.gd")
 const L_GameStory = preload("res://game/game_story.gd")
 const L_GameTale = preload("res://game/game_tale.gd")
 const L_GameVillages = preload("res://game/game_villages.gd")
+const L_GameWx = preload("res://game/game_wx.gd")
 @warning_ignore_restore("shadowed_global_identifier")
 ## A night in a gate, played in your own game (docs/design/systems/18-one-night.md): who may go down, what the night's
 ## fights pay, and what comes home. The walk itself is the client's (scripts/night_rules.gd); its fights, and the
@@ -338,6 +340,9 @@ static func resume() -> void:
 		return
 	L_GameNight.di = J.n(N.di)
 	L_GameNight.out = {}
+	if N.r.get("had") is Array:   # closed in the middle of a fight
+		N.r["loot"] = N.r.had
+	N.r.erase("had")
 	for id in N.ids:
 		for m in S_.army:
 			if J.eq(m.uid, N.ids[id]):
@@ -437,6 +442,7 @@ static func run_for(list: Array) -> Dictionary:
 	r["target"] = null
 	r["pending"] = 0.0
 	r["pre"] = {"fight": list}
+	r["had"] = r.loot   # a new room empties its spoils (spawnRoom); these come home with you (fought)
 	return r
 
 
@@ -444,6 +450,7 @@ static func run_for(list: Array) -> Dictionary:
 static func fought(how: String) -> void:
 	var S_: Dictionary = L_GameData.S
 	var r: Dictionary = S_.night.r
+	var here: Array = S_.army   # those who stood in it
 	if how == "won":
 		var xp := J.n(r.pending)
 		r["won"] = J.n(_or(r.get("won"), 0.0)) + 1.0
@@ -453,14 +460,31 @@ static func fought(how: String) -> void:
 			if J.n(m.hp) > 0.0:
 				L_GamePlayer.minionXp(m, J.m_round(xp * 0.5))
 		J.sk(S_.quest, "rooms", J.n(_or(S_.quest.get("rooms"), 0.0)) + 1.0)
-		L_GamePlayer.tally("rooms")
+		_deeds(r)
+	r["loot"] = J.iter(r.get("had")) + (r.loot if how == "won" else [])   # who runs leaves that room's spoils
+	r.erase("had")
 	r["pending"] = 0.0
 	r["enemies"] = []
 	r["corpses"] = []
 	r["pre"] = null
 	S_["army"] = home + L_GameNight.dead.values()
 	home = []
+	if how == "won":
+		L_GameFaithStory.bondsRoom__f(here)
 	L_GamePlayer.syncArmy()   # a level or a deed of that fight counts for those who were not in it, too
+
+
+## A room won by night counts for titles and orders as one won by day (L_GameRuns.roomWon).
+static func _deeds(r: Dictionary) -> void:
+	var S_: Dictionary = L_GameData.S
+	L_GamePlayer.tally("rooms")
+	if J.t(L_GameWx.wxIs("storm")):
+		L_GamePlayer.tally("stormWins")
+	if J.ge(r.turn, L_GameData.LONG_HAUL):
+		L_GamePlayer.tally("longHaul")
+	if J.n(S_.player.hp) > 0.0 and J.n(S_.player.hp) <= J.n(L_GamePlayer.pMax()) * 0.1:
+		L_GamePlayer.tally("lastBreath")
+	L_GameDread.orderEv("room", {"ok": S_.army.all(func(m): return J.n(m.hp) > 0.0), "di": r.di})
 
 
 ## Someone raised below, from a body of this kind. It has no name of its own until it has seen a morning.
@@ -606,6 +630,7 @@ static func finish(e: Dictionary) -> void:
 				L_GameSkillsMarket.killLoot(b, r)
 				r["pending"] = L_GameRuns.killXp(b)
 		r["gold"] = J.m_round(J.n(_or(r.get("gold"), 0.0)) + J.n(e.loot) * worth())
+		r["spoils"] = []
 		for it in J.iter(r.loot):
 			var g = L_GameRuns.addItem(it)
 			if J.t(g):
@@ -613,10 +638,16 @@ static func finish(e: Dictionary) -> void:
 		L_GameSkillsMarket.bankLoot(r)
 		if J.n(r.lastGold) > 0.0:
 			lines.append(["You bring home " + J.s(r.lastGold) + " gold.", "ok"])
+		var gear: int = r.spoils.size()
+		if gear > 0:
+			lines.append(["You bring home a piece of gear." if gear == 1 else "You bring home %d pieces of gear." % gear, "ok"])
+		if gear < r.loot.size():
+			lines.append(["There was gear too, but your bag is full.", "bad"])
 	if good or rope:
 		L_GamePack.bring(S_, e.get("found", []))
 	if how in ["won", "broke"]:
 		S_["run"] = r
+		r["lostN"] = J.n(N.lost) + left.size()   # for the god who counts them (gateCleared)
 		L_GameTale.settled(di, how)
 		var xp := maxf(J.n(L_GameRuns.gateCleared(r)) * CLEARS, J.m_round(DAY_XP * J.n(L_GameData.need__f(S_.player.lvl)))) + J.n(r.pending)
 		r["gained"] = J.n(r.gained) + xp

@@ -1772,7 +1772,7 @@ static func recordRun(target = null, r = null, res = null):
 		if ((res is String and res == "fell") or (res is String and res == "fled")):
 			if L_ is Dictionary: L_["stk"] = 0.0
 			else: J.sk(L_, "stk", 0.0)
-	if ((((((res is String and res == "cleared") and not J.t((r.get("tw") if r is Dictionary else J.g(r, "tw")))) and not J.t((r.get("rift") if r is Dictionary else J.g(r, "rift")))) and not J.t((r.get("siege") if r is Dictionary else J.g(r, "siege")))) and not J.t((r.get("trial") if r is Dictionary else J.g(r, "trial")))) and J.gt((r.get("tt") if r is Dictionary else J.g(r, "tt")), 0.0)):
+	if not J.t(J.g(r, "night")) and ((((((res is String and res == "cleared") and not J.t((r.get("tw") if r is Dictionary else J.g(r, "tw")))) and not J.t((r.get("rift") if r is Dictionary else J.g(r, "rift")))) and not J.t((r.get("siege") if r is Dictionary else J.g(r, "siege")))) and not J.t((r.get("trial") if r is Dictionary else J.g(r, "trial")))) and J.gt((r.get("tt") if r is Dictionary else J.g(r, "tt")), 0.0)):
 		var _o31 = L_
 		var _t32 = J.add((_o31.get("ct") if _o31 is Dictionary else J.g(_o31, "ct")), (r.get("tt") if r is Dictionary else J.g(r, "tt")))
 		if _o31 is Dictionary: _o31["ct"] = _t32
@@ -1875,7 +1875,7 @@ static func recRun(r = null, res = null):
 		if J.t(runWon(r, res)):
 			L_GamePlayer.tally("omenWins")
 			L_GamePlayer.tally(("omw_" + J.s(om)))
-	if (((((not J.t((r.get("tw") if r is Dictionary else J.g(r, "tw"))) and not J.t((r.get("rift") if r is Dictionary else J.g(r, "rift")))) and not J.t((r.get("trial") if r is Dictionary else J.g(r, "trial")))) and not J.t((r.get("sweep") if r is Dictionary else J.g(r, "sweep")))) and J.t((r.get("cleared") if r is Dictionary else J.g(r, "cleared")))) and J.gt((r.get("tt") if r is Dictionary else J.g(r, "tt")), 0.0)):
+	if not J.t(J.g(r, "night")) and (((((not J.t((r.get("tw") if r is Dictionary else J.g(r, "tw"))) and not J.t((r.get("rift") if r is Dictionary else J.g(r, "rift")))) and not J.t((r.get("trial") if r is Dictionary else J.g(r, "trial")))) and not J.t((r.get("sweep") if r is Dictionary else J.g(r, "sweep")))) and J.t((r.get("cleared") if r is Dictionary else J.g(r, "cleared")))) and J.gt((r.get("tt") if r is Dictionary else J.g(r, "tt")), 0.0)):
 		L_GameData.S["rec"] = (L_GameData.S.get("rec") if J.t(L_GameData.S.get("rec")) else {})
 		var _t2 = (J.g(L_GameData.S.get("rec"), "fast") if J.t(J.g(L_GameData.S.get("rec"), "fast")) else {})
 		J.sk(L_GameData.S.get("rec"), "fast", _t2)
