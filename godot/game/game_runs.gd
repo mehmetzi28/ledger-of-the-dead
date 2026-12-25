@@ -1775,7 +1775,7 @@ static func returnTown():
 	else: J.sk(P_, "mana", L_GamePlayer.pMana())
 	if P_ is Dictionary: P_["shield"] = 0.0
 	else: J.sk(P_, "shield", 0.0)
-	J.mc_forEach(allies(), J.fv(L_GameGateRules.clearAll))
+	J.mc_forEach(allies() + (L_GameData.S.reserve if L_GameData.S.get("reserve") is Array else []), J.fv(L_GameGateRules.clearAll))   # one sent to the Reserve between rooms, too
 	var rd = (J.g(L_GameData.S.get("run"), "read") if J.t(L_GameData.S.get("run")) else L_GameData.S.get("run"))
 	L_GameData.S["run"] = null
 	L_GameData.S["mode"] = "town"

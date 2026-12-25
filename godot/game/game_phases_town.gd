@@ -1933,7 +1933,7 @@ static func siegeEnd():
 	else: J.sk(P_, "mana", L_GamePlayer.pMana())
 	if P_ is Dictionary: P_["shield"] = 0.0
 	else: J.sk(P_, "shield", 0.0)
-	J.mc_forEach(L_GameRuns.allies(), J.fv(L_GameGateRules.clearAll))
+	J.mc_forEach(L_GameRuns.allies() + (L_GameData.S.reserve if L_GameData.S.get("reserve") is Array else []), J.fv(L_GameGateRules.clearAll))
 	var _f3 = func(m_2 = null):
 		var _t4 = (m_2.get("maxHp") if m_2 is Dictionary else J.g(m_2, "maxHp"))
 		if m_2 is Dictionary: m_2["hp"] = _t4
