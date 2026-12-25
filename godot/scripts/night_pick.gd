@@ -84,6 +84,13 @@ func _ready() -> void:
 	for m in _d.who.slice(0, int(_d.most)):   # the strongest are picked to begin with
 		_picked.append(m.uid)
 	_mark()
+	var full := sc.custom_minimum_size.y
+	var fit := func():   # a low window or large text: the army gives up height and scrolls, so the buttons stay on the screen
+		var rest := p.get_combined_minimum_size().y - sc.custom_minimum_size.y
+		sc.custom_minimum_size.y = clampf(size.y - 16.0 - rest, 110.0, full)
+	p.minimum_size_changed.connect(fit)
+	resized.connect(fit)
+	fit.call()
 
 
 ## The rival's face, whether they are down there tonight, and where you last saw a sign of them.
@@ -192,8 +199,8 @@ func _most() -> int:
 ## Where to begin: the way in, or a room one of yours holds.
 func _starts() -> Control:
 	var rules: RefCounted = main.NightS.GATES[gate][0].new()
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 8)
+	var h := HFlowContainer.new()   # with many rooms held, a second line
+	h.add_theme_constant_override("h_separation", 8)
 	h.add_child(_words(T.call("Begin at"), Gothic.TEXT, Gothic.DIM))
 	var all := ButtonGroup.new()
 	for x in [{"key": "", "n": ""}] + _d.holds:

@@ -3065,9 +3065,9 @@ func _blocks_later(box: VBoxContainer, pend: Array, w: float, gen: int) -> void:
 	for p in pend:
 		if int(_blk_gen.get(box, 0)) != gen or not is_instance_valid(box):
 			return
-		var ph: Control = p[0]
-		if not is_instance_valid(ph) or ph.get_parent() != box:
+		if not is_instance_valid(p[0]) or p[0].get_parent() != box:   # asked before the typed variable, as in _fill_holds
 			continue
+		var ph: Control = p[0]
 		if Time.get_ticks_usec() - t0 > BLOCK_BUDGET_US:
 			await get_tree().process_frame
 			t0 = Time.get_ticks_usec()

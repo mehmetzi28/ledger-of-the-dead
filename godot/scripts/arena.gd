@@ -1635,10 +1635,11 @@ func _sink(n: Node3D, delay := 0.4) -> void:
 func _fallen_gone(k: String, now: bool) -> void:
 	var e: Dictionary = _fallen[k]
 	_fallen.erase(k)
+	if not is_instance_valid(e.n):   # asked before the typed variable: a freed one there is an error
+		return
 	var n: Node3D = e.n
-	if now or not is_instance_valid(n):
-		if is_instance_valid(n):
-			n.queue_free()
+	if now:
+		n.queue_free()
 		return
 	if str(e.res) == "":   # it left the list untried: released (its spirit rises) or carried off
 		_ghost_up(n.global_position, Color("c8c0ff"))
@@ -2386,7 +2387,7 @@ func _mess_add(n: Node3D, at: Vector3) -> void:
 	n.position = at
 	_mess.append(n)
 	while _mess.size() > MESS_MAX:
-		var old: Node3D = _mess.pop_front()
+		var old = _mess.pop_front()
 		if is_instance_valid(old):
 			old.queue_free()
 
@@ -3545,10 +3546,10 @@ func _critters_step() -> void:
 	var on := _rich()
 	for i in range(_critters.size() - 1, -1, -1):
 		var c: Array = _critters[i]
-		var n: Node3D = c[0]
-		if not is_instance_valid(n) or n.is_queued_for_deletion():
+		if not is_instance_valid(c[0]) or c[0].is_queued_for_deletion():
 			_critters.remove_at(i)
 			continue
+		var n: Node3D = c[0]
 		n.visible = on
 		if not on:
 			continue
