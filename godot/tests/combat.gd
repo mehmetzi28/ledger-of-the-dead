@@ -2184,7 +2184,7 @@ static func _top():
 			J.fcall(ok_6, [(J.mc_includes(h_12, "Tethered") if (_t222 is Array or _t222 is Dictionary or (_t222 and _t222 == _t222)) else _t222), "the pill on you"])
 			J.fcall(ok_6, [J.mc_includes(J.fcall(cdx_5, ["roles"]), "Soul Tether"), "Codex row"])
 			J.fcall(ok_6, [J.mc_startsWith(L_UiView.trText("Soul Tether: Vesk takes 120 of the blow for you."), "Ruh Bağı:"), "log in Turkish"])
-			J.fcall(ok_6, [(not J.eq(L_UiView.trText(L_GameFaithStory.TETHER_TXT), L_GameFaithStory.TETHER_TXT)), "rule in Turkish"])
+			J.fcall(ok_6, [(not J.eq(L_UiView.trText(L_GameFaithStory.tetherTxt()), L_GameFaithStory.tetherTxt())), "rule in Turkish"])
 		J.fcall(test_6, ["Tether: the blow previews and Guard count it; the battle shows a Tethered pill; Codex and Turkish", _f217])
 		var _f223 = func():
 			J.fcall(fresh_6, [20.0])

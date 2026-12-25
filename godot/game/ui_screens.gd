@@ -342,7 +342,7 @@ static func stPills(u = null):
 	if (J.eq((u.get("id") if u is Dictionary else J.g(u, "id")), "p") and J.t(L_GameData.S.get("run"))):
 		var t_1 = L_GameFaithStory.tetherFront()
 		if (t_1 is Array or t_1 is Dictionary or (t_1 and t_1 == t_1)):
-			J.fcall(add, ["p-shield", "Tethered", ((("Soul Tether: " + J.s((t_1.get("nick") if t_1 is Dictionary else J.g(t_1, "nick")))) + " stands in front. ") + J.s(L_GameFaithStory.TETHER_TXT))])
+			J.fcall(add, ["p-shield", "Tethered", ((("Soul Tether: " + J.s((t_1.get("nick") if t_1 is Dictionary else J.g(t_1, "nick")))) + " stands in front. ") + J.s(L_GameFaithStory.tetherTxt()))])
 	return ((("<div class=\"pills\">" + J.mc_join(p, "")) + "</div>") if J.t((float(p.size()) if p is Array else J.length_(p))) else "")
 
 static func aboutN(n = null):

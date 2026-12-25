@@ -1415,7 +1415,7 @@
   "# title": "# unvan",
   "# titles": "# unvan",
   "# titles earned": "# unvan kazanıldı",
-  "# trophies from one gate (a boss heart counts as #) and a little gold forge that gate's gear in the slot you pick. One in five comes out a masterwork from the next gate. Or brew a potion from any # trophies": "Bir kapıdan # ganimet (bir boss kalbi # sayılır) ve biraz altın, seçtiğin yuvada o kapının teçhizatını döver. Beşte biri bir sonraki kapıdan şaheser olarak çıkar. Ya da herhangi # ganimetten bir iksir demle",
+  "# trophies from one gate (a boss heart counts as #) and a little gold forge that gate's gear in the slot you pick. #% come out a masterwork from the next gate. Or brew a potion from any # trophies": "Bir kapıdan # ganimet (bir boss kalbi # sayılır) ve biraz altın, seçtiğin yuvada o kapının teçhizatını döver. %# olasılıkla bir sonraki kapıdan bir şaheser çıkar. Ya da herhangi # ganimetten bir iksir demle",
   "# trophies from one gate (a boss heart counts as #) and some gold forge that gate's gear in the slot you choose. #% come out a masterwork from the next gate": "Bir kapıdan # ganimet (bir boss kalbi # sayılır) ve biraz altın, seçtiğin yuvada o kapının teçhizatını döver. %#'i bir sonraki kapıdan bir şaheser olarak çıkar",
   "# ultimates": "# nihai",
   "# unspent points": "# harcanmamış puan",
@@ -6512,6 +6512,10 @@
   [
    "at its best",
    "en iyi hâlinde"
+  ],
+  [
+   "Move this line half of the way to its best roll",
+   "Bu satırı en iyi değerine doğru yolun yarısı kadar ilerlet"
   ],
   [
    "Move this line a quarter of the way to its best roll",

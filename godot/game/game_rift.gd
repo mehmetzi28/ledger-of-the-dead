@@ -569,7 +569,7 @@ static func rbD(p = null):
 	return d
 
 static func rbDesc(it = null):
-	return (J.s(J.mcall(J.gi(RB_POW, J.g((it.get("rb") if it is Dictionary else J.g(it, "rb")), "p")), "desc", [J.g((it.get("rb") if it is Dictionary else J.g(it, "rb")), "d")])) + (((" Outside the Rift: " + J.s(J.m_round((J.n(RB_OUT) * 100.0)))) + "%.") if (((J.lt(RB_OUT, 1.0) and (not J.eq(J.g((it.get("rb") if it is Dictionary else J.g(it, "rb")), "p"), "descent"))) and (not J.eq(J.g((it.get("rb") if it is Dictionary else J.g(it, "rb")), "p"), "first"))) and (not J.eq(J.g((it.get("rb") if it is Dictionary else J.g(it, "rb")), "p"), "lungs"))) else ""))
+	return (J.s(J.mcall(J.gi(RB_POW, J.g((it.get("rb") if it is Dictionary else J.g(it, "rb")), "p")), "desc", [J.g((it.get("rb") if it is Dictionary else J.g(it, "rb")), "d")])) + (((" Outside the Rift: " + J.s(J.m_round((J.n(L_GamePurse.rsRbOut()) * 100.0)))) + "%.") if (((J.lt(RB_OUT, 1.0) and (not J.eq(J.g((it.get("rb") if it is Dictionary else J.g(it, "rb")), "p"), "descent"))) and (not J.eq(J.g((it.get("rb") if it is Dictionary else J.g(it, "rb")), "p"), "first"))) and (not J.eq(J.g((it.get("rb") if it is Dictionary else J.g(it, "rb")), "p"), "lungs"))) else ""))
 
 static func rbDescent():
 	var d = rbD("descent")
@@ -609,7 +609,7 @@ static func rbWalk():
 	return ((J.m_floor(J.div(J.n(d), 5.0)) * J.n(RB_WALK)) if (d is Array or d is Dictionary or (d and d == d)) else 0.0)
 
 static func rbGoldOut():
-	return (1.0 + (J.n(rbWalk()) * J.n(RB_OUT)))
+	return (1.0 + (J.n(rbWalk()) * J.n(L_GamePurse.rsRbOut())))
 
 static func rbWard():
 	var d = rbD("ward")
