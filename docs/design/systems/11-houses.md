@@ -33,7 +33,7 @@ gold, Pit Tokens and Pit XP (15% of a level, 6% for a loss; a Reserve minion nev
 trait reroll (5) or a beaten champion's body (15, an elite at the champion's level). Five rank titles. PR B: bets up to
 10% of your gold on your bout or the day's exhibition (honest odds from 16 other runs of the bout, the house keeps 5%);
 every seventh day the last champion beaten calls a rematch (lose, decline or ignore it: a step down); on day 23 of every
-25 from the fourth step, an eight-team 3v3 tournament over three days (30 tokens and gold); the villages' champions give
+25 from the fourth step, an eight-team 3v3 tournament over three days (30 tokens and gold; a day without your match puts you out); the villages' champions give
 +5 standing the first time; the Bone King gives the Crown of the Pit (+10% in the Pit). Titles *Tournament Champion*,
 *House Edge*. `PIT_ON` is the bots' switch.
 

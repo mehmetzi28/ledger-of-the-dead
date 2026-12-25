@@ -662,6 +662,10 @@ static func pitDawn():
 		m = (((J.s(m) + " ") if (m is Array or m is Dictionary or (m and m == m)) else "") + "The Pit's tournament begins today: eight teams, three days, 3v3.")
 		L_GamePlayer.tally("tours")
 	else:
+		var tour = J.g(P_, "tour")
+		if J.t(tour) and not J.t(J.g(tour, "out")) and not J.t(J.g(tour, "won")) and J.gt(L_GameData.S.get("day"), J.add(J.g(tour, "d"), J.g(tour, "r"))):   # a day without its match
+			J.sk(tour, "out", true)
+			m = ((J.s(m) + " ") if J.t(m) else "") + "You missed your match: you are out of the tournament."
 		if (J.t((P_.get("tour") if P_ is Dictionary else J.g(P_, "tour"))) and J.gt(L_GameData.S.get("day"), J.add(J.g((P_.get("tour") if P_ is Dictionary else J.g(P_, "tour")), "d"), 2.0))):
 			J.del(P_, "tour")
 	if ((((not J.t((P_.get("tour") if P_ is Dictionary else J.g(P_, "tour"))) and not J.t((P_.get("ch") if P_ is Dictionary else J.g(P_, "ch")))) and J.eq(J.mod(L_GameData.S.get("day"), 7.0), 0.0)) and J.gt((P_.get("rank") if P_ is Dictionary else J.g(P_, "rank")), 0.0)) and J.lt((P_.get("rank") if P_ is Dictionary else J.g(P_, "rank")), (float(PIT_CHAMPS.size()) if PIT_CHAMPS is Array else J.length_(PIT_CHAMPS)))):

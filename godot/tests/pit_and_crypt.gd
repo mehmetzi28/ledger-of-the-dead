@@ -385,6 +385,9 @@ static func _top():
 			else: J.sk(_o53, "day", _t54)
 			L_GamePit.pitDawn()
 			J.fcall(ok, [(not J.t(J.g((L_GameData.S.get("pit") if L_GameData.S is Dictionary else J.g(L_GameData.S, "pit")), "tour"))), "over"])
+			L_GameData.S.pit["tour"] = {"d": L_GameData.S.day - 1.0, "b": [-1.0, 3.0, 4.0, 5.0], "r": 0.0, "out": false, "won": false}   # a day went by without your match
+			J.fcall(ok, [J.mc_includes(L_GamePit.pitDawn(), "You missed your match") and L_GameData.S.pit.tour.out and not J.t(L_GamePit.tourOpp()), "a missed match puts you out, and says so"])
+			J.del(L_GameData.S.pit, "tour")
 			J.sk((L_GameData.S.get("pit") if L_GameData.S is Dictionary else J.g(L_GameData.S, "pit")), "rank", 29.0)
 			J.sk((L_GameData.S.get("pit") if L_GameData.S is Dictionary else J.g(L_GameData.S, "pit")), "day", null)
 			J.del((L_GameData.S.get("pit") if L_GameData.S is Dictionary else J.g(L_GameData.S, "pit")), "ch")
