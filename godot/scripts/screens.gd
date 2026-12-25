@@ -1867,18 +1867,27 @@ func _bpan(d: Dictionary, width: float) -> Control:   # the picked building: wha
 	card.add_child(v)
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 12)
-	v.add_child(head)
+	head.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var line := HFlowContainer.new()   # a long name and a dear price: the price takes a line of its own
+	line.add_theme_constant_override("h_separation", 12)
+	line.add_theme_constant_override("v_separation", 6)
+	line.add_child(head)
+	v.add_child(line)
 	head.add_child(_head_hint(_label(str(d.get("name", "")), Gothic.BONE, Gothic.NAME, Gothic.heading_font(), false), str(d.get("desc", ""))))
 	head.add_child(_pips(lv, mx, Gothic.BLOOD if dmg else Gothic.GOLD))
 	var gap := Control.new()
 	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(gap)
 	if d.has("btn"):
+		var pay := HBoxContainer.new()
+		pay.add_theme_constant_override("separation", 12)
 		if d.has("gold"):
-			head.add_child(_price_row(float(d.gold), "gold", bool(d.get("poor_g", false)), Gothic.TEXT))
+			pay.add_child(_price_row(float(d.gold), "gold", bool(d.get("poor_g", false)), Gothic.TEXT))
 		if float(d.get("dustc", 0.0)) > 0.0:
-			head.add_child(_price_row(float(d.dustc), "dust", bool(d.get("poor_d", false)), Gothic.TEXT))
-		head.add_child(_btn(d.btn))
+			pay.add_child(_price_row(float(d.dustc), "dust", bool(d.get("poor_d", false)), Gothic.TEXT))
+		pay.add_child(_btn(d.btn))
+		pay.size_flags_horizontal = Control.SIZE_EXPAND | Control.SIZE_SHRINK_END
+		line.add_child(pay)
 	elif not (d.get("act", []) as Array).is_empty():
 		var ab := VBoxContainer.new()
 		ab.custom_minimum_size.x = minf(200.0, iw * 0.4)

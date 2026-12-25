@@ -578,9 +578,14 @@ func _card(m: Dictionary, width: float) -> Control:   # the picked minion: its b
 	rr.add_child(s._label(str(m.rank), s._rank_col(int(m.ri)), Gothic.NAME, Gothic.heading_font(), false))
 	rr.add_child(s._sign_box(_role_sign(role), 20, s.ROLE_COL.get(role, Gothic.DIM)))
 	rr.add_child(s._label(str(m.role_l), s.ROLE_COL.get(role, Gothic.DIM), Gothic.TEXT, null, false))
-	if not m.tags.is_empty():
-		rr.add_child(s._label(" · ".join(PackedStringArray(m.tags)), Gothic.DIM, Gothic.NOTE, null, false))
 	who.add_child(rr)
+	if not m.tags.is_empty():
+		var said: Label = s._label(" · ".join(PackedStringArray(m.tags)), Gothic.DIM, Gothic.NOTE, null, false)
+		if rr.get_combined_minimum_size().x + 7.0 + said.get_combined_minimum_size().x > w - pic.get_combined_minimum_size().x - 14.0:   # too much for one line: a line of its own
+			said.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			who.add_child(said)
+		else:
+			rr.add_child(said)
 	var fig := _row(18)
 	fig.add_child(_army_figure("dmg", m.atk, str(m.atk_w) + " " + s.num(m.atk)))
 	fig.add_child(_army_figure("hp", m.hp, main.T("HP") + " " + s.num(m.hp) + "/" + s.num(m.maxHp)))
