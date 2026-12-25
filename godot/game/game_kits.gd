@@ -488,7 +488,7 @@ static func echoTurn() -> void:   # at the end of a turn
 		var v := echoV(m, "shield")
 		if v == 0.0: continue
 		var t = _most_hurt(army.filter(_alive))
-		if t != null: t["mw"] = minf(J.m_round(J.n(t.get("maxHp")) * 0.3), _num(t.get("mw")) + J.m_round(J.n(m.get("maxHp")) * ECHO["shield"] * v))
+		if t != null: t["mw"] = maxf(_num(t.get("mw")), minf(J.m_round(J.n(t.get("maxHp")) * 0.3), _num(t.get("mw")) + J.m_round(J.n(m.get("maxHp")) * ECHO["shield"] * v)))
 
 static func echoRoom() -> void:
 	for m: Dictionary in L_GameData.S["army"]:

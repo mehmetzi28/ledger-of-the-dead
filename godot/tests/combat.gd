@@ -2943,6 +2943,41 @@ static func _top():
 			return J.fcall(J.get_global("steps"), [["an Elder Commander makes Taunt last a turn longer and Bone Shield 25% stronger", _f322], ["the buttons show beside the commands and work", _f324]])
 		J.fcall(test_9, ["Rally: an Elder Commander makes Taunt last a turn longer and Bone Shield 25% stronger; the buttons show beside the commands and work", _f321])
 	J.fcall(_f310, [])
+	_kept()
+
+## What a new effect may not take away from the one that stands.
+static func _kept() -> void:
+	var h = J.g(J.builtin("window"), "LOTD_T")
+	var eq = J.g(h, "eq")
+	J.fcall(J.g(h, "test"), ["Effects that meet: the stronger curse and surge hold, a finished surge counts for nothing, mending keeps a bigger ward and your haste", func():
+		J.fcall(J.g(h, "fresh"), [30.0])
+		var S_: Dictionary = L_GameData.S
+		S_.army.append({"uid": 1.0, "nick": "Ada", "name": "Tunnel Rat", "kind": "Tunnel Rat", "role": "vanguard", "rankI": 0.0, "lvl": 20.0, "lvl0": 20.0, "xp": 0.0, "hp": 9000.0, "maxHp": 9000.0, "atk": 100.0, "hf": 1.0, "af": 1.0, "stage": 0.0, "traits": []})
+		L_GameRuns.startRun(0.0)
+		var foe: Dictionary = S_.run.enemies[0]
+		L_GameSkillsMarket.curseOn(foe, 1.65, 5.0)
+		L_GameSkillsMarket.curseOn(foe, 1.2, 3.0)
+		J.fcall(eq, [str([foe.curse.mul, foe.curse.t]), "[1.65, 5.0]"])
+		var r: Dictionary = S_.run
+		L_GameSkillsMarket.surge(r, 3.0, 1.8)
+		L_GameSkillsMarket.surge(r, 2.0, 1.15)
+		J.fcall(eq, [str([r.frenzy, r.frenzyMul]), "[3.0, 1.8]"])
+		r.frenzy = 0.0
+		L_GameSkillsMarket.surge(r, 2.0, 1.15)
+		J.fcall(eq, [str([r.frenzy, r.frenzyMul]), "[2.0, 1.15]", "after it ran out"])
+		S_.player.skills.merge({"mend": 3.0}, true)
+		S_.player.runes = {"mend": "mend_b"}
+		var m: Dictionary = S_.army[0]
+		m.hp = m.maxHp
+		m.mw = J.m_round(m.maxHp * .3)
+		var had: float = m.mw
+		S_.player.mana = L_GamePlayer.pMana()
+		L_GameSkillsMarket.useSkill("mend", foe)
+		J.fcall(eq, [m.mw, had, "a ward past what Overgrowth gives stays"])
+		m.st = {"hasted": 2.0, "hexed": 2.0}
+		L_GameGateRules.cleanse(m)
+		J.fcall(eq, [str(m.st.keys()), "[\"hasted\"]"])
+	])
 
 static var _RE0 = J.re("fled", "")
 static var _RE1 = J.re("succumbs", "")

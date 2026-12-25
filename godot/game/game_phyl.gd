@@ -805,10 +805,7 @@ static func useApo():
 							else: J.sk(m, "hp", (m.get("maxHp") if m is Dictionary else J.g(m, "maxHp")))
 						else:
 							L_GameRuns.healAlly(m, (m.get("maxHp") if m is Dictionary else J.g(m, "maxHp")))
-					if r is Dictionary: r["frenzy"] = J.m_max_v([((r.get("frenzy") if r is Dictionary else J.g(r, "frenzy")) if J.t((r.get("frenzy") if r is Dictionary else J.g(r, "frenzy"))) else 0.0), 3.0])
-					else: J.sk(r, "frenzy", J.m_max_v([((r.get("frenzy") if r is Dictionary else J.g(r, "frenzy")) if J.t((r.get("frenzy") if r is Dictionary else J.g(r, "frenzy"))) else 0.0), 3.0]))
-					if r is Dictionary: r["frenzyMul"] = J.m_max_v([((r.get("frenzyMul") if r is Dictionary else J.g(r, "frenzyMul")) if J.t((r.get("frenzyMul") if r is Dictionary else J.g(r, "frenzyMul"))) else 1.0), FM_APO_HYMN])
-					else: J.sk(r, "frenzyMul", J.m_max_v([((r.get("frenzyMul") if r is Dictionary else J.g(r, "frenzyMul")) if J.t((r.get("frenzyMul") if r is Dictionary else J.g(r, "frenzyMul"))) else 1.0), FM_APO_HYMN]))
+					L_GameSkillsMarket.surge(r, 3.0, FM_APO_HYMN)
 				else:
 					if (k is String and k == "herald"):
 						for o_3 in J.iter(L_GameRuns.liveFoes()):

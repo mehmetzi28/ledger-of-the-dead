@@ -460,6 +460,18 @@ static func canUse(id = null):
 		return false
 	return true
 
+## Your army deals `mul` times its damage for `turns` turns. The stronger of two surges holds, but one that has run out
+## says nothing about the next.
+static func surge(r, turns: float, mul: float) -> void:
+	var left := J.n(r.get("frenzy")) if J.gt(r.get("frenzy"), 0.0) else 0.0
+	r["frenzyMul"] = maxf(J.n(r.get("frenzyMul")) if left > 0.0 and J.t(r.get("frenzyMul")) else 1.0, mul)
+	r["frenzy"] = maxf(left, turns)
+
+## A curse never makes the one already on a foe weaker or shorter.
+static func curseOn(o, mul: float, turns: float) -> void:
+	var was = o.get("curse")
+	o["curse"] = {"mul": maxf(mul, J.n(was.mul)), "t": maxf(turns, J.n(was.t))} if was is Dictionary else {"mul": mul, "t": turns}
+
 static func useSkill(id = null, t = null):
 	if not J.t(canUse(id)):
 		return false
@@ -469,8 +481,9 @@ static func useSkill(id = null, t = null):
 	var P_ = L_GameData.S.get("player")
 	var mg = L_GameAbbey.marginReady()
 	var fl = L_GameRift.rbFirst(r)
+	var paid = 0.0 if J.t(fl) else L_GameFaithStory.skCost(s)   # before the room's first skill is marked as cast: that one can be cheaper
 	var _o1 = P_
-	var _t2 = (J.n((_o1.get("mana") if _o1 is Dictionary else J.g(_o1, "mana"))) - J.n((0.0 if (fl is Array or fl is Dictionary or (fl and fl == fl)) else L_GameFaithStory.skCost(s))))
+	var _t2 = J.n(_o1.get("mana")) - J.n(paid)
 	if _o1 is Dictionary: _o1["mana"] = _t2
 	else: J.sk(_o1, "mana", _t2)
 	if r is Dictionary: r["soS"] = 1.0
@@ -485,7 +498,7 @@ static func useSkill(id = null, t = null):
 	L_GameRift.sigMirror(r)
 	if r is Dictionary: r["cd"] = ((r.get("cd") if r is Dictionary else J.g(r, "cd")) if J.t((r.get("cd") if r is Dictionary else J.g(r, "cd"))) else {})
 	else: J.sk(r, "cd", ((r.get("cd") if r is Dictionary else J.g(r, "cd")) if J.t((r.get("cd") if r is Dictionary else J.g(r, "cd"))) else {}))
-	J.si((r.get("cd") if r is Dictionary else J.g(r, "cd")), id, L_GameMakes.cooldown((0.0 if J.gt(fl, 1.0) else L_GameResearch.rsCd((J.n(J.add((s.get("cd") if s is Dictionary else J.g(s, "cd")), 1.0)) - J.n((L_GamePantheon.faithBlastCd() if (id is String and id == "blast") else 0.0))))), 0.0 if J.t(fl) else L_GameFaithStory.skCost(s)))
+	J.si((r.get("cd") if r is Dictionary else J.g(r, "cd")), id, L_GameMakes.cooldown((0.0 if J.gt(fl, 1.0) else L_GameResearch.rsCd((J.n(J.add((s.get("cd") if s is Dictionary else J.g(s, "cd")), 1.0)) - J.n((L_GamePantheon.faithBlastCd() if (id is String and id == "blast") else 0.0))))), paid))
 	L_GamePlayer.tally(("sk_" + J.s(id)))
 	L_GamePhyl.corrSkill(id)
 	if (id is String and id == "blast"):
@@ -500,9 +513,9 @@ static func useSkill(id = null, t = null):
 		if ((fb is Array or fb is Dictionary or (fb and fb == fb)) and J.gt((t.get("hp") if t is Dictionary else J.g(t, "hp")), 0.0)):
 			L_GameGateRules.frostbreak(t)
 		if (J.t(L_GameBuilds.hasRune("spear", "a")) and not J.gt((t.get("hp") if t is Dictionary else J.g(t, "hp")), 0.0)):
-			if P_ is Dictionary: P_["mana"] = J.m_min_v([L_GamePlayer.pMana(), J.add((P_.get("mana") if P_ is Dictionary else J.g(P_, "mana")), J.m_round(J.div(J.n(L_GameFaithStory.skCost(s)), 2.0)))])
-			else: J.sk(P_, "mana", J.m_min_v([L_GamePlayer.pMana(), J.add((P_.get("mana") if P_ is Dictionary else J.g(P_, "mana")), J.m_round(J.div(J.n(L_GameFaithStory.skCost(s)), 2.0)))]))
-			J.fcall(L_GameRuns.log_, [(("Marrow: the kill gives back " + J.s(J.m_round(J.div(J.n(L_GameFaithStory.skCost(s)), 2.0)))) + " mana."), "ok"])
+			if P_ is Dictionary: P_["mana"] = J.m_min_v([L_GamePlayer.pMana(), J.add((P_.get("mana") if P_ is Dictionary else J.g(P_, "mana")), J.m_round(J.div(J.n(paid), 2.0)))])
+			else: J.sk(P_, "mana", J.m_min_v([L_GamePlayer.pMana(), J.add((P_.get("mana") if P_ is Dictionary else J.g(P_, "mana")), J.m_round(J.div(J.n(paid), 2.0)))]))
+			J.fcall(L_GameRuns.log_, [(("Marrow: the kill gives back " + J.s(J.m_round(J.div(J.n(paid), 2.0)))) + " mana."), "ok"])
 		if (J.t(L_GameBuilds.hasRune("spear", "b")) and J.gt((t.get("hp") if t is Dictionary else J.g(t, "hp")), 0.0)):
 			L_GameGateRules.addSt(t, "sundered", 2.0)
 		if J.t(L_GameFaithStory.hasMod("spear", "b")):
@@ -585,8 +598,8 @@ static func useSkill(id = null, t = null):
 						var over = (J.n(hv) - (J.n((m_1.get("maxHp") if m_1 is Dictionary else J.g(m_1, "maxHp"))) - J.n((m_1.get("hp") if m_1 is Dictionary else J.g(m_1, "hp")))))
 						tot_1 = J.add(tot_1, L_GameRuns.healAlly(m_1, hv))
 						if (J.gt(over, 0.0) and J.t(L_GameBuilds.hasRune("mend", "b"))):
-							if m_1 is Dictionary: m_1["mw"] = J.m_min_v([J.m_round((J.n((m_1.get("maxHp") if m_1 is Dictionary else J.g(m_1, "maxHp"))) * J.n(L_GameData.RUNE_OVER))), J.add(((m_1.get("mw") if m_1 is Dictionary else J.g(m_1, "mw")) if J.t((m_1.get("mw") if m_1 is Dictionary else J.g(m_1, "mw"))) else 0.0), over)])
-							else: J.sk(m_1, "mw", J.m_min_v([J.m_round((J.n((m_1.get("maxHp") if m_1 is Dictionary else J.g(m_1, "maxHp"))) * J.n(L_GameData.RUNE_OVER))), J.add(((m_1.get("mw") if m_1 is Dictionary else J.g(m_1, "mw")) if J.t((m_1.get("mw") if m_1 is Dictionary else J.g(m_1, "mw"))) else 0.0), over)]))
+							var wards := J.n(m_1.get("mw")) if J.t(m_1.get("mw")) else 0.0
+							m_1["mw"] = maxf(wards, minf(J.m_round(J.n(m_1.get("maxHp")) * J.n(L_GameData.RUNE_OVER)), wards + J.n(over)))   # a bigger ward stays
 				if J.t(L_GameFaithStory.hasMod("mend", "b")):
 					tot_1 = J.add(tot_1, L_GameRuns.healAlly(P_, J.m_round((J.n(L_GamePlayer.pMax()) * 0.15))))
 				if (cured is Array or cured is Dictionary or (cured and cured == cured)):
@@ -594,7 +607,7 @@ static func useSkill(id = null, t = null):
 				J.mc_forEach(L_GameRuns.allies(), J.fv(L_GameGateRules.clearDots))
 				if J.t(L_GameBuilds.hasRune("mend", "a")):
 					var _f9 = func(a_2 = null):
-						J.del(a_2, "st")
+						L_GameGateRules.cleanse(a_2)
 					J.mc_forEach(L_GameRuns.allies(), _f9)
 				L_Fx.fxe("mend", P_)
 				if (J.t(L_GameProgression.pactOn("bitter")) and J.t(L_GameData.S.get("run"))):
@@ -617,13 +630,11 @@ static func useSkill(id = null, t = null):
 					var bonus = (0.15 + (0.1 * J.n(rk)))
 					if J.t(L_GameFaithStory.hasMod("curse", "b")):
 						for o_5 in J.iter(L_GameRuns.liveFoes()):
-							if o_5 is Dictionary: o_5["curse"] = {"mul": (1.0 + (J.n(bonus) * 0.8)), "t": turns}
-							else: J.sk(o_5, "curse", {"mul": (1.0 + (J.n(bonus) * 0.8)), "t": turns})
+							curseOn(o_5, (1.0 + (J.n(bonus) * 0.8)), turns)
 							L_GameRuns.mark(o_5, 0.0, 0.0)
 						J.fcall(L_GameRuns.log_, [(("Every foe is cursed and takes " + J.s(J.m_round((J.n(bonus) * 80.0)))) + "% more damage.")])
 					else:
-						if t is Dictionary: t["curse"] = {"mul": J.add(1.0, bonus), "t": turns}
-						else: J.sk(t, "curse", {"mul": J.add(1.0, bonus), "t": turns})
+						curseOn(t, J.add(1.0, bonus), turns)
 						L_GameRuns.mark(t, 0.0, 0.0)
 						J.fcall(L_GameRuns.log_, [(((J.s((t.get("name") if t is Dictionary else J.g(t, "name"))) + " is cursed and takes ") + J.s(J.m_round((J.n(bonus) * 100.0)))) + "% more damage.")])
 						if J.t(L_GameBuilds.hasRune("curse", "a")):
@@ -631,8 +642,7 @@ static func useSkill(id = null, t = null):
 								return (not J.t((o_6.get("curse") if o_6 is Dictionary else J.g(o_6, "curse"))))
 							var n = J.mc_find(L_GameBuilds.foeNbrs(t), _f13)
 							if (n is Array or n is Dictionary or (n and n == n)):
-								if n is Dictionary: n["curse"] = {"mul": (1.0 + (J.n(bonus) * J.n(L_GameData.RUNE_SPREAD))), "t": turns}
-								else: J.sk(n, "curse", {"mul": (1.0 + (J.n(bonus) * J.n(L_GameData.RUNE_SPREAD))), "t": turns})
+								curseOn(n, (1.0 + (J.n(bonus) * J.n(L_GameData.RUNE_SPREAD))), turns)
 								L_GameRuns.mark(n, 0.0, 0.0)
 								J.fcall(L_GameRuns.log_, [(("Spread: " + J.s((n.get("name") if n is Dictionary else J.g(n, "name")))) + " is cursed too.")])
 					if J.t(L_GameBuilds.hasRune("curse", "b")):
@@ -664,13 +674,11 @@ static func useSkill(id = null, t = null):
 							J.fcall(L_GameRuns.log_, [(((("Grave Chill hits " + J.s((t.get("name") if t is Dictionary else J.g(t, "name")))) + " for ") + J.s(d_3)) + ", but it shakes off the frost.")])
 					else:
 						if (id is String and id == "frenzy"):
-							if r is Dictionary: r["frenzy"] = J.add(((5.0 if J.t(L_GameFaithStory.hasMod("frenzy", "a")) else 3.0) + (1.0 if J.t(L_GameBuilds.hasRune("frenzy", "b")) else 0.0)), L_GameSpirit.soFrenzy())
-							else: J.sk(r, "frenzy", J.add(((5.0 if J.t(L_GameFaithStory.hasMod("frenzy", "a")) else 3.0) + (1.0 if J.t(L_GameBuilds.hasRune("frenzy", "b")) else 0.0)), L_GameSpirit.soFrenzy()))
+							var turns_1 = J.add(((5.0 if J.t(L_GameFaithStory.hasMod("frenzy", "a")) else 3.0) + (1.0 if J.t(L_GameBuilds.hasRune("frenzy", "b")) else 0.0)), L_GameSpirit.soFrenzy())
+							surge(r, turns_1, (1.0 + (0.2 + (0.15 * J.n(rk)))))
 							if J.t(L_GameBuilds.hasRune("frenzy", "b")):
 								if P_ is Dictionary: P_["hp"] = J.m_max_v([1.0, (J.n((P_.get("hp") if P_ is Dictionary else J.g(P_, "hp"))) - J.m_round((J.n((P_.get("hp") if P_ is Dictionary else J.g(P_, "hp"))) * 0.1)))])
 								else: J.sk(P_, "hp", J.m_max_v([1.0, (J.n((P_.get("hp") if P_ is Dictionary else J.g(P_, "hp"))) - J.m_round((J.n((P_.get("hp") if P_ is Dictionary else J.g(P_, "hp"))) * 0.1)))]))
-							if r is Dictionary: r["frenzyMul"] = (1.0 + (0.2 + (0.15 * J.n(rk))))
-							else: J.sk(r, "frenzyMul", (1.0 + (0.2 + (0.15 * J.n(rk)))))
 							if J.t(L_GameFaithStory.hasMod("frenzy", "b")):
 								for m_2 in J.iter(L_GameData.S.get("army")):
 									if J.gt((m_2.get("hp") if m_2 is Dictionary else J.g(m_2, "hp")), 0.0):

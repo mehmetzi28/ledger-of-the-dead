@@ -499,8 +499,7 @@ static func healK(m = null):
 static func specHeal(m = null, a = null):
 	if (J.eq((m.get("spec") if m is Dictionary else J.g(m, "spec")), "plague") and (a is Array or a is Dictionary or (a and a == a))):
 		L_GameGateRules.clearDots(a)
-		if J.t((a.get("st") if a is Dictionary else J.g(a, "st"))):
-			J.del(a, "st")
+		L_GameGateRules.cleanse(a)
 
 static func specHit(m = null, tg = null, d = null, mt = null):
 	var x = ""
