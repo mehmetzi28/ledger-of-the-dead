@@ -537,6 +537,12 @@ static func _top():
 			else: J.sk(g_2, "hp", 1.0)
 			L_GameBossKits.fireKitMove(g_2, "hymnbrass")
 			J.fcall(ok_1, [J.gt((g_2.get("hp") if g_2 is Dictionary else J.g(g_2, "hp")), 1.0), "Litany"])
+			var clean := J.n(g_2["hp"])
+			g_2["hp"] = 1.0
+			g_2["dots"] = {"blight": {"d": 1.0, "t": 2.0}}
+			L_GameBossKits.fireKitMove(g_2, "hymnbrass")
+			J.fcall(ok_1, [absf(J.n(g_2["hp"]) * 2.0 - clean) <= 2.0, "blight halves what a guardian mends"])
+			g_2.erase("dots")
 			if a is Dictionary: a["root"] = 0.0
 			else: J.sk(a, "root", 0.0)
 			L_GameBossKits.fireKitMove(g_2, "brassbell")

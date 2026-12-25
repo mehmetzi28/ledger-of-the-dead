@@ -7,6 +7,7 @@ const J = preload("res://game/j.gd")
 const L_GameAbbey = preload("res://game/game_abbey.gd")
 const L_GameAfter = preload("res://game/game_after.gd")
 const L_GameData = preload("res://game/game_data.gd")
+const L_GameGateRules = preload("res://game/game_gate_rules.gd")
 const L_GameKits = preload("res://game/game_kits.gd")
 const L_GameMarks = preload("res://game/game_marks.gd")
 const L_GamePantheon = preload("res://game/game_pantheon.gd")
@@ -243,7 +244,7 @@ static func nemHurt(e = null):
 		return null
 	if e is Dictionary: e["archU"] = 1.0
 	else: J.sk(e, "archU", 1.0)
-	var h = J.m_round((J.n((e.get("maxHp") if e is Dictionary else J.g(e, "maxHp"))) * J.n(NEM_ARCH_HEAL)))
+	var h = minf(J.n(e.get("maxHp")) - J.n(e.get("hp")), J.m_round((J.n((e.get("maxHp") if e is Dictionary else J.g(e, "maxHp"))) * J.n(NEM_ARCH_HEAL)) * J.n(L_GameGateRules.blightK(e))))
 	if e is Dictionary: e["hp"] = J.m_min_v([(e.get("maxHp") if e is Dictionary else J.g(e, "maxHp")), J.add((e.get("hp") if e is Dictionary else J.g(e, "hp")), h)])
 	else: J.sk(e, "hp", J.m_min_v([(e.get("maxHp") if e is Dictionary else J.g(e, "maxHp")), J.add((e.get("hp") if e is Dictionary else J.g(e, "hp")), h)]))
 	L_GameRuns.mark(e, 0.0, h)

@@ -26,6 +26,10 @@ Sundering Blows), Focus (strikers always crit this turn, a focused crit breaks a
 ward you for 150% of their attack), Execute (reapers double damage under 40% HP). **Guard** costs your turn: the next
 blow that would kill you lands on a front-row vanguard at 150%.
 
+**One fight at a time.** What a fight did to the run ends with it, in a gate room, on a Tower floor, in a siege wave and in a
+night alike: `roomStart` clears `ONE_FIGHT` (turn-counted effects such as Swarm Cloud and Iron Draught, and every "once a room"
+mark such as Elder orders or the Mirror shield's free skill). Add new marks of that kind to the list.
+
 **Damage types** (`DTYPE`, `hurtFoe(e,d,type)`, `hurtAlly(a,d,type)`, R1 PR A). Every hit is Physical, Shadow, Frost, Fire or
 Rot. Strike, Bone Spear, Echo, Cleave, Hellfire, Thorns, marks and plain minion hits are physical; Siphon, Chorus, Reap,
 Death's Toll and Bloodfiend shadow; Grave Chill, Deep Winter, Rimeborn/Glaciermaul frost; burns, Cinderborn/Pyreheart fire

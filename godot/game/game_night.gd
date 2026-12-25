@@ -5,6 +5,7 @@ extends RefCounted
 const J = preload("res://game/j.gd")
 const L_GameBoard = preload("res://game/game_board.gd")
 const L_GameData = preload("res://game/game_data.gd")
+const L_GameGateRules = preload("res://game/game_gate_rules.gd")
 const L_GameGuide = preload("res://game/game_guide.gd")
 const L_GameLastPage = preload("res://game/game_last_page.gd")
 const L_GameMakes = preload("res://game/game_makes.gd")
@@ -183,6 +184,9 @@ static func over(how: String) -> void:
 	var S_: Dictionary = L_GameData.S
 	var r = S_.get("run")
 	out = {"how": how, "turns": J.n(r.turn) if r is Dictionary else 0.0}
+	for a in L_GameRuns.allies(): L_GameGateRules.clearAll(a)   # as between any two rooms: wounds stay, what was cast is over
+	S_.player["shield"] = 0.0
+	if r is Dictionary: r.merge({"cd": {}, "frenzy": 0.0, "silence": 0.0}, true)
 	if real:
 		L_GameNights.fought(how)
 	S_["mode"] = "defeat" if how == "fell" else "raise"   # what the blow that ended it expects; state() puts the fight away

@@ -25,6 +25,8 @@ static func _top() -> void:
 		J.fcall(eq, [L_GameData.S.mode, "battle"])
 		J.fcall(eq, [L_GameData.S.army.size(), 2, "only those who walk with you fight"])
 		var gold = L_GameData.S.gold
+		var hurt: Dictionary = L_GameData.S.army[0]
+		hurt.merge({"lock": 99.0, "st": {"hexed": 99.0}, "dots": {"blight": {"d": 1.0, "t": 99.0}}}, true)
 		for t in 40:
 			if L_GameData.S.mode == "battle":
 				L_GameData.S.player.hp = L_GamePlayer.pMax()
@@ -32,6 +34,7 @@ static func _top() -> void:
 					e.hp = minf(e.hp, 1.0)
 				L_GameRuns.act("strike")
 		J.fcall(eq, [L_GameNight.out.get("how"), "won"])
+		J.fcall(ok, [not (hurt.has("lock") or hurt.has("st") or hurt.has("dots")), "what was cast on them ends with the fight"])
 		var st = L_Inside.state()
 		J.fcall(eq, [st.mode, "night"])
 		J.fcall(eq, [L_GameData.S.gold, gold, "no gold"])

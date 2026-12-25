@@ -854,7 +854,7 @@ static func fireKitMove2(e = null, mv = null):
 																										var n = ((r.get("souls") if r is Dictionary else J.g(r, "souls")) if J.t((r.get("souls") if r is Dictionary else J.g(r, "souls"))) else 0.0)
 																										if r is Dictionary: r["souls"] = 0.0
 																										else: J.sk(r, "souls", 0.0)
-																										var h_2 = J.m_min_v([(J.n((e.get("maxHp") if e is Dictionary else J.g(e, "maxHp"))) - J.n((e.get("hp") if e is Dictionary else J.g(e, "hp")))), J.m_round(((J.n((e.get("maxHp") if e is Dictionary else J.g(e, "maxHp"))) * 0.05) * J.n(n)))])
+																										var h_2 = J.m_min_v([(J.n((e.get("maxHp") if e is Dictionary else J.g(e, "maxHp"))) - J.n((e.get("hp") if e is Dictionary else J.g(e, "hp")))), J.m_round(((J.n((e.get("maxHp") if e is Dictionary else J.g(e, "maxHp"))) * 0.05) * J.n(n)) * J.n(L_GameGateRules.blightK(e)))])
 																										var _o25 = e
 																										var _t26 = J.add((_o25.get("hp") if _o25 is Dictionary else J.g(_o25, "hp")), h_2)
 																										if _o25 is Dictionary: _o25["hp"] = _t26
@@ -977,7 +977,7 @@ static func bossRoomTurn2(b = null):
 			else: J.sk(_o7, "hp", _t8)
 			J.fcall(L_GameRuns.log_, [(((J.s((b.get("name") if b is Dictionary else J.g(b, "name"))) + " regrows ") + J.s(h)) + "."), "bad"])
 	if (J.t((b.get("barg") if b is Dictionary else J.g(b, "barg"))) and not J.ge((b.get("frostT") if b is Dictionary else J.g(b, "frostT")), (J.n((r.get("turn") if r is Dictionary else J.g(r, "turn"))) - 1.0))):
-		var h_1 = J.m_min_v([(J.n((b.get("maxHp") if b is Dictionary else J.g(b, "maxHp"))) - J.n((b.get("hp") if b is Dictionary else J.g(b, "hp")))), J.m_round((J.n((b.get("maxHp") if b is Dictionary else J.g(b, "maxHp"))) * J.n(BK_BARGAIN)))])
+		var h_1 = J.m_min_v([(J.n((b.get("maxHp") if b is Dictionary else J.g(b, "maxHp"))) - J.n((b.get("hp") if b is Dictionary else J.g(b, "hp")))), J.m_round((J.n((b.get("maxHp") if b is Dictionary else J.g(b, "maxHp"))) * J.n(BK_BARGAIN)) * J.n(L_GameGateRules.blightK(b)))])
 		if J.gt(h_1, 0.0):
 			var _o9 = b
 			var _t10 = J.add((_o9.get("hp") if _o9 is Dictionary else J.g(_o9, "hp")), h_1)

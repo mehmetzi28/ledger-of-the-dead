@@ -714,7 +714,7 @@ static func reckLastPage(e = null):
 		return (not J.mc_includes(burn, x_2))
 	if r is Dictionary: r["enemies"] = J.mc_filter((r.get("enemies") if r is Dictionary else J.g(r, "enemies")), _f4)
 	else: J.sk(r, "enemies", J.mc_filter((r.get("enemies") if r is Dictionary else J.g(r, "enemies")), _f4))
-	var h = J.m_round(((J.n((e.get("maxHp") if e is Dictionary else J.g(e, "maxHp"))) * J.n(ARC_LAST_HEAL)) * (float(burn.size()) if burn is Array else J.length_(burn))))
+	var h = minf(J.n(e.get("maxHp")) - J.n(e.get("hp")), J.m_round(((J.n((e.get("maxHp") if e is Dictionary else J.g(e, "maxHp"))) * J.n(ARC_LAST_HEAL)) * (float(burn.size()) if burn is Array else J.length_(burn))) * J.n(L_GameGateRules.blightK(e))))
 	if e is Dictionary: e["hp"] = J.m_min_v([(e.get("maxHp") if e is Dictionary else J.g(e, "maxHp")), J.add((e.get("hp") if e is Dictionary else J.g(e, "hp")), h)])
 	else: J.sk(e, "hp", J.m_min_v([(e.get("maxHp") if e is Dictionary else J.g(e, "maxHp")), J.add((e.get("hp") if e is Dictionary else J.g(e, "hp")), h)]))
 	J.fcall(L_GameRuns.log_, [(((((("The Last Page: " + J.s((e.get("name") if e is Dictionary else J.g(e, "name")))) + " burns ") + J.s((float(burn.size()) if burn is Array else J.length_(burn)))) + " of their own dead and heals ") + J.s(h)) + "."), "bad"])

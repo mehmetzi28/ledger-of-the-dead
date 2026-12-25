@@ -367,10 +367,6 @@ static func spawnRoom():
 	else: J.sk(r, "fx", {})
 	if r is Dictionary: r["target"] = J.g((list[0] if list is Array and list.size() > 0 else J.gi(list, 0.0)), "id")
 	else: J.sk(r, "target", J.g((list[0] if list is Array and list.size() > 0 else J.gi(list, 0.0)), "id"))
-	J.del(r, "lcU")
-	J.del(r, "mirU")
-	J.del(r, "mirS")
-	J.del(r, "flU")
 	if r is Dictionary: r["loot"] = []
 	else: J.sk(r, "loot", [])
 	if r is Dictionary: r["spoils"] = []
@@ -385,10 +381,7 @@ static func spawnRoom():
 	else: J.sk(r, "quiet", null)
 	L_GameValley.curseRoom(r)
 	L_GameGateRules.roomStart(list)
-	L_GameSpirit.soRoom(r)
 	L_GameScars.scarRoom(r)
-	J.del(r, "rsD")
-	J.del(r, "rsD2")
 	L_GamePlaylog.plogEnter((r.get("roomKind") if r is Dictionary else J.g(r, "roomKind")), L_GamePlaylog.PLOG_OF)
 	L_GamePlaylog.PLOG_OF = null
 	J.fcall(log_, [(((J.s(J.g((list[0] if list is Array and list.size() > 0 else J.gi(list, 0.0)), "name")) + " stands where the master should be, with their own dead around them.") if J.t(J.g((list[0] if list is Array and list.size() > 0 else J.gi(list, 0.0)), "rival")) else ("The air turns wrong. This is not the master you came for." if J.t(J.g((list[0] if list is Array and list.size() > 0 else J.gi(list, 0.0)), "secret")) else "The air thickens. Something large waits ahead.")) if (boss is Array or boss is Dictionary or (boss and boss == boss)) else ((((("Trial, room " if J.t((r.get("trial") if r is Dictionary else J.g(r, "trial"))) else "Room ") + J.s(J.add(room, 1.0))) + " of ") + J.s((r.get("rooms") if r is Dictionary else J.g(r, "rooms")))) + (", behind the bloodied arch. These foes are stronger." if J.eq((r.get("roomKind") if r is Dictionary else J.g(r, "roomKind")), "elite") else ".")))])
