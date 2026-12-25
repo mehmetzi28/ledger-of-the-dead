@@ -1535,6 +1535,7 @@ static func normalizeSave(src = null):
 	L_GameNemesis.nemFix(g[0])
 	L_GameModes.modesFix(g[0])
 	L_GameNights.fix(g[0])
+	L_GamePacing.slowFix(g[0])
 	L_GamePlaylog.codeFix(g[0])
 	L_GameCollection.inscFix(g[0])
 	L_GameCollection.collFix(g[0])
@@ -2042,6 +2043,7 @@ static func closeDay0():
 	L_GamePhasesTown.siegeTick()
 	L_GameBoard.dawnSys("rival")
 	L_GameRivalTrials.rivalTick()
+	L_GamePacing.dawn()
 	L_GamePacing.unlkTick(true)
 	L_GameBoard.dawnEnd()
 

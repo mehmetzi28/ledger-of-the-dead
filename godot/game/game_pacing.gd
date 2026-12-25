@@ -13,16 +13,24 @@ const L_GameDread = preload("res://game/game_dread.gd")
 const L_GameGarden = preload("res://game/game_garden.gd")
 const L_GameGateRules = preload("res://game/game_gate_rules.gd")
 const L_GameNemesis = preload("res://game/game_nemesis.gd")
+const L_GameNights = preload("res://game/game_nights.gd")
 const L_GamePantheon = preload("res://game/game_pantheon.gd")
 const L_GamePhasesTown = preload("res://game/game_phases_town.gd")
 const L_GamePhyl = preload("res://game/game_phyl.gd")
 const L_GamePit = preload("res://game/game_pit.gd")
 const L_GamePlayer = preload("res://game/game_player.gd")
 const L_GameRivalTrials = preload("res://game/game_rival_trials.gd")
+const L_GameRuns = preload("res://game/game_runs.gd")
 const L_GameSkillsMarket = preload("res://game/game_skills_market.gd")
 const L_GameWorkshop = preload("res://game/game_workshop.gd")
 const L_UiCodex = preload("res://game/ui_codex.gd")
 @warning_ignore_restore("shadowed_global_identifier")
+
+## A first game opens one thing each dawn (docs/design/systems/00-unlocks.md). S.slow: {id: the day it opened}; a save
+## without it (an older one, New Game+, or a player who said "I know the way") has everything as soon as it is earned.
+## In this order, among those already earned:
+const ORDER := ["town", "work", "valley", "brew", "fuse", "heat", "raids", "faith", "tower", "bm"]
+static var _earned := false   # true while ready() asks the open checks without the wait for a dawn
 
 static var UNLOCK = null
 static var UNLOCK_BY = null
@@ -52,6 +60,7 @@ static func _top():
 		return J.fcall(L_GamePhasesTown.siegeOpen, [])
 	var _f12 = func():
 		var _t13 = (J.length_(L_GameSkillsMarket.raidGates()) > 0.0)
+		if held("raids"): return false
 		return (J.mc_some(L_GameSkillsMarket.raidPool(), J.fv(L_GameSkillsMarket.isCommander)) if (_t13 is Array or _t13 is Dictionary or (_t13 and _t13 == _t13)) else _t13)
 	var _f14 = func():
 		return L_GamePit.pitOpen()
@@ -60,7 +69,7 @@ static func _top():
 	var _f16 = func():
 		return L_GameGarden.gardenOpen()
 	var _f17 = func():
-		return J.ge(L_GameData.S.get("day"), L_GameBrew.BM_DAY)
+		return J.ge(L_GameData.S.get("day"), L_GameBrew.BM_DAY) and not held("bm")
 	var _f18 = func():
 		return J.ge(J.g(L_GameData.S.get("player"), "lvl"), L_GamePhasesTown.ULT_LV)
 	var _f19 = func():
@@ -98,6 +107,93 @@ static func unlocked(id = null):
 		return false
 	var _xs1 = J.exc_save()
 	return (not not J.t(J.mcall(u, "cond", [])))
+
+static func begin(g: Dictionary) -> void:
+	g["slow"] = {}
+
+## The player knows the game: everything opens as it is earned.
+static func hurry() -> void:
+	L_GameData.S.erase("slow")
+
+## True while a first game still keeps this one back.
+static func held(id: String) -> bool:
+	var s = L_GameData.S.get("slow") if L_GameData.S is Dictionary else null
+	return s is Dictionary and not _earned and not s.has(id)
+
+## Whether it is earned, open or not.
+static func ready(id: String) -> bool:
+	if not J.t(L_GamePhasesTown.anyClear()):
+		return false
+	var was := _earned
+	_earned = true
+	var o := false
+	match id:
+		"valley": o = true
+		"fuse": o = J.t(L_GamePhasesTown.townOpen()) and J.length_(L_GameRuns.allMinions()) >= 2.0
+		"heat": o = J.t(unlocked("heat")) and (not L_GameNights.leads() or L_GameNights.kept(1.0))
+		"raids", "bm": o = J.t(L_GamePhasesTown.townOpen()) and J.t(unlocked(id))
+		_: o = J.t(unlocked(id))
+	_earned = was
+	return o
+
+## A dawn: the first of ORDER that is earned and still shut opens. Its id, or "".
+static func dawn() -> String:
+	var s = L_GameData.S.get("slow")
+	if not s is Dictionary:
+		return ""
+	for id in ORDER:
+		if not s.has(id) and ready(id):
+			s[id] = J.n(L_GameData.S.get("day"))
+			return id
+	return ""
+
+## What opened this morning, or "".
+static func today() -> String:
+	var s = L_GameData.S.get("slow") if L_GameData.S is Dictionary else null
+	if s is Dictionary:
+		for id in s:
+			if J.eq(s[id], L_GameData.S.get("day")):
+				return id
+	return ""
+
+## Until its first gate is won, a first game goes easier: somebody who presses what the guide rings and nothing cleverer
+## should win the first Warren more often than not (dev/newplayer.gd measures it; without this, 1 in 20 did).
+const GENTLE_HP := 0.85
+const GENTLE_ATK := 0.65
+const GENTLE_RAISE := 60.0
+
+static func learning() -> bool:
+	return L_GameData.S is Dictionary and L_GameData.S.get("slow") is Dictionary and not J.t(L_GameData.S.get("custom")) and not J.t(L_GamePhasesTown.anyClear())
+
+static func gentle(list, di) -> void:
+	if not J.eq(di, 0.0) or not learning():
+		return
+	for e in list:
+		e["maxHp"] = maxf(1.0, roundf(J.n(e.maxHp) * GENTLE_HP))
+		e["hp"] = e.maxHp
+		e["atk"] = maxf(1.0, roundf(J.n(e.atk) * GENTLE_ATK))
+
+## And its first keeper is met rested: health and mana come back at his door.
+static func breath() -> void:
+	if not learning():
+		return
+	L_GameData.S.player["hp"] = L_GamePlayer.pMax()
+	L_GameData.S.player["mana"] = L_GamePlayer.pMana()
+	for m in L_GameData.S.army:
+		m["hp"] = m.maxHp
+
+static func slowFix(g: Dictionary) -> void:
+	if not g.has("slow"):
+		return
+	var was = g.slow
+	if not was is Dictionary:
+		g.erase("slow")
+		return
+	var o := {}
+	for id in ORDER:
+		if J.eq(J.typeof_(was.get(id)), "number") and J.is_finite_(was[id]) and was[id] >= 1.0:
+			o[id] = floorf(was[id])
+	g["slow"] = o
 
 static func unlkTick(say = null):
 	if (not (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) or not J.t(L_GameData.S.get("player"))):
@@ -153,7 +249,7 @@ static func roadHTML():
 		var _f2 = func(r = null):
 			return J.eq(J.g((r.get("u") if r is Dictionary else J.g(r, "u")), "ph"), ph)
 		var _f3 = func(r_1 = null):
-			return L_UiCodex.cxRow(J.g((r_1.get("u") if r_1 is Dictionary else J.g(r_1, "u")), "name"), (((("<span>Open since day " + J.s((r_1.get("day") if r_1 is Dictionary else J.g(r_1, "day")))) + ".</span>") if J.t((r_1.get("day") if r_1 is Dictionary else J.g(r_1, "day"))) else "<span>Open.</span>") if J.eq((r_1.get("st") if r_1 is Dictionary else J.g(r_1, "st")), "open") else ("<span>Later.</span>" if J.eq((r_1.get("st") if r_1 is Dictionary else J.g(r_1, "st")), "later") else (("<span>" + J.s(J.g((r_1.get("u") if r_1 is Dictionary else J.g(r_1, "u")), "hint"))) + "</span>"))), ("Open" if J.eq((r_1.get("st") if r_1 is Dictionary else J.g(r_1, "st")), "open") else ("" if J.eq((r_1.get("st") if r_1 is Dictionary else J.g(r_1, "st")), "later") else "Next")))
+			return L_UiCodex.cxRow(J.g((r_1.get("u") if r_1 is Dictionary else J.g(r_1, "u")), "name"), (((("<span>Open since day " + J.s((r_1.get("day") if r_1 is Dictionary else J.g(r_1, "day")))) + ".</span>") if J.t((r_1.get("day") if r_1 is Dictionary else J.g(r_1, "day"))) else "<span>Open.</span>") if J.eq((r_1.get("st") if r_1 is Dictionary else J.g(r_1, "st")), "open") else ("<span>Later.</span>" if J.eq((r_1.get("st") if r_1 is Dictionary else J.g(r_1, "st")), "later") else ("<span>Earned. It opens at one of the next dawns.</span>" if ORDER.has(J.g(r_1.u, "id")) and held(J.g(r_1.u, "id")) and ready(J.g(r_1.u, "id")) else ("<span>" + J.s(J.g((r_1.get("u") if r_1 is Dictionary else J.g(r_1, "u")), "hint"))) + "</span>"))), ("Open" if J.eq((r_1.get("st") if r_1 is Dictionary else J.g(r_1, "st")), "open") else ("" if J.eq((r_1.get("st") if r_1 is Dictionary else J.g(r_1, "st")), "later") else "Next")))
 		return ((("<p class=\"group-h\">" + J.s(J.gi(PH, ph))) + "</p>") + J.s(L_UiCodex.cxList(J.mc_map(J.mc_filter(R, _f2), _f3))))
 	return (J.s(L_UiCodex.cxP("Every system of the game, in the order it usually opens. An open one shows the day it opened; a closed one shows its next step, or Later while the step before it is still closed.")) + J.mc_join(J.mc_map(J.call_static("Object", "keys", [PH]), _f1), ""))
 

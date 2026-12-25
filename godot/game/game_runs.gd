@@ -334,6 +334,7 @@ static func buildRoom(room = null, kind = null):
 																				else: J.sk(e, "atk", J.m_max_v([1.0, J.m_round((J.n((e.get("atk") if e is Dictionary else J.g(e, "atk"))) * J.n(L_GameGateRules.ELITE_ROOM)))]))
 																		if J.exc == null:
 																			L_GamePhasesTown.affixAll(list)
+																			L_GamePacing.gentle(list, di)
 	J.sk(J.builtin("Math"), "random", R0)
 	J.exc_restore(_xs1)
 	return list
@@ -1742,6 +1743,7 @@ static func descend(kind = null):
 		L_GameGateRules.quietRoom(kind)
 		return true
 	L_GameData.S["mode"] = "battle"
+	if J.eq(kind, "boss"): L_GamePacing.breath()
 	spawnRoom()
 	return true
 
@@ -1952,10 +1954,11 @@ static func raiseChance(c = null):
 	if (not (k is float and k == 1.0)):
 		ch = (J.n(ch) * J.n(k))
 	ch = J.add(ch, L_GameResearch.rsRaise())
+	if L_GamePacing.learning() and not J.t(J.g(c, "boss")): ch = maxf(J.n(ch), L_GamePacing.GENTLE_RAISE)
 	return L_GameData.clamp_(J.m_round(ch), RAISE_MIN, J.add(RAISE_MAX, L_GameResearch.rsRaiseMax()))
 
 static func raiseCost(c = null):
-	return (0.0 if J.t((c.get("free") if c is Dictionary else J.g(c, "free"))) else J.m_ceil(((((((8.0 + (J.n((c.get("rankI") if c is Dictionary else J.g(c, "rankI"))) * 3.0)) + (4.0 if J.t((c.get("boss") if c is Dictionary else J.g(c, "boss"))) else 0.0)) * J.n(L_GameAsc.ascRaiseCost())) * (0.5 if J.t(L_GameData.hasFlag("cheapraise")) else 1.0)) * (0.75 if J.t(L_GameFaithStory.hasMod("mastery", "b")) else 1.0)) * (1.0 - (0.06 * J.n(L_GameData.sk("thrift")))))))
+	return (0.0 if (J.t(firstRaise()) and L_GameData.S.get("slow") is Dictionary) or J.t((c.get("free") if c is Dictionary else J.g(c, "free"))) else J.m_ceil(((((((8.0 + (J.n((c.get("rankI") if c is Dictionary else J.g(c, "rankI"))) * 3.0)) + (4.0 if J.t((c.get("boss") if c is Dictionary else J.g(c, "boss"))) else 0.0)) * J.n(L_GameAsc.ascRaiseCost())) * (0.5 if J.t(L_GameData.hasFlag("cheapraise")) else 1.0)) * (0.75 if J.t(L_GameFaithStory.hasMod("mastery", "b")) else 1.0)) * (1.0 - (0.06 * J.n(L_GameData.sk("thrift")))))))
 
 static func freeNick():
 	var _f1 = func(x = null):

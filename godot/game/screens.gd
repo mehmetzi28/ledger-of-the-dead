@@ -25,6 +25,7 @@ const L_GameKits = preload("res://game/game_kits.gd")
 const L_GameMakes = preload("res://game/game_makes.gd")
 const L_GameMap = preload("res://game/game_map.gd")
 const L_GameNights = preload("res://game/game_nights.gd")
+const L_GamePacing = preload("res://game/game_pacing.gd")
 const L_GamePantheon = preload("res://game/game_pantheon.gd")
 const L_GamePhasesTown = preload("res://game/game_phases_town.gd")
 const L_GamePlayer = preload("res://game/game_player.gd")
@@ -1633,6 +1634,7 @@ static func board_place() -> String:
 	return "<section class=\"win dawn-page\" aria-labelledby=\"h-board\"><h2 class=\"win-h\" id=\"h-board\">The Board &middot; Day " + J.s(J.g(S(), "day")) + " <button class=\"btn small\" data-a=\"goal\" data-k=\"||quest\">Close</button></h2>" + _place("board") + "</section>"
 
 static func board_goal() -> Dictionary:   # the rail's way to the Board on a day when no goal leads there
+	if L_GamePacing.held("valley"): return {}
 	var L_ := J.to_array(L_GameBoard.boardList())
 	if L_.is_empty(): return {}
 	return {"t": tx("The Board") + ": " + tx(str(L_.filter(func(c): return J.t(L_GameBoard.bdOpen(c))).size()) + " open"), "b": tx("The Board"), "k": "||quest"}

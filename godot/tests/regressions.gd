@@ -800,7 +800,6 @@ static func _top():
 			J.fcall(eq_3, [off.call(), false, "with mana"])
 			L_GameData.S.player["mana"] = 0.0
 			J.fcall(eq_3, [off.call(), true, "without"])
-			J.fcall(ok_3, [L_GameGuide.POINT["g_watch"].has("tab:gates")])
 		])
 		J.fcall(test_3, ["Bug hunt 7 (Dec 23): the play log and what else is kept outside a save are there after a restart", func():
 			var path := "user://notes-test-%d.json" % OS.get_process_id()

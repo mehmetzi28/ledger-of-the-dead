@@ -148,7 +148,11 @@ func _shelf() -> Control:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 5)
 	v.add_child(h)
-	for x in _d.pack:
+	var pack: Array = _d.pack
+	if L_GamePacing.held("town"):   # the first nights: nothing that gives them is open yet, so only what you have
+		pack = pack.filter(func(x): return x.have > 0)
+		v.visible = not pack.is_empty()
+	for x in pack:
 		var b := _button("", func(): _put(x.k))
 		b.custom_minimum_size = Vector2(56, 56)
 		b.tooltip_text = Gothic.wrap_tip(T.call(x.n) + ". " + T.call(x.s) + "\n" + T.call(x.from))

@@ -26,6 +26,7 @@ const L_GameMap = preload("res://game/game_map.gd")
 const L_GameModes = preload("res://game/game_modes.gd")
 const L_GameNemesis = preload("res://game/game_nemesis.gd")
 const L_GameNights = preload("res://game/game_nights.gd")
+const L_GamePacing = preload("res://game/game_pacing.gd")
 const L_GamePantheon = preload("res://game/game_pantheon.gd")
 const L_GamePhyl = preload("res://game/game_phyl.gd")
 const L_GamePlayer = preload("res://game/game_player.gd")
@@ -405,6 +406,7 @@ static func anyClear():
 	return (not not ((((L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) and J.t(L_GameData.S.get("ti"))) and J.t(J.g(L_GameData.S.get("ti"), "clr"))) and J.t(J.length_(J.call_static("Object", "keys", [J.g(L_GameData.S.get("ti"), "clr")])))))
 
 static func townOpen():
+	if L_GamePacing.held("town"): return false
 	var _t4 = (not not (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)))
 	if (_t4 is Array or _t4 is Dictionary or (_t4 and _t4 == _t4)):
 		var _t5 = (J.ge(L_GameRivalTrials.distinctClears(), (OPEN_AT.get("town") if OPEN_AT is Dictionary else J.g(OPEN_AT, "town"))) or (J.length_(J.call_static("Object", "keys", [(L_GameData.S.get("build") if J.t(L_GameData.S.get("build")) else {})])) > 0.0))
@@ -413,12 +415,14 @@ static func townOpen():
 	return _t4
 
 static func faithOpen():
+	if L_GamePacing.held("faith"): return false
 	var _t3 = (not not (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)))
 	if (_t3 is Array or _t3 is Dictionary or (_t3 and _t3 == _t3)):
 		_t3 = ((not not J.t(L_GameData.S.get("faith"))) or (J.ge(L_GameRivalTrials.distinctClears(), (OPEN_AT.get("faith") if OPEN_AT is Dictionary else J.g(OPEN_AT, "faith"))) and J.ge(J.g(L_GameData.S.get("player"), "lvl"), L_GamePantheon.FAITH_LV)))
 	return _t3
 
 static func towerOpen():
+	if L_GamePacing.held("tower"): return false
 	var _t4 = (not not (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)))
 	if (_t4 is Array or _t4 is Dictionary or (_t4 and _t4 == _t4)):
 		var _t5 = (J.gt(J.g(L_GameData.S.get("tower"), "best"), 0.0) if J.t(L_GameData.S.get("tower")) else L_GameData.S.get("tower"))
@@ -901,6 +905,7 @@ static func loadoutsFix(g = null):
 	else: J.sk(g, "loadouts", J.mc_map(freshLoadouts(), _f4))
 
 static func workOpen():
+	if L_GamePacing.held("work"): return false
 	var _t14 = (not not (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)))
 	if (_t14 is Array or _t14 is Dictionary or (_t14 and _t14 == _t14)):
 		var _t20 = J.ge(J.g(L_GameData.S.get("player"), "lvl"), 6.0)

@@ -23,6 +23,7 @@ const L_GameMakes = preload("res://game/game_makes.gd")
 const L_GameMap = preload("res://game/game_map.gd")
 const L_GameModes = preload("res://game/game_modes.gd")
 const L_GameNights = preload("res://game/game_nights.gd")
+const L_GamePacing = preload("res://game/game_pacing.gd")
 const L_GamePantheon = preload("res://game/game_pantheon.gd")
 const L_GamePhasesTown = preload("res://game/game_phases_town.gd")
 const L_GamePhyl = preload("res://game/game_phyl.gd")
@@ -97,14 +98,14 @@ static func _top():
 		var _t8 = J.gt(J.add(J.g(L_GameData.S.get("belt"), "hp"), J.g(L_GameData.S.get("belt"), "mp")), 0.0)
 		return (_t8 if (_t8 is Array or _t8 is Dictionary or (_t8 and _t8 == _t8)) else J.gt(L_GamePlayer.T_("drank"), 0.0))
 	var _f9 = func():
-		return J.gt(L_GamePlayer.T_("claims"), 0.0)
+		return L_GameNights.kept(0.0) if L_GameNights.leads() else J.gt(L_GamePlayer.T_("claims"), 0.0)
 	var _f10 = func():
 		return L_GamePhasesTown.townOpen()
 	var _f11 = func():
 		return L_GamePhasesTown.towerOpen()
 	var _f12 = func():
 		return (not not ((J.t(L_GameData.S.get("ti")) and J.t(J.g(L_GameData.S.get("ti"), "clr"))) and J.t(J.gi(J.g(L_GameData.S.get("ti"), "clr"), 5.0))))
-	FIRST_STEPS = [["Spend your stat points", _f3, "Press + next to a stat. Constitution keeps you alive early; Will lets you raise more of the dead."], ["Raise your first minion", _f4, "Win a room, then raise what fell. Raising costs mana; your first raise always answers, later ones can fail. Your army fights beside you and grows."], ["Clear the Rat Warren", _f5, "Four rooms, the last holding the Rat King. Between rooms, pick a door: a fight, a stronger room with better loot, a rest or a vault."], ["Learn a skill", _f6, "You get a skill point each level. Bone Spear (Skills page) is a strong first pick; active skills sit on keys 4 and up in battle."], ["Stock up at the Market", _f7, "Healing Draughts (Q) and Mana Tonics (W) save runs. Sell trophies and spare gear there to pay for them."], ["Finish a daily quest", _f9, "Defeat foes, clear rooms and clear a dungeon in one day for a stat point and XP. An unfinished quest costs nothing."], ["Open the town", _f10, (("Clear " + J.s((L_GamePhasesTown.OPEN_AT.get("town") if L_GamePhasesTown.OPEN_AT is Dictionary else J.g(L_GamePhasesTown.OPEN_AT, "town")))) + " gates and a Necropolis and a bounty board appear: buildings, fusion and contracts.")], ["Reach the Hell Tower", _f11, (((("Once " + J.s((L_GamePhasesTown.OPEN_AT.get("tower") if L_GamePhasesTown.OPEN_AT is Dictionary else J.g(L_GamePhasesTown.OPEN_AT, "tower")))) + " gates are cleared, from level ") + J.s((L_GameData.TW.get("unlock") if L_GameData.TW is Dictionary else J.g(L_GameData.TW, "unlock")))) + ", a separate climb opens: one fight per floor, a warden with a unique every tenth floor, checkpoints as you go.")], ["Break the Throne of Ash", _f12, "The last gate. Clearing it opens New Game+ in the Ledger and makes cursed gates rise to just below your level."]]
+	FIRST_STEPS = [["Spend your stat points", _f3, "Press + next to a stat. Constitution keeps you alive, Will raises more of the dead."], ["Raise your first minion", _f4, "Enter the Rat Warren and win a room, then raise what fell. Your first raise always answers."], ["Clear the Rat Warren", _f5, "Four rooms, and the Rat King in the last. A fall costs you no watch if you retry the room."], ["Learn a skill", _f6, "You get a skill point each level. Bone Spear is a strong first pick. In a fight it sits on key 4."], ["Stock up at the Market", _f7, "A Healing Draught (Q) saves runs and nights. Sell trophies there to pay for one."], ["Win the Warren by night", _f9, "Only a night wins a gate for good. Press Go down tonight and choose who goes with you. It ends the day, so go with your last watch."], ["Open the town", _f10, (("Clear " + J.s((L_GamePhasesTown.OPEN_AT.get("town") if L_GamePhasesTown.OPEN_AT is Dictionary else J.g(L_GamePhasesTown.OPEN_AT, "town")))) + " gates and a Necropolis and a bounty board appear: buildings, fusion and contracts.")], ["Reach the Hell Tower", _f11, (((("Once " + J.s((L_GamePhasesTown.OPEN_AT.get("tower") if L_GamePhasesTown.OPEN_AT is Dictionary else J.g(L_GamePhasesTown.OPEN_AT, "tower")))) + " gates are cleared, from level ") + J.s((L_GameData.TW.get("unlock") if L_GameData.TW is Dictionary else J.g(L_GameData.TW, "unlock")))) + ", a separate climb opens: one fight per floor, a warden with a unique every tenth floor, checkpoints as you go.")], ["Break the Throne of Ash", _f12, "The last gate. Clearing it opens New Game+ in the Ledger and makes cursed gates rise to just below your level."]]
 	DOOR_NAMES = {"fight": "Fight", "elite": "Bloodied arch (elite)", "rest": "Rest", "treasure": "Treasure", "nem": "Sigil door (nemesis)", "boss": "Boss", "script": "Scriptorium", "floor": "Tower floor"}
 	PLOG_TAB_NAMES = J.data("ui_panels", "PLOG_TAB_NAMES")
 	MEM_SHOW = 30.0
@@ -821,7 +822,7 @@ static func goalsAll():
 	var _f7 = func(m = null):
 		var _t8 = L_GameSkillsMarket.isCommander(m)
 		return ((not J.t(L_GameSkillsMarket.inOrder(m))) if (_t8 is Array or _t8 is Dictionary or (_t8 and _t8 == _t8)) else _t8)
-	if (J.t(J.length_(L_GameSkillsMarket.raidGates())) and J.mc_some(L_GameSkillsMarket.raidPool(), _f7)):
+	if not L_GamePacing.held("raids") and (J.t(J.length_(L_GameSkillsMarket.raidGates())) and J.mc_some(L_GameSkillsMarket.raidPool(), _f7)):
 		J.fcall(add, ["A Commander is free to lead a raid tonight.", "War table", "gates|war"])
 	if ((J.t(L_GameRivalTrials.trialOpen()) and J.t(L_GameRivalTrials.trialReady())) and not J.t(L_GameRivalTrials.trialBestWeek())):
 		J.fcall(add, ["This week's Trial is not done yet.", "Trial", "gates|trial"])

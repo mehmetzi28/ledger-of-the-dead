@@ -22,6 +22,7 @@ const L_GameKits = preload("res://game/game_kits.gd")
 const L_GameMakes = preload("res://game/game_makes.gd")
 const L_GameNemesis = preload("res://game/game_nemesis.gd")
 const L_GameNight = preload("res://game/game_night.gd")
+const L_GamePacing = preload("res://game/game_pacing.gd")
 const L_GamePantheon = preload("res://game/game_pantheon.gd")
 const L_GamePhasesTown = preload("res://game/game_phases_town.gd")
 const L_GamePhyl = preload("res://game/game_phyl.gd")
@@ -1589,6 +1590,7 @@ static func heatScale(list = null):
 			else: J.sk(e, "atk", J.m_max_v([1.0, J.m_round((J.n((e.get("atk") if e is Dictionary else J.g(e, "atk"))) * J.n(f)))]))
 
 static func heatMax(di = null):
+	if L_GamePacing.held("heat"): return 0.0
 	return J.m_min_v([((float(HEAT.size()) if HEAT is Array else J.length_(HEAT)) - 1.0), (J.add((J.gi(L_GameData.S.get("heatMax"), di) if (J.t(L_GameData.S.get("heatMax")) and (J.gi(L_GameData.S.get("heatMax"), di) != null)) else 0.0), 1.0) if ((J.t(L_GameData.S.get("ti")) and J.t(J.g(L_GameData.S.get("ti"), "clr"))) and J.t(J.gi(J.g(L_GameData.S.get("ti"), "clr"), di))) else 0.0)])
 
 static func heatOf(di = null):

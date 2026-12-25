@@ -28,3 +28,20 @@ every row: open with its day, closed with its next step, or Later. The late kit 
 Crypt 1 once the crypt has held 2 raids, the first construct's parts take half the trophies, a raised elite adds 1
 corruption, the forms open at corruption 40 (stage 2 at 65, the apotheosis at 90) and the abbey's deep key needs Tower
 floor 70. The workbench opens on a clear with spare gear or dust in hand, brewing at 4 trophies.
+
+**The first days, one thing a dawn** (2026-12-25, `game_pacing.gd`). The table above says when a system is *earned*. In a
+first game it opens at a dawn, and one dawn opens one: before this, day 1 opened the workbench, brewing and Hard gates at
+once. `ORDER` decides among those already earned: the town, the workbench, the valley map, brewing, the Flesh Pit, harder
+gates, the War table, the Temple, the Hell Tower, the black market. `S.slow` holds what has opened and on which day;
+`held(id)` is asked by each open check, `dawn()` opens the next. Whatever hangs on the town (orders, sieges, the Pit...)
+waits for its own condition as before. A save without `S.slow` (an older one, New Game+, "I know the way") has all of it
+as soon as it is earned. Each opening has a card (`OPENS` in `game_guide.gd`) that says what it is and what it gives a
+night.
+
+Until the first gate is won (`learning()`) the Warren also eases: foes have 85% HP and 65% attack, a raise works 60% of
+the time at least, the first raise costs no mana, and you stand whole again at the first boss door (`gentle`, `breath`).
+Custom games are left alone.
+
+The guide then prepares you: from the first night on, **Before you go** names the one thing left undone (points, a skill,
+better gear in the bag, a draught, a morning's run for more dead) and rings its button; "Got it" puts it away for the day.
+After the first win at most one card a day only explains; the others ask for a press, and go when it is made.
