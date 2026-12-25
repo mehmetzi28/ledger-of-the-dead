@@ -403,8 +403,9 @@ def l09_rise(n):
     a=actor('necromancer_open','idle_staff',(0,0,2.98),180,sat=.3,val=.4)
     for sd,x in(('l',1),('r',-1)):   # the arms come up slowly, elbows bent, palms to the field
         E,H=raise_arm(a,sd,(x*.6,-.1,.9),(x*.62,-.5,.2))
-        for e,way in((E,((1,(x*.5,-.02,.7)),(22,(x*.55,-.08,.8)),(96,(x*1.2,-.30,1.72)),(n,(x*1.2,-.32,1.84)))),(H,((1,(x*.42,-.25,.0)),(22,(x*.5,-.5,.2)),(62,(x*1.3,-1.2,1.5)),(104,(x*1.02,-.62,3.1)),(n,(x*1.0,-.6,3.3))))): move(e,way,ease=True)
-    cam([(1,(.0,-4.6,3.9),(0,30,4.2)),(n,(0,-7.4,5.7),(0,30,1.8))],lens=32,fstop=5.6,focus=8)
+        for e,way in((E,((1,(x*.55,-.02,.7)),(20,(x*.6,-.04,.72)),(64,(x*1.25,-.12,1.25)),(110,(x*1.2,-.22,1.78)),(n,(x*1.2,-.24,1.86)))),(H,((1,(x*.47,-.2,.0)),(20,(x*.56,-.25,.05)),(64,(x*1.9,-.42,1.25)),(112,(x*1.12,-.5,3.1)),(n,(x*1.05,-.5,3.3))))): move(e,way,ease=True)
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=.11,location=(x*.2,.03,1.58)); o=bpy.context.object; o.parent=a; m=bpy.data.materials.new('dark'); m.use_nodes=True; m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value=(.01,.01,.012,1); o.data.materials.append(m)   # no light through the gap at the collar
+    cam([(1,(.0,-5.0,4.0),(0,30,4.9)),(n,(0,-7.4,5.7),(0,30,1.8))],lens=32,fstop=5.6,focus=8)
 @shot(8.45)
 def e01_lantern(n):
     look(val=.4,wet=.2); sky((.03,.045,.06),.25); water(700,rough=.045,wave=.2,scale=.6,frames=n,dist=.08,ripples=((0,12,.2,.8,.3),))
