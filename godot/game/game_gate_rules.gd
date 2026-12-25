@@ -1457,11 +1457,14 @@ static func foeRise(list = null):
 
 static func dayOmen():
 	if (not J.t(L_GameData.S.get("omen")) or (not J.eq(J.g(L_GameData.S.get("omen"), "day"), L_GameData.S.get("day")))):
+		var was = J.g(L_GameData.S.get("omen"), "id")
 		var f = L_GameData.S.get("omenNext")
 		var ao = (false if ((f is Array or f is Dictionary or (f and f == f)) and J.eq((f.get("day") if f is Dictionary else J.g(f, "day")), L_GameData.S.get("day"))) else L_GameAsc.ascOmen())
 		L_GameData.S["omen"] = ({"day": L_GameData.S.get("day"), "id": (f.get("id") if f is Dictionary else J.g(f, "id"))} if ((f is Array or f is Dictionary or (f and f == f)) and J.eq((f.get("day") if f is Dictionary else J.g(f, "day")), L_GameData.S.get("day"))) else ({"day": L_GameData.S.get("day"), "id": (ao if J.t(L_GamePhasesTown.anyClear()) else null)} if (not J.eq(ao, false)) else {"day": L_GameData.S.get("day"), "id": (L_GameData.pick(OMEN_NAT) if (J.t(L_GamePhasesTown.anyClear()) and J.lt(J.m_random(), OMEN_CHANCE)) else null)}))
 		if ((f is Array or f is Dictionary or (f and f == f)) and J.le((f.get("day") if f is Dictionary else J.g(f, "day")), L_GameData.S.get("day"))):
 			J.del(L_GameData.S, "omenNext")
+		if J.eq(was, "choirnight"): L_GamePlayer.syncArmy()
+		L_GamePantheon.nightSync()
 	return L_GameData.S.get("omen")
 
 static func omen():

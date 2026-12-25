@@ -719,6 +719,7 @@ static func startTrial():
 	L_GamePlayer.tally("trials")
 	L_GameData.S["run"] = {"di": di, "trial": (p.get("w") if p is Dictionary else J.g(p, "w")), "tseed": (p.get("seed") if p is Dictionary else J.g(p, "seed")), "tlv": (p.get("lv") if p is Dictionary else J.g(p, "lv")), "room": 0.0, "rooms": TRIAL_ROOMS, "enemies": [], "corpses": [], "events": [], "log": [], "turn": 1.0, "target": null, "pending": 0.0, "fx": {}, "kills": 0.0, "raised": 0.0, "cleared": false, "gained": 0.0, "ups": 0.0, "loot": [], "spoils": [], "lostLoot": [], "mod": J.gi((p.get("mods") if p is Dictionary else J.g(p, "mods")), 0.0), "mod2": (J.gi((p.get("mods") if p is Dictionary else J.g(p, "mods")), 1.0) if J.t(J.gi((p.get("mods") if p is Dictionary else J.g(p, "mods")), 1.0)) else null), "heat": (p.get("tier") if p is Dictionary else J.g(p, "tier")), "downs": 0.0}
 	L_GameData.S["mode"] = "battle"
+	L_GamePantheon.nightSync()
 	L_GamePantheon.titheSouls()
 	J.fcall(L_GameRuns.log_, [(((("The Trial of week " + J.s((p.get("w") if p is Dictionary else J.g(p, "w")))) + " begins in the ") + J.s(J.g(J.gi(L_GameData.DUNGEONS, di), "name"))) + ".")])
 	L_GameRuns.spawnRoom()

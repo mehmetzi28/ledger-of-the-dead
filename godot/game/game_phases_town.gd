@@ -1676,6 +1676,7 @@ static func beginSiege():
 		return false
 	var di = siegeGate()
 	L_GameData.S["run"] = {"siege": 1.0, "di": di, "room": 0.0, "rooms": SIEGE_WAVES, "enemies": [], "corpses": [], "events": [], "log": [], "turn": 1.0, "target": null, "pending": 0.0, "fx": {}, "kills": 0.0, "raised": 0.0, "cleared": false, "gained": 0.0, "ups": 0.0, "loot": [], "spoils": [], "lostLoot": [], "mod": null, "heat": 0.0, "fallen": []}
+	L_GamePantheon.nightSync()
 	L_GameSiege2.siegeBegin2(L_GameData.S.get("run"))
 	var g = sg()
 	var _f1 = func(m = null):
@@ -1901,6 +1902,7 @@ static func siegeEnd():
 		if (sm is Array or sm is Dictionary or (sm and sm == sm)):
 			L_GamePlayer.notify(sm, "ok")
 	L_GameData.S["run"] = null
+	L_GamePantheon.nightSync()
 	L_GameMap.mapSiege()
 	L_GameSpokes.spkSiegeEnd()
 	L_GameDeep.dpSiegeDone()

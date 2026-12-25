@@ -51,7 +51,7 @@ static func tripTag(id = null):
 	return ((" &middot; " + J.s(t)) if (t is Array or t is Dictionary or (t and t == t)) else "")
 
 static func mapPlanHTML():
-	var w = J.s(J.g(L_GameData.S, "watches")) + "/" + J.s(L_GameData.WATCHES)   # numbers: the native page draws no pips
+	var w = J.s(J.g(L_GameData.S, "watches")) + "/" + J.s(maxf(J.n(L_GameData.WATCHES), J.n(J.g(L_GameData.S, "watches"))))   # numbers: the native page draws no pips
 	var M = J.g(L_GameData.S, "map")
 	var st = J.g(M, "st") if J.t(M) else null
 	var s = J.s(st if J.t(st) else 0.0) + "/" + J.s(L_GameMap.mapStep())

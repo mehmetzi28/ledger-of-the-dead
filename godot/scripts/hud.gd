@@ -306,7 +306,7 @@ static func top_chips() -> Control:
 		v.lang = str(s.get("lang", "en"))
 		v.dtxt = T.call("Day %d" % v.day)
 		v.wx = s.get("wx", {}) if s.get("wx") is Dictionary and bool(s.get("wx", {}).get("seen", false)) else {}
-		var tip := " · ".join([v.dtxt, T.call("%d of %d watches left" % [v.w, 3]), T.call("%d gold" % int(v.gold))])
+		var tip := " · ".join([v.dtxt, T.call("%d of %d watches left" % [v.w, maxi(3, v.w)]), T.call("%d gold" % int(v.gold))])
 		if not v.wx.is_empty():   # R88: the day's weather and the season, with their rules
 			tip += "\n%s: %s" % [v.wx.get("name", ""), v.wx.get("d", "")]
 			if str(v.wx.get("sname", "")) != "":
@@ -335,8 +335,9 @@ static func _draw_chips(c: Control, v: Dictionary) -> void:
 	x += 28
 	c.draw_string(hf, Vector2(x, y + 6), str(v.dtxt), HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.TEXT, BONE)
 	x += hf.get_string_size(str(v.dtxt), HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.TEXT).x + 18
-	# three candles
-	for i in 3:
+	# three candles, a fourth on a Long Night
+	var n := maxi(3, v.w)
+	for i in n:
 		var lit: bool = i < v.w
 		var b := Vector2(x + 6 + i * 18, y + 11)
 		var hgt := 16.0 if lit else 9.0
@@ -346,7 +347,7 @@ static func _draw_chips(c: Control, v: Dictionary) -> void:
 			var f := b + Vector2(0, -hgt - 7)
 			c.draw_colored_polygon(PackedVector2Array([f + Vector2(0, -6), f + Vector2(3.5, 1), f + Vector2(0, 4), f + Vector2(-3.5, 1)]), Color("f0b040"))
 			c.draw_circle(f + Vector2(0, 1.5), 1.6, Color("fff0c0"))
-	x += 3 * 18 + 16
+	x += n * 18 + 16
 	# the gold
 	var gc := Vector2(x + 9, y)
 	v.gx = gc.x
