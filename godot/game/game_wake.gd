@@ -99,9 +99,10 @@ static func wail(e: Dictionary) -> void:
 		J.fcall(L_GameRuns.log_, [J.s(e.name) + "'s Grave Wail breaks on your Bone Ward.", "ok"])
 		return
 	var d = J.m_round(J.n(L_GamePlayer.pMax()) * WAIL)
+	var felt = L_GameRuns.blowOn(L_GameData.S.player, d)
 	L_GameRuns.hurtAlly(L_GameData.S.player, d)
 	L_Fx.fxe("hurt", L_GameData.S.player, {"crit": 1.0})
-	J.fcall(L_GameRuns.log_, [J.s(e.name) + "'s Grave Wail strikes you for " + J.s(d) + ".", "bad"])
+	J.fcall(L_GameRuns.log_, [J.s(e.name) + "'s Grave Wail strikes you for " + J.s(felt) + ".", "bad"])
 
 
 static var seen := []   # for the log of the bots: how many rounds the last room held, and whether it woke

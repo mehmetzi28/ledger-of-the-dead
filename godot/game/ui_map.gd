@@ -164,7 +164,7 @@ static func villageCardHTML(id = null):
 	if J.t(L_GameVillages.vilShut(v)):
 		h = (J.s(h) + "<p class=\"q-note bad\">They bar their doors to you. No trade, no favors, until they fear you less.</p>")
 	else:
-		h = (J.s(h) + (((((((("<p class=\"group-h\">This week's favor &middot; " + J.s(J.gi(L_GameVillages.FAVOR_NAME, (f.get("k") if f is Dictionary else J.g(f, "k"))))) + (" &middot; done" if J.t((f.get("done") if f is Dictionary else J.g(f, "done"))) else "")) + "</p><p class=\"") + ("u-sub" if J.t((f.get("done") if f is Dictionary else J.g(f, "done"))) else "")) + "\">") + J.s(J.gi(L_GameVillages.FAVOR_TEXT, (f.get("k") if f is Dictionary else J.g(f, "k"))))) + "</p>") + ("" if J.t((f.get("done") if f is Dictionary else J.g(f, "done"))) else (("<p class=\"u-sub\">Pays standing +" + J.s(L_GameVillages.VIL_FAV)) + " and their thanks.</p>"))))
+		h = (J.s(h) + (((((((("<p class=\"group-h\">This week's favor &middot; " + J.s(J.gi(L_GameVillages.FAVOR_NAME, (f.get("k") if f is Dictionary else J.g(f, "k"))))) + (" &middot; done" if J.t((f.get("done") if f is Dictionary else J.g(f, "done"))) else "")) + "</p><p class=\"") + ("u-sub" if J.t((f.get("done") if f is Dictionary else J.g(f, "done"))) else "")) + "\">") + J.s(J.gi(L_GameVillages.FAVOR_TEXT, (f.get("k") if f is Dictionary else J.g(f, "k"))))) + "</p>") + ("" if J.t((f.get("done") if f is Dictionary else J.g(f, "done"))) else (("<p class=\"u-sub\">Pays standing +" + J.s(J.n(L_GameVillages.VIL_FAV) * J.n(L_GameWx.wxFav()) * (2.0 if J.t(J.g(L_GameVillages.vil(v), "dbl")) else 1.0))) + " and their thanks.</p>"))))
 	var _f2 = func(_p0 = null):
 		var n = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
 		var t = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))

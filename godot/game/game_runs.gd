@@ -568,12 +568,30 @@ static func hurtFoe(e = null, dmg = null, type = null):   # a blow on a foe: eve
 	r["dd"] = (J.n(r["dd"]) if J.t(r.get("dd")) else 0.0) + d
 	if d > (J.n(r["mh"]) if J.t(r.get("mh")) else 0.0): r["mh"] = d
 
-static func hurtAlly(a = null, d = null, ty = null):
+## What a blow of d becomes on its way to a: first what makes it worse, then what softens it (hurtAlly). The numbers over
+## the foes ask blowOn, so that they count the same things.
+static func _worse(a, d):
 	d = L_GameSiege2.siegeTaken(a, d)
-	if (J.t(L_GameData.S.get("run")) and J.t(J.g(L_GameData.S.get("run"), "widen"))):
-		d = J.m_round((J.n(d) * J.n(L_GameRift.widenK())))
-	if ((J.eq((a.get("id") if a is Dictionary else J.g(a, "id")), "p") and J.t(L_GameData.S.get("run"))) and J.t(J.g(L_GameData.S.get("run"), "conf"))):
-		d = J.m_round((J.n(d) * J.n(L_GameBossKits.BK_CONFESS)))
+	var r = L_GameData.S.get("run")
+	if J.t(r) and J.t(J.g(r, "widen")):
+		d = J.m_round(J.n(d) * J.n(L_GameRift.widenK()))
+	if J.t(r) and J.eq(J.g(a, "id"), "p") and J.t(J.g(r, "conf")):
+		d = J.m_round(J.n(d) * J.n(L_GameBossKits.BK_CONFESS))
+	return d
+
+static func _softer(a, d, ty):
+	d = allyDr(a, d)
+	var ik: float = J.n(L_GameBrew.brewDr(a))
+	if ik != 1.0:
+		d = J.m_round(J.n(d) * ik)
+	var rs: float = J.n(L_GameData.allyRes(a, ty)) + J.n(L_GameWx.wxRes(ty))
+	return J.m_max_v([1.0, J.m_round(J.n(d) * (1.0 - rs))]) if rs != 0.0 else d
+
+static func blowOn(a, d, ty = null):
+	return _softer(a, _worse(a, d), ty)
+
+static func hurtAlly(a = null, d = null, ty = null):
+	d = _worse(a, d)
 	d = L_GameResearch.rsDoctrine(d)
 	if (J.eq((a.get("id") if a is Dictionary else J.g(a, "id")), "p") and (BLOW is Array or BLOW is Dictionary or (BLOW and BLOW == BLOW))):
 		var v = L_GameFaithStory.guardBlow(a, d)
@@ -583,13 +601,7 @@ static func hurtAlly(a = null, d = null, ty = null):
 		J.sk(L_GameData.S.get("run"), "blow", (blowNote((J.call_static("Object", "assign", [{}, BLOW, {"ty": ty}]) if ((ty is Array or ty is Dictionary or (ty and ty == ty)) and (not (ty is String and ty == "phys"))) else BLOW)) if (BLOW is Array or BLOW is Dictionary or (BLOW and BLOW == BLOW)) else null))
 		L_GamePlaylog.plogHit(a)
 	L_GameForge.hfScales(a, d)
-	d = allyDr(a, d)
-	var ik = L_GameBrew.brewDr(a)
-	if (not (ik is float and ik == 1.0)):
-		d = J.m_round((J.n(d) * J.n(ik)))
-	var rs = J.add(L_GameData.allyRes(a, ty), L_GameWx.wxRes(ty))
-	if (rs is Array or rs is Dictionary or (rs and rs == rs)):
-		d = J.m_max_v([1.0, J.m_round((J.n(d) * (1.0 - J.n(rs))))])
+	d = _softer(a, d, ty)
 	if J.eq((a.get("id") if a is Dictionary else J.g(a, "id")), "p"):
 		var sk_ = (L_GameKits.KIT_SAP if (SAP is Array or SAP is Dictionary or (SAP and SAP == SAP)) else 1.0)
 		var s = J.m_min_v([J.g(L_GameData.S.get("player"), "shield"), (J.n(d) * J.n(sk_))])
@@ -1217,6 +1229,7 @@ static func act(kind = null):
 		d_3 = kb[1]
 		BLOW = {"n": (e.get("name") if e is Dictionary else J.g(e, "name")), "k": ("crit" if (crit_2 is Array or crit_2 is Dictionary or (crit_2 and crit_2 == crit_2)) else "hit")}
 		SAP = L_GameKits.hasKit(e, "sapper")
+		var felt = blowOn(tg_1, d_3, L_GameData.foeHitType(e))   # what the log says: the blow as it lands, before a ward
 		hurtAlly(tg_1, d_3, L_GameData.foeHitType(e))
 		SAP = false
 		BLOW = null
@@ -1232,7 +1245,7 @@ static func act(kind = null):
 				else: J.sk(_o19, "hp", _t20)
 				mark(e, 0.0, h_4)
 		var ex = J.add(J.add(L_GameGateRules.foeOnHit(e, tg_1), L_GameKits.echoThorns(e, tg_1, d_3)), L_GameArmy.mfThorns(e, tg_1, d_3))
-		J.fcall(log_, [(((((((J.s((e.get("name") if e is Dictionary else J.g(e, "name"))) + " hits ") + J.s(("you" if J.eq((tg_1.get("id") if tg_1 is Dictionary else J.g(tg_1, "id")), "p") else nameOf(tg_1)))) + " for ") + J.s(d_3)) + (((" (crit" + (", bleeding" if ((J.gt((tg_1.get("hp") if tg_1 is Dictionary else J.g(tg_1, "hp")), 0.0) and J.t((tg_1.get("dots") if tg_1 is Dictionary else J.g(tg_1, "dots")))) and J.t(J.g((tg_1.get("dots") if tg_1 is Dictionary else J.g(tg_1, "dots")), "bleed"))) else "")) + ")") if (crit_2 is Array or crit_2 is Dictionary or (crit_2 and crit_2 == crit_2)) else "")) + J.s(ex)) + "."), "bad"])
+		J.fcall(log_, [(((((((J.s((e.get("name") if e is Dictionary else J.g(e, "name"))) + " hits ") + J.s(("you" if J.eq((tg_1.get("id") if tg_1 is Dictionary else J.g(tg_1, "id")), "p") else nameOf(tg_1)))) + " for ") + J.s(felt)) + (((" (crit" + (", bleeding" if ((J.gt((tg_1.get("hp") if tg_1 is Dictionary else J.g(tg_1, "hp")), 0.0) and J.t((tg_1.get("dots") if tg_1 is Dictionary else J.g(tg_1, "dots")))) and J.t(J.g((tg_1.get("dots") if tg_1 is Dictionary else J.g(tg_1, "dots")), "bleed"))) else "")) + ")") if (crit_2 is Array or crit_2 is Dictionary or (crit_2 and crit_2 == crit_2)) else "")) + J.s(ex)) + "."), "bad"])
 		if ((J.eq((tg_1.get("id") if tg_1 is Dictionary else J.g(tg_1, "id")), "p") and J.t(L_GameData.hasFlag("thorns"))) and J.gt((e.get("hp") if e is Dictionary else J.g(e, "hp")), 0.0)):
 			hurtFoe(e, J.m_max_v([1.0, J.m_round(((J.n(d_3) * 0.2) * (1.0 - J.n(L_GameData.foeArmor()))))]))
 		if ((J.eq((tg_1.get("id") if tg_1 is Dictionary else J.g(tg_1, "id")), "p") and J.gt((e.get("hp") if e is Dictionary else J.g(e, "hp")), 0.0)) and J.gt(J.add(L_GameSpirit.soReflect(), L_GameScars.scarThorn()), 0.0)):
