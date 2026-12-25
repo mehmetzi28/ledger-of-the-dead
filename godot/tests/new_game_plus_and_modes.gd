@@ -190,6 +190,19 @@ static func _top():
 			if L_GameData.S is Dictionary: L_GameData.S["ngp"] = 0.0
 			else: J.sk(L_GameData.S, "ngp", 0.0)
 		J.fcall(test_1, ["Ascension: three rules on offer, fixed for the level; the chosen one stays for every later cycle; +15% a level", _f14])
+		J.fcall(test_1, ["New Game+: weeks count from one again, so last cycle's Trial and weekly dive do not stand for this one's", func():
+			J.fcall(fresh_1, [30.0])
+			var S_: Dictionary = L_GameData.S
+			S_.day = 99.0
+			S_.ti = {"clr": {"5": 1.0}}
+			S_.trials = {"cur": null, "day": 99.0, "log": [{"w": 15.0, "di": 4.0, "t": 0.0, "s": 5.0, "day": 99.0, "paid": 1.0, "hp": 1.0}], "best": null}
+			S_.rift = {"best": 9.0, "wk": {"w": 15.0, "b": 7.0, "day": 99.0, "top": 7.0}}
+			J.fcall(ok_1, [J.t(L_GameRivalTrials.trialBestWeek()) and L_GamePlayer.startNGP(null, [])])
+			L_GameData.S.day = 99.0
+			J.fcall(ok_1, [not J.t(L_GameRivalTrials.trialBestWeek()), "week 15 comes again, and pays again"])
+			var wk: Dictionary = L_GameData.S.rift.wk
+			J.fcall(eq_1, [str([wk.b, wk.day, wk.top]), "[0.0, 0.0, 7.0]", "the best dive ever stays"])
+		])
 		J.fcall(test_1, ["New Game+ growth lies lighter on the first gates, sieges and the rival (NGP_GATE, NGP_MATCH, RIVAL_NGP)", func():
 			J.fcall(fresh_1, [30.0])
 			L_GameData.S["ngp"] = 5.0
