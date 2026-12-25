@@ -65,7 +65,7 @@ func _init() -> void:
 		"vault": [{"l": "Fight for all of it", "s": "Three foes. The best loot here."}, {"l": "Take what you can reach", "s": "Costs 10 light"}, {"l": "Walk through", "s": "Hands in your sleeves"}],
 		"cells": [{"l": "Open the last cell", "s": "The hinges will scream"}, {"l": "Leave it shut", "s": "Some doors are shut for a reason"}],
 		"door": [{"l": "“You are relieved, Captain.”", "need": 2, "s": "He will listen, if you know who he is"}, {"l": "Fight him", "s": "He has never lost here"}, {"l": "Step back", "s": "Not yet"}],
-		"caught": [{"l": "Cover the light. Do not breathe.", "s": "Half the time it works"}, {"l": "Run for it", "s": "Costs 15 light. Someone may be too slow."}, {"l": "Push someone forward", "s": "You choose nobody. It is always the nearest."}]}
+		"caught": [{"l": "Cover the light. Do not breathe.", "s": "Half the time it works, rarely in the dark"}, {"l": "Run for it", "s": "Costs 15 light. Someone may be too slow."}, {"l": "Push someone forward", "s": "You choose nobody. It is always the nearest."}]}
 
 
 func foe_of(k: String) -> Dictionary:

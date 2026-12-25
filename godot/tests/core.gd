@@ -707,7 +707,14 @@ static func _top():
 				J.fcall(ok_3, [(not J.t(J.g((L_GameData.S.get("quest") if L_GameData.S is Dictionary else J.g(L_GameData.S, "quest")), "claimed")))])
 				J.fcall(eq_3, [J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "pts"), 3.0])
 			var _f84 = func():
+				var P_ = L_GameData.S.player
+				L_GameData.S.army = [LT_GameTests.mkMinion({"lvl": 60.0, "rankI": 5.0})]
+				P_.stats.constitution = 100.0
+				L_GamePlayer.syncArmy()
+				P_.cmd = {"a": 0.0, "h": 0.0}   # an army that grew overnight: the hero's share is counted before they are healed
 				L_GamePlayer.restDay()
+				L_GamePlayer.cmdSync()
+				J.fcall(eq_3, [P_.hp, L_GamePlayer.pMax(), "whole at dawn"])
 				J.fcall(eq_3, [(L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), 2.0])
 				J.fcall(arena_3, [[J.fcall(foe_3, [])]])
 				L_GamePlayer.restDay()
