@@ -334,6 +334,12 @@ static func _top():
 			if L_GameData.S is Dictionary: L_GameData.S["asc"] = {"rules": ["deepscars"]}
 			else: J.sk(L_GameData.S, "asc", {"rules": ["deepscars"]})
 			J.fcall(eq_1, [L_GameRuns.shatterOdds(m), J.m_max_v([0.0, (J.n(s0_1) - J.n(L_GameAsc.ASC_SHATTER))])])
+			L_GameRuns.startRun(0.0)
+			m["hp"] = 0.0
+			L_GameRuns.defeat()
+			J.fcall(eq_1, [m["hp"], J.m_ceil(m["maxHp"] * L_GameAsc.ASC_BIND), "a lost fight binds the downed back by the same rule"])
+			L_GameData.S["run"] = null
+			L_GameData.S["mode"] = "town"
 			J.fcall(withRules, ["bookhungers"])
 			J.fcall(setLvl_1, [30.0])
 			var a_1 = J.fcall(mkMinion_1, [{"lvl": 20.0}])

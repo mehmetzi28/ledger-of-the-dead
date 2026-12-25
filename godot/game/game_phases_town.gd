@@ -1731,8 +1731,8 @@ static func nextWave():
 	else: J.sk(P_, "shield", 0.0)
 	var _f2 = func(m = null):
 		if J.le((m.get("hp") if m is Dictionary else J.g(m, "hp")), 0.0):
-			if m is Dictionary: m["hp"] = J.m_ceil((J.n((m.get("maxHp") if m is Dictionary else J.g(m, "maxHp"))) * 0.4))
-			else: J.sk(m, "hp", J.m_ceil((J.n((m.get("maxHp") if m is Dictionary else J.g(m, "maxHp"))) * 0.4)))
+			if m is Dictionary: m["hp"] = J.m_ceil((J.n((m.get("maxHp") if m is Dictionary else J.g(m, "maxHp"))) * J.n(L_GameAsc.ascBind())))
+			else: J.sk(m, "hp", J.m_ceil((J.n((m.get("maxHp") if m is Dictionary else J.g(m, "maxHp"))) * J.n(L_GameAsc.ascBind()))))
 		if m is Dictionary: m["hp"] = J.m_min_v([(m.get("maxHp") if m is Dictionary else J.g(m, "maxHp")), J.add((m.get("hp") if m is Dictionary else J.g(m, "hp")), J.m_round((J.n((m.get("maxHp") if m is Dictionary else J.g(m, "maxHp"))) * J.n(L_GameData.DIFF.get("mheal")))))])
 		else: J.sk(m, "hp", J.m_min_v([(m.get("maxHp") if m is Dictionary else J.g(m, "maxHp")), J.add((m.get("hp") if m is Dictionary else J.g(m, "hp")), J.m_round((J.n((m.get("maxHp") if m is Dictionary else J.g(m, "maxHp"))) * J.n(L_GameData.DIFF.get("mheal")))))]))
 	J.mc_forEach(L_GameData.S.get("army"), _f2)
