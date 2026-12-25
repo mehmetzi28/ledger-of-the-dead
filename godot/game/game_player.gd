@@ -942,6 +942,7 @@ static func startNGP(carry = null, pacts = null, rule = null, carries = null):
 	newGame()
 	J.call_static("Object", "assign", [L_GameData.S, keep])
 	J.sk(L_GameData.S.get("ti"), "clr", {})
+	L_GameRivalTrials.thisCycle(L_GameData.S)
 	if nights: L_GameNights.fix(L_GameData.S)
 	L_GameAbbey.ngpEndingStart()
 	L_GameAsc.ascBegin()

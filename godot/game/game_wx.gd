@@ -331,14 +331,13 @@ static func wxFord():
 	return wxIs("rain")
 
 static func wxSun(m = null):
-	return (WX_SUN_K if ((((((L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) and J.t(L_GameData.S.get("run"))) and J.t(J.g(L_GameData.S.get("run"), "sun"))) and J.eq(J.g(L_GameData.S.get("run"), "room"), 0.0)) and (m is Array or m is Dictionary or (m and m == m))) and (not J.eq((m.get("id") if m is Dictionary else J.g(m, "id")), "p"))) else 1.0)
+	return (WX_SUN_K if ((((((L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) and J.t(L_GameData.S.get("run"))) and J.t(J.g(L_GameData.S.get("run"), "wxSun"))) and J.eq(J.g(L_GameData.S.get("run"), "room"), 0.0)) and (m is Array or m is Dictionary or (m and m == m))) and (not J.eq((m.get("id") if m is Dictionary else J.g(m, "id")), "p"))) else 1.0)
 
 static func wxRunStart(r = null):
 	if ((not (r is Array or r is Dictionary or (r and r == r)) or (not J.eq(seasonNow(), "sun"))) or J.eq(L_GameData.S.get("sunD"), L_GameData.S.get("day"))):
 		return null
 	L_GameData.S["sunD"] = L_GameData.S.get("day")
-	if r is Dictionary: r["sun"] = 1.0
-	else: J.sk(r, "sun", 1.0)
+	r["wxSun"] = 1.0   # "sun" is the Blood Lord's own (L_GamePhyl.formRoom)
 
 static func wxRegen(r = null, g = null):
 	if (not J.t(wxIs("heat")) or not (r is Array or r is Dictionary or (r and r == r))):

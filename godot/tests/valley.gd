@@ -3311,7 +3311,7 @@ static func _top():
 			else: J.sk(L_GameData.S, "watches", L_GameData.WATCHES)
 			J.del(L_GameData.S, "sunD")
 			L_GameRuns.startRun(0.0)
-			J.fcall(ok_6, [J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "sun"), "the day's first run"])
+			J.fcall(ok_6, [J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "wxSun"), "the day's first run"])
 			J.fcall(eq_6, [L_GameWx.wxSun({"id": "m"}), L_GameWx.WX_SUN_K])
 			J.fcall(eq_6, [L_GameWx.wxSun((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player"))), 1.0])
 			J.sk((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "room", 1.0)
@@ -3321,7 +3321,7 @@ static func _top():
 			if L_GameData.S is Dictionary: L_GameData.S["run"] = null
 			else: J.sk(L_GameData.S, "run", null)
 			L_GameRuns.startRun(0.0)
-			J.fcall(ok_6, [(not J.t(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "sun"))), "only the first"])
+			J.fcall(ok_6, [(not J.t(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "wxSun"))), "only the first"])
 		J.fcall(test_6, ["Season rules: Thaw keeps bodies and grows the garden; High Sun's first room and longer watches; Harvest trophies and Ulm; the Long Dark's walks", _f435])
 		var _f436 = func():
 			J.fcall(fresh_6, [])
