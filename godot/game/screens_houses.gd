@@ -259,6 +259,13 @@ static func _pit_shop(o: Dictionary, P_) -> void:   # what tokens buy: a beaten 
 	o["shop"] = sh
 
 # ------------------------------------------------------------------ the crypt: its rooms in a row from the stair to the treasure, the picked one open below
+static func _layout_tip(n: int, cap: int) -> String:   # what one press of it digs, pays and moves (game_crypt.gd crDefault)
+	var left := _n(_S("gold")); var pay := 0.0; var dug := 0
+	while n + dug < cap and left - pay > J.n(L_GameCrypt.CR_ROOM_G) * (n + dug) * 3.0:
+		pay += J.n(L_GameCrypt.CR_ROOM_G) * (n + dug); dug += 1
+	var out := tx("Posts the Reserve in the rooms, three a room.")
+	return out if dug == 0 else tx("Digs " + str(dug) + " room" + ("" if dug == 1 else "s") + " for " + J.s(pay) + " gold.") + "\n" + out
+
 static func crypt_html() -> String:
 	if not J.t(L_GameCrypt.CRYPT_ON) or not _town() or not J.t(L_GameCrypt.cryptOpen()): return ""
 	var C = _S("crypt") if J.t(_S("crypt")) else {"rooms": [{"t": "treasure", "tr": []}], "share": 0.1, "next": J.add(_S("day"), L_GameCrypt.CR_GAP[1])}
@@ -269,7 +276,7 @@ static func crypt_html() -> String:
 	var sel := clampi(int(want), 0, rooms.size() - 1)
 	var o := {"title": tx("The crypt beneath"), "n": rooms.size(), "max": cap, "won": int(_n(J.g(C, "won"))), "won_w": tx("raids repelled"), "rooms": [], "pmax": int(J.n(L_GameCrypt.CR_POST)), "tmax": int(J.n(L_GameCrypt.CR_TRAPS)),
 		"q": tx("Tomb robbers come for the treasure room every few nights, never on a siege night. Lay out the rooms, post Reserve minions (three a room) and set traps (two a room). The raid plays out on its own; posted minions never shatter, but one that falls is out for a day."),
-		"def": {"a": "crdef", "k": null, "on": true, "label": tx("Default layout")}}
+		"def": {"a": "crdef", "k": null, "on": true, "label": tx("Default layout"), "tip": _layout_tip(rooms.size(), cap)}}
 	if J.t(L_GameCrypt.crTonight()):
 		o["due"] = {"now": true, "t": tx("Tomb robbers come for your crypt tonight.")}
 		var led = L_GameSpokes.spkArchNext(_S("day")) if J.n(L_GamePhasesTown.bl("bell")) >= 2.0 else null
@@ -321,11 +328,11 @@ static func _crypt_room(C, R, i: int) -> Dictionary:
 		var T_ = J.gi(L_GameCrypt.CR_TRAP, k)
 		var set_ := J.mc_includes(tr_, k)
 		var why = null if set_ else L_GameCrypt.crTrapWhy(float(i), k)
-		var x := {"a": "cruntrap" if set_ else "crtrap", "k": str(i) + ":" + J.s(k), "g": ["crypt", "trap:" + J.s(k)], "on": set_ or not J.t(why), "sel": set_, "name": tx(J.g(T_, "name")), "gold": 0.0 if set_ else _n(J.g(T_, "g")), "dust": 0.0 if set_ else _n(J.g(T_, "d")),
+		var x := {"a": "cruntrap" if set_ else "crtrap", "k": str(i) + ":" + J.s(k), "g": ["crypt", "trap:" + J.s(k)], "on": set_ or not J.t(why), "sel": set_, "name": tx(J.g(T_, "name")), "gold": 0.0 if set_ else _n(L_GameCrypt.crTrapG(T_)), "dust": 0.0 if set_ else _n(J.g(T_, "d")),
 			"tip": tx(J.g(T_, "name")) + "\n" + tx(J.g(T_, "desc")) + ("\n" + tx(why) if J.t(why) else "") + ("\n" + tx("Take down") if set_ else "")}
 		if not set_ and J.s(L_UiPanels.psTrapBtn(float(i), k)) != "":   # half its gold, the rest in Pit tokens
 			var w = L_GamePurse.psTrapWhy(float(i), k)
-			x["alt"] = {"a": "pstrap", "k": x.k, "on": not J.t(w), "gold": floorf(_n(J.g(T_, "g")) / 2.0), "tok": _n(L_GamePurse.psTrapTok(T_)), "tip": tx(w) if J.t(w) else x.name + "\n" + tx("Half the gold, the rest in Pit tokens.")}
+			x["alt"] = {"a": "pstrap", "k": x.k, "on": not J.t(w), "gold": floorf(_n(L_GameCrypt.crTrapG(T_)) / 2.0), "tok": _n(L_GamePurse.psTrapTok(T_)), "tip": tx(w) if J.t(w) else x.name + "\n" + tx("Half the gold, the rest in Pit tokens.")}
 		o.traps.append(x)
 	if t == "treasure":
 		o["share_h"] = tx("The treasure room's share")

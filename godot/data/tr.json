@@ -1,5 +1,8 @@
 {
  "TR_DICT": {
+  "Posts the Reserve in the rooms, three a room.": "Yedektekileri odalara yerleştirir, oda başına üç.",
+  "Digs # room for # gold.": "# oda kazar, # altın öder.",
+  "Digs # rooms for # gold.": "# oda kazar, # altın öder.",
   "Clear the Throne of Ash and the Ledger's New game page offers New Game+: start again at level # with your titles, bestiary, story and one unique of your choice": "Throne of Ash kapısını temizle, Defter'in Yeni oyun sayfası Yeni Oyun+ sunar: unvanların, canavar defterin, hikâyen ve seçtiğin bir eşsiz eşyayla #. seviyeden yeniden başla",
   "Foes get #% more HP and attack and pay #% more XP and gold, and each New Game+ stacks": "Düşmanların canı ve saldırısı %# artar, %# daha fazla TP ve altın verirler; her Yeni Oyun+ bunun üstüne ekler",
   "Clear the Throne of Ash to unlock New Game+ #": "Yeni Oyun+ # için Throne of Ash kapısını temizle",

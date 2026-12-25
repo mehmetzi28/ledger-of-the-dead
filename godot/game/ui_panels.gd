@@ -637,7 +637,7 @@ static func psTrapBtn(i = null, k = null):
 	var w = L_GamePurse.psTrapWhy(i, k)
 	if (w is String and w == "off"):
 		return ""
-	return (((((((((((("<button class=\"btn small\" data-a=\"pstrap\" data-k=\"" + J.s(i)) + ":") + J.s(k)) + "\"") + (((" disabled title=\"" + J.s(w)) + "\"") if (w is Array or w is Dictionary or (w and w == w)) else "")) + ">") + J.s(J.g(J.gi(L_GameCrypt.CR_TRAP, k), "name"))) + " &middot; ") + J.s(J.m_floor(J.div(J.n(J.g(J.gi(L_GameCrypt.CR_TRAP, k), "g")), 2.0)))) + " gold + ") + J.s(L_GamePurse.psTrapTok(J.gi(L_GameCrypt.CR_TRAP, k)))) + " tokens</button>")
+	return (((((((((((("<button class=\"btn small\" data-a=\"pstrap\" data-k=\"" + J.s(i)) + ":") + J.s(k)) + "\"") + (((" disabled title=\"" + J.s(w)) + "\"") if (w is Array or w is Dictionary or (w and w == w)) else "")) + ">") + J.s(J.g(J.gi(L_GameCrypt.CR_TRAP, k), "name"))) + " &middot; ") + J.s(J.m_floor(J.n(L_GameCrypt.crTrapG(J.gi(L_GameCrypt.CR_TRAP, k))) / 2.0))) + " gold + ") + J.s(L_GamePurse.psTrapTok(J.gi(L_GameCrypt.CR_TRAP, k)))) + " tokens</button>")
 
 static func psDoorBtn():
 	var w = L_GamePurse.psDoorWhy()

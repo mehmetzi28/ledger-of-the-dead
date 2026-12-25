@@ -147,6 +147,12 @@ static func _top() -> void:
 		J.fcall(ok, [L_GameGateRules.foeReach(r.enemies[0], L_GameRuns.allies()).size() > 1, "the others go where they like"])
 		J.fcall(eq, [L_GameKeep.blow(r.enemies[1], S_.army[0], 100.0)[1], 75.0])
 		J.fcall(eq, [L_GameKeep.blow(r.enemies[0], S_.army[0], 100.0)[1], 100.0])
+		r.enemies[1].atk = 1000.0
+		var told: float = L_GameGateRules.foeBlow(r.enemies[1], S_.army[0])
+		var worn: Dictionary = S_.army[0].charm
+		S_.army[0].erase("charm")
+		J.fcall(eq, [snappedf(told / L_GameGateRules.foeBlow(r.enemies[1], S_.army[0]), 0.01), 0.75, "the sign over the foe knows"])
+		S_.army[0]["charm"] = worn
 		r = fight.call("kp_mask", 1)
 		S_ = L_GameData.S
 		S_.army[0].hp = 1000.0

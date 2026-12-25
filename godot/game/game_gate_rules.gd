@@ -903,7 +903,7 @@ static func afterWard(a = null, d = null):
 static func foeBlow(e = null, tg = null):
 	var _f1 = func(d = null):
 		return J.m_max_v([1.0, J.m_round((J.n(d) * (1.0 - J.n(L_GameData.allyRes(tg, L_GameData.foeHitType(e))))))])
-	return afterWard(tg, J.fcall(_f1, [L_GameRuns.allyDr(tg, J.m_max_v([1.0, J.m_round(((((J.n((e.get("atk") if e is Dictionary else J.g(e, "atk"))) * J.n(L_GameData.enrage(e))) * (1.6 if (J.t(L_GamePhasesTown.hasAff(e, "enraged")) and J.lt((e.get("hp") if e is Dictionary else J.g(e, "hp")), J.div(J.n((e.get("maxHp") if e is Dictionary else J.g(e, "maxHp"))), 2.0))) else 1.0)) * J.n(hexK(e))) * J.n(L_GameKits.kitAtk(e, (e.get("it") if e is Dictionary else J.g(e, "it"))))))]))]))
+	return afterWard(tg, J.fcall(_f1, [L_GameRuns.allyDr(tg, L_GameKeep.collared(e, tg, J.m_max_v([1.0, J.m_round(((((J.n((e.get("atk") if e is Dictionary else J.g(e, "atk"))) * J.n(L_GameData.enrage(e))) * (1.6 if (J.t(L_GamePhasesTown.hasAff(e, "enraged")) and J.lt((e.get("hp") if e is Dictionary else J.g(e, "hp")), J.div(J.n((e.get("maxHp") if e is Dictionary else J.g(e, "maxHp"))), 2.0))) else 1.0)) * J.n(hexK(e))) * J.n(L_GameKits.kitAtk(e, (e.get("it") if e is Dictionary else J.g(e, "it"))))))])))]))
 
 static func sigBlow(e = null, mv = null):
 	var P_ = L_GameData.S.get("player")
