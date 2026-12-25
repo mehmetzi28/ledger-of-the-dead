@@ -239,7 +239,7 @@ static func _cap(id: String, on: Array) -> Dictionary:
 
 static func _ult(id: String, lvl: float, ulv: int) -> Dictionary:
 	var U = J.gi(L_GamePhasesTown.ULTS, id)
-	var o := {"kind": "ult", "id": id, "p": "", "name": tx(J.g(U, "name")), "sub": tx("Ultimate"), "lit": J.eq(_P().get("ult"), id), "now": tx(J.g(U, "desc")), "souls": int(J.n(L_GameAsc.ultCost())), "souls_t": tx("Souls")}
+	var o := {"kind": "ult", "id": id, "p": "", "name": tx(J.g(U, "name")), "sub": tx("Ultimate"), "lit": J.eq(_P().get("ult"), id), "now": tx(L_GamePhasesTown.ultTxt(id)), "souls": int(J.n(L_GameAsc.ultCost())), "souls_t": tx("Souls")}
 	if o.lit: o["done"] = tx("Chosen")
 	else: o["btn"] = {"a": "ult", "k": id, "on": lvl >= ulv, "primary": true, "label": tx("Choose") if lvl >= ulv else tx("Reach Lv " + str(ulv)), "tip": ""}
 	return o

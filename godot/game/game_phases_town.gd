@@ -205,7 +205,9 @@ static func _top():
 	SIPHON_LOW = 0.3
 	SIPHON_HEAL = 0.35
 	SIPHON_HEAL_LD = 0.8
-	ULTS = {"toll": {"name": "Death's Toll", "desc": (((("Every foe takes " + J.s((J.n(TOLL_MUL) * 100.0))) + "% of your Siphon, ignoring armor. Foes other than bosses left below ") + J.s((J.n(TOLL_EXEC) * 100.0))) + "% HP die outright.")}, "rise": {"name": "Unholy Resurrection", "desc": "Every downed minion rises at full HP and the rest heal fully; you heal 40% of your max HP, and your army deals 50% more damage for 3 turns."}, "prison": {"name": "Soul Prison", "desc": "Every foe is frozen for 2 turns (bosses 1), breaking any charging move, and takes 30% more damage for 3 turns."}, "requiem": {"name": "Requiem", "desc": (("At the end of this turn every standing minion acts again, at " + J.s(J.m_round((J.n(L_GameData.REQUIEM_MUL) * 100.0)))) + "% damage.")}, "longname": {"name": "The Long Name", "desc": (("For " + J.s(L_GameData.LNAME_TURNS)) + " turns, every foe that falls (bosses excepted) rises at once as a thrall that fights for you this room.")}}
+	ULTS = {}
+	for u in [["toll", "Death's Toll"], ["rise", "Unholy Resurrection"], ["prison", "Soul Prison"], ["requiem", "Requiem"], ["longname", "The Long Name"]]:
+		ULTS[u[0]] = {"name": u[1], "desc": ultTxt(u[0], 1.0)}
 	FUSE_LV = 1.0
 	FUSE_TRAITS = 3.0
 	FUSE_MAX = 2.0
@@ -1052,6 +1054,18 @@ static func chooseUlt(id = null):
 	J.sk(L_GameData.S.get("player"), "ult", id)
 	return true
 
+## What an ultimate does, in words; by: the strength of today (Heavy Souls makes them all stronger).
+static func ultTxt(id, by = null) -> String:
+	var k := J.n(L_GameAsc.ascUlt() if by == null else by)
+	var pc := func(x) -> String: return J.s(J.m_round(J.n(x) * k * 100.0))
+	match id:
+		"toll": return "Every foe takes " + pc.call(TOLL_MUL) + "% of your Siphon, ignoring armor. Foes other than bosses left below " + J.s(J.n(TOLL_EXEC) * 100.0) + "% HP die outright."
+		"rise": return "Every downed minion rises at full HP and the rest heal fully; you heal " + pc.call(0.4) + "% of your max HP, and your army deals " + pc.call(0.5) + "% more damage for 3 turns."
+		"prison": return "Every foe is frozen for 2 turns (bosses 1), breaking any charging move, and takes " + pc.call(0.3) + "% more damage for 3 turns."
+		"requiem": return "At the end of this turn every standing minion acts again, at " + pc.call(L_GameData.REQUIEM_MUL) + "% damage."
+		"longname": return "For " + J.s(J.m_round(J.n(L_GameData.LNAME_TURNS) * k)) + " turns, every foe that falls (bosses excepted) rises at once as a thrall that fights for you this room."
+	return ""
+
 static func useUlt(t = null):
 	if not J.t(canUlt()):
 		return false
@@ -1098,9 +1112,9 @@ static func useUlt(t = null):
 				J.fcall(L_GameRuns.log_, ["Requiem: the Ledger sings your dead a second verse. Every minion will act again this turn.", "ok"])
 			else:
 				if (id is String and id == "longname"):
-					if r is Dictionary: r["lname"] = (J.n(J.add((r.get("turn") if r is Dictionary else J.g(r, "turn")), L_GameData.LNAME_TURNS)) - 1.0)
-					else: J.sk(r, "lname", (J.n(J.add((r.get("turn") if r is Dictionary else J.g(r, "turn")), L_GameData.LNAME_TURNS)) - 1.0))
-					J.fcall(L_GameRuns.log_, [(("The Long Name: you speak it, and for " + J.s(L_GameData.LNAME_TURNS)) + " turns whatever falls here will answer."), "ok"])
+					if r is Dictionary: r["lname"] = (J.n(J.add((r.get("turn") if r is Dictionary else J.g(r, "turn")), J.m_round(J.n(L_GameData.LNAME_TURNS) * UK))) - 1.0)
+					else: J.sk(r, "lname", (J.n(J.add((r.get("turn") if r is Dictionary else J.g(r, "turn")), J.m_round(J.n(L_GameData.LNAME_TURNS) * UK))) - 1.0))
+					J.fcall(L_GameRuns.log_, [(("The Long Name: you speak it, and for " + J.s(J.m_round(J.n(L_GameData.LNAME_TURNS) * UK))) + " turns whatever falls here will answer."), "ok"])
 				else:
 					for o_1 in J.iter(L_GameRuns.liveFoes()):
 						if o_1 is Dictionary: o_1["stun"] = J.m_max_v([((o_1.get("stun") if o_1 is Dictionary else J.g(o_1, "stun")) if J.t((o_1.get("stun") if o_1 is Dictionary else J.g(o_1, "stun"))) else 0.0), (1.0 if J.t((o_1.get("boss") if o_1 is Dictionary else J.g(o_1, "boss"))) else 2.0)])

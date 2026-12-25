@@ -854,6 +854,11 @@ static func bankLoot(r = null):
 	if r is Dictionary: r["bdust"] = 0.0
 	else: J.sk(r, "bdust", 0.0)
 
+## What a potion restores, in words, with the share of today (Blood Price makes them stronger).
+static func potTxt(k) -> String:
+	var by := J.n(L_GameAsc.ascPotHeal())
+	return J.s(POTIONS[k].desc).replace("35%", J.s(J.m_round(35.0 * by)) + "%").replace("40%", J.s(J.m_round(40.0 * by)) + "%")
+
 static func drink(k = null):
 	var P_ = L_GameData.S.get("player")
 	if (not J.t(J.gi(L_GameData.S.get("belt"), k)) or (J.t(L_GameProgression.pactOn("dry")) and not J.t(J.gi(L_GameBrew.DRAUGHTS, k)))):

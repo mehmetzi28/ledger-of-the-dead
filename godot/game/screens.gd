@@ -451,7 +451,7 @@ static func _market_buy(o: Dictionary) -> void:
 		var have := J.n(J.gi(J.g(S_, "belt"), k))
 		var full := have >= bm
 		pots.append({"v": J.s(k), "name": tx(J.g(p, "name")), "have": have, "max": bm,
-			"desc": tx(J.s(J.g(p, "desc")) + " Key " + J.s(J.g(p, "key")) + " in battle."),
+			"desc": tx(L_GameSkillsMarket.potTxt(k) + " Key " + J.s(J.g(p, "key")) + " in battle."),
 			"btn": _btn("buypot", k, "Belt full" if full else "Buy", not full and gold_n() >= c), "price": 0.0 if full else c})
 		var pm := minf(bm - have, floorf(gold_n() / maxf(1.0, c)))
 		if bm - have > 1.0:   # B7: the whole gap in one press, as the salts have it
@@ -608,7 +608,7 @@ static func _market_forge(o: Dictionary) -> void:
 	for k in J.keys(L_GameSkillsMarket.POTIONS):
 		var p = J.gi(L_GameSkillsMarket.POTIONS, k)
 		var have := J.n(J.gi(J.g(S(), "belt"), k))
-		pots.append({"v": J.s(k), "name": tx(J.g(p, "name")), "have": have, "max": bm, "desc": tx(J.s(J.g(p, "desc")) + " Key " + J.s(J.g(p, "key")) + " in battle."),
+		pots.append({"v": J.s(k), "name": tx(J.g(p, "name")), "have": have, "max": bm, "desc": tx(L_GameSkillsMarket.potTxt(k) + " Key " + J.s(J.g(p, "key")) + " in battle."),
 			"btn": _btn("brew", k, "Belt full" if have >= bm else J.s(bn) + " trophies", have < bm and total >= bn)})
 	o["supplies"] = pots
 	o["supplies_h"] = tx("Brew a potion")
