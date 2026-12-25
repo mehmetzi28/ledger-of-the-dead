@@ -676,7 +676,7 @@ static func trialBestWeek():
 	var w = trialWeek()
 	var _t1 = J.g(tri(), "log")
 	var _f2 = func(x = null):
-		return J.eq((x.get("w") if x is Dictionary else J.g(x, "w")), w)
+		return J.eq((x.get("w") if x is Dictionary else J.g(x, "w")), w) and not J.t(x.get("old"))
 	var _t3 = J.mc_find((_t1 if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else []), _f2)
 	return (_t3 if (_t3 is Array or _t3 is Dictionary or (_t3 and _t3 == _t3)) else null)
 
@@ -757,7 +757,7 @@ static func trialCleared(r = null):
 	if r is Dictionary: r["trialRes"] = {"turns": ((r.get("tt") if r is Dictionary else J.g(r, "tt")) if J.t((r.get("tt") if r is Dictionary else J.g(r, "tt"))) else 0.0), "downs": ((r.get("downs") if r is Dictionary else J.g(r, "downs")) if J.t((r.get("downs") if r is Dictionary else J.g(r, "downs"))) else 0.0), "s": s}
 	else: J.sk(r, "trialRes", {"turns": ((r.get("tt") if r is Dictionary else J.g(r, "tt")) if J.t((r.get("tt") if r is Dictionary else J.g(r, "tt"))) else 0.0), "downs": ((r.get("downs") if r is Dictionary else J.g(r, "downs")) if J.t((r.get("downs") if r is Dictionary else J.g(r, "downs"))) else 0.0), "s": s})
 	var _f1 = func(x = null):
-		return J.eq((x.get("w") if x is Dictionary else J.g(x, "w")), (r.get("trial") if r is Dictionary else J.g(r, "trial")))
+		return J.eq((x.get("w") if x is Dictionary else J.g(x, "w")), (r.get("trial") if r is Dictionary else J.g(r, "trial"))) and not J.t(x.get("old"))
 	var e = J.mc_find((T_.get("log") if T_ is Dictionary else J.g(T_, "log")), _f1)
 	var first = (not (e is Array or e is Dictionary or (e and e == e)))
 	if not (e is Array or e is Dictionary or (e and e == e)):
@@ -810,7 +810,8 @@ static func trialCleared(r = null):
 static func thisCycle(g) -> void:
 	var T_ = g.get("trials")
 	if T_ is Dictionary and T_.get("log") is Array:
-		T_["log"] = T_.log.filter(func(x): return J.n(x.get("day")) <= J.n(g.get("day", 1.0)))
+		for x in T_.log:
+			if J.n(x.get("day")) > J.n(g.get("day", 1.0)): x["old"] = 1.0   # stays on the Records page
 	var W = g.rift.get("wk") if g.get("rift") is Dictionary else null
 	if W is Dictionary and J.n(W.get("day")) > J.n(g.get("day", 1.0)):
 		W.merge({"b": 0.0, "day": 0.0}, true)
@@ -845,7 +846,9 @@ static func trialsFix(g = null):
 		return (J.lt((x.get("t") if x is Dictionary else J.g(x, "t")), TRIAL_TIERS) if (_t11 is Array or _t11 is Dictionary or (_t11 and _t11 == _t11)) else _t11)
 	var okE = _f5
 	var _f12 = func(x_1 = null):
-		return {"w": J.m_floor((x_1.get("w") if x_1 is Dictionary else J.g(x_1, "w"))), "di": (x_1.get("di") if x_1 is Dictionary else J.g(x_1, "di")), "t": J.m_floor((x_1.get("t") if x_1 is Dictionary else J.g(x_1, "t"))), "s": J.m_floor((x_1.get("s") if x_1 is Dictionary else J.g(x_1, "s"))), "day": J.m_floor((x_1.get("day") if x_1 is Dictionary else J.g(x_1, "day"))), "paid": (1.0 if J.t((x_1.get("paid") if x_1 is Dictionary else J.g(x_1, "paid"))) else 0.0), "hp": (1.0 if J.t((x_1.get("hp") if x_1 is Dictionary else J.g(x_1, "hp"))) else 0.0)}
+		var kept := {"w": J.m_floor((x_1.get("w") if x_1 is Dictionary else J.g(x_1, "w"))), "di": (x_1.get("di") if x_1 is Dictionary else J.g(x_1, "di")), "t": J.m_floor((x_1.get("t") if x_1 is Dictionary else J.g(x_1, "t"))), "s": J.m_floor((x_1.get("s") if x_1 is Dictionary else J.g(x_1, "s"))), "day": J.m_floor((x_1.get("day") if x_1 is Dictionary else J.g(x_1, "day"))), "paid": (1.0 if J.t((x_1.get("paid") if x_1 is Dictionary else J.g(x_1, "paid"))) else 0.0), "hp": (1.0 if J.t((x_1.get("hp") if x_1 is Dictionary else J.g(x_1, "hp"))) else 0.0)}
+		if J.t(x_1.get("old")): kept["old"] = 1.0
+		return kept
 	var log_ = (J.mc_map(J.mc_slice(J.mc_filter((o.get("log") if o is Dictionary else J.g(o, "log")), okE), 0.0, TRIAL_LOG), _f12) if J.call_static("Array", "isArray", [(o.get("log") if o is Dictionary else J.g(o, "log"))]) else [])
 	if g is Dictionary: g["trials"] = {"cur": cur, "day": (J.m_floor((o.get("day") if o is Dictionary else J.g(o, "day"))) if J.t(J.fcall(n, [(o.get("day") if o is Dictionary else J.g(o, "day"))])) else 0.0), "log": log_, "best": ({"s": J.m_floor(J.g((o.get("best") if o is Dictionary else J.g(o, "best")), "s")), "day": J.m_floor(J.g((o.get("best") if o is Dictionary else J.g(o, "best")), "day")), "w": J.m_floor(J.g((o.get("best") if o is Dictionary else J.g(o, "best")), "w")), "di": J.g((o.get("best") if o is Dictionary else J.g(o, "best")), "di"), "t": J.m_floor(J.g((o.get("best") if o is Dictionary else J.g(o, "best")), "t"))} if J.t(J.fcall(okE, [(o.get("best") if o is Dictionary else J.g(o, "best"))])) else null)}
 	else: J.sk(g, "trials", {"cur": cur, "day": (J.m_floor((o.get("day") if o is Dictionary else J.g(o, "day"))) if J.t(J.fcall(n, [(o.get("day") if o is Dictionary else J.g(o, "day"))])) else 0.0), "log": log_, "best": ({"s": J.m_floor(J.g((o.get("best") if o is Dictionary else J.g(o, "best")), "s")), "day": J.m_floor(J.g((o.get("best") if o is Dictionary else J.g(o, "best")), "day")), "w": J.m_floor(J.g((o.get("best") if o is Dictionary else J.g(o, "best")), "w")), "di": J.g((o.get("best") if o is Dictionary else J.g(o, "best")), "di"), "t": J.m_floor(J.g((o.get("best") if o is Dictionary else J.g(o, "best")), "t"))} if J.t(J.fcall(okE, [(o.get("best") if o is Dictionary else J.g(o, "best"))])) else null)})
