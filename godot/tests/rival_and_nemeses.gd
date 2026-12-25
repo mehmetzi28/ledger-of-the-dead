@@ -1176,6 +1176,10 @@ static func _top():
 			if g_27 is Dictionary: g_27["stash"] = [J.fcall(rec_1, [1.0, {"name": "S1"}]), J.fcall(rec_1, [1.0, {"name": "S2"}]), J.fcall(rec_1, [2.0, {"name": "S3"}])]
 			else: J.sk(g_27, "stash", [J.fcall(rec_1, [1.0, {"name": "S1"}]), J.fcall(rec_1, [1.0, {"name": "S2"}]), J.fcall(rec_1, [2.0, {"name": "S3"}])])
 			J.fcall(ok_2, [L_GameRivalArc.rivalSiegeNow()])
+			J.fcall(ok_2, [L_Screens.siege_plan().waves[-1][0].name == J.s(L_GameRivalTrials.rv().name), "the plan shows the rival in the last wave"])
+			L_GamePhasesTown.sg()["pd"] = 1.0
+			J.fcall(ok_2, [not L_GameRivalArc.rivalSiegeNow(), "never on the night of the Purge"])
+			L_GamePhasesTown.sg().erase("pd")
 			L_GamePhasesTown.startSiege()
 			L_GamePhasesTown.beginSiege()
 			var r_14 = (L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run"))

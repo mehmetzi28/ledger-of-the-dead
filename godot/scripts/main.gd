@@ -2921,6 +2921,7 @@ func _clear(box: Node, keep := false) -> void:
 
 
 const SHELF_MAX := 80
+const SHELF_PIECES := 4000   # controls in all those blocks: a fight's report is some 350, and no two fights share one
 var _shelf := {}   # block key -> a block taken off the page (newest last), not in the tree
 
 
@@ -3006,9 +3007,14 @@ func _render_blocks(box: VBoxContainer, nodes: Array) -> void:
 			_shelf[k1].queue_free()
 		_shelf.erase(k1)
 		_shelf[k1] = c
-		while _shelf.size() > SHELF_MAX:
+		c.set_meta("pieces", c.find_children("*", "", true, false).size() + 1)
+		var pieces := 0
+		for x in _shelf.values():
+			pieces += int(x.get_meta("pieces", 1)) if is_instance_valid(x) else 0
+		while _shelf.size() > SHELF_MAX or (pieces > SHELF_PIECES and _shelf.size() > 1):
 			var k2 = _shelf.keys()[0]
 			if is_instance_valid(_shelf[k2]):
+				pieces -= int(_shelf[k2].get_meta("pieces", 1))
 				_shelf[k2].queue_free()
 			_shelf.erase(k2)
 	var i := 0

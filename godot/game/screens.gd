@@ -17,6 +17,7 @@ const L_GameData = preload("res://game/game_data.gd")
 const L_GameDeep = preload("res://game/game_deep.gd")
 const L_GameDread = preload("res://game/game_dread.gd")
 const L_GameFaithStory = preload("res://game/game_faith_story.gd")
+const L_GameFights = preload("res://game/game_fights.gd")
 const L_GameForge = preload("res://game/game_forge.gd")
 const L_GameGarden = preload("res://game/game_garden.gd")
 const L_GameGateRules = preload("res://game/game_gate_rules.gd")
@@ -1016,8 +1017,10 @@ static func siege_plan() -> Dictionary:   # the coming siege: each wave as a row
 	var t = L_GameSiege2.siegeTier()
 	var W = L_GamePhasesTown.SIEGE_WAVE if J.le(t, 1.0) else J.gi(L_GameSiege2.STIER_WAVES, J.n(t) - 1.0)
 	var purge := J.t(L_GameSiege2.purgeDue())
+	if purge: W = L_GameFights.PURGE_TBL
+	var riv := J.t(L_GameRivalArc.rivalSiegeNow())   # the rival and their dead stand in the last wave's place
 	var waves := []
-	for w in J.iter(W):
+	for w in J.iter(W).slice(0, -1) if riv else J.iter(W):
 		var seen := {}
 		var row := []
 		for k0 in J.iter(w):
@@ -1037,6 +1040,8 @@ static func siege_plan() -> Dictionary:   # the coming siege: each wave as a row
 			seen[nm] = f
 			row.append(f)
 		waves.append(row)
+	if riv:
+		waves.append([{"name": J.s(J.g(L_GameRivalTrials.rv(), "name")), "kit": "", "boss": true, "n": 1, "ic": _ic(L_UiIcons.ico(L_GameRivalTrials.RIVAL_KIND, 0.0, {"boss": true}))}])
 	var rd := J.s(L_GameSiege2.siegeRoad())
 	var roads := []
 	if rd != "all":

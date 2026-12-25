@@ -13,7 +13,7 @@ Shieldwall, Flagellant, Relic Bearer, Exorcist, Pyre Priest, Hound Master and Wa
 the strongest unguarded perk for the night. On the night you pick a wall: North road (+1 foe, Bell Tower defenses x2,
 +25%), River gate (one fewer, all elites, the boss a turn late, +15%) or Graveyard (the Ossuary raises two). Five siege works
 (caltrops, oil, palisade, catapult, Ward stones) are built once in town. Each new tier reads a passage of the
-Inquisition's arc; reaching tier 5 brings the Purge (every wall, tier 5 whatever the dread). Break it: 20 days of peace,
+Inquisition's arc; reaching tier 5 brings the Purge (three waves of two ranks, every wall, tier 5 whatever the dread; the siege plan shows them). Break it: 20 days of peace,
 Calm, the Grand Inquisitor's heart, tier 3 again. Lose it: tier 3. While it climbs the tiers the Inquisition also patrols
 the roads: each tier above the first makes an expedition's Approach 5% harder (`EXP_PATROL`). Past 8 levels over
 your hardest open gate every siege gains 6% HP and attack a level (`siegeGrow`), so an old army still has to fight.
@@ -28,7 +28,7 @@ x2 gold, a stolen page back, the next challenge pushed back. Lose: they borrow a
 fought: before a challenge (the Gates tab) you may stake a Reserve minion against the closest stolen body of theirs at its
 rank or higher, which then sits out the fight; win and it joins you **Reclaimed** (+5% HP and attack; stolen followers
 killed and raised are Reclaimed too), lose and yours goes into their book (`b.mine`); 3 Fire at the Walls 10 days later
-once a siege is held: the next siege's last wave is the rival (a challenge's strength x1.25) and their stolen dead instead
+once a siege is held: the next siege's last wave is the rival, who waits while the Purge is due (a challenge's strength x1.25) and their stolen dead instead
 of the Captain; broken, 2 stolen bodies come back and the next theft waits; lost, they carry off the weakest Reserve
 minion; 4 Their Own Gate once their siege is fought: the Rival's Ledger, four rooms of their stolen dead (never below your
 level, foes x1.4) open 7 days, closed 10, with a lieutenant shaped like your strongest minion; 5 The Reckoning the next

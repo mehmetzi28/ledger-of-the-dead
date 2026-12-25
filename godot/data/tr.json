@@ -13084,8 +13084,8 @@
    "Pyre Priest'ler ve köpekleriyle bir Hound Master katılır; saldıranlar korumadığın bir binanın avantajını gece boyunca yakar; başlarında The Saint of Pyres"
   ],
   [
-   "All of them; five waves; the Grand Inquisitor leads, in two phases",
-   "Hepsi; beş dalga; başlarında iki evreli The Grand Inquisitor"
+   "All of them; the Grand Inquisitor leads, in two phases",
+   "Hepsi; başlarında iki evreli The Grand Inquisitor"
   ],
   [
    "North road",
@@ -13302,8 +13302,8 @@
    "Arınma her surdan birden gelir: her dalgada bir düşman fazla ve seçilecek sur yok"
   ],
   [
-   "Reaching tier # makes the next siege the Purge: the Grand Inquisitor, five waves, every wall at once, whatever the dread. Break it and the Inquisition sues for peace: no siege for # days, the town falls Calm, and the Grand Inquisitor's heart goes to the Forge; the sieges restart at tier #. Lose it and the tier falls to #; the Purge comes again at tier #",
-   "Kademe #'e ulaşmak sonraki kuşatmayı Arınma yapar: The Grand Inquisitor, beş dalga, dehşet ne olursa olsun her surdan birden. Onu kır ve Engizisyon barış ister: # gün kuşatma yok, kasaba Sakinleşir ve The Grand Inquisitor'ın kalbi Demirhane'ye gider; kuşatmalar kademe #'ten yeniden başlar. Kaybedersen kademe #'e düşer; Arınma kademe #'te yeniden gelir"
+   "Reaching tier # makes the next siege the Purge: the Grand Inquisitor, # waves, every wall at once, whatever the dread. Break it and the Inquisition sues for peace: no siege for # days, the town falls Calm, and the Grand Inquisitor's heart goes to the Forge; the sieges restart at tier #. Lose it and the tier falls to #; the Purge comes again at tier #",
+   "Kademe #'e ulaşmak sonraki kuşatmayı Arınma yapar: The Grand Inquisitor, # dalga, dehşet ne olursa olsun her surdan birden. Onu kır ve Engizisyon barış ister: # gün kuşatma yok, kasaba Sakinleşir ve The Grand Inquisitor'ın kalbi Demirhane'ye gider; kuşatmalar kademe #'ten yeniden başlar. Kaybedersen kademe #'e düşer; Arınma kademe #'te yeniden gelir"
   ],
   [
    "Templars on the road",
@@ -13342,8 +13342,8 @@
    "Arınma: The Grand Inquisitor her surdan birden geliyor"
   ],
   [
-   "The Inquisition has had enough. The next siege is the Purge: the Grand Inquisitor, five waves, every wall at once",
-   "Engizisyonun sabrı tükendi. Sonraki kuşatma Arınma: The Grand Inquisitor, beş dalga, her surdan birden"
+   "The Inquisition has had enough. The next siege is the Purge: the Grand Inquisitor, three waves of two ranks, every wall at once",
+   "Engizisyonun sabrı tükendi. Sonraki kuşatma Arınma: The Grand Inquisitor, ikişer saflı üç dalga, her surdan birden"
   ],
   [
    "The Grand Inquisitor is dead and his Templars are scattered",
@@ -23652,8 +23652,16 @@
  ],
  "TR_DICT+#108": [
   [
-   "Finished in R37",
-   "R37'de tamamlananlar"
+   "More to know",
+   "Bilinecek başka şeyler"
+  ],
+  [
+   "Two at first and # at most. A raider away overnight keeps its place",
+   "Başta iki, en çok #. Geceleyin uzakta olan akıncı yerini korur"
+  ],
+  [
+   "Leaders of a gate that wakes",
+   "Uyanan bir geçidin liderleri"
   ],
   [
    "Expedition intel",

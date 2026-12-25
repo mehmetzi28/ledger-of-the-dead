@@ -584,7 +584,7 @@ static func bossKitTxt(name = null):
 		J.mc_push(P_, ("At half HP: " + J.s(J.g(J.gi(HALVES, (K.get("half") if K is Dictionary else J.g(K, "half"))), "name"))), J.g(J.gi(HALVES, (K.get("half") if K is Dictionary else J.g(K, "half"))), "desc"))
 	if J.t((K.get("hazard") if K is Dictionary else J.g(K, "hazard"))):
 		J.mc_push(P_, ("Hazard: " + J.s(J.g(J.gi(HAZARDS, (K.get("hazard") if K is Dictionary else J.g(K, "hazard"))), "name"))), J.g(J.gi(HAZARDS, (K.get("hazard") if K is Dictionary else J.g(K, "hazard"))), "desc"))
-	return J.mc_join(P_, ". ")
+	return ". ".join(P_.map(func(p): return J.s(p).trim_suffix("."))) + ("." if P_.size() > 1 else "")
 
 static func bossRotChip(e = null):
 	if (not J.t((e.get("kit") if e is Dictionary else J.g(e, "kit"))) or J.le((e.get("hp") if e is Dictionary else J.g(e, "hp")), 0.0)):
