@@ -672,7 +672,7 @@ static func _top():
 		var v_96 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		return J.mc_set(TR_DICT, J.mc_replace(J.mc_replace(k_96, J.re("\\d+(?:[.,]\\d+)?", "g"), "#"), J.re("^[\\s·.,:;+\\-−–]+|[\\s·.,:;!?\\-–]+$", "g"), ""), J.mc_replace(J.mc_replace(v_96, J.re("\\d+(?:[.,]\\d+)?", "g"), "#"), J.re("^[\\s·.,:;+\\-−–]+|[\\s·.,:;!?\\-–]+$", "g"), ""))
 	J.mc_forEach(J.data("tr", "TR_DICT+#83"), _f100)
-	J.mcall(TR_RX, "unshift", [[_RE598, "$1 soy hattı: $2 ata, +%$3"], [_RE599, "$1 soy hattı: $2 ata, +%$3 → $4"], [_RE600, "Henüz soy hattı yok → $1"], [_RE601, "Onayla: $1 emekliye ayrılsın"], [_RE602, "$1, $2 soy hattına emekli olarak katılıyor."], [_RE603, "$1 $2 atalık bir soydan kalkıyor, bir atanın {t3} özelliğiyle."], [_RE604, "$1 $2 atalık bir soydan kalkıyor."]])
+	J.mcall(TR_RX, "unshift", [[_RE598, "$1 soy hattı: $2 ata, +%$3"], [_RE599, "$1 soy hattı: $2 ata, +%$3 → $4"], [_RE600, "Henüz soy hattı yok → $1"], [_RE601, "Onayla: $1 emekliye ayrılsın"], [_RE1064, "Teslim et: {t1}"], [_RE1065, "Onayla: {t1} teslim edilsin"], [_RE602, "$1, $2 soy hattına emekli olarak katılıyor."], [_RE603, "$1 $2 atalık bir soydan kalkıyor, bir atanın {t3} özelliğiyle."], [_RE604, "$1 $2 atalık bir soydan kalkıyor."]])
 	var _f101 = func(_p0 = null):
 		var k_97 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
 		var v_97 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
@@ -2067,3 +2067,5 @@ static var _RE1059 = J.re("^(\\S+) \\((Vanguard|Striker|Mender|Reaper), day (\\d
 static var _RE1060 = J.re("^([^.]+) is in your bag$", "")
 static var _RE1062 = J.re("^(.+?) hits you for (\\d+) \\(crit\\)$", "")
 static var _RE1063 = J.re("^(.+?) hits you for (\\d+) \\(crit, bleeding\\)$", "")
+static var _RE1064 = J.re("^Hand over (.+)$", "")
+static var _RE1065 = J.re("^Confirm: hand over (.+)$", "")

@@ -1480,6 +1480,7 @@ static func _top():
 				L_GameDread.orderEv("raise", {"role": "striker"})
 				J.fcall(eq_4, [(J.n((L_GameData.S.get("dust") if L_GameData.S is Dictionary else J.g(L_GameData.S, "dust"))) - J.n(d_5)), (J.n(L_GameDread.ORD_DUST) * J.n(J.add(L_GamePhasesTown.topGate(), 3.0)))])
 			J.fcall(go, [{"k": "harvest", "role": "striker"}, _f144])
+			J.fcall(ok_4, [L_GameDread.harvestRoles() == ["vanguard", "striker", "mender", "hexer"], "no order for three reapers before Vane Abbey: only bosses are"])
 			var _f145 = func():
 				L_GameDread.orderEv("room", {"ok": false, "di": 3.0})
 				J.fcall(ok_4, [(not J.t(J.g((L_GameData.S.get("orders") if L_GameData.S is Dictionary else J.g(L_GameData.S, "orders")), "done"))), "a minion fell"])
@@ -1668,7 +1669,7 @@ static func _top():
 		var oldOrders = [null]
 		var _fn169 = func():
 			var g_13 = L_GamePhasesTown.topGate()
-			var roles = J.call_static("Object", "keys", [L_GameData.ROLES])
+			var roles = L_GameDread.harvestRoles()
 			var pool = ["harvest", "clean", "debt"]
 			var out = []
 			if J.t(L_GamePhasesTown.bl("yard")):
