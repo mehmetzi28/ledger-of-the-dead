@@ -16,6 +16,7 @@ const L_GameResearch = preload("res://game/game_research.gd")
 const L_GameRivalTrials = preload("res://game/game_rival_trials.gd")
 const L_GameRuns = preload("res://game/game_runs.gd")
 const L_GameSkillsMarket = preload("res://game/game_skills_market.gd")
+const L_GameValley = preload("res://game/game_valley.gd")
 @warning_ignore_restore("shadowed_global_identifier")
 
 static var ASC_OFFER = null
@@ -377,7 +378,7 @@ static func ascStudy(e = null):
 	return (1.0 if J.eq(J.mod(J.g(L_GameData.S.get("asc"), "kp"), 2.0), 0.0) else 0.0)
 
 static func ultCost():
-	return J.add(L_GamePhasesTown.SOUL_MAX, (1.0 if J.t(ascOn("fewsouls")) else 0.0))
+	return J.n(L_GamePhasesTown.SOUL_MAX) + (1.0 if J.t(ascOn("fewsouls")) else 0.0) + J.n(L_GameValley.windSoul())
 
 static func ascUlt():
 	return (ASC_ULT if J.t(ascOn("fewsouls")) else 1.0)

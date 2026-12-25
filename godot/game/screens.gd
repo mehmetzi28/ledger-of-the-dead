@@ -595,7 +595,7 @@ static func _market_forge(o: Dictionary) -> void:
 	var tn := J.n(L_GameForge.towerTrophies())
 	if tn > 0.0:
 		var tc := J.n(L_GameForge.TW_FORGE_GOLD)
-		rows.append({"g": ["rec", "tower"], "name": tx("Hell Tower"), "what": tx("Throne of Ash gear, " + J.s(J.m_round(J.n(L_GameForge.TW_EXTRA) * 100.0)) + "% with an extra line"), "tier": 4,
+		rows.append({"g": ["rec", "tower"], "name": tx("Hell Tower"), "what": tx("Throne of Ash gear, " + J.s(J.m_round(J.n(J.add(L_GameForge.TW_EXTRA, L_GameTown2.smithK())) * 100.0)) + "% with an extra line"), "tier": 4,
 			"have": minf(tn, 99.0), "need": J.n(L_GameForge.TW_FORGE_N), "price": tc, "poor": gold_n() < tc, "slots": _slots("twforge", "", tn >= J.n(L_GameForge.TW_FORGE_N) and gold_n() >= tc and not full)})
 	o["forge_rows"] = rows
 	if rows.is_empty(): o["forge_empty"] = tx("Empty. Enemies drop trophies when they fall; win the room to keep them.")

@@ -17,6 +17,7 @@ const L_GameKits = preload("res://game/game_kits.gd")
 const L_GamePhasesTown = preload("res://game/game_phases_town.gd")
 const L_GamePlayer = preload("res://game/game_player.gd")
 const L_GamePurse = preload("res://game/game_purse.gd")
+const L_GameResearch = preload("res://game/game_research.gd")
 const L_GameSkillsMarket = preload("res://game/game_skills_market.gd")
 const L_GameStory = preload("res://game/game_story.gd")
 const L_GameTown2 = preload("res://game/game_town2.gd")
@@ -381,7 +382,7 @@ static func charms_html() -> String:
 static func flesh_html() -> String:
 	var all := _list("army") + _list("reserve")
 	var o := {"title": tx("The Flesh Pit"), "tiles": [],
-		"q": tx("Two minions of the same role become one. The stronger survives, gains " + J.s(L_GamePhasesTown.FUSE_LV) + " level (never past your level + 2), keeps the higher evolution and takes the other's traits, up to " + J.s(L_GamePhasesTown.FUSE_TRAITS) + ". A minion can take part in at most " + J.s(L_GamePhasesTown.FUSE_MAX) + " fusions. The other's gear returns to your bag.")}
+		"q": tx("Two minions of the same role become one. The stronger survives, gains " + J.s(L_GamePhasesTown.FUSE_LV) + " level (never past your level + 2), keeps the higher evolution and takes the other's traits, up to " + J.s(J.add(L_GamePhasesTown.FUSE_TRAITS, L_GameResearch.rsFuse())) + ". A minion can take part in at most " + J.s(L_GamePhasesTown.FUSE_MAX) + " fusions. The other's gear returns to your bag.")}
 	if all.size() < 2:
 		o["empty"] = tx("You need at least two minions.")
 		return _done("fleshpit", o)

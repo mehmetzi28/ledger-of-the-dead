@@ -12654,8 +12654,8 @@
    "Seninki ve onlarınki, her birim %# daha sık kritik vurur"
   ],
   [
-   "+#% chance to raise the dead, and you hold one Soul fewer",
-   "Ölüleri diriltmeye +%# şans, ve bir Ruh eksik taşırsın"
+   "+#% chance to raise the dead, but an ultimate needs one Soul more",
+   "Ölüleri diriltmeye +%# şans, ama nihai yetenek bir Ruh fazla ister"
   ],
   [
    "Wounds hold still: no damage over time ticks, on either side",
@@ -24828,8 +24828,8 @@
    "Dikişli olarak kalkar: oda başına bir kez, yere düşünce %# canla yeniden kalkar"
   ],
   [
-   "+#% chance to raise the dead, and you hold one Soul fewer",
-   "Ölüleri diriltmeye +%# şans, ve bir Ruh eksik tutarsın"
+   "+#% chance to raise the dead, but an ultimate needs one Soul more",
+   "Ölüleri diriltmeye +%# şans, ama nihai yetenek bir Ruh fazla ister"
   ],
   [
    "rot damage each turn, and half the healing it receives",
@@ -25862,8 +25862,8 @@
    "Vuruşları ayazdır ve hedefi #/# olasılıkla üşütür: # tur boyunca %# daha fazla hasar alır"
   ],
   [
-   "#% chance to raise the dead, and you hold one Soul fewer",
-   "%# diriltme şansı, ve bir Ruh eksik tutarsın"
+   "#% chance to raise the dead, but an ultimate needs one Soul more",
+   "%# diriltme şansı, ama nihai yetenek bir Ruh fazla ister"
   ],
   [
    "The Inquisition patrols the roads: the Approach is #% harder",

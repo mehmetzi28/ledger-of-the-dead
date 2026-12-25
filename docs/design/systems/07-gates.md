@@ -53,7 +53,7 @@ Hunger, Mirror, Silent, Long and Thin, `game_valley.gd`; a Trial never draws Lon
 (+15% foes), double gold and trophies, +25% XP, +50% gear. After the Throne, cursed foes rise to 5 levels below you.
 
 **Omens** (`OMENS`): 25% of days once a gate is cleared: Blood Moon, Pale Tide, Ashfall, Black Eclipse, Bone Harvest,
-Iron Rain, Soul Storm, and from R13 Red Mist (+10% crit for every unit), Grave Wind (+5% raise, one Soul fewer) and Still Air
+Iron Rain, Soul Storm, and from R13 Red Mist (+10% crit for every unit), Grave Wind (+5% raise, an ultimate needs one Soul more) and Still Air
 (no damage over time). They touch every gate and the Tower, never sieges or Trials. Volatile dead bursts for 30% of the
 foe's attack, at most 6% of your max HP (R13; it was half, uncapped).
 

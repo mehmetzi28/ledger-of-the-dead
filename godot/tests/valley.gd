@@ -152,7 +152,8 @@ static func _top():
 			var r0 = L_GameRuns.raiseChance(cs)
 			if L_GameData.S is Dictionary: L_GameData.S["omen"] = {"day": (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), "id": "gravewind"}
 			else: J.sk(L_GameData.S, "omen", {"day": (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), "id": "gravewind"})
-			J.fcall(eq, [L_GamePantheon.soulCap(), J.m_max_v([1.0, (J.n(k0) - 1.0)])])
+			J.fcall(eq, [L_GamePantheon.soulCap(), J.n(k0) + 1.0, "one Soul more for an ultimate"])
+			J.fcall(ok, [J.ge(L_GamePantheon.soulCap(), L_GameAsc.ultCost()), "and it can be held"])
 			J.fcall(ok, [J.ge(L_GameRuns.raiseChance(cs), J.m_min_v([L_GameRuns.RAISE_MAX, (J.n(J.add(r0, L_GameValley.WIND_RAISE)) - 1.0)])), "raise +5"])
 			if L_GameData.S is Dictionary: L_GameData.S["omen"] = {"day": (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), "id": "stillair"}
 			else: J.sk(L_GameData.S, "omen", {"day": (L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), "id": "stillair"})

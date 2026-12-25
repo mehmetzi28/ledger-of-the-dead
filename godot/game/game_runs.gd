@@ -979,7 +979,7 @@ static func act(kind = null):
 						hurtFoe(o_2, J.m_round((J.n(d_1) * 0.5)), "shad")
 			var h = healAlly(P_, J.m_round(((J.n(d_1) * J.n((L_GamePhasesTown.SIPHON_HEAL_LD if J.t(L_GameData.hasFlag("lifedrain")) else L_GamePhasesTown.SIPHON_HEAL))) * J.n(L_GameScars.scarSiph()))))
 			var got = L_GamePhasesTown.gainSoul()
-			J.fcall(log_, [((((((("Soul Siphon " + ("devours " if (low is Array or low is Dictionary or (low and low == low)) else "drains ")) + J.s((t.get("name") if t is Dictionary else J.g(t, "name")))) + " for ") + J.s(d_1)) + ((", you recover " + J.s(h)) if (h is Array or h is Dictionary or (h and h == h)) else "")) + (((((" and harvest a Soul (" + J.s(J.g(L_GameData.S.get("run"), "souls"))) + "/") + J.s(L_GamePhasesTown.SOUL_MAX)) + ")") if (got is Array or got is Dictionary or (got and got == got)) else "")) + ".")])
+			J.fcall(log_, [((((((("Soul Siphon " + ("devours " if (low is Array or low is Dictionary or (low and low == low)) else "drains ")) + J.s((t.get("name") if t is Dictionary else J.g(t, "name")))) + " for ") + J.s(d_1)) + ((", you recover " + J.s(h)) if (h is Array or h is Dictionary or (h and h == h)) else "")) + (((((" and harvest a Soul (" + J.s(J.g(L_GameData.S.get("run"), "souls"))) + "/") + J.s(L_GameAsc.ultCost())) + ")") if (got is Array or got is Dictionary or (got and got == got)) else "")) + ".")])
 			L_Fx.fxe("siphon", t)
 		else:
 			if (kind is String and kind == "ward"):

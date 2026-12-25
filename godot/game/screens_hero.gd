@@ -7,6 +7,7 @@ extends RefCounted
 # The rules files used below, each looked up once (dev/preloads.py writes this block and says why).
 @warning_ignore_start("shadowed_global_identifier")
 const J = preload("res://game/j.gd")
+const L_GameAsc = preload("res://game/game_asc.gd")
 const L_GameBrew = preload("res://game/game_brew.gd")
 const L_GameBuilds = preload("res://game/game_builds.gd")
 const L_GameData = preload("res://game/game_data.gd")
@@ -114,7 +115,7 @@ static func skills_html() -> String:
 	var ulv := int(J.n(L_GamePhasesTown.ULT_LV))
 	o["ult_h"] = tx("Ultimate")
 	o["ult_lv"] = ulv if lvl < ulv else 0
-	o["ult_q"] = tx("Soul Siphon harvests a Soul, and every elite or boss that falls gives one. With " + J.s(L_GamePhasesTown.SOUL_MAX) + " Souls, unleash your ultimate in battle (key R). Choose one here; you can switch for free in town.")
+	o["ult_q"] = tx("Soul Siphon harvests a Soul, and every elite or boss that falls gives one. With " + J.s(L_GameAsc.ultCost()) + " Souls, unleash your ultimate in battle (key R). Choose one here; you can switch for free in town.")
 	o["ults"] = []
 	for id in J.keys(L_GamePhasesTown.ULTS):
 		keys.append("ult:" + J.s(id))
@@ -238,7 +239,7 @@ static func _cap(id: String, on: Array) -> Dictionary:
 
 static func _ult(id: String, lvl: float, ulv: int) -> Dictionary:
 	var U = J.gi(L_GamePhasesTown.ULTS, id)
-	var o := {"kind": "ult", "id": id, "p": "", "name": tx(J.g(U, "name")), "sub": tx("Ultimate"), "lit": J.eq(_P().get("ult"), id), "now": tx(J.g(U, "desc")), "souls": int(J.n(L_GamePhasesTown.SOUL_MAX)), "souls_t": tx("Souls")}
+	var o := {"kind": "ult", "id": id, "p": "", "name": tx(J.g(U, "name")), "sub": tx("Ultimate"), "lit": J.eq(_P().get("ult"), id), "now": tx(J.g(U, "desc")), "souls": int(J.n(L_GameAsc.ultCost())), "souls_t": tx("Souls")}
 	if o.lit: o["done"] = tx("Chosen")
 	else: o["btn"] = {"a": "ult", "k": id, "on": lvl >= ulv, "primary": true, "label": tx("Choose") if lvl >= ulv else tx("Reach Lv " + str(ulv)), "tip": ""}
 	return o

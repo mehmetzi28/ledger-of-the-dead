@@ -28,7 +28,7 @@
   },
   "gravewind": {
    "name": "Grave Wind",
-   "desc": "+5% chance to raise the dead, and you hold one Soul fewer."
+   "desc": "+5% chance to raise the dead, but an ultimate needs one Soul more."
   },
   "stillair": {
    "name": "Still Air",
