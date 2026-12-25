@@ -100,6 +100,9 @@ world for a breath (hit pause, 85-120 ms of real time), closes the camera in a h
 blows always land with a short pause. The camera trembles by "trauma" that dies away (its square, so small knocks stay
 small). Screen shake (Off, Soft, Full) and Hit pause (Off, On) are on the Options panel; smoke and hunt runs skip all of it.
 
+**Credits** (Options, Credits; also from the title screen): the makers of the music, the sounds, the fonts and the engine, because some
+licences ask to be named in the game, with the fonts' and the engine's licences behind *Read the licences*.
+
 **Numbers.** Damage to the foes is bone-white, tinted by its damage type (fire, frost, rot, shadow); a heavy blow is gold,
 bigger and slammed in; damage to your side is red; heals are green. Several on one fighter stack instead of covering.
 

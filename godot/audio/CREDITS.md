@@ -6,7 +6,7 @@ repacked.
 
 ## Music (audio/music)
 
-Since the music overhaul (Dec 19) the tracks come from dark PS1-horror packs in our asset library, not CC0: each licence allows use in games, three ask for credit (in game credits too, when the game has a credits page).
+Since the music overhaul (Dec 19) the tracks come from dark PS1-horror packs in our asset library, not CC0: each licence allows use in games, three ask for credit (they are named in the game too: Options, Credits, `CREDITS` in `scripts/main.gd`; add new makers there).
 Crow Shade's music is CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); "Music by Crow Shade". Pablo Alegria: free in games with credit, "Music by Pablo Alegria - Music Producer". RyanAvx: commercial use with credit, "Music by RyanAvx". CAPTNPHANTOM: credit optional, no redistribution of the raw pack. Changes made: trimmed where noted, loudness-matched, re-encoded to OGG.
 
 | File | Track | Maker | Source |
