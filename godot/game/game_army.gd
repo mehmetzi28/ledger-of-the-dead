@@ -164,7 +164,8 @@ static func giveCharm(uid = null, i = null):
 		J.mc_push(L_GameData.S.get("charms"), (m.get("charm") if m is Dictionary else J.g(m, "charm")))
 	if m is Dictionary: m["charm"] = c
 	else: J.sk(m, "charm", c)
-	L_GameStory.stAdd(m, "ch", (c.get("k") if c is Dictionary else J.g(c, "k")))
+	if not (m.get("sty") is Array and m.sty.any(func(x): return x.size() > 2 and J.eq(x[1], "ch") and J.eq(x[2], c.k))):   # taken off and put on again: told once
+		L_GameStory.stAdd(m, "ch", c.k)
 	return true
 
 static func takeCharm(uid = null):

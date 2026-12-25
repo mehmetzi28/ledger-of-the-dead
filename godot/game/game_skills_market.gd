@@ -1496,6 +1496,7 @@ static func sendRaid(cu = null, di = null, uids = null, t = null, nights = null)
 static func recallRaid(i = null):
 	if (((not J.eq(L_GameData.S.get("mode"), "town")) or not J.t(L_GameData.S.get("raidOrders"))) or not J.t(J.gi(L_GameData.S.get("raidOrders"), i))):
 		return false
+	L_GameBrew.bannerBack(J.gi(L_GameData.S.get("raidOrders"), i))
 	J.mc_splice(L_GameData.S.get("raidOrders"), i, 1.0)
 	return true
 
@@ -1508,9 +1509,11 @@ static func marchRaids():
 		var t = ((o.get("t") if o is Dictionary else J.g(o, "t")) if J.t((o.get("t") if o is Dictionary else J.g(o, "t"))) else {"k": "gate", "di": (o.get("di") if o is Dictionary else J.g(o, "di"))})
 		if ((not (c is Array or c is Dictionary or (c and c == c)) or not J.t(isCommander(c))) or (not J.mc_includes(raidGates(), (t.get("di") if t is Dictionary else J.g(t, "di"))) and (not J.eq((t.get("k") if t is Dictionary else J.g(t, "k")), "band")))):
 			L_GamePlayer.notify((("Tonight's raid on the " + J.s(J.g(J.gi(L_GameData.DUNGEONS, (o.get("di") if o is Dictionary else J.g(o, "di"))), "name"))) + " lapses: its Commander is gone."), "bad")
+			L_GameBrew.bannerBack(o)
 			continue
 		if ((float(units.size()) if units is Array else J.length_(units)) < 2.0):
 			L_GamePlayer.notify((((("Tonight's raid on the " + J.s(J.g(J.gi(L_GameData.DUNGEONS, (o.get("di") if o is Dictionary else J.g(o, "di"))), "name"))) + " lapses: ") + J.s((c.get("nick") if c is Dictionary else J.g(c, "nick")))) + " has no one left to lead."), "bad")
+			L_GameBrew.bannerBack(o)
 			continue
 		var _f1 = func(m = null):
 			return L_GamePhasesTown.inReserve(m)
