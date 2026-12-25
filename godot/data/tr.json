@@ -2549,7 +2549,7 @@
   "The Ledger opens": "Defter açılıyor",
   "The Ledger remembers # passages of your story. Read them on the Story page (the Ledger)": "Defter hikâyenin # bölümünü hatırlıyor. Hikâye sayfasında oku (Defter sayfası)",
   "The Ledger keeps your best: deepest floor, biggest hit, most kills, and the fastest clear of each gate. Beat one and you will hear about it": "Defter sayfası en iyilerini saklar: en derin kat, en büyük vuruş, en çok öldürme ve her kapının en hızlı temizlenmesi. Birini geçersen haberin olur",
-  "The Ledger tells its story in four acts as you play, and # torn pages tell its history in order. Bosses (#%), Tower wardens (#%), elites (#%) and sealed coffers (#%) may hold the next page, and secret masters always do; page N waits until level # + # per page. Read them on the Story page": "Defter oynadıkça hikâyesini perdeler hâlinde anlatır ve # yırtık sayfa tarihini sırayla anlatır. Bosslar (%#), Kule muhafızları (%#), seçkinler (%#) ve mühürlü sandıklar (%#) bir sonraki sayfayı taşıyabilir, gizli efendiler her zaman taşır; N. sayfa seviye # + sayfa başına #'e kadar bekler. Hikâye sayfasında oku",
+  "The Ledger tells its story in six acts as you play, and # torn pages tell its history in order. Bosses (#%), Tower wardens (#%), elites (#%) and sealed coffers (#%) may hold the next page, and secret masters always do; page N waits until level # + # per page. Read them on the Story page": "Defter oynadıkça hikâyesini altı perdede anlatır ve # yırtık sayfa tarihini sırayla anlatır. Bosslar (%#), Kule muhafızları (%#), seçkinler (%#) ve mühürlü sandıklar (%#) bir sonraki sayfayı taşıyabilir, gizli efendiler her zaman taşır; N. sayfa seviye # + sayfa başına #'e kadar bekler. Hikâye sayfasında oku",
   "The Ledger was never whole. Long before Oswin's time, someone below had torn it in two and carried half away, down into a tower that grows a floor for every name it steals. The half you hold has been looking for the other half for a very long time": "Defter hiç bütün olmadı. Oswin'in zamanından çok önce aşağıdaki biri onu ikiye yırttı ve yarısını, çaldığı her isim için bir kat büyüyen bir kuleye taşıdı. Tuttuğun yarı çok uzun zamandır diğer yarıyı arıyor",
   "The Ledger writes its name in red": "Defter onun adını kırmızıyla yazıyor",
   "The Ledger's story (#/# passages, #/# torn pages)": "Defterin hikâyesi (#/# bölüm, #/# yırtık sayfa)",
@@ -4926,8 +4926,8 @@
    "Temizlenmiş bir kapıya, kartında seçilen daha zor bir zorlukta girilebilir: Zor (düşmanlar x#; TP x#, altın x#, teçhizat x#), Acımasız (düşmanlar x#; TP x#, altın x#, teçhizat x#), Kâbus (düşmanlar x#; TP x#, altın x#, teçhizat x#). Her biri bir alttakini temizledikten sonra açılır. Lanetli bir günde lanet onunla beslenir: düşmanlara ek x#, ödüllere x#. Bir Kâbus temizlemesi kapının kartını işaretler ve o kapının Kâbus unvanını kazandırır"
   ],
   [
-   "The uniques form six sets of three: a weapon, an armor and a relic. Their bonuses are bigger than a gate set's, and a gate unique counts toward both its gate set and its unique set",
-   "Eşsizler üçerli altı takım oluşturur: bir silah, bir zırh ve bir emanet. Bonusları bir kapı takımınınkinden büyüktür ve bir kapı eşsizi hem kapı takımına hem eşsiz takımına sayılır"
+   "The uniques form seven sets of three: a weapon, an armor and a relic. Their bonuses are bigger than a gate set's, and a gate unique counts toward both its gate set and its unique set",
+   "Eşsizler üçerli yedi takım oluşturur: bir silah, bir zırh ve bir emanet. Bonusları bir kapı takımınınkinden büyüktür ve bir kapı eşsizi hem kapı takımına hem eşsiz takımına sayılır"
   ],
   [
    "Tower floors #, # and #",
@@ -13456,8 +13456,8 @@
    "Oyun amaçlandığı gibi: her kural yazıldığı gibi"
   ],
   [
-   "One life for the run: no Instant Retry and no save slots. A lost room costs the whole run's spoils and one minion that fell in it shatters. Cannot be turned off",
-   "Koşu başına tek can: Anında Yeniden Deneme ve kayıt yuvası yok. Kaybedilen bir oda bütün koşunun ganimetine mal olur ve orada düşen bir hizmetkâr parçalanır. Kapatılamaz"
+   "One life for the run: no Instant Retry and no save slots. A lost room costs the whole run's spoils and one minion that fell in it shatters. No nights in a gate: a run wins it. Cannot be turned off",
+   "Koşu başına tek can: Anında Yeniden Deneme ve kayıt yuvası yok. Kaybedilen bir oda bütün koşunun ganimetine mal olur ve orada düşen bir hizmetkâr parçalanır. Kapılarda gece yok: kapıyı bir koşu kazanır. Kapatılamaz"
   ],
   [
    "Foes have #% of their HP and attack; raising is #% likelier. Custom: no titles",
@@ -14318,8 +14318,8 @@
    "Tamamlanan unvan aileleri"
   ],
   [
-   "Twenty-seven looks, worn from the Cosmetics page of the Collection page in town: robes and staff heads for the hero, a banner behind your army in a fight, a night backdrop for one gate's battles and a cover for the Ledger's pages. They change nothing but how things look. Each is yours once its family, milestone step or title is, and a finished family also puts its seal on the hero card",
-   "Kasabada Koleksiyon sayfasının Görünümler sayfasından giyilen yirmi yedi görünüm: kahraman için cüppeler ve asa başları, dövüşte ordunun arkasında bir sancak, bir kapının savaşları için bir gece fonu ve Defterin sayfaları için bir kap. Görünüş dışında hiçbir şeyi değiştirmezler. Ailesi, kilometre taşı basamağı ya da unvanı senin olunca görünüm de senindir; tamamlanan bir aile ayrıca kahraman kartına mührünü basar"
+   "Twenty-eight looks, worn from the Cosmetics page of the Collection page in town: robes and staff heads for the hero, a banner behind your army in a fight, a night backdrop for one gate's battles and a cover for the Ledger's pages. They change nothing but how things look. Each is yours once its family, milestone step or title is, and a finished family also puts its seal on the hero card",
+   "Kasabada Koleksiyon sayfasının Görünümler sayfasından giyilen yirmi sekiz görünüm: kahraman için cüppeler ve asa başları, dövüşte ordunun arkasında bir sancak, bir kapının savaşları için bir gece fonu ve Defterin sayfaları için bir kap. Görünüş dışında hiçbir şeyi değiştirmezler. Ailesi, kilometre taşı basamağı ya da unvanı senin olunca görünüm de senindir; tamamlanan bir aile ayrıca kahraman kartına mührünü basar"
   ]
  ],
  "TR_DICT+#68": [
@@ -14508,8 +14508,8 @@
    "Yeni bir görünüm"
   ],
   [
-   "You have earned a look for your banner, frame or stage. Wear it from the Collection page; looks change nothing but how the game appears",
-   "Sancağın, çerçeven ya da sahnen için bir görünüm kazandın. Koleksiyon sayfasından kuşan; görünümler oyunun nasıl göründüğünden başka bir şey değiştirmez"
+   "You have earned a new look. Wear it from the Collection page; looks change nothing but how the game appears",
+   "Yeni bir görünüm kazandın. Koleksiyon sayfasından kuşan; görünümler oyunun nasıl göründüğünden başka bir şey değiştirmez"
   ],
   [
    "Read more in the Codex",
@@ -26318,6 +26318,10 @@
   [
    "the Skin Ledger cover",
    "Ten Defter kabı"
+  ],
+  [
+   "A gate's level opens its night, once the keeper before it has fallen. Runs by day may go there once its own keeper has fallen by night; the Rat Warren is open from the start",
+   "Önceki kapının bekçisi düştükten sonra, bir kapının seviyesi onun gecesini açar. Gündüz koşuları oraya ancak kendi bekçisi gece düşünce gidebilir; Rat Warren baştan açıktır"
   ]
  ]
 }

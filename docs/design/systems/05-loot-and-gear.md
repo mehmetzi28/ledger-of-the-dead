@@ -30,7 +30,7 @@ its best roll. **Salvage** breaks gear into bone dust. **Locks** protect pieces 
 
 **Sets** (`SET_BONUS`, `SET_RULE`, `USET`). 2 or 3 pieces of one gate's set give a bonus, and since R113 the third piece adds a rule
 (The Swarm: harder blows per minion standing; The Vault: foes start each room chilled; Smoulder: your side's wounds on foes
-burn deeper; The Choir: each skill mends the army; Thornwall: the front row bites back; Royal Command: each order twice a room); the 18 uniques form six unique sets of three
+burn deeper; The Choir: each skill mends the army; Thornwall: the front row bites back; Royal Command: each order twice a room); the 18 uniques form six unique sets of three, and the rival's three a seventh
 with bigger bonuses.
 
 **Awakening** (`AWAKEN_*`). A unique can be ranked up 5 times (+8% of its own stats each) for gold (doubling), bone
