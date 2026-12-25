@@ -2016,6 +2016,7 @@ static func closeDay0():
 	L_GamePantheon.godDreadDawn()
 	L_GameBoard.dawnSys("omen")
 	L_GamePantheon.omenDusk()
+	cmdSync()   # who trained, fell or came home in the night counts before the hero is whole again
 	if P_ is Dictionary: P_["hp"] = pMax()
 	else: J.sk(P_, "hp", pMax())
 	if P_ is Dictionary: P_["mana"] = pMana()
