@@ -561,7 +561,7 @@ static func psTrapWhy(i = null, k = null):
 		return "No such trap."
 	var s = J.g(L_GameData.S, "gold")
 	var _o1 = L_GameData.S
-	var _t2 = J.add(J.g(_o1, "gold"), J.m_ceil(J.div(J.n((T_.get("g") if T_ is Dictionary else J.g(T_, "g"))), 2.0)))
+	var _t2 = J.add(J.g(_o1, "gold"), J.m_ceil(J.n(L_GameCrypt.crTrapG(T_)) / 2.0))
 	J.sk_acc(_o1, "gold", _t2)
 	var w = L_GameCrypt.crTrapWhy(i, k)
 	J.sk_acc(L_GameData.S, "gold", s)
@@ -581,7 +581,7 @@ static func psTrap(i = null, k = null):
 	if _o1 is Dictionary: _o1["tok"] = _t2
 	else: J.sk(_o1, "tok", _t2)
 	var _o3 = L_GameData.S
-	var _t4 = J.add(J.g(_o3, "gold"), J.m_ceil(J.div(J.n((T_.get("g") if T_ is Dictionary else J.g(T_, "g"))), 2.0)))
+	var _t4 = J.add(J.g(_o3, "gold"), J.m_ceil(J.n(L_GameCrypt.crTrapG(T_)) / 2.0))
 	J.sk_acc(_o3, "gold", _t4)
 	if not J.t(L_GameCrypt.crTrap(i, k)):
 		var _o5 = L_GameData.S.get("pit")
@@ -589,7 +589,7 @@ static func psTrap(i = null, k = null):
 		if _o5 is Dictionary: _o5["tok"] = _t6
 		else: J.sk(_o5, "tok", _t6)
 		var _o7 = L_GameData.S
-		var _t8 = (J.n(J.g(_o7, "gold")) - J.m_ceil(J.div(J.n((T_.get("g") if T_ is Dictionary else J.g(T_, "g"))), 2.0)))
+		var _t8 = (J.n(J.g(_o7, "gold")) - J.m_ceil(J.n(L_GameCrypt.crTrapG(T_)) / 2.0))
 		J.sk_acc(_o7, "gold", _t8)
 		return false
 	L_GamePlayer.tally("psTrap")

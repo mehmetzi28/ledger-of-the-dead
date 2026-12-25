@@ -309,9 +309,12 @@ static func blow(e, tg, d) -> Array:
 			J.fcall(L_GameRuns.log_, [J.s(m.nick) + " takes the blow meant for you.", "ok"])
 			_mem()["back"] = e.id
 			return [m, maxf(1.0, J.m_round(J.n(d) * LOCK_K))]
-	elif has(tg, "kp_collar") and is_same(called(e, [tg]), tg):
-		return [tg, maxf(1.0, J.m_round(J.n(d) * (1.0 - num("kp_collar") / 100.0)))]
-	return [tg, d]
+	return [tg, collared(e, tg, d)]
+
+
+## The Pit collar: foe e hits its wearer lighter. The sign over the foe says so too (L_GameGateRules.foeBlow).
+static func collared(e, tg, d) -> float:
+	return maxf(1.0, J.m_round(J.n(d) * (1.0 - num("kp_collar") / 100.0))) if has(tg, "kp_collar") and is_same(called(e, [tg]), tg) else J.n(d)
 
 
 static func back(e) -> void:   # the blow of e has landed, and the Warden's lock had taken it

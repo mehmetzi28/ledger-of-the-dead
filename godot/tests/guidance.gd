@@ -2169,6 +2169,14 @@ static func _top():
 		J.fcall(A["pittac"], ["fury"])
 		var p1: Dictionary = draw.call(L_ScreensHouses.pit_html, "ptboard")
 		var c0: Dictionary = draw.call(L_ScreensHouses.crypt_html, "crboard")
+		L_GameData.S.crypt.rooms[0].tr = []
+		var wx0 = L_GameWx.WX_ON
+		L_GameWx.WX_ON = true   # day 101 is a thaw: soft ground, traps cost less
+		var tag: Dictionary = draw.call(L_ScreensHouses.crypt_html, "crboard").pan.traps.filter(func(t): return t.a == "crtrap" and t.on)[0]
+		var purse: float = L_GameData.S.gold
+		J.fcall(A.crtrap, [tag.k])
+		var trap_paid: float = purse - L_GameData.S.gold
+		L_GameWx.WX_ON = wx0
 		J.fcall(A["crsel"], [c0.dig.k])
 		var c1: Dictionary = draw.call(L_ScreensHouses.crypt_html, "crboard")
 		J.fcall(A["apset"], ["0|rest"])
@@ -2188,6 +2196,7 @@ static func _top():
 		G3.eq(chosen.call(p1.bout.pool), 3, "three presses pick three fighters")
 		G3.eq(p1.bout.tacs.filter(func(t): return t.sel)[0].g, "fury", "and an order")
 		G3.eq(c0.pan.i, 0, "the crypt opens on its first room")
+		G3.eq(trap_paid, tag.gold, "a trap costs what its tile says, in a thaw too")
 		G3.ok(c1.dig.sel and c1.pan.dig and c1.pan.kinds.size() == 6, "the bare rock opens the six kinds of room")
 		G3.eq(l1.jobs.posts.filter(func(t): return t.sel)[0].g, "rest", "the apprentice rests")
 		G3.eq(g1.god.id, "vesh", "the altar's god is on the card")
