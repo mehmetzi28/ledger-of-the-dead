@@ -1100,10 +1100,7 @@ static func useUlt(t = null):
 				else:
 					L_GameRuns.healAlly(m, (m.get("maxHp") if m is Dictionary else J.g(m, "maxHp")))
 			L_GameRuns.healAlly(P_, J.m_round(((J.n(L_GamePlayer.pMax()) * 0.4) * J.n(UK))))
-			if r is Dictionary: r["frenzy"] = J.m_max_v([((r.get("frenzy") if r is Dictionary else J.g(r, "frenzy")) if J.t((r.get("frenzy") if r is Dictionary else J.g(r, "frenzy"))) else 0.0), 3.0])
-			else: J.sk(r, "frenzy", J.m_max_v([((r.get("frenzy") if r is Dictionary else J.g(r, "frenzy")) if J.t((r.get("frenzy") if r is Dictionary else J.g(r, "frenzy"))) else 0.0), 3.0]))
-			if r is Dictionary: r["frenzyMul"] = J.m_max_v([((r.get("frenzyMul") if r is Dictionary else J.g(r, "frenzyMul")) if J.t((r.get("frenzyMul") if r is Dictionary else J.g(r, "frenzyMul"))) else 1.0), (1.0 + (0.5 * J.n(UK)))])
-			else: J.sk(r, "frenzyMul", J.m_max_v([((r.get("frenzyMul") if r is Dictionary else J.g(r, "frenzyMul")) if J.t((r.get("frenzyMul") if r is Dictionary else J.g(r, "frenzyMul"))) else 1.0), (1.0 + (0.5 * J.n(UK)))]))
+			L_GameSkillsMarket.surge(r, 3.0, (1.0 + (0.5 * J.n(UK))))
 			J.fcall(L_GameRuns.log_, [(("Unholy Resurrection: " + ((J.s(n) + " of your fallen rise again, ") if (n is Array or n is Dictionary or (n and n == n)) else "")) + "your army is whole and burns with fury."), "ok"])
 		else:
 			if (id is String and id == "requiem"):
@@ -1119,8 +1116,7 @@ static func useUlt(t = null):
 					for o_1 in J.iter(L_GameRuns.liveFoes()):
 						if o_1 is Dictionary: o_1["stun"] = J.m_max_v([((o_1.get("stun") if o_1 is Dictionary else J.g(o_1, "stun")) if J.t((o_1.get("stun") if o_1 is Dictionary else J.g(o_1, "stun"))) else 0.0), (1.0 if J.t((o_1.get("boss") if o_1 is Dictionary else J.g(o_1, "boss"))) else 2.0)])
 						else: J.sk(o_1, "stun", J.m_max_v([((o_1.get("stun") if o_1 is Dictionary else J.g(o_1, "stun")) if J.t((o_1.get("stun") if o_1 is Dictionary else J.g(o_1, "stun"))) else 0.0), (1.0 if J.t((o_1.get("boss") if o_1 is Dictionary else J.g(o_1, "boss"))) else 2.0)]))
-						if o_1 is Dictionary: o_1["curse"] = {"mul": (1.0 + (0.3 * J.n(UK))), "t": 3.0}
-						else: J.sk(o_1, "curse", {"mul": (1.0 + (0.3 * J.n(UK))), "t": 3.0})
+						L_GameSkillsMarket.curseOn(o_1, (1.0 + (0.3 * J.n(UK))), 3.0)
 						L_GameRuns.mark(o_1, 0.0, 0.0)
 					J.fcall(L_GameRuns.log_, ["Soul Prison: every foe is locked in the Ledger's pages, frozen and laid bare.", "ok"])
 	L_GamePlayer.moment(J.g(J.gi(ULTS, id), "name"), "gold")

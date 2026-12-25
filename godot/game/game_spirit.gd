@@ -14,6 +14,7 @@ const L_GamePhasesTown = preload("res://game/game_phases_town.gd")
 const L_GamePlayer = preload("res://game/game_player.gd")
 const L_GamePurse = preload("res://game/game_purse.gd")
 const L_GameRuns = preload("res://game/game_runs.gd")
+const L_GameSkillsMarket = preload("res://game/game_skills_market.gd")
 const L_GameWx = preload("res://game/game_wx.gd")
 const L_UiPanels = preload("res://game/ui_panels.gd")
 @warning_ignore_restore("shadowed_global_identifier")
@@ -602,10 +603,7 @@ static func castSpell(i = null):
 					if (((K is String and K == "pack") or (K is String and K == "frenzy")) or (K is String and K == "banner")):
 						var v = (1.2 if (K is String and K == "frenzy") else (1.15 if (K is String and K == "pack") else 1.1))
 						var n_1 = (3.0 if (K is String and K == "banner") else 2.0)
-						if r is Dictionary: r["frenzy"] = J.m_max_v([((r.get("frenzy") if r is Dictionary else J.g(r, "frenzy")) if J.t((r.get("frenzy") if r is Dictionary else J.g(r, "frenzy"))) else 0.0), n_1])
-						else: J.sk(r, "frenzy", J.m_max_v([((r.get("frenzy") if r is Dictionary else J.g(r, "frenzy")) if J.t((r.get("frenzy") if r is Dictionary else J.g(r, "frenzy"))) else 0.0), n_1]))
-						if r is Dictionary: r["frenzyMul"] = J.m_max_v([((r.get("frenzyMul") if r is Dictionary else J.g(r, "frenzyMul")) if J.t((r.get("frenzyMul") if r is Dictionary else J.g(r, "frenzyMul"))) else 1.0), v])
-						else: J.sk(r, "frenzyMul", J.m_max_v([((r.get("frenzyMul") if r is Dictionary else J.g(r, "frenzyMul")) if J.t((r.get("frenzyMul") if r is Dictionary else J.g(r, "frenzyMul"))) else 1.0), v]))
+						L_GameSkillsMarket.surge(r, n_1, v)
 						m = "your army surges"
 					else:
 						if (K is String and K == "bomb"):
@@ -645,8 +643,7 @@ static func castSpell(i = null):
 											if (K is String and K == "marker"):
 												if not (t is Array or t is Dictionary or (t and t == t)):
 													return false
-												if t is Dictionary: t["curse"] = {"mul": 1.2, "t": 3.0}
-												else: J.sk(t, "curse", {"mul": 1.2, "t": 3.0})
+												L_GameSkillsMarket.curseOn(t, 1.2, 3.0)
 												L_GameRuns.mark(t, 0.0, 0.0)
 												m = (J.s((t.get("name") if t is Dictionary else J.g(t, "name"))) + " is marked")
 											else:

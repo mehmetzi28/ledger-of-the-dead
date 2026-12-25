@@ -587,6 +587,13 @@ static func clearSt(u = null):
 	if (u is Array or u is Dictionary or (u and u == u)):
 		J.del(u, "st")
 
+## Every condition that hurts comes off; the haste you gave it stays.
+static func cleanse(u) -> void:
+	if not J.t(u) or not J.t(u.get("st")): return
+	var haste = u["st"].get("hasted")
+	clearSt(u)
+	if J.gt(haste, 0.0): u["st"] = {"hasted": haste}
+
 static func clearAll(u = null):
 	clearDots(u)
 	clearSt(u)
