@@ -1810,7 +1810,7 @@ static func recLow(k = null, v = null):
 	if (not (o is Array or o is Dictionary or (o and o == o)) or J.lt(v, (o.get("v") if o is Dictionary else J.g(o, "v")))):
 		J.si(L_GameData.S.get("rec"), k, {"v": J.m_round(v), "day": L_GameData.S.get("day")})
 		if (o is Array or o is Dictionary or (o and o == o)):
-			recFlash(k, (((J.s(J.gi(REC_NAME, k)) + ", ") + J.mc_toLocaleString(J.m_round(v))) + " turns"))
+			recFlash(k, (((J.s(J.gi(REC_NAME, k)) + ", ") + J.mc_toLocaleString(J.m_round(v))) + (" turn" if J.eq(J.m_round(v), 1.0) else " turns")))
 
 static func recV(k = null):
 	var _t1 = (J.gi(L_GameData.S.get("rec"), k) if J.t((L_GameData.S.get("rec") if (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) else L_GameData.S)) else (L_GameData.S.get("rec") if (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) else L_GameData.S))
