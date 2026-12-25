@@ -151,8 +151,9 @@ static func _pit_bout(O) -> Dictionary:   # your side against theirs, who can go
 	var why := J.s(L_GamePit.pitWhy(sel))
 	var tour := J.eq(J.g(O, "k"), "tour")
 	var ri := 4 if nem else int(J.n(L_GamePit.pitRankOf(i)))
+	var sides := L_GamePit.pitSides(O, sel)
 	var o := {"n": n, "ri": ri, "lvl": int(J.n(C[2])), "foe": tx(C[0]), "sub": tx("Nemesis") if nem else tx(L_GamePit.PIT_RANKS[ri]), "you": tx("Your fighters"),
-		"team": _foes(L_GameSpokes.spkPitNemFoes(O) if nem else L_GamePit.pitChamp(i)), "tacs": _pit_tacs("pittac", tac), "tac_w": tx("Orders"),
+		"team": _foes(sides[1]), "tacs": _pit_tacs("pittac", tac), "tac_w": tx("Orders"),
 		"mine": sel.map(func(u): return _face(by[J.s(u)], "pitpick", J.s(u), tx("Take off"))),
 		"pool": pool.slice(0, 24).map(func(m):
 			var f := _face(m, "pitpick", J.s(J.g(m, "uid")), tx("ATK") + " " + J.s(J.g(m, "atk")) + " · " + tx("HP") + " " + J.s(J.g(m, "maxHp")))
@@ -165,7 +166,7 @@ static func _pit_bout(O) -> Dictionary:   # your side against theirs, who can go
 	o["bet_w"] = tx("Bet:").trim_suffix(":")
 	o["bets"] = [0.0, 0.05, 0.1].map(func(f): return {"a": "pitbet", "k": f, "on": true, "sel": f == bf, "n": floorf(gold * f), "name": tx("None") if f == 0.0 else "", "tip": ""})
 	if floorf(gold * bf) > 0.0 and why == "":
-		var p := J.n(L_GamePit.pitOdds(L_GamePit.pitMine(sel), L_GamePit.pitChamp(i), tac, i))
+		var p := J.n(L_GamePit.pitOdds(sides[0], sides[1], tac, i))
 		o["odds"] = p
 		o["pays"] = tx("Odds " + J.s(J.m_round(p * 100.0)) + "%: a win pays " + J.s(L_GamePit.pitPay(floorf(gold * bf), p)) + ".")
 	o["go"] = [{"a": "pitgo", "k": null, "on": why == "", "primary": not tour, "label": tx("Fight"), "tip": tx(why)},
