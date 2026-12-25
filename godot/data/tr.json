@@ -9384,6 +9384,14 @@
    "#. bölüm # gündür açık ve bir kuşatma tutulmuş"
   ],
   [
+   "chapter # open for # days",
+   "#. bölüm # gündür açık"
+  ],
+  [
+   "passed over: this game has no sieges",
+   "atlandı: bu oyunda kuşatma yok"
+  ],
+  [
    "their siege fought",
    "kuşatmaları savaşılmış"
   ],
@@ -13724,6 +13732,10 @@
   [
    "Your first day",
    "İlk günün"
+  ],
+  [
+   "The night in each gate, by day and gate",
+   "Her kapıdaki gece, güne ve kapıya göre"
   ],
   [
    "The play log is off until you turn it on (Records or How I play, on the Ledger). It is kept on this computer only, apart from your save, and never sent anywhere. When it grows past about # MB the oldest runs are dropped",

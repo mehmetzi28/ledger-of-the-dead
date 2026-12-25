@@ -28,7 +28,7 @@ x2 gold, a stolen page back, the next challenge pushed back. Lose: they borrow a
 fought: before a challenge (the Gates tab) you may stake a Reserve minion against the closest stolen body of theirs at its
 rank or higher, which then sits out the fight; win and it joins you **Reclaimed** (+5% HP and attack; stolen followers
 killed and raised are Reclaimed too), lose and yours goes into their book (`b.mine`); 3 Fire at the Walls 10 days later
-once a siege is held: the next siege's last wave is the rival, who waits while the Purge is due (a challenge's strength x1.25) and their stolen dead instead
+once a siege is held: the next siege's last wave is the rival, who waits while the Purge is due (in a Custom game without sieges this chapter is passed over) (a challenge's strength x1.25) and their stolen dead instead
 of the Captain; broken, 2 stolen bodies come back and the next theft waits; lost, they carry off the weakest Reserve
 minion; 4 Their Own Gate once their siege is fought: the Rival's Ledger, four rooms of their stolen dead (never below your
 level, foes x1.4) open 7 days, closed 10, with a lieutenant shaped like your strongest minion; 5 The Reckoning the next

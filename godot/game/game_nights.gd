@@ -17,6 +17,7 @@ const L_GameNight = preload("res://game/game_night.gd")
 const L_GamePack = preload("res://game/game_pack.gd")
 const L_GamePhasesTown = preload("res://game/game_phases_town.gd")
 const L_GamePlayer = preload("res://game/game_player.gd")
+const L_GamePlaylog = preload("res://game/game_playlog.gd")
 const L_GameRace = preload("res://game/game_race.gd")
 const L_GameRuns = preload("res://game/game_runs.gd")
 const L_GameSkillsMarket = preload("res://game/game_skills_market.gd")
@@ -314,7 +315,7 @@ static func begin(di, uids: Array, key := "", pack: Array = []) -> bool:
 	L_GameRace.begin(di, race)
 	S_.nights[J.s(di)] = n + 1.0
 	S_["night"] = {"di": float(di), "ids": ids, "went": went.map(func(m): return _id(m)), "held": old.map(func(m): return _id(m)), "hold": hold, "key": key, "walk": "", "n": n,
-		"seed": J.m_floor(J.m_random() * 1000000.0), "lost": 0.0, "pow": power(went.slice(0, START)), "pack": pack,   # a fifth is help, not another foe
+		"seed": J.m_floor(J.fcall(L_GamePlaylog.chRng(L_GamePlaylog.CH_SYS.get("night"), S_.day, di), []) * 1000000.0) if J.t(L_GamePlaylog.chOn()) else J.m_floor(J.m_random() * 1000000.0), "lost": 0.0, "pow": power(went.slice(0, START)), "pack": pack,   # a fifth is help, not another foe
 		"r": {"di": float(di), "room": 1.0, "rooms": 9.0, "enemies": [], "corpses": [], "events": [], "log": [], "turn": 1.0, "target": null, "pending": 0.0, "fx": {}, "kills": 0.0,
 			"raised": 0.0, "cleared": false, "gained": 0.0, "ups": 0.0, "loot": [], "spoils": [], "lostLoot": [], "mod": null, "heat": 0.0, "roomKind": "fight", "night": true}}
 	S_.night.merge(race)

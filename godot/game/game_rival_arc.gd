@@ -10,6 +10,7 @@ const L_GameData = preload("res://game/game_data.gd")
 const L_GameFaithStory = preload("res://game/game_faith_story.gd")
 const L_GameGateRules = preload("res://game/game_gate_rules.gd")
 const L_GameMap = preload("res://game/game_map.gd")
+const L_GameModes = preload("res://game/game_modes.gd")
 const L_GamePantheon = preload("res://game/game_pantheon.gd")
 const L_GamePhasesTown = preload("res://game/game_phases_town.gd")
 const L_GamePlayer = preload("res://game/game_player.gd")
@@ -159,6 +160,8 @@ static func arcTick(r = null):
 		else: J.sk(a, "wg", null)
 	if (J.lt((a.get("ch") if a is Dictionary else J.g(a, "ch")), 2.0) and J.ge((a.get("f") if a is Dictionary else J.g(a, "f")), ARC_FIGHTS)):
 		arcOpen(2.0, r)
+	if J.n(a.get("ch")) == 2.0 and L_GameModes.custK("siege") == 0.0 and J.n(L_GameData.S.get("day")) >= J.n(J.gi(a.get("op"), 2.0)) + ARC_SIEGE_DAYS:
+		arcOpen(4.0, r)   # a Custom game without sieges: the chapter of their siege is passed over
 	if (((J.eq((a.get("ch") if a is Dictionary else J.g(a, "ch")), 2.0) and J.ge(L_GameData.S.get("day"), J.add((J.gi((a.get("op") if a is Dictionary else J.g(a, "op")), 2.0) if J.t(J.gi((a.get("op") if a is Dictionary else J.g(a, "op")), 2.0)) else 0.0), ARC_SIEGE_DAYS))) and J.gt(L_GamePlayer.T_("siegeWins"), (a.get("sw") if a is Dictionary else J.g(a, "sw")))) and J.t(J.fcall(L_GamePhasesTown.siegeOpen, []))):
 		arcOpen(3.0, r)
 	if (J.eq((a.get("ch") if a is Dictionary else J.g(a, "ch")), 3.0) and J.ge((a.get("rs") if a is Dictionary else J.g(a, "rs")), 2.0)):
@@ -478,7 +481,7 @@ static func arcFix(o = null, g = null):
 
 static func arcTrackHTML():
 	var a = arc()
-	var need_ = {"2": (((((J.s(ARC_FIGHTS) + " challenges fought (") + J.s(J.m_min_v([(a.get("f") if a is Dictionary else J.g(a, "f")), ARC_FIGHTS]))) + "/") + J.s(ARC_FIGHTS)) + ")"), "3": (("chapter 2 open for " + J.s(ARC_SIEGE_DAYS)) + " days, and a siege held"), "4": "their siege fought", "5": "their gate cleared"}
+	var need_ = {"2": (((((J.s(ARC_FIGHTS) + " challenges fought (") + J.s(J.m_min_v([(a.get("f") if a is Dictionary else J.g(a, "f")), ARC_FIGHTS]))) + "/") + J.s(ARC_FIGHTS)) + ")"), "3": (("chapter 2 open for " + J.s(ARC_SIEGE_DAYS)) + " days, and a siege held") if L_GameModes.custK("siege") > 0.0 else "passed over: this game has no sieges", "4": "their siege fought" if L_GameModes.custK("siege") > 0.0 else ("chapter 2 open for " + J.s(ARC_SIEGE_DAYS) + " days"), "5": "their gate cleared"}
 	var _f1 = func(c = null):
 		return (((((("<li class=\"" + ("done" if J.lt(c, (a.get("ch") if a is Dictionary else J.g(a, "ch"))) else ("on" if J.eq(c, (a.get("ch") if a is Dictionary else J.g(a, "ch"))) else ""))) + "\"><b>") + J.s(J.gi(ARC_CH, c))) + "</b>") + (" <span class=\"dim\">&middot; now</span>" if J.eq(c, (a.get("ch") if a is Dictionary else J.g(a, "ch"))) else (((" <span class=\"dim\">&middot; " + J.s(J.gi(need_, c))) + "</span>") if J.gt(c, (a.get("ch") if a is Dictionary else J.g(a, "ch"))) else ""))) + "</li>")
 	return (((("<p class=\"group-h\">The rival's war</p><ol class=\"arc-track\">" + J.mc_join(J.mc_map([1.0, 2.0, 3.0, 4.0, 5.0], _f1), "")) + "</ol>") + ((("<p class=\"u-sub\">" + ("Their siege is coming: the rival and their stolen dead hold the last wave." if J.eq((a.get("rs") if a is Dictionary else J.g(a, "rs")), 1.0) else ("You broke their siege. The rival is gathering what dead they have left." if J.eq((a.get("rs") if a is Dictionary else J.g(a, "rs")), 2.0) else "Their siege burned your walls. The rival is gathering their dead."))) + "</p>") if J.eq((a.get("ch") if a is Dictionary else J.g(a, "ch")), 3.0) else "")) + ((((("<p class=\"u-sub\">Wagers: " + J.s((a.get("ww") if a is Dictionary else J.g(a, "ww")))) + " won, ") + J.s((a.get("wl") if a is Dictionary else J.g(a, "wl")))) + " lost.</p>") if (J.t((a.get("ww") if a is Dictionary else J.g(a, "ww"))) or J.t((a.get("wl") if a is Dictionary else J.g(a, "wl")))) else ""))
