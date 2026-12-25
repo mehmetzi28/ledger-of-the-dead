@@ -9,4 +9,4 @@ i=new(); line(i,'SOMEONE HAS TO BURN','EBGaramond-Regular.ttf',50,22,420); i.sav
 i=new(); line(i,'WHO WERE YOU, BEFORE THE BOOK?','EBGaramond-Regular.ttf',34,12,190); i.save('t_who.png')
 i=new(); line(i,'LEDGER OF THE DEAD','Cinzel-Bold.ttf',92,26,420); i.save('t_title.png')
 i=new(); line(i,'WRITE CAREFULLY','EBGaramond-Regular.ttf',30,14,510,(170,166,156)); i.save('t_tag.png')
-i=new(); line(i,'Music: “Monomyth: The Encounter” and “Time and Space” by Scott Buckley, edited, CC BY 4.0, scottbuckley.com.au','EBGaramond-Regular.ttf',21,1,770,(165,162,154)); i.save('t_music.png')
+i=Image.new('RGBA',(1920,60),(0,0,0,0)); line(i,'Music: “Monomyth: The Encounter” and “Time and Space” by Scott Buckley, edited, CC BY 4.0, scottbuckley.com.au','EBGaramond-Regular.ttf',15,.6,36,(128,125,118)); i.save('t_music.png')

@@ -12,8 +12,9 @@ import people,clips,tale,bosses
 for m in (people,clips,tale,bosses):
     if hasattr(m,'squat'): m.squat=man
 OUT = os.environ.get('FILM', HERE + '/../../../build/film') + '/man'; os.makedirs(OUT, exist_ok=True)
-want = sys.argv[1:] or 'necromancer skeleton_warrior skeleton_minion skeleton_guard acolyte clips tale_clips crypt_warden bishop pale_sovereign ember_knight'.split()
-for f in bodies.ALL+bosses.ALL+clips.ALL+tale.ALL+people.ALL:
-    if f.__name__ in want:
-        try: f(OUT); print('ok',f.__name__,flush=True)
-        except Exception as e: print('BAD',f.__name__,repr(e)[:200],flush=True)
+if __name__ == '__main__':
+    want = sys.argv[1:] or 'necromancer skeleton_warrior skeleton_minion skeleton_guard acolyte clips tale_clips crypt_warden bishop pale_sovereign ember_knight'.split()
+    for f in bodies.ALL+bosses.ALL+clips.ALL+tale.ALL+people.ALL:
+        if f.__name__ in want:
+            try: f(OUT); print('ok',f.__name__,flush=True)
+            except Exception as e: print('BAD',f.__name__,repr(e)[:200],flush=True)

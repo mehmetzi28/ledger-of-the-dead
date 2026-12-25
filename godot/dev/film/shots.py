@@ -1,4 +1,4 @@
-"""The trailer's 21 shots: each builds its own set, light and camera. See docs/design/21-showing.md."""
+"""The trailer's 19 shots: each builds its own set, light and camera. See docs/design/21-showing.md."""
 import sys
 import stage
 from stage import *
@@ -7,6 +7,7 @@ SHOTS={}
 def shot(sec,step=2,spp=4):
     def d(f): SHOTS[f.__name__]=(f,int(round(sec*24)),step,spp); return f
     return d
+def stagemat(kind,**k): return stage._mat(kind,**k)
 def fiery():
     v=S().view_settings; v.look='None'; v.view_transform='Filmic'; 
     for q in('Filmic - Very High Contrast','Very High Contrast','High Contrast'):
@@ -48,8 +49,11 @@ def pole(pts,parent=None):
     o=bpy.data.objects.new('pole',cu); S().collection.objects.link(o); o.data.materials.append(slab((0,0,-50),(1,1,1),(.03,.02,.015)).data.materials[0]); o.parent=parent; return o
 def necro(clip,at,yaw,lantern=True,n=100,power=20,reach_to=(.62,-.62,1.75),**k):
     """You, with the lantern held out ahead and hanging upright from the hand."""
-    a=actor('necromancer',clip,at,yaw,sat=.3,val=.5,glow=dict(col=WARM,power=.6),**k); a['lamp']=(power if lantern else 0); a['n']=n
-    if lantern: reach(a,'l',reach_to)
+    a=actor('necromancer' if lantern else 'necromancer_free',clip,at,yaw,sat=.3,val=.5,glow=dict(col=WARM,power=.6),**k); a['lamp']=(power if lantern else 0); a['n']=n
+    if lantern:
+        reach(a,'l',reach_to); E,H=raise_arm(a,'r',(-.55,-.02,.7),(-.47,-.25,0))   # the other arm hangs at the side
+        if clip=='walk':
+            for f in range(1,n+3,3): d=.13*math.sin(f/24*math.tau*.5); E.location.y=-.02+d; H.location.y=-.2+d*1.7; E.keyframe_insert('location',frame=f); H.keyframe_insert('location',frame=f)
     return a
 def lamp(a,cold=False):
     """The lantern itself, set once the body's way is keyed."""
@@ -80,7 +84,7 @@ def s01_plain(n):
     b=put('boat',(-7,38,.0),yaw=168); a=necro('idle_staff',(-7.0,38,.18),170,n=n,power=60,reach_to=(1.1,-.1,1.72))
     move(b,[(1,(-7,36,0)),(n,(-6.2,41,0))]); move(a,[(1,(-7,36,.18)),(n,(-6.2,41,.18))]); lamp(a)
     cam([(1,(0,0,2.2),(0,60,7.5)),(n,(0,5,2.2),(0,60,7.5))],lens=40,fstop=22,focus=60)
-@shot(7.0)
+@shot(8.0)
 def s02_nave(n):
     look(wet=.2); sky((.012,.018,.026),.3)
     water(120,(0,0,.12),rough=.03,wave=.22,scale=1.5,frames=n,ripples=((0,-.6,.35,.55,.5),))
@@ -93,9 +97,9 @@ def s02_nave(n):
     put('great_window',(0,27,1.2),s=(2.75,2.7,2.75),glow=dict(col=(.5,.72,1),power=7))
     light('AREA',(0,29.5,8.5),9000,COLD,6,to=(0,-4,0),sy=10)
     fog(.026,(.75,.85,1),.72,(26,64,18),(0,6,.1))
-    a=necro('walk',(0,-.8,.1),180,n=n,power=60,speed=.5,reach_to=(.95,-.55,1.75)); move(a,[(1,(0,-.8,.1)),(n,(0,1.6,.1))]); lamp(a)
-    cam([(1,(.0,-9.2,.62),(0,8,3.3)),(n,(0,-6.9,.62),(0,8,3.3))],lens=30,fstop=2.8,focus=9)
-@shot(3.75)
+    a=necro('walk',(0,-.8,.1),180,n=n,power=60,speed=.5,reach_to=(.95,-.55,1.75)); move(a,[(1,(0,-.8,.1)),(n,(0,1.9,.1))]); lamp(a)
+    cam([(1,(.0,-9.2,.62),(0,8,3.3)),(n,(0,-6.6,.62),(0,8,3.3))],lens=30,fstop=2.8,focus=9)
+@shot(7.5)
 def s03_graves(n):
     look(val=.4); sky((.2,.16,.13),.10)
     R=random.Random(4); hill=lambda x,y,z: z*.6+1.6*math.sin(x*.035+1)*math.sin(y*.03)+7*max(0,min(1,(y-90)/90))**1.5
@@ -105,9 +109,9 @@ def s03_graves(n):
         if abs(x)<1.9+y*.02 and y<130: continue
         put(R.choice(['lancet','ring_cross','ring_cross','lancet','mourner']),(x,y,hill(x,y,0)-.15),yaw=R.uniform(-25,25)+180,s=R.uniform(.8,1.5),tilt=(R.uniform(-9,9),R.uniform(-9,9)))
     light('AREA',(0,300,34),2000000,(1,.68,.42),130,to=(0,60,0),sy=26); fog(.0075,(.95,.85,.75),.65,(420,260,34),(0,85,-3))
-    a=necro('walk',(0,15,hill(0,15,0)-.05),180,n=n,power=45,speed=.6,reach_to=(.95,-.5,1.75)); move(a,[(1,(0,12.5,hill(0,12.5,0)-.05)),(n,(0,14.5,hill(0,14.5,0)-.05))]); lamp(a)
-    z=hill(0,13,0); cam([(1,(0,0,z+2.0),(0,60,z+4.6)),(n,(0,2.6,z+2.3),(0,60,z+4.6))],lens=36,fstop=5.6,focus=13)
-@shot(3.75)
+    a=necro('walk',(0,15,hill(0,15,0)-.05),180,n=n,power=45,speed=.6,reach_to=(.95,-.5,1.75)); move(a,[(1,(0,12.5,hill(0,12.5,0)-.05)),(n,(0,16.5,hill(0,16.5,0)-.05))]); lamp(a)
+    z=hill(0,13,0); cam([(1,(0,-3.0,z+2.0),(0,60,z+4.6)),(n,(0,-1.0,z+4.3),(0,60,z+.4))],lens=36,fstop=5.6,focus=lambda f:15.5+f*.012)
+@shot(7.5)
 def s04_book(n):
     """The page, close: old names in ink, and rain that has turned round and climbs from it."""
     look(val=.55,sat=.4); sky((.02,.03,.045),.25)
@@ -129,24 +133,24 @@ def s04_book(n):
     for i in range(170):
         bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=3,radius=R.uniform(.0012,.0042)); o=bpy.context.object; o.data.materials.append(m); o.scale=(1,1,R.uniform(1.1,1.5))
         for q in o.data.polygons:q.use_smooth=True
-        x,y,z=R.uniform(-.34,.34),R.uniform(-.5,.4),R.uniform(-.25,.28); v=R.uniform(.05,.12); move(o,[(1,(x,y,z)),(n,(x,y,z+v*n/24))])
+        x,y,z=R.uniform(-.34,.34),R.uniform(-.5,.4),R.uniform(-.25,.28); v=R.uniform(.03,.07); move(o,[(1,(x,y,z)),(n,(x,y,z+v*n/24))])
     light('AREA',(-.5,1.3,.55),20,COLD,.5,to=(0,0,0)); l=light('AREA',(.75,-.1,.22),1.6,WARM,.08,to=(0,0,0)); flicker(l,1.6,1,n); fog(.10,(.8,.88,1),.6,(3,4,1.2),(0,0,-.3))
-    cam([(1,(.17,-.62,.30),(.10,.02,.02)),(n,(.10,-.52,.26),(.08,.05,.02))],lens=55,fstop=2.2,focus=(.09,-.02,.03))
-@shot(3.75)
+    cam([(1,(.17,-.62,.30),(.10,.02,.02)),(n,(.06,-.46,.25),(.05,.10,.02))],lens=55,fstop=2.2,focus=(.09,-.02,.03))
+@shot(7.5)
 def s05_hand(n):
     """The ground opens: they climb out against the light."""
     look(val=.5,sat=.25); sky((.03,.04,.05),.15); R=random.Random(12); B=dict(col=(.4,.8,1),power=.6)
     ground(70,220,.16,.8,(0,28,0),(.035,.03,.026),res_noise=14); L=clip_of('climb_out_bones').frame_range[1]
     def riser(at,yaw,go):
-        a=actor('skeleton_minion','climb_out_bones',at,yaw,val=.5,sat=.25,glow=B); st=arm_of(a).animation_data.nla_tracks[0].strips[0]; st.repeat=1; st.scale=n*.8/L; st.frame_start_ui=go
+        a=actor('skeleton_minion','climb_out_bones',at,yaw,val=.5,sat=.25,glow=B); st=arm_of(a).animation_data.nla_tracks[0].strips[0]; st.repeat=1; st.scale=n*.72/L; st.frame_start_ui=go
     riser((.1,1.0,-.02),14,4)
     for i in range(34):
-        y=4+R.random()**1.2*26; x=R.uniform(-1,1)*(1.4+y*.5); riser((x,y,-.05),R.uniform(-50,50),R.uniform(-30,45))
+        y=4+R.random()**1.2*26; x=R.uniform(-1,1)*(1.4+y*.5); riser((x,y,-.05),R.uniform(-50,50),R.uniform(-60,95))
     light('AREA',(.6,60,9),60000,(1,.70,.44),26,to=(0,0,.4),sy=7); fog(.03,(.95,.88,.8),.65,(70,54,11),(0,19,-.6))
     motes(200,((-1.2,-.4,.0),(1.4,2.4,.15)),.007,power=0,vel=(0,0,.3),frames=n,wander=.4)
     for i in range(14): put(['lancet','ring_cross'][i%2],(-16+i*2.5,15+(i*7)%13,-.1),s=1.1,yaw=170+i*4,tilt=(0,(i*5)%11-5))
-    cam([(1,(.5,-3.6,.30),(.1,4,.95)),(n,(.1,-2.9,.28),(.1,4,1.05))],lens=36,fstop=2.0,focus=(.1,1,.6),shake=.012)
-@shot(3.75)
+    cam([(1,(.5,-3.6,.30),(.1,4,.95)),(n,(.1,-4.4,.42),(.1,4,1.35))],lens=36,fstop=2.0,focus=(.1,1,.6),shake=.012)
+@shot(7.5)
 def s06_ranks(n):
     look(val=.5,sat=.25); sky((.05,.07,.09),.3); water(300,rough=.05,wave=.3,scale=.9,frames=n,dist=.05)
     sq=squad('skeleton_warrior','idle_bones',2,n,val=.5,sat=.25,glow=dict(col=(.4,.8,1),power=2))+squad('skeleton_minion','idle_bones',2,n,val=.5,sat=.25,glow=dict(col=(.4,.8,1),power=1.5))+squad('skeleton_guard','idle_bones',3,n,val=.5,sat=.25,glow=dict(col=(.4,.8,1),power=2)); R=random.Random(1)
@@ -156,7 +160,7 @@ def s06_ranks(n):
             stand(R.choice(sq),(i*1.5+R.uniform(-.1,.1)+(.75 if j%2 else 0),4+j*2.2,-.12),R.uniform(-4,4),R.uniform(.96,1.06))
     light('AREA',(0,125,24),340000,COLD,70,to=(0,20,0),sy=18); fog(.016,(.8,.88,1),.65,(160,110,22),(0,35,0))
     a=necro('idle_staff',(0,.6,-.05),0,n=n,power=7,reach_to=(.7,-.5,1.35)); lamp(a)
-    cam([(1,(-1.3,-4.6,1.3),(.1,10,1.75)),(n,(1.0,-4.2,1.3),(.1,10,1.75))],lens=38,fstop=2.8,focus=5)
+    cam([(1,(-1.9,-5.2,1.3),(.1,10,1.75)),(n,(1.4,-3.7,1.45),(.1,10,1.75))],lens=38,fstop=2.8,focus=5)
 @shot(7.5)
 def s07_gate(n):
     look(val=.55); sky((.02,.028,.04),.35); water(160,(0,0,.02),rough=.05,wave=.2,scale=1.2,frames=n)
@@ -247,44 +251,21 @@ def s11_fire(n):
     a=actor('skeleton_minion','walk_bones',(0,1,0),180,speed=.6,val=.25,sat=.2,glow=dict(col=(.4,.8,1),power=.5)); move(a,[(1,(0,.6,-.03)),(n,(0,5.6,-.03))])
     motes(260,((-6,1,0),(6,9,4)),.014,(1,.30,.04),7,(.1,-.2,1.1),n,wander=.7)
     cam([(1,(0,-5.2,1.0),(0,6,1.55)),(n,(0,-4.4,1.0),(0,6,1.6))],lens=48,fstop=2.0,focus=lambda f:5.8+4.2*f/n)
-@shot(1.875,1,4)
-def l01_charge(n):
-    look(val=.4,sat=.25); sky((.2,.13,.08),.10); R=random.Random(5); ground(160,160,.3,.25,(0,40,0),(.035,.03,.026)); B=dict(col=(.4,.8,1),power=2)
-    sq=squad('skeleton_warrior','run',2,n,val=.4,sat=.25,glow=B)+squad('skeleton_minion','run',2,n,speed=1.05,val=.4,sat=.25,glow=B)+squad('skeleton_guard','run',2,n,val=.4,sat=.25,glow=B)
-    pts=[]
-    while len(pts)<260:
-        y=R.random()**.85*56+1.2; x=R.uniform(-1,1)*(3.6+y*.55)
-        if all((x-a)**2+(y-b)**2>.9 for a,b in pts): pts.append((x,y))
-    for x,y in pts:
-        e=stand(R.choice(sq),(x,y,0),R.uniform(-9,9)); v=R.uniform(4.2,5.0); move(e,[(1,(x,y+4,0)),(n,(x,y+4-v*n/24,0))])
-    light('AREA',(8,130,15),620000,(1,.52,.2),46,to=(0,10,0),sy=14); fog(.014,(1,.85,.7),.65,(150,110,18),(0,30,-.5)); motes(200,((-6,-2,0),(6,14,2)),.016,power=0,vel=(.3,-1.5,.5),frames=n,wander=1)
-    cam([(1,(1.0,-4.6,.5),(0,14,1.7)),(n,(-.4,-7.0,.5),(0,12,1.7))],lens=40,fstop=2.8,focus=lambda f:8,shake=.09)
-@shot(1.875,1,4)
+@shot(3.8)
 def l02_bell(n):
+    """The great bell swings; its beam does not."""
     look(val=.5,sat=.3); sky((.01,.015,.02),.3)
-    p=bpy.data.objects.new('pv',None); S().collection.objects.link(p); p.location=(0,10,9.4); b=put('cath_bell',(0,0,-6.6),s=1.9); b.parent=p
-    for f in range(1,n+1): p.rotation_euler=(0,math.radians(26*math.sin(f/24*2.6-.9)),0); p.keyframe_insert('rotation_euler',frame=f)
+    f0=put('film_bellframe',(0,10,8.2),yaw=86,s=1.7,man=True)
+    h=bpy.data.objects.new('hang',None); S().collection.objects.link(h); h.location=(0,10,8.2); h.rotation_euler=(0,0,math.radians(86))
+    p=bpy.data.objects.new('pv',None); S().collection.objects.link(p); p.parent=h; b=put('film_bell',s=1.7,man=True); b.parent=p; q=bpy.data.objects.new('cl',None); S().collection.objects.link(q); q.parent=h; c=put('film_clapper',s=1.7,man=True); c.parent=q
+    for f in range(1,n+3):
+        w=2*math.pi/3.8; t=f/24; p.rotation_euler=(math.radians(36*math.sin(w*t-.5)),0,0); q.rotation_euler=(math.radians(43*math.sin(w*t-.86)),0,0); p.keyframe_insert('rotation_euler',frame=f); q.keyframe_insert('rotation_euler',frame=f)
     for i in range(6):
         for x in(-1,1): put('pier',(x*7,4+i*5,-6),s=(1.3,1.3,5.5))
     put('great_window',(0,30,-2),s=3.4,glow=dict(col=(.5,.72,1),power=5)); light('AREA',(0,34,10),42000,COLD,8,to=(0,8,4),sy=12); fog(.02,(.8,.88,1),.7,(20,50,26),(0,16,-6))
-    motes(220,((-5,2,0),(5,12,9)),.02,(.8,.9,1),power=1.0,vel=(0,0,-.5),frames=n,wander=.6)
-    cam([(1,(0,-3.0,1.0),(0,10,5.2)),(n,(0,-2.2,1.0),(0,10,5.2))],lens=26,fstop=4,focus=13,roll=0)
-@shot(1.875,1,4)
-def l03_bishop(n):
-    fiery()
-    look(val=.4,sat=.3); sky((.012,.012,.018),.3); slab((0,10,-.5),(40,60,1),(.03,.03,.03),.25); R=random.Random(3)
-    sq=squad('acolyte','chant',4,n,val=.35,sat=.2)
-    for j in range(5):
-        for x in(-1,1):
-            for i in range(4): stand(sq[(i+j)%4],(x*(1.9+i*1.05),1.5+j*2.4,0),x*70)
-    for j in range(3): put('dead_stair',(0,17,-2.0),s=1.2) if j==0 else None
-    slab((0,16,.5),(5,3,1.1)); a=actor('bishop','cast_up',(0,15.4,1.1),0,s=1.5,val=.4,sat=.3,t0=.35,speed=.6)
-    for x in(-5.4,0,5.4): put('great_window',(x,24,.0),s=(1.9,2,2.6),glow=dict(col=(1,.30,.06),power=1.1))
-    light('AREA',(0,28,8),13000,(1,.34,.13),16,to=(0,2,1),sy=10); fog(.015,(1,.85,.8),.7,(30,40,16),(0,10,0))
-    for x in(-1,1): 
-        for j in range(4): put('candles',(x*1.3,2.4+j*2.4,0),s=1.0,glow=dict(col=WARM,power=20)); light('POINT',(x*1.3,2.4+j*2.4,1),18,WARM,.05)
-    cam([(1,(0,-6.2,1.05),(0,14,3.0)),(n,(0,-4.6,1.05),(0,14,3.1))],lens=36,fstop=3.5,focus=lambda f:18)
-@shot(1.875,1,4)
+    motes(220,((-5,2,0),(5,12,9)),.02,(.8,.9,1),power=1.0,vel=(0,0,-.4),frames=n,wander=.6)
+    cam([(1,(0,-4.6,1.0),(0,10,6.9)),(n,(0,-3.2,1.0),(0,10,6.9))],lens=26,fstop=4,focus=14)
+@shot(3.75,1)
 def l04_orchard(n):
     fiery()
     look(val=.3,sat=.2); sky((.06,.02,.008),.12); ground(90,140,.25,.4,(0,24,0),(.03,.02,.016)); R=random.Random(8)
@@ -294,31 +275,72 @@ def l04_orchard(n):
     put('tree_dead',(-3.9,.6,-.1),yaw=40,s=1.3)
     for i in range(5): flames((R.uniform(-10,10),15+i*6,-.3),40,4+i*1.6,n,power=2.6,seed=i+3,speed=1.4,base=.02)
     light('AREA',(0,46,5),15000,(1,.34,.07),40,to=(0,0,1),sy=6); light('AREA',(2,16,1.5),900,(1,.34,.07),12,to=(0,0,1),sy=2); fog(.010,(1,.7,.5),.6,(80,64,16),(0,24,-.5))
-    a=necro('run',(0,2,0),90,lantern=False,n=n); move(a,[(1,(-3.6,3.0,0)),(n,(4.4,3.0,0))])
-    motes(420,((-9,-1,0),(9,14,5)),.016,(1,.30,.04),8,(1.2,-.4,1.0),n,wander=1.0)
-    cam([(1,(-3.2,-4.2,1.15),(-2.6,8,1.6)),(n,(3.6,-4.2,1.15),(4.2,8,1.6))],lens=38,fstop=2.5,focus=7.3,shake=.05)
-@shot(1.875,1,4)
+    a=necro('run',(0,2,0),90,lantern=False,n=n); move(a,[(1,(-3.6,3.0,0)),(n,(9.6,3.0,0))])
+    motes(420,((-9,-1,0),(16,14,5)),.016,(1,.30,.04),8,(1.2,-.4,1.0),n,wander=1.0)
+    cam([(1,(-3.2,-4.2,1.15),(-2.6,8,1.6)),(n,(8.6,-4.2,1.15),(9.4,8,1.6))],lens=38,fstop=2.5,focus=7.3,shake=.05)
+@shot(3.8,1,4)
 def l05_storm(n):
-    look(val=.45,wet=.3); sky((.03,.045,.06),.25)
-    bpy.ops.mesh.primitive_plane_add(size=1); o=bpy.context.object; md=o.modifiers.new('o','OCEAN'); md.resolution=14; md.spatial_size=70; md.size=1; md.repeat_x=md.repeat_y=3; md.wave_scale=5.2; md.choppiness=1.25; md.wind_velocity=17; md.wave_alignment=.5; md.random_seed=3; o.location=(-105,-50,0)
-    md.time=1.0; md.keyframe_insert('time',frame=1); md.time=1.0+n/24*1.5; md.keyframe_insert('time',frame=n); linear(o)
-    m=bpy.data.materials.new('sea'); m.use_nodes=True; p=m.node_tree.nodes['Principled BSDF']; p.inputs['Base Color'].default_value=(.006,.012,.016,1); p.inputs['Roughness'].default_value=.12; nz=m.node_tree.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value=1.4; nz.inputs['Detail'].default_value=8; g=m.node_tree.nodes.new('ShaderNodeNewGeometry'); m.node_tree.links.new(g.outputs['Position'],nz.inputs['Vector']); b=m.node_tree.nodes.new('ShaderNodeBump'); b.inputs['Strength'].default_value=.5; b.inputs['Distance'].default_value=.12; m.node_tree.links.new(nz.outputs[0],b.inputs['Height']); m.node_tree.links.new(b.outputs[0],p.inputs['Normal']); o.data.materials.append(m)
-    h=bpy.data.objects.new('hull',None); S().collection.objects.link(h); bt=put('boat',(0,0,0),yaw=75); bt.parent=h; a=necro('idle_staff',(0,0,.2),60,lantern=False,n=n); a.parent=h; pole([(2.0,.25,.6),(2.05,.28,1.9),(1.95,.3,2.25),(1.75,.3,2.28),(1.6,.3,2.12)],h); lt=put('hand_lantern',(1.6,.3,2.1),s=.8,glow=dict(col=WARM,power=60)); lt.parent=h; lp=light('POINT',(1.6,.3,1.75),260,WARM,.08); lp.parent=h
-    dg=bpy.context.evaluated_depsgraph_get()
-    for f in range(1,n+2,2):
-        S().frame_set(f); dg=bpy.context.evaluated_depsgraph_get(); hits=[]
-        for dx,dy in((0,0),(2.4,0),(-2.4,0),(0,1),(0,-1)): r=S().ray_cast(dg,Vector((dx,14+dy,40)),Vector((0,0,-1))); 
-        def zz(x,y):
-            ev=o.evaluated_get(dg); ok,lo,nn,ix=ev.ray_cast(ev.matrix_world.inverted()@Vector((x,y,40)),Vector((0,0,-1))); return (ev.matrix_world@lo).z if ok else 0
-        z0,zl,zr,zf,zb=zz(0,14),zz(-2.4,14),zz(2.4,14),zz(0,13),zz(0,15); h.location=(0,14,(z0+zl+zr)/3+.15); h.rotation_euler=(math.atan2(zb-zf,2)*.7,-math.atan2(zr-zl,4.8),0); h.keyframe_insert('location',frame=f); h.keyframe_insert('rotation_euler',frame=f)
+    """A swell as high as a house: the boat climbs it, hangs on the crest and falls."""
+    import numpy as np
+    look(val=.45,wet=.3); sky((.03,.045,.06),.25); K=math.tau; TC=2.15; BY=14.0
+    def sea(x,y,t):   # how high the water stands: one great swell, and lesser waves that run with it
+        u=(x+.22*(y-BY)+7.6*(t-TC))/31.0; big=2.9*(2*((1+np.cos(K*u))/2)**1.7-.8)
+        z=big+.42*np.sin(K*((.86*x+.5*y)/10.5+t*.42)+1)+.2*np.sin(K*((.7*x-.7*y)/5.2+t*.6)+2)+.1*np.sin(K*((.3*x+.95*y)/2.7+t*.85))
+        return z+.05*np.sin(K*((.95*x-.3*y)/1.5+t*1.2)+.7*np.sin(y*1.3))
+    # a net of points, dense about the boat
+    U=np.linspace(-1,1,420); V=np.linspace(-1,1,330); X=np.sinh(U*2.6)/np.sinh(2.6)*75; Y=BY+np.sinh(V*2.4)/np.sinh(2.4)*np.where(V>0,95,26)
+    gx,gy=np.meshgrid(X,Y); ny,nx=gx.shape; idx=np.arange(nx*ny).reshape(ny,nx); fa=np.stack([idx[:-1,:-1],idx[:-1,1:],idx[1:,1:],idx[1:,:-1]],-1).reshape(-1,4)
+    me=bpy.data.meshes.new('sea'); me.from_pydata(np.stack([gx,gy,gx*0],-1).reshape(-1,3).tolist(),[],fa.tolist()); me.polygons.foreach_set('use_smooth',[True]*len(me.polygons)); o=bpy.data.objects.new('sea',me); S().collection.objects.link(o)
+    foam=me.attributes.new('foam','FLOAT','POINT')
+    yaw=math.radians(75); R0=np.array([[math.cos(yaw),-math.sin(yaw)],[math.sin(yaw),math.cos(yaw)]]); lx,ly=np.meshgrid(np.linspace(-.8,.8,3),np.linspace(-2.7,2.3,9)); P=R0@np.stack([lx.ravel(),ly.ravel()])
+    def raw_pose(t):   # the plane the hull floats on
+        x,y=P[0],BY+P[1]; z=sea(x,y,t); A=np.stack([x,y-BY,np.ones_like(x)],1); a,b,c=np.linalg.lstsq(A,z,rcond=None)[0]; return np.array([a,b,c])
+    def pose(t): return sum(raw_pose(t+d)*w for d,w in((-.16,.2),(-.08,.2),(0,.3),(-.24,.15),(.06,.15)))   # it is heavy: it answers late
+    def hull(t):
+        a,b,c=pose(t); nrm=Vector((-a,-b,1)).normalized(); r=Vector((0,0,1)).rotation_difference(nrm).to_matrix().to_4x4(); return Matrix.Translation((0,BY,c+.10))@r@Matrix.Rotation(yaw,4,'Z')
+    m=bpy.data.materials.new('sea'); m.use_nodes=True; N=m.node_tree; L=N.links; p=N.nodes['Principled BSDF']; p.inputs['Roughness'].default_value=.12
+    nz=N.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value=1.4; nz.inputs['Detail'].default_value=9; nz.noise_dimensions='4D'; g=N.nodes.new('ShaderNodeNewGeometry'); L.new(g.outputs['Position'],nz.inputs['Vector']); w=nz.inputs['W']; w.default_value=0; w.keyframe_insert('default_value',frame=1); w.default_value=n/24*.9; w.keyframe_insert('default_value',frame=n)
+    b=N.nodes.new('ShaderNodeBump'); b.inputs['Strength'].default_value=.55; b.inputs['Distance'].default_value=.16; L.new(nz.outputs[0],b.inputs['Height']); L.new(b.outputs[0],p.inputs['Normal'])
+    at=N.nodes.new('ShaderNodeAttribute'); at.attribute_name='foam'; n2=N.nodes.new('ShaderNodeTexNoise'); n2.inputs['Scale'].default_value=2.6; n2.inputs['Detail'].default_value=10; n2.inputs['Roughness'].default_value=.75; L.new(g.outputs['Position'],n2.inputs['Vector'])
+    ad=N.nodes.new('ShaderNodeMath'); ad.operation='ADD'; L.new(at.outputs['Fac'],ad.inputs[0]); L.new(n2.outputs[0],ad.inputs[1]); cr=N.nodes.new('ShaderNodeValToRGB'); e=cr.color_ramp.elements; e[0].position=.86; e[0].color=(.006,.012,.016,1); e[1].position=1.15; e[1].color=(.42,.47,.5,1); L.new(ad.outputs[0],cr.inputs[0]); L.new(cr.outputs[0],p.inputs['Base Color']); linear(N); me.materials.append(m)
+    H=bpy.data.objects.new('hull',None); S().collection.objects.link(H); H.rotation_mode='QUATERNION'; bt=put('boat'); bt.parent=H; a=necro('guard_staff',(.05,-.62,.2),0,lantern=False,n=n); a.parent=H; reach(a,'l',(.60,-.86,1.42))
+    tip=Vector((-.12,-1.62,2.12)); pole([(.62,-1.5,.35),(.62,-1.5,1.9),(.5,-1.55,2.26),(.1,-1.6,2.3),(-.12,-1.62,2.14)],H); lt=put('hand_lantern',s=.8,glow=dict(col=WARM,power=40)); lp=light('POINT',(0,0,0),230,WARM,.08)
+    last=None
+    for f in range(0,n+3):
+        t=f/24; M=hull(t); q=M.to_quaternion(); 
+        if last: q.make_compatible(last)
+        last=q; H.location=M.translation; H.rotation_quaternion=q; H.keyframe_insert('location',frame=f); H.keyframe_insert('rotation_quaternion',frame=f)
+        v=M@tip; acc=(hull(t+.05)@tip-2*(M@tip)+hull(t-.05)@tip)/.0025; lt.location=v; lt.rotation_euler=(max(-.5,min(.5,acc.y*.04)),max(-.5,min(.5,-acc.x*.04)),.3); lp.location=v+Vector((0,0,-.36))
+        for k,w in((lt,'location'),(lt,'rotation_euler'),(lp,'location')): k.keyframe_insert(w,frame=f)
+    def wet(sc,*_):
+        t=(sc.frame_current+sc.frame_subframe)/24; z=sea(gx,gy,t); Mi=np.array(hull(t).inverted()); q=np.stack([gx,gy,z,np.ones_like(z)],0).reshape(4,-1); l=(Mi@q).reshape(4,ny,nx)
+        k=np.clip(1-((l[1]+.25)/3.05)**2,0,1); inside=np.abs(l[0])<1.02*np.sqrt(k)   # no water stands in the boat
+        low=-.24-l[2]; z=np.where(inside&(low<0),z+low,z)
+        ring=np.exp(-((np.hypot(l[0]/1.35,(l[1]+.25)/3.35)-1)/.13)**2)
+        u=(gx+.22*(gy-BY)+7.6*(t-TC))/31.0; crest=np.clip((np.cos(K*u)-.72)/.28,0,1)*.42
+        foam.data.foreach_set('value',np.clip(crest+ring*.34,0,.6).ravel().astype('f')); c=np.stack([gx,gy,z],-1).astype('f').ravel(); me.vertices.foreach_set('co',c); me.update()
+    for h in list(bpy.app.handlers.frame_change_pre): bpy.app.handlers.frame_change_pre.remove(h)
+    bpy.app.handlers.frame_change_pre.append(wet)
+    # spray thrown up where the bow comes down
+    R=random.Random(4); f0=int((TC+.62)*24); bow=hull(f0/24)@Vector((0,-3.3,.3)); mt=stagemat('glow',col=(.7,.8,.9),power=.5)
+    for i in range(150):
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1,radius=R.uniform(.012,.05)); d=bpy.context.object; d.data.materials.append(mt); v=Vector((R.gauss(1.2,1.5),R.gauss(-.3,1.5),R.uniform(2.0,6.2))); s0=R.randint(0,7)
+        for f in range(0,n-f0+2,3): t=max(0,f-s0)/24; d.location=bow+v*t+Vector((0,0,-4.9*t*t-.4)); d.keyframe_insert('location',frame=f0+f)
+        d.hide_render=True; d.keyframe_insert('hide_render',frame=1); d.hide_render=False; d.keyframe_insert('hide_render',frame=f0+s0)
     fl=light('AREA',(-10,70,40),20000,(.75,.87,1),40,to=(0,10,0),sy=16)
-    for f in range(1,n+1): fl.data.energy=9000+(110000*max(0,1-abs(f-12)/3) if f<17 else 150000*max(0,1-abs(f-21)/7)); fl.data.keyframe_insert('energy',frame=f)
-    fog(.010,(.8,.88,1),.6,(180,130,40),(0,40,-6))
+    for f in range(1,n+3): fl.data.energy=11000+150000*max(0,1-abs(f-30)/4)+190000*(max(0,1-(f-38)/14) if f>=38 else 0)+60000*max(0,1-abs(f-78)/4); fl.data.keyframe_insert('energy',frame=f)
+    fog(.010,(.8,.88,1),.6,(180,130,40),(0,40,-7))
     vs=[];fs=[]; R=random.Random(9)
-    for i in range(900): x,y,z=R.uniform(-14,14),R.uniform(1,24),R.uniform(-4,34); k=len(vs); vs+=[(x,y,z),(x+.012,y,z),(x-.16,y,z+.8)]; fs.append((k,k+1,k+2))
-    me=bpy.data.meshes.new('rain'); me.from_pydata(vs,[],fs); r=bpy.data.objects.new('rain',me); S().collection.objects.link(r); me.materials.append(stage._mat('glow',col=(.7,.85,1),power=.35)); move(r,[(1,(0,0,8)),(n,(3,0,-12))])
-    cam([(1,(-2,0,2.6),(0,14,1.2)),(n,(-1.2,.6,3.0),(0,14,.7))],lens=36,fstop=4,focus=14,shake=.3,roll=5)
-@shot(1.875,1,4)
+    for i in range(1500): x,y,z=R.uniform(-14,14),R.uniform(3,24),R.uniform(-4,64); k=len(vs); vs+=[(x,y,z),(x+.010,y,z),(x-.16,y,z+.8)]; fs.append((k,k+1,k+2))
+    me2=bpy.data.meshes.new('rain'); me2.from_pydata(vs,[],fs); r=bpy.data.objects.new('rain',me2); S().collection.objects.link(r); me2.materials.append(stagemat('glow',col=(.7,.85,1),power=.35)); move(r,[(1,(0,0,8)),(n,(7,0,-42))])
+    keys=[]
+    def need(t):   # high enough that no wave stands between
+        c=pose(t)[2]; k=np.linspace(.05,.86,16); g=sea(-1.8+k*2,1.0+k*(BY-1.0),t)+.35; goal=c+.35; return max(float(((g-goal*k)/(1-k)).max()),float(sea(np.array(-1.8),np.array(1.0),t))+1.5)
+    for f in range(1,n+2):   # filmed from another boat: it rides the same sea
+        t=f/24; z=max(np.mean([need(t+d+q) for q in(-.12,0,.12)]) for d in(-.3,-.2,-.1,0,.1,.2,.3)); c=pose(t)[2]; keys.append((f,(-1.8,1.0,z),(.2,BY,c+.95)))
+    for _ in range(3): keys=[(k[0],(k[1][0],k[1][1],sum(keys[max(0,min(len(keys)-1,i+j))][1][2] for j in range(-4,5))/9),k[2]) for i,k in enumerate(keys)]
+    cam(keys,lens=33,fstop=4,focus=13,shake=.12,roll=3)
+@shot(3.75)
 def l06_mirror(n):
     """Two graveyards, one the other's sky, and someone walking in each."""
     look(val=.5); sky((.28,.34,.42),.12); T=4.5
@@ -338,8 +360,8 @@ def l06_mirror(n):
     light('AREA',(0,230,T/2),2300000,STEEL,170,to=(0,60,T/2),sy=7); fog(.011,(.85,.92,1),.65,(300,210,T),(0,75,0))
     cam([(1,(0,5.5,T/2),(0,40,T/2)),(n,(0,8.6,T/2),(0,40,T/2))],lens=24,fstop=4,focus=8.5)
     c=S().camera
-    for f in range(1,n+1): S().frame_set(f); r=c.rotation_euler.to_matrix()@Matrix.Rotation(math.radians(-6+34*(f/n)**1.4),3,'Z'); c.rotation_euler=r.to_euler(); c.keyframe_insert('rotation_euler',frame=f)
-@shot(1.875,1,4)
+    for f in range(1,n+1): S().frame_set(f); r=c.rotation_euler.to_matrix()@Matrix.Rotation(math.radians(-7+40*(f/n)**1.6),3,'Z'); c.rotation_euler=r.to_euler(); c.keyframe_insert('rotation_euler',frame=f)
+@shot(3.75)
 def l07_king(n):
     look(val=.5,sat=.25); sky((.02,.02,.022),.3); slab((0,8,-.5),(60,60,1),(.05,.048,.046),.5)
     for i in range(5): slab((0,12+i*.55,.13+i*.26),(9-i*1.1,5,.27),(.05,.048,.046))
@@ -350,16 +372,16 @@ def l07_king(n):
     light('SPOT',(0,17,21),42000,(.9,.92,1),1.0,to=(0,12.6,1),angle=34,blend=.7); light('AREA',(0,30,8),4000,STEEL,12,to=(0,8,2),sy=10); fog(.028,(.9,.92,1),.5,(18,40,22),(0,12,0))
     motes(700,((-7,-2,0),(7,16,9)),.022,(.8,.8,.85),power=.5,vel=(.1,0,-.55),frames=n,wander=.8)
     cam([(1,(0,-5.0,1.3),(0,13,3.6)),(n,(0,-3.6,1.3),(0,13,3.7))],lens=34,fstop=2.8,focus=lambda f:17.5)
-@shot(1.875,1,4)
+@shot(3.8,1)
 def l08_knight(n):
     fiery()
     look(val=.25,sat=.2); sky((.02,.008,.004),.2); ground(40,120,.12,.7,(0,8,0),(.02,.016,.014),wet=.6)
     for i,(y,h,p) in enumerate(((10,6,2.2),(12,8,1.8),(8.6,2.2,2.6))): flames((0,y,-.15),28,h,n,power=p,seed=i+20,speed=1.6,base=.0)
     light('AREA',(0,9.6,1.8),1100,(1,.34,.07),12,to=(0,0,1),sy=2.5); fog(.010,(1,.72,.5),.6,(30,24,10),(0,2,0))
-    a=actor('ember_knight','walk',(0,4,0),0,s=1.3,speed=.9,val=.25,sat=.2,glow=dict(col=(1,.2,.02),power=5)); move(a,[(1,(0,4.6,0)),(n,(0,2.0,0))]); hold(a,'handslot.r','sword',(0,0,0),s=1.35)
+    a=actor('ember_knight','walk',(0,4,0),0,s=1.3,speed=.9,val=.25,sat=.2,glow=dict(col=(1,.2,.02),power=5)); move(a,[(1,(0,6.6,0)),(n,(0,1.9,0))]); hold(a,'handslot.r','sword',(0,0,0),s=1.35)
     motes(420,((-6,-3,0),(6,9,4.5)),.014,(1,.30,.04),8,(.6,-.8,1.2),n,wander=1.0)
-    cam([(1,(.5,-3.6,.5),(0,5,1.9)),(n,(.3,-3.9,.5),(0,5,1.95))],lens=38,fstop=2.0,focus=lambda f:8.2-2.3*f/n,shake=.05)
-@shot(3.75)
+    cam([(1,(.6,-3.4,.5),(0,5,1.9)),(n,(.3,-3.9,.5),(0,5,1.95))],lens=38,fstop=2.0,focus=lambda f:10.1-4.3*f/n,shake=.05)
+@shot(7.55)
 def l09_rise(n):
     look(val=.45,sat=.25); sky((.07,.09,.11),.3); R=random.Random(6)
     hill=lambda x,y,z: z+3.0*math.exp(-((x)**2+(y)**2)/14)
@@ -369,7 +391,7 @@ def l09_rise(n):
     var=[]
     for i,t in enumerate(T):   # risers: from the ground once, then they stand
         have=set(bpy.data.objects); r=actor('skeleton_warrior' if i%2 else 'skeleton_minion','rise_bones',val=.45,sat=.25)
-        arm=arm_of(r); st=arm.animation_data.nla_tracks[0].strips[0]; st.repeat=1; L=clip_of('rise_bones').frame_range[1]; st.scale=1.0; st.frame_start_ui=8-t*30; 
+        arm=arm_of(r); st=arm.animation_data.nla_tracks[0].strips[0]; st.repeat=1; L=clip_of('rise_bones').frame_range[1]; st.scale=1.5; st.frame_start_ui=14-t*62; 
         c=bpy.data.collections.new('v')
         for o in set(bpy.data.objects)-have:
             for u in list(o.users_collection): u.objects.unlink(o)
@@ -378,10 +400,13 @@ def l09_rise(n):
     for i in range(1500):
         y=5+R.random()**1.2*110; x=R.uniform(-1,1)*(6+y*.75); k=min(5,int(max(0,(y-5)/20)+R.uniform(0,1.6))); stand(var[k],(x,y,hill(x,y,0)-.05),R.uniform(150,210),R.uniform(.95,1.08))
     light('AREA',(0,240,34),1700000,COLD,130,to=(0,40,0),sy=26); fog(.0065,(.82,.9,1),.65,(300,200,40),(0,65,-3))
-    a=actor('necromancer','idle_staff',(0,0,2.98),180,sat=.3,val=.4); L=reach(a,'l',(.5,-.3,.6)); Q=reach(a,'r',(-.5,-.3,.6)); 
-    for e,x in((L,1),(Q,-1)): move(e,[(1,(x*.55,-.35,.7)),(12,(x*.6,-.4,.8)),(44,(x*1.5,-.35,2.75)),(n,(x*1.55,-.35,2.95))],ease=True)
-    cam([(1,(.0,-4.6,3.9),(0,30,4.2)),(n,(0,-7.4,5.7),(0,30,1.8))],lens=32,fstop=5.6,focus=8)
-@shot(8.0)
+    a=actor('necromancer_open','idle_staff',(0,0,2.98),180,sat=.3,val=.4)
+    for sd,x in(('l',1),('r',-1)):   # the arms come up slowly, elbows bent, palms to the field
+        E,H=raise_arm(a,sd,(x*.6,-.1,.9),(x*.62,-.5,.2))
+        for e,way in((E,((1,(x*.55,-.02,.7)),(20,(x*.6,-.04,.72)),(64,(x*1.25,-.12,1.25)),(110,(x*1.2,-.22,1.78)),(n,(x*1.2,-.24,1.86)))),(H,((1,(x*.47,-.2,.0)),(20,(x*.56,-.25,.05)),(64,(x*1.9,-.42,1.25)),(112,(x*1.12,-.5,3.1)),(n,(x*1.05,-.5,3.3))))): move(e,way,ease=True)
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=.11,location=(x*.2,.03,1.58)); o=bpy.context.object; o.parent=a; m=bpy.data.materials.new('dark'); m.use_nodes=True; m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value=(.01,.01,.012,1); o.data.materials.append(m)   # no light through the gap at the collar
+    cam([(1,(.0,-5.0,4.0),(0,30,4.9)),(n,(0,-7.4,5.7),(0,30,1.8))],lens=32,fstop=5.6,focus=8)
+@shot(8.45)
 def e01_lantern(n):
     look(val=.4,wet=.2); sky((.03,.045,.06),.25); water(700,rough=.045,wave=.2,scale=.6,frames=n,dist=.08,ripples=((0,12,.2,.8,.3),))
     put('boat',(0,12,0),yaw=155); pts=[(-.6,10.6,.5),(-.62,10.55,1.9),(-.5,10.7,2.25),(-.25,11.0,2.3),(-.1,11.2,2.12)]

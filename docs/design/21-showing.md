@@ -9,27 +9,39 @@ models, and the older **film of the game itself**, which a store needs beside it
 Mehmet on the first trailer, cut from play (2026-12-24): "This looks like shit. Use Nolan-like cinematography. Use
 Nolan-like music. The footage not have to be ingame. You can just use scripted scenes."
 
-`godot/dev/film/` makes it: 21 shots, 91 seconds, 2.39:1 at 24 frames a second.
+On the first version of it (2026-12-25): "ropes holding the lantern are holding air", the bell swung with its whole wooden
+frame, a wave went through the boat, the raised hands looked wrong, no water dripping sounds, cuts too fast for the music,
+two minutes for better pacing, and a smaller music credit at the bottom.
+
+`godot/dev/film/` makes it: 19 shots, two minutes, 2.39:1 at 24 frames a second.
 
 ```
 export FILM=build/film HAND=la-belle-aurore.woff MUSIC=folder/with/the/mp3s   # needs bpy (5.3), Pillow, ffmpeg
 python3 godot/dev/film/bodies_tall.py                       # the bodies at a man's proportions
+python3 godot/dev/film/extra.py                             # the hanging bell, and you with open or resting hands
 python3 godot/dev/film/page.py                              # the book's page of names
 python3 godot/dev/film/shots.py $FILM/st 40 4 s02 l08:.3    # a quick still of a shot, at a share of its length
 python3 godot/dev/film/shots.py film $FILM/f 67 s01 s02     # all frames of these shots that are not there yet
-bash godot/dev/film/cut.sh seg s02:168                      # grade a finished shot (its frames at 24 a second)
+bash godot/dev/film/cut.sh seg s02:192                      # grade a finished shot (its frames at 24 a second)
 bash godot/dev/film/music.sh && bash godot/dev/film/cut.sh  # the sound, then the whole film
 ```
 
 - **The look**: people are dark shapes against one big cold light in mist, and the lantern is the only warm thing. The camera
-  moves slowly and evenly; the world is huge and the person small. Fast cuts come only after the drop. Few words.
+  moves slowly and evenly; the world is huge and the person small. A picture stays 7.5 seconds before the drop and 3.75 after it, never less. Few words.
 - **Bodies**: `bodies_tall.py` builds them without `squat` (the game's large heads), as they were first drawn.
 - **Time**: about 7 seconds a frame on 4 cores without a graphics card, two to three hours in all. Slow shots are rendered at 12 frames a
   second and filled in to 24; fast ones have every frame and motion blur. A run that stops goes on where it was.
-- **Cuts follow the music**: hits at 13.5, 21, 28.5 and 36 s, silence at 52.4, the drop at 54.4, the end at 73.1.
-- **Music**: "Monomyth: The Encounter" and "Time and Space" by Scott Buckley (CC BY 4.0; films are fine, the credit is on the last
-  card), and the game's CC0 sounds.
+- **Cuts follow the music**: hits at 16, 23.5, 31, 38.5, 46 and 53.5 s, silence at 69.9, the drop at 71.9, then a cut on every second bar
+  (3.75 s), the end at 101.9 and the piano. The frame counts for `cut.sh seg` are in the list below.
+- **The storm** (`l05`): the sea is one function of place and time; the boat lies on the plane that fits the water under it, a little late, as it is
+  heavy, and the camera rides the same sea. Water never stands inside the hull.
+- **Hands**: `reach` holds an arm straight out, `raise_arm` bends the elbow. Look at every hand close up before a long render.
+- **Sound**: no water drips.
+- **Music**: "Monomyth: The Encounter" and "Time and Space" by Scott Buckley (CC BY 4.0; films are fine, the credit is small, in
+  the black bar under the last card), and the game's CC0 sounds.
 - **The story**: it never shows or names Linnet ([15-story](systems/15-story.md)); it asks who you were, before the book.
+
+Frames of each shot: s01 and s02 192, s03 to s07 180, s08 to s10 90, s11 124, l02 91, l04 89, l05 91, l06 89, l07 90, l08 90, l09 180, e01 202.
 
 ## The film of the game itself
 
