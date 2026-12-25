@@ -957,7 +957,7 @@ static func chainResolve(ev = null, ch = null):
 		if P_ is Dictionary: P_["mana"] = L_GamePlayer.pMana()
 		else: J.sk(P_, "mana", L_GamePlayer.pMana())
 		J.fcall(end, [])
-		return {"m": ((("The saint's gift: full mana" + (((((". A Soul (" + J.s((r.get("souls") if r is Dictionary else J.g(r, "souls")))) + "/") + J.s(L_GamePhasesTown.SOUL_MAX)) + ")") if (got is Array or got is Dictionary or (got and got == got)) else "")) + ((". Gear: " + J.s(J.g(J.gi(L_GameData.ITEM, (it_2.get("id") if it_2 is Dictionary else J.g(it_2, "id"))), "name"))) if (it_2 is Array or it_2 is Dictionary or (it_2 and it_2 == it_2)) else "")) + "."), "c": "ok"}
+		return {"m": ((("The saint's gift: full mana" + (((((". A Soul (" + J.s((r.get("souls") if r is Dictionary else J.g(r, "souls")))) + "/") + J.s(L_GameAsc.ultCost())) + ")") if (got is Array or got is Dictionary or (got and got == got)) else "")) + ((". Gear: " + J.s(J.g(J.gi(L_GameData.ITEM, (it_2.get("id") if it_2 is Dictionary else J.g(it_2, "id"))), "name"))) if (it_2 is Array or it_2 is Dictionary or (it_2 and it_2 == it_2)) else "")) + "."), "c": "ok"}
 	if ((id is String and id == "deserter") and (ch is String and ch == "pay")):
 		var g_5 = chainGold(0.8)
 		var _o11 = L_GameData.S

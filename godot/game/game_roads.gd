@@ -766,7 +766,7 @@ static func scoutWhy(id = null):
 	if not J.mc_includes(scoutable(), id):
 		return "No known road leads there."
 	var M = (L_GameData.S.get("map") if J.t(L_GameData.S.get("map")) else {})
-	return ("" if ((J.n(L_GameData.S.get("watches")) - J.m_floor(J.div(J.n(J.add(((M.get("st") if M is Dictionary else J.g(M, "st")) if J.t((M.get("st") if M is Dictionary else J.g(M, "st"))) else 0.0), SCOUT_STEPS)), J.n(L_GameMap.MAP_STEP)))) >= 1.0) else "No watch left today.")
+	return ("" if ((J.n(L_GameData.S.get("watches")) - J.m_floor(J.div(J.n(J.add(((M.get("st") if M is Dictionary else J.g(M, "st")) if J.t((M.get("st") if M is Dictionary else J.g(M, "st"))) else 0.0), SCOUT_STEPS)), J.n(L_GameMap.mapStep())))) >= 1.0) else "No watch left today.")
 
 static func scout(id = null):
 	if J.t(scoutWhy(id)):
@@ -776,9 +776,9 @@ static func scout(id = null):
 	else: J.sk(M, "st", J.add(((M.get("st") if M is Dictionary else J.g(M, "st")) if J.t((M.get("st") if M is Dictionary else J.g(M, "st"))) else 0.0), SCOUT_STEPS))
 	if M is Dictionary: M["steps"] = J.add(((M.get("steps") if M is Dictionary else J.g(M, "steps")) if J.t((M.get("steps") if M is Dictionary else J.g(M, "steps"))) else 0.0), SCOUT_STEPS)
 	else: J.sk(M, "steps", J.add(((M.get("steps") if M is Dictionary else J.g(M, "steps")) if J.t((M.get("steps") if M is Dictionary else J.g(M, "steps"))) else 0.0), SCOUT_STEPS))
-	while J.ge((M.get("st") if M is Dictionary else J.g(M, "st")), L_GameMap.MAP_STEP):
+	while J.ge((M.get("st") if M is Dictionary else J.g(M, "st")), L_GameMap.mapStep()):
 		var _o1 = M
-		var _t2 = (J.n((_o1.get("st") if _o1 is Dictionary else J.g(_o1, "st"))) - J.n(L_GameMap.MAP_STEP))
+		var _t2 = (J.n((_o1.get("st") if _o1 is Dictionary else J.g(_o1, "st"))) - J.n(L_GameMap.mapStep()))
 		if _o1 is Dictionary: _o1["st"] = _t2
 		else: J.sk(_o1, "st", _t2)
 		var _o3 = L_GameData.S

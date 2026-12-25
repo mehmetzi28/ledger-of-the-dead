@@ -19,7 +19,6 @@ const L_GamePlayer = preload("res://game/game_player.gd")
 const L_GameRuns = preload("res://game/game_runs.gd")
 const L_GameSkillsMarket = preload("res://game/game_skills_market.gd")
 const L_GameTown2 = preload("res://game/game_town2.gd")
-const L_GameValley = preload("res://game/game_valley.gd")
 const L_GameWx = preload("res://game/game_wx.gd")
 const L_Scenes = preload("res://game/scenes.gd")
 const L_UiCodex = preload("res://game/ui_codex.gd")
@@ -164,7 +163,7 @@ static func titheSouls():
 		J.sk(L_GameData.S.get("run"), "souls", J.m_max_v([(J.g(L_GameData.S.get("run"), "souls") if J.t(J.g(L_GameData.S.get("run"), "souls")) else 0.0), J.m_min_v([soulCap(), TITHE_SOULS])]))
 
 static func soulCap():
-	return J.m_max_v([1.0, J.add((J.n(J.add(L_GameAsc.ultCost(), (1.0 if J.ge(faithRank("dis"), 3.0) else 0.0))) - J.n(L_GameValley.windSoul())), L_GamePhyl.formSouls())])
+	return J.m_max_v([1.0, J.add(J.add(L_GameAsc.ultCost(), (1.0 if J.ge(faithRank("dis"), 3.0) else 0.0)), L_GamePhyl.formSouls())])
 
 static func faithBuff(id = null):
 	var o = {}

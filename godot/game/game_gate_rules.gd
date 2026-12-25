@@ -1362,7 +1362,7 @@ static func resolveEvent(ch = null):
 												L_GamePlayer.tally("defiled")
 												L_GamePhyl.corrAltar("a defiled altar")
 												L_GamePantheon.deed("dis", J.div(J.div(J.n(L_GamePantheon.DEV_SHRINE), J.n((L_GamePantheon.DEED_K.get("dis") if L_GamePantheon.DEED_K is Dictionary else J.g(L_GamePantheon.DEED_K, "dis")))), J.n(L_GameTown2.templeDev())))
-												m = (((((("You take the offerings: " + J.s(g_3)) + " gold") + (((((" and a Soul (" + J.s((r.get("souls") if r is Dictionary else J.g(r, "souls")))) + "/") + J.s(L_GamePhasesTown.SOUL_MAX)) + ")") if (got is Array or got is Dictionary or (got and got == got)) else "")) + ". The altar takes ") + J.s(d_2)) + " HP in return.")
+												m = (((((("You take the offerings: " + J.s(g_3)) + " gold") + (((((" and a Soul (" + J.s((r.get("souls") if r is Dictionary else J.g(r, "souls")))) + "/") + J.s(L_GameAsc.ultCost())) + ")") if (got is Array or got is Dictionary or (got and got == got)) else "")) + ". The altar takes ") + J.s(d_2)) + " HP in return.")
 												c = "ok"
 												J.fcall(L_Scenes.sfx, ["coin"])
 											else:

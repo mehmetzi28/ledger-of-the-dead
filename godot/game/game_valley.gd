@@ -5,6 +5,7 @@ extends RefCounted
 @warning_ignore_start("shadowed_global_identifier")
 const J = preload("res://game/j.gd")
 const L_GameAfter = preload("res://game/game_after.gd")
+const L_GameAsc = preload("res://game/game_asc.gd")
 const L_GameBrew = preload("res://game/game_brew.gd")
 const L_GameData = preload("res://game/game_data.gd")
 const L_GameDread = preload("res://game/game_dread.gd")
@@ -409,7 +410,7 @@ static func valleyChain(id = null, ch = null, go = null, end = null):
 		var got = L_GamePhasesTown.gainSoul()
 		if P_ is Dictionary: P_["mana"] = L_GamePlayer.pMana()
 		else: J.sk(P_, "mana", L_GamePlayer.pMana())
-		return {"m": (("You break the cantor's chain. It sings you whole: full mana" + (((((" and a Soul (" + J.s((r.get("souls") if r is Dictionary else J.g(r, "souls")))) + "/") + J.s(L_GamePhasesTown.SOUL_MAX)) + ")") if (got is Array or got is Dictionary or (got and got == got)) else "")) + "."), "c": "ok"}
+		return {"m": (("You break the cantor's chain. It sings you whole: full mana" + (((((" and a Soul (" + J.s((r.get("souls") if r is Dictionary else J.g(r, "souls")))) + "/") + J.s(L_GameAsc.ultCost())) + ")") if (got is Array or got is Dictionary or (got and got == got)) else "")) + "."), "c": "ok"}
 	if ((id is String and id == "ashchoir_3") and (ch is String and ch == "bind")):
 		var c = vlBody(r, "Choir Cantor", true)
 		if c is Dictionary: c["st2"] = 1.0

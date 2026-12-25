@@ -1340,7 +1340,7 @@ static func markHit(m = null, tg = null, d = null):
 			break
 		J.si((r.get("hv") if r is Dictionary else J.g(r, "hv")), (m.get("uid") if m is Dictionary else J.g(m, "uid")), J.add((J.gi((r.get("hv") if r is Dictionary else J.g(r, "hv")), (m.get("uid") if m is Dictionary else J.g(m, "uid"))) if J.t(J.gi((r.get("hv") if r is Dictionary else J.g(r, "hv")), (m.get("uid") if m is Dictionary else J.g(m, "uid")))) else 0.0), 1.0))
 		if J.t(L_GamePhasesTown.gainSoul()):
-			J.fcall(L_GameRuns.log_, [(((((("Harvester: " + J.s((m.get("nick") if m is Dictionary else J.g(m, "nick")))) + " harvests a Soul (") + J.s((r.get("souls") if r is Dictionary else J.g(r, "souls")))) + "/") + J.s(L_GamePhasesTown.SOUL_MAX)) + ")."), "ok"])
+			J.fcall(L_GameRuns.log_, [(((((("Harvester: " + J.s((m.get("nick") if m is Dictionary else J.g(m, "nick")))) + " harvests a Soul (") + J.s((r.get("souls") if r is Dictionary else J.g(r, "souls")))) + "/") + J.s(L_GameAsc.ultCost())) + ")."), "ok"])
 
 static func markHeal(m = null, a = null, h = null):
 	var who = ("you" if J.eq((a.get("id") if a is Dictionary else J.g(a, "id")), "p") else ("itself" if J.eq(a, m) else L_GameRuns.nameOf(a)))
