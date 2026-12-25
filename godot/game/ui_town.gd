@@ -159,7 +159,7 @@ static func retireHTML():
 static func raiseChanceEmb(c = null):
 	L_GameTown2.EMB_RAISING = true
 	var _xs1 = J.exc_save()
-	var _rv2 = L_GameRuns.raiseChance(J.call_static("Object", "assign", [{}, c, ({"lvl": J.m_min_v([J.add(J.g(L_GameData.S.get("player"), "lvl"), 2.0), J.add((c.get("lvl") if c is Dictionary else J.g(c, "lvl")), 3.0)])} if J.t(L_GameTown2.hasSpec("embalm", 5.0, "b")) else {})]))
+	var _rv2 = L_GameRuns.raiseChance(J.call_static("Object", "assign", [{}, c, ({"lvl": L_GamePlayer.lvlUp((c.get("lvl") if c is Dictionary else J.g(c, "lvl")), 3.0)} if J.t(L_GameTown2.hasSpec("embalm", 5.0, "b")) else {})]))
 	L_GameTown2.EMB_RAISING = false
 	return _rv2
 

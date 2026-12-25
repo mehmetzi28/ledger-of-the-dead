@@ -1104,6 +1104,7 @@ static func _top():
 				J.fcall(ok_3, [m_4, "one rises in forty tries"])
 				if (m_4 is Array or m_4 is Dictionary or (m_4 and m_4 == m_4)):
 					J.fcall(eq_3, [(m_4.get("lvl") if m_4 is Dictionary else J.g(m_4, "lvl")), J.m_min_v([J.add(J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "lvl"), 2.0), 23.0]), "Grave Garden: three levels higher"])
+					J.fcall(eq_3, [L_GamePlayer.lvlUp(L_GameData.S.player.lvl + 5.0, 3.0), L_GameData.S.player.lvl + 5.0, "a body already past your level + 2 loses nothing"])
 					pass
 			var _f110 = func():
 				J.fcall(fresh_3, [30.0])

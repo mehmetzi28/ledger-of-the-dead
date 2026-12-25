@@ -656,6 +656,8 @@ static func finish(e: Dictionary) -> void:
 		L_GameKeep.night_won(di, lines)
 	elif how == "home":
 		r["fled"] = true
+	elif how == "fell":
+		L_GamePlayer.tally("deaths")   # a fall is a fall, as in a run (L_GameRuns.defeat)
 	for m in S_.army:
 		if J.t(m.get("unnamed")):   # it has seen a morning
 			var was := J.s(m.nick)

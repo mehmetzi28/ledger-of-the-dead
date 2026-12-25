@@ -156,7 +156,7 @@ static func gardenChance(i = null):
 	if not (p is Array or p is Dictionary or (p and p == p)):
 		return 0.0
 	var G_ = L_GameGarden.gGrowth(p)
-	var c = J.call_static("Object", "assign", [{}, (p.get("c") if p is Dictionary else J.g(p, "c")), {"lvl": J.m_min_v([J.add(J.g(L_GameData.S.get("player"), "lvl"), 2.0), J.add(J.bor(J.g((p.get("c") if p is Dictionary else J.g(p, "c")), "lvl"), 0.0), (G_.get("lv") if G_ is Dictionary else J.g(G_, "lv")))])}, ({"cd": "rot"} if J.t((G_.get("rot") if G_ is Dictionary else J.g(G_, "rot"))) else {})])
+	var c = J.call_static("Object", "assign", [{}, (p.get("c") if p is Dictionary else J.g(p, "c")), {"lvl": L_GamePlayer.lvlUp(J.bor(J.g((p.get("c") if p is Dictionary else J.g(p, "c")), "lvl"), 0.0), (G_.get("lv") if G_ is Dictionary else J.g(G_, "lv")))}, ({"cd": "rot"} if J.t((G_.get("rot") if G_ is Dictionary else J.g(G_, "rot"))) else {})])
 	L_GameTown2.EMB_RAISING = false
 	L_GameGarden.GARDEN_RAISING = (G_.get("ch") if G_ is Dictionary else J.g(G_, "ch"))
 	var _xs1 = J.exc_save()

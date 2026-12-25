@@ -139,8 +139,8 @@ static func lineRise(m = null):
 			J.si((m.get("traits") if m is Dictionary else J.g(m, "traits")), 0.0, t)
 			L_GamePlayer.tally("lineTraits")
 	if J.ge(n, LINE_LV_AT):
-		if m is Dictionary: m["lvl"] = J.m_max_v([(m.get("lvl") if m is Dictionary else J.g(m, "lvl")), J.m_min_v([J.add(J.g(L_GameData.S.get("player"), "lvl"), 2.0), J.add((m.get("lvl") if m is Dictionary else J.g(m, "lvl")), 1.0)])])
-		else: J.sk(m, "lvl", J.m_max_v([(m.get("lvl") if m is Dictionary else J.g(m, "lvl")), J.m_min_v([J.add(J.g(L_GameData.S.get("player"), "lvl"), 2.0), J.add((m.get("lvl") if m is Dictionary else J.g(m, "lvl")), 1.0)])]))
+		if m is Dictionary: m["lvl"] = L_GamePlayer.lvlUp((m.get("lvl") if m is Dictionary else J.g(m, "lvl")), 1.0)
+		else: J.sk(m, "lvl", L_GamePlayer.lvlUp((m.get("lvl") if m is Dictionary else J.g(m, "lvl")), 1.0))
 	return {"n": n, "t": t}
 
 static func lineMark(m = null):

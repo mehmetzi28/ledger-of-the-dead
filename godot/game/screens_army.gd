@@ -408,7 +408,7 @@ static func flesh_html() -> String:
 		var body: Dictionary = ord[0].duplicate(true)   # as it will climb out (game_phases_town.gd fuse)
 		body["traits"] = J.to_array(J.g(f, "tr")).duplicate()
 		body["stage"] = maxf(J.n(J.bor(J.g(a, "stage"), 0.0)), J.n(J.bor(J.g(b, "stage"), 0.0)))
-		body["lvl"] = minf(J.n(J.g(J.g(L_Screens.S(), "player"), "lvl")) + 2.0, maxf(J.n(J.g(a, "lvl")), J.n(J.g(b, "lvl"))) + J.n(L_GamePhasesTown.FUSE_LV))
+		body["lvl"] = L_GamePlayer.lvlUp(maxf(J.n(J.g(a, "lvl")), J.n(J.g(b, "lvl"))), L_GamePhasesTown.FUSE_LV)
 		L_GamePlayer.syncMinion(body)
 		body["hp"] = body.maxHp
 		var res := _face(body)

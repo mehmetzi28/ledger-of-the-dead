@@ -1192,8 +1192,8 @@ static func fuse(ua = null, ub = null):
 			J.mc_push(got, t)
 	if k is Dictionary: k["stage"] = J.m_max_v([((k.get("stage") if k is Dictionary else J.g(k, "stage")) if J.t((k.get("stage") if k is Dictionary else J.g(k, "stage"))) else 0.0), ((x.get("stage") if x is Dictionary else J.g(x, "stage")) if J.t((x.get("stage") if x is Dictionary else J.g(x, "stage"))) else 0.0)])
 	else: J.sk(k, "stage", J.m_max_v([((k.get("stage") if k is Dictionary else J.g(k, "stage")) if J.t((k.get("stage") if k is Dictionary else J.g(k, "stage"))) else 0.0), ((x.get("stage") if x is Dictionary else J.g(x, "stage")) if J.t((x.get("stage") if x is Dictionary else J.g(x, "stage"))) else 0.0)]))
-	if k is Dictionary: k["lvl"] = J.m_min_v([J.add(J.g(L_GameData.S.get("player"), "lvl"), 2.0), J.add(J.m_max_v([(k.get("lvl") if k is Dictionary else J.g(k, "lvl")), (x.get("lvl") if x is Dictionary else J.g(x, "lvl"))]), FUSE_LV)])
-	else: J.sk(k, "lvl", J.m_min_v([J.add(J.g(L_GameData.S.get("player"), "lvl"), 2.0), J.add(J.m_max_v([(k.get("lvl") if k is Dictionary else J.g(k, "lvl")), (x.get("lvl") if x is Dictionary else J.g(x, "lvl"))]), FUSE_LV)]))
+	if k is Dictionary: k["lvl"] = L_GamePlayer.lvlUp(J.m_max_v([(k.get("lvl") if k is Dictionary else J.g(k, "lvl")), (x.get("lvl") if x is Dictionary else J.g(x, "lvl"))]), FUSE_LV)
+	else: J.sk(k, "lvl", L_GamePlayer.lvlUp(J.m_max_v([(k.get("lvl") if k is Dictionary else J.g(k, "lvl")), (x.get("lvl") if x is Dictionary else J.g(x, "lvl"))]), FUSE_LV))
 	if k is Dictionary: k["xp"] = 0.0
 	else: J.sk(k, "xp", 0.0)
 	if k is Dictionary: k["fused"] = J.add(J.add(((k.get("fused") if k is Dictionary else J.g(k, "fused")) if J.t((k.get("fused") if k is Dictionary else J.g(k, "fused"))) else 0.0), ((x.get("fused") if x is Dictionary else J.g(x, "fused")) if J.t((x.get("fused") if x is Dictionary else J.g(x, "fused"))) else 0.0)), 1.0)

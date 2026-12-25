@@ -268,6 +268,7 @@ static func _top() -> void:
 			for m in Sn.army:
 				m.erase("bond")
 			var storms = L_GamePlayer.T_("stormWins")
+			was["falls"] = L_GamePlayer.T_("deaths")
 			was["fast"] = str(Sn.rec.get("fast"))
 			for t in 40:
 				if L_GameData.S.mode == "battle":
@@ -319,6 +320,7 @@ static func _top() -> void:
 			J.fcall(ok, [not S1.army.any(func(m): return J.s(m.nick) == "The tall one"), "it has a name now"])
 			J.fcall(ok, [S1.day > a.day or S1.mode == "siege" or S1.mode == "battle", "the day is over"])
 		var b: Dictionary = go.call("fell")
+		J.fcall(eq, [L_GamePlayer.T_("deaths"), b.falls + 1.0, "it is one of your falls"])
 		J.fcall(eq, [L_GameData.S.gold <= b.gold + 0.0 or L_GameData.S.day > b.day, true])
 		J.fcall(eq, [L_GameNights.below(1.0).size(), 4, "everyone who was with you waits there"])
 		var S2: Dictionary = L_GameData.S

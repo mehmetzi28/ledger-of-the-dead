@@ -655,6 +655,10 @@ static func _top():
 		return [(t_5.get("id") if t_5 is Dictionary else J.g(t_5, "id")), t_5]
 	TITLE = J.call_static("Object", "fromEntries", [J.mc_map(TITLES, _f248)])
 
+## A minion's level l raised by n: never past yours + 2, and never lower than it was.
+static func lvlUp(l, n) -> float:
+	return maxf(J.n(l), minf(J.n(L_GameData.S.player.lvl) + 2.0, J.n(l) + J.n(n)))
+
 static func pMax():
 	return J.m_round((((((J.n(J.add(J.add(((24.0 + (J.n(L_GameData.A("constitution")) * J.n(CON_HP))) + (J.n(J.g(L_GameData.S.get("player"), "lvl")) * 4.0)), J.fcall(L_GameData.G, ["hp"])), cmdHp())) * (1.0 + (0.06 * J.n(L_GameData.sk("bonearmor"))))) * (1.0 + J.div(J.n(L_GameFaithStory.xb("hpp")), 100.0))) * J.n(L_GameRift.tearK())) * J.n(L_GamePhyl.hungerHpK())) * J.n(L_GamePhyl.formHpK())))
 

@@ -466,8 +466,8 @@ static func embRaise(i = null):
 		return null
 	var c = J.call_static("Object", "assign", [{"id": ("emb" + J.s(i)), "tried": false}, (x.get("c") if x is Dictionary else J.g(x, "c"))])
 	if J.t(hasSpec("embalm", 5.0, "b")):
-		if c is Dictionary: c["lvl"] = J.m_min_v([J.add(J.g(L_GameData.S.get("player"), "lvl"), 2.0), J.add((c.get("lvl") if c is Dictionary else J.g(c, "lvl")), 3.0)])
-		else: J.sk(c, "lvl", J.m_min_v([J.add(J.g(L_GameData.S.get("player"), "lvl"), 2.0), J.add((c.get("lvl") if c is Dictionary else J.g(c, "lvl")), 3.0)]))
+		if c is Dictionary: c["lvl"] = L_GamePlayer.lvlUp((c.get("lvl") if c is Dictionary else J.g(c, "lvl")), 3.0)
+		else: J.sk(c, "lvl", L_GamePlayer.lvlUp((c.get("lvl") if c is Dictionary else J.g(c, "lvl")), 3.0))
 	var run0 = L_GameData.S.get("run")
 	var mode0 = L_GameData.S.get("mode")
 	var mana = J.g(L_GameData.S.get("player"), "mana")

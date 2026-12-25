@@ -222,8 +222,8 @@ static func gardenRaise(i = null):
 		return null
 	var G_ = gGrowth(p)
 	var c = J.call_static("Object", "assign", [{"id": ("gdn" + J.s(i)), "tried": false}, (p.get("c") if p is Dictionary else J.g(p, "c"))])
-	if c is Dictionary: c["lvl"] = J.m_min_v([J.add(J.g(L_GameData.S.get("player"), "lvl"), 2.0), J.add(J.bor((c.get("lvl") if c is Dictionary else J.g(c, "lvl")), 0.0), (G_.get("lv") if G_ is Dictionary else J.g(G_, "lv")))])
-	else: J.sk(c, "lvl", J.m_min_v([J.add(J.g(L_GameData.S.get("player"), "lvl"), 2.0), J.add(J.bor((c.get("lvl") if c is Dictionary else J.g(c, "lvl")), 0.0), (G_.get("lv") if G_ is Dictionary else J.g(G_, "lv")))]))
+	if c is Dictionary: c["lvl"] = L_GamePlayer.lvlUp(J.bor((c.get("lvl") if c is Dictionary else J.g(c, "lvl")), 0.0), (G_.get("lv") if G_ is Dictionary else J.g(G_, "lv")))
+	else: J.sk(c, "lvl", L_GamePlayer.lvlUp(J.bor((c.get("lvl") if c is Dictionary else J.g(c, "lvl")), 0.0), (G_.get("lv") if G_ is Dictionary else J.g(G_, "lv"))))
 	if J.t((G_.get("rot") if G_ is Dictionary else J.g(G_, "rot"))):
 		if c is Dictionary: c["cd"] = "rot"
 		else: J.sk(c, "cd", "rot")
