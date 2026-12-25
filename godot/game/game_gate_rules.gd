@@ -410,10 +410,10 @@ static func fireAbility(e = null, mv = null):
 					return J.gt((a_1.get("hp") if a_1 is Dictionary else J.g(a_1, "hp")), 0.0)
 				var _f5 = func(a_2 = null):
 					var d = J.fcall(L_GameRuns.hit, [((J.n((e.get("atk") if e is Dictionary else J.g(e, "atk"))) * (0.45 if J.t((e.get("secret") if e is Dictionary else J.g(e, "secret"))) else 0.7)) * J.n(L_GameData.enrage(e)))])
+					tot[0] = J.add(tot[0], L_GameRuns.blowOn(a_2, d, "fire"))
 					L_GameRuns.hurtAlly(a_2, d, "fire")
 					L_Fx.fxe("hurt", a_2, {"fire": 1.0})
 					addDot(a_2, "burn", (J.n((e.get("atk") if e is Dictionary else J.g(e, "atk"))) * 0.15), 2.0)
-					tot[0] = J.add(tot[0], d)
 					if (J.le((a_2.get("hp") if a_2 is Dictionary else J.g(a_2, "hp")), 0.0) and (not J.eq((a_2.get("id") if a_2 is Dictionary else J.g(a_2, "id")), "p"))):
 						J.fcall(L_GameRuns.log_, [(J.s((a_2.get("nick") if a_2 is Dictionary else J.g(a_2, "nick"))) + " is down."), "bad"])
 				J.mc_forEach(J.mc_filter(L_GameRuns.allies(), _f4), _f5)
@@ -441,9 +441,10 @@ static func fireAbility(e = null, mv = null):
 					else:
 						if (mv is String and mv == "decree"):
 							var d_1 = J.m_round(((J.n(L_GamePlayer.pMax()) * 0.45) * J.n(L_GameData.enrage(e))))
+							var felt_1 = L_GameRuns.blowOn(P_, d_1)
 							L_GameRuns.hurtAlly(P_, d_1)
 							L_Fx.fxe("hurt", P_, {"crit": 1.0})
-							J.fcall(L_GameRuns.log_, [(((J.s((e.get("name") if e is Dictionary else J.g(e, "name"))) + " speaks a Royal Decree. It strikes you for ") + J.s(d_1)) + "."), "bad"])
+							J.fcall(L_GameRuns.log_, [(((J.s((e.get("name") if e is Dictionary else J.g(e, "name"))) + " speaks a Royal Decree. It strikes you for ") + J.s(felt_1)) + "."), "bad"])
 						else:
 							if J.t(L_GameBossKits.fireKitMove(e, mv)):
 								pass
@@ -455,15 +456,17 @@ static func fireAbility(e = null, mv = null):
 									if J.t((float(v.size()) if v is Array else J.length_(v))):
 										var t = L_GameData.pick(v)
 										var d_2 = J.fcall(L_GameRuns.hit, [((J.n((e.get("atk") if e is Dictionary else J.g(e, "atk"))) * 2.2) * J.n(L_GameData.enrage(e)))])
+										var felt_2 = L_GameRuns.blowOn(t, d_2)
 										L_GameRuns.hurtAlly(t, d_2)
 										L_Fx.fxe("hurt", t, {"crit": 1.0})
-										J.fcall(L_GameRuns.log_, [((((((J.s((e.get("name") if e is Dictionary else J.g(e, "name"))) + " brings down a Sundering Blow, but ") + J.s((t.get("nick") if t is Dictionary else J.g(t, "nick")))) + " takes it for you: ") + J.s(d_2)) + " damage.") + (((" " + J.s((t.get("nick") if t is Dictionary else J.g(t, "nick")))) + " is down.") if J.le((t.get("hp") if t is Dictionary else J.g(t, "hp")), 0.0) else "")), "bad"])
+										J.fcall(L_GameRuns.log_, [((((((J.s((e.get("name") if e is Dictionary else J.g(e, "name"))) + " brings down a Sundering Blow, but ") + J.s((t.get("nick") if t is Dictionary else J.g(t, "nick")))) + " takes it for you: ") + J.s(felt_2)) + " damage.") + (((" " + J.s((t.get("nick") if t is Dictionary else J.g(t, "nick")))) + " is down.") if J.le((t.get("hp") if t is Dictionary else J.g(t, "hp")), 0.0) else "")), "bad"])
 										addSt(t, "sundered", 2.0)
 									else:
 										var d_3 = J.m_round(((J.n(L_GamePlayer.pMax()) * 0.35) * J.n(L_GameData.enrage(e))))
+										var felt_3 = L_GameRuns.blowOn(P_, d_3)
 										L_GameRuns.hurtAlly(P_, d_3)
 										L_Fx.fxe("hurt", P_, {"crit": 1.0})
-										J.fcall(L_GameRuns.log_, [(((J.s((e.get("name") if e is Dictionary else J.g(e, "name"))) + " brings down a Sundering Blow on you for ") + J.s(d_3)) + "."), "bad"])
+										J.fcall(L_GameRuns.log_, [(((J.s((e.get("name") if e is Dictionary else J.g(e, "name"))) + " brings down a Sundering Blow on you for ") + J.s(felt_3)) + "."), "bad"])
 										addSt(P_, "sundered", 2.0)
 	J.fcall(L_Scenes.sfx, ["boss"])
 
@@ -898,12 +901,10 @@ static func knowLv(e = null):
 	return ((J.mc_indexOf(L_GameData.MASTERY, t) + 1.0) if (t is Array or t is Dictionary or (t and t == t)) else 0.0)
 
 static func afterWard(a = null, d = null):
-	return (L_GameFaithStory.tetherCap(J.m_max_v([0.0, (J.n(d) - J.n((J.g(L_GameData.S.get("player"), "shield") if J.t(J.g(L_GameData.S.get("player"), "shield")) else 0.0)))])) if J.eq((a.get("id") if a is Dictionary else J.g(a, "id")), "p") else d)
+	return (L_GameFaithStory.tetherCap(J.m_max_v([0.0, (J.n(d) - J.n((J.g(L_GameData.S.get("player"), "shield") if J.t(J.g(L_GameData.S.get("player"), "shield")) else 0.0)))])) if J.eq((a.get("id") if a is Dictionary else J.g(a, "id")), "p") else J.m_max_v([0.0, J.n(d) - J.n(J.bor(J.g(a, "mw"), 0.0))]))
 
 static func foeBlow(e = null, tg = null):
-	var _f1 = func(d = null):
-		return J.m_max_v([1.0, J.m_round((J.n(d) * (1.0 - J.n(L_GameData.allyRes(tg, L_GameData.foeHitType(e))))))])
-	return afterWard(tg, J.fcall(_f1, [L_GameRuns.allyDr(tg, L_GameKeep.collared(e, tg, J.m_max_v([1.0, J.m_round(((((J.n((e.get("atk") if e is Dictionary else J.g(e, "atk"))) * J.n(L_GameData.enrage(e))) * (1.6 if (J.t(L_GamePhasesTown.hasAff(e, "enraged")) and J.lt((e.get("hp") if e is Dictionary else J.g(e, "hp")), J.div(J.n((e.get("maxHp") if e is Dictionary else J.g(e, "maxHp"))), 2.0))) else 1.0)) * J.n(hexK(e))) * J.n(L_GameKits.kitAtk(e, (e.get("it") if e is Dictionary else J.g(e, "it"))))))])))]))
+	return afterWard(tg, L_GameRuns.blowOn(tg, L_GameKeep.collared(e, tg, J.m_max_v([1.0, J.m_round(((((J.n((e.get("atk") if e is Dictionary else J.g(e, "atk"))) * J.n(L_GameData.enrage(e))) * (1.6 if (J.t(L_GamePhasesTown.hasAff(e, "enraged")) and J.lt((e.get("hp") if e is Dictionary else J.g(e, "hp")), J.div(J.n((e.get("maxHp") if e is Dictionary else J.g(e, "maxHp"))), 2.0))) else 1.0)) * J.n(hexK(e))) * J.n(L_GameKits.kitAtk(e, (e.get("it") if e is Dictionary else J.g(e, "it"))))))])), L_GameData.foeHitType(e)))
 
 static func sigBlow(e = null, mv = null):
 	var P_ = L_GameData.S.get("player")
@@ -913,27 +914,27 @@ static func sigBlow(e = null, mv = null):
 		var _f1 = func(m = null):
 			return J.gt((m.get("hp") if m is Dictionary else J.g(m, "hp")), 0.0)
 		var _f2 = func(s = null, m_1 = null):
-			return J.add(s, L_GameRuns.allyDr(m_1, d))
-		return {"you": afterWard(P_, L_GameRuns.allyDr(P_, d)), "army": J.mc_reduce(J.mc_filter(L_GameData.S.get("army"), _f1), _f2, 0.0)}
+			return J.add(s, afterWard(m_1, L_GameRuns.blowOn(m_1, d, "fire")))
+		return {"you": afterWard(P_, L_GameRuns.blowOn(P_, d, "fire")), "army": J.mc_reduce(J.mc_filter(L_GameData.S.get("army"), _f1), _f2, 0.0)}
 	if mv is String and mv == "wail":
-		return {"you": 0.0 if J.eq(J.g(L_GameData.S.get("run"), "warded"), J.g(L_GameData.S.get("run"), "turn")) else afterWard(P_, L_GameRuns.allyDr(P_, J.m_round(J.n(L_GamePlayer.pMax()) * L_GameWake.WAIL)))}
+		return {"you": 0.0 if J.eq(J.g(L_GameData.S.get("run"), "warded"), J.g(L_GameData.S.get("run"), "turn")) else afterWard(P_, L_GameRuns.blowOn(P_, J.m_round(J.n(L_GamePlayer.pMax()) * L_GameWake.WAIL)))}
 	if (mv is String and mv == "decree"):
-		return {"you": afterWard(P_, L_GameRuns.allyDr(P_, J.m_round(((J.n(L_GamePlayer.pMax()) * 0.45) * J.n(k)))))}
+		return {"you": afterWard(P_, L_GameRuns.blowOn(P_, J.m_round(((J.n(L_GamePlayer.pMax()) * 0.45) * J.n(k)))))}
 	if (mv is String and mv == "nothing"):
-		return {"you": afterWard(P_, L_GameRuns.allyDr(P_, J.m_round(((J.n(L_GamePlayer.pMax()) * 0.4) * J.n(k)))))}
+		return {"you": afterWard(P_, L_GameRuns.blowOn(P_, J.m_round(((J.n(L_GamePlayer.pMax()) * 0.4) * J.n(k))), "shad"))}
 	if (mv is String and mv == "writename"):
 		return {"you": (0.0 if J.gt((P_.get("shield") if P_ is Dictionary else J.g(P_, "shield")), 0.0) else J.m_max_v([0.0, (J.n((P_.get("hp") if P_ is Dictionary else J.g(P_, "hp"))) - 1.0)]))}
 	if ((mv is String and mv == "lance") or (mv is String and mv == "called")):
-		var d_1 = J.m_round(((J.n((e.get("atk") if e is Dictionary else J.g(e, "atk"))) * (1.6 if (mv is String and mv == "lance") else 1.8)) * J.n(k)))
+		var d_1 = J.m_round(((J.n((e.get("atk") if e is Dictionary else J.g(e, "atk"))) * (1.6 if (mv is String and mv == "lance") else 1.8)) * J.n(k) * J.n(L_GameRift.rbWard())))
 		var _f3 = func(m_2 = null):
 			var _t4 = L_GameBossKits.hittable(m_2)
 			return (J.eq(rowOf(m_2), "b") if (_t4 is Array or _t4 is Dictionary or (_t4 and _t4 == _t4)) else _t4)
-		return ({"army": d_1} if J.mc_some(L_GameData.S.get("army"), _f3) else {"you": afterWard(P_, L_GameRuns.allyDr(P_, d_1))})
+		return ({"army": d_1} if J.mc_some(L_GameData.S.get("army"), _f3) else {"you": afterWard(P_, L_GameRuns.blowOn(P_, d_1, "fire" if mv == "lance" else L_GameData.foeHitType(e)))})
 	if (mv is String and mv == "sunder"):
 		var _f5 = func(m_3 = null):
 			return (J.gt((m_3.get("hp") if m_3 is Dictionary else J.g(m_3, "hp")), 0.0) if J.t(J.eq((m_3.get("role") if m_3 is Dictionary else J.g(m_3, "role")), "vanguard")) else J.eq((m_3.get("role") if m_3 is Dictionary else J.g(m_3, "role")), "vanguard"))
 		var v = (J.mc_find(L_GameData.S.get("army"), _f5) if J.t(J.gt(J.g(L_GameData.S.get("run"), "taunt"), 0.0)) else J.gt(J.g(L_GameData.S.get("run"), "taunt"), 0.0))
-		return ({"van": L_GameRuns.allyDr(v, J.m_round(((J.n((e.get("atk") if e is Dictionary else J.g(e, "atk"))) * 2.2) * J.n(k))))} if (v is Array or v is Dictionary or (v and v == v)) else {"you": afterWard(P_, L_GameRuns.allyDr(P_, J.m_round(((J.n(L_GamePlayer.pMax()) * 0.35) * J.n(k)))))})
+		return ({"van": L_GameRuns.blowOn(v, J.m_round(((J.n((e.get("atk") if e is Dictionary else J.g(e, "atk"))) * 2.2) * J.n(k))))} if (v is Array or v is Dictionary or (v and v == v)) else {"you": afterWard(P_, L_GameRuns.blowOn(P_, J.m_round(((J.n(L_GamePlayer.pMax()) * 0.35) * J.n(k)))))})
 	return null
 
 static func foeKnow__f(e = null):

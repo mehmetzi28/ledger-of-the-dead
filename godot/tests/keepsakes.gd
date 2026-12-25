@@ -153,6 +153,13 @@ static func _top() -> void:
 		S_.army[0].erase("charm")
 		J.fcall(eq, [snappedf(told / L_GameGateRules.foeBlow(r.enemies[1], S_.army[0]), 0.01), 0.75, "the sign over the foe knows"])
 		S_.army[0]["charm"] = worn
+		told = L_GameGateRules.foeBlow(r.enemies[1], S_.army[0])   # with the draught of iron and a ward, too
+		S_.run["iron"] = J.n(S_.run.turn) + 2.0
+		J.fcall(eq, [snappedf(L_GameGateRules.foeBlow(r.enemies[1], S_.army[0]) / told, 0.01), 0.75, "it knows the iron draught"])
+		S_.run.erase("iron")
+		S_.army[0]["mw"] = 10.0
+		J.fcall(eq, [L_GameGateRules.foeBlow(r.enemies[1], S_.army[0]), told - 10.0, "and a minion's ward"])
+		S_.army[0].erase("mw")
 		r = fight.call("kp_mask", 1)
 		S_ = L_GameData.S
 		S_.army[0].hp = 1000.0
