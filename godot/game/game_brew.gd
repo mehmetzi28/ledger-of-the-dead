@@ -109,7 +109,8 @@ static func beltMax():
 	return J.m_min_v([BELT_CAP, J.add(J.add(J.add(L_GameSkillsMarket.BELT_MAX, (1.0 if J.ge(L_GamePhasesTown.bl("forge"), 2.0) else 0.0)), (1.0 if J.ge(L_GamePhasesTown.bl("forge"), 3.0) else 0.0)), L_GameTown2.apoBelt())])
 
 static func drinkDef(k = null):
-	return (J.gi(L_GameSkillsMarket.POTIONS, k) if J.t(J.gi(L_GameSkillsMarket.POTIONS, k)) else J.gi(DRAUGHTS, k))
+	var p = J.gi(L_GameSkillsMarket.POTIONS, k)
+	return p.merged({"desc": L_GameSkillsMarket.potTxt(k)}, true) if p is Dictionary else J.gi(DRAUGHTS, k)
 
 static func partGate(k = null):
 	return (5.0 if J.mc_startsWith(k, "t:") else L_GameSkillsMarket.trophyGate(k))

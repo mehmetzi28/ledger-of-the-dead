@@ -1174,7 +1174,7 @@ static func _top():
 			return null
 		L_UiIcons.ui["confirm"] = null
 		if J.t(L_GamePantheon.swear(k_208)):
-			L_GamePlayer.notify((("You are now the " + J.s(J.g(J.gi(L_GamePantheon.FAITH, k_208), "name"))) + "."), "ok")
+			L_GamePlayer.notify((("You are now sworn to " + J.s(J.g(J.gi(L_GamePantheon.FAITH, k_208), "name"))) + "."), "ok")
 	var _f330 = func():
 		if (not J.eq(L_UiIcons.ui.get("confirm"), "renounce")):
 			L_UiIcons.ui["confirm"] = "renounce"

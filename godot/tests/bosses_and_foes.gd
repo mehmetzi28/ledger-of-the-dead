@@ -646,6 +646,10 @@ static func _top():
 			L_Fx.spy = null
 			J.exc_restore(_xs64)
 			J.fcall(ok_2[0], [(not J.mc_includes(calls2, "charge")), "not when the move lands"])
+			# a blow on you once read "you üstüne", and what a charge does was cut off by its warning
+			for said in ["Rat brings down a Sundering Blow on you for 12.", "Next turn it gathers itself, and the turn after it lands Hymn of Silence. Silences your skills for 2 turns and mends every foe for 10% of its max HP."]:
+				var read_tr := J.s(L_UiView.trText(said))
+				J.fcall(ok_2[0], [not (read_tr.contains(" you ") or read_tr.contains("your") or read_tr.contains("için onarıyor")), read_tr])
 		J.fcall(test_2[0], ["Telegraphs: the warnings are in Turkish too, and a charge fires the effects hook", _f57])
 	J.fcall(_f33, [])
 	var _f65 = func():

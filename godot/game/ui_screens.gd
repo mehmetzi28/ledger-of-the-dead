@@ -438,7 +438,7 @@ static func ultHTML():
 	while J.lt(i, L_GameAsc.ultCost()):
 		pips = (J.s(pips) + (("<i class=\"soul" + (" on" if J.lt(i, n) else "")) + "\"></i>"))
 		i += 1.0
-	return ((((((((((("<div class=\"btns ult-row\"><span class=\"souls\" aria-label=\"" + J.s(n)) + " of ") + J.s(L_GameAsc.ultCost())) + " Souls\">Souls ") + J.s(pips)) + "</span>") + ((((((((("<button class=\"btn ult" + (" primary" if J.t(L_GamePhasesTown.canUlt()) else "")) + "\" data-a=\"act\" data-k=\"ult\" title=\"") + J.s((U.get("desc") if U is Dictionary else J.g(U, "desc")))) + "\"") + ("" if J.t(L_GamePhasesTown.canUlt()) else " disabled")) + ">") + J.s((U.get("name") if U is Dictionary else J.g(U, "name")))) + "<kbd>R</kbd></button>") if (U is Array or U is Dictionary or (U and U == U)) else "<span class=\"u-sub\">Choose an ultimate on the Skills page.</span>")) + J.s(sgnBtnHTML())) + J.s(L_UiHero.apoBtnHTML())) + J.s(maBtnsHTML())) + "</div>")
+	return ((((((((((("<div class=\"btns ult-row\"><span class=\"souls\" aria-label=\"" + J.s(n)) + " of ") + J.s(L_GameAsc.ultCost())) + " Souls\">Souls ") + J.s(pips)) + "</span>") + ((((((((("<button class=\"btn ult" + (" primary" if J.t(L_GamePhasesTown.canUlt()) else "")) + "\" data-a=\"act\" data-k=\"ult\" title=\"") + J.s(L_GamePhasesTown.ultTxt(P_.get("ult")))) + "\"") + ("" if J.t(L_GamePhasesTown.canUlt()) else " disabled")) + ">") + J.s((U.get("name") if U is Dictionary else J.g(U, "name")))) + "<kbd>R</kbd></button>") if (U is Array or U is Dictionary or (U and U == U)) else "<span class=\"u-sub\">Choose an ultimate on the Skills page.</span>")) + J.s(sgnBtnHTML())) + J.s(L_UiHero.apoBtnHTML())) + J.s(maBtnsHTML())) + "</div>")
 
 static func chargeAns() -> Array:   # what answers the foes that gather, all of them
 	var out := []

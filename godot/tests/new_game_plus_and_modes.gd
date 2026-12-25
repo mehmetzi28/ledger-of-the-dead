@@ -420,6 +420,7 @@ static func _top():
 			J.fcall(eq_1, [J.g(L_GameForge.hfCost(B), "g"), J.m_round((J.n(J.g(L_GameForge.hfInfo(B), "gold")) * J.n(L_GameAsc.ASC_HF)))])
 			J.fcall(ok_1, [J.lt(J.g(L_GameForge.hfCost(B), "g"), g0)])
 			J.fcall(withRules, ["bloodprice"])
+			J.fcall(ok_1, [L_GameSkillsMarket.potTxt("hp").begins_with("Restores 44% ") and L_GameSkillsMarket.potTxt("mp").begins_with("Restores 50% ")])
 			var p1 = J.mcall((L_GameSkillsMarket.POTIONS.get("hp") if L_GameSkillsMarket.POTIONS is Dictionary else J.g(L_GameSkillsMarket.POTIONS, "hp")), "price", [])
 			if L_GameData.S is Dictionary: L_GameData.S["asc"] = {"rules": []}
 			else: J.sk(L_GameData.S, "asc", {"rules": []})
@@ -519,6 +520,7 @@ static func _top():
 				J.fcall(ok_1, [L_GamePhasesTown.canUlt()])
 				J.fcall(ok_1, [J.ge(L_GamePantheon.soulCap(), L_GameAsc.ultCost())])
 				J.fcall(eq_1, [L_GameAsc.ascUlt(), L_GameAsc.ASC_ULT])
+				J.fcall(ok_1, [L_GamePhasesTown.ultTxt("toll").contains(" 500% ") and L_GamePhasesTown.ULTS.toll.desc.contains(" 400% ") and L_GamePhasesTown.ultTxt("longname").begins_with("For 4 "), "and the words say how much"])
 				L_GamePhasesTown.useUlt()
 				J.fcall(eq_1, [J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "souls"), 0.0, "pays six"])
 			return J.fcall(J.get_global("steps"), [["the New Game+ page, Records, Codex, titles and Turkish", _f32], ["Kits Plus gives ordinary gate foes a second kit; Heavy Souls makes ultimates cost a Soul more and hit harder", _f39]])
