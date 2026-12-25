@@ -994,13 +994,17 @@ static func _top():
 			var _t82 = J.fcall(guardRoom, [])
 			v_8 = (_t82.get("v") if _t82 is Dictionary else J.g(_t82, "v"))
 			J.sk((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "hp", L_GamePlayer.pMax())
+			v_8["mw"] = 40.0
 			L_GameRuns.snapRoom()
 			L_GameRuns.act("guard")
 			J.fcall(ok_2, [(not J.t(L_GameFaithStory.canGuard()))])
+			v_8["mw"] = 0.0
+			v_8["lock"] = 9.0
 			J.sk((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "hp", 0.0)
 			L_GameRuns.defeat()
 			J.fcall(ok_2, [L_GameRuns.retryRoom()])
 			J.fcall(ok_2, [L_GameFaithStory.canGuard(), "back after a Retry"])
+			J.fcall(ok_2, [v_8.get("mw") == 40.0 and not v_8.has("lock"), "its ward too, and nothing the lost fight did to it"])
 			J.fcall(wonRoom_2, [0.0])
 			L_GameRuns.descend("fight")
 			J.fcall(ok_2, [L_GameFaithStory.canGuard(), "back in the next room"])
