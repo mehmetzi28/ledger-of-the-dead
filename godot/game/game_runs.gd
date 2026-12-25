@@ -1613,7 +1613,7 @@ static func snapRoom():
 	var _f1 = func(k = null):
 		return J.gi(L_GameData.S.get("player"), k)
 	var _f2 = func(m = null):
-		return [(m.get("uid") if m is Dictionary else J.g(m, "uid")), (m.get("hp") if m is Dictionary else J.g(m, "hp")), (m.get("st") if m is Dictionary else J.g(m, "st")), (m.get("dots") if m is Dictionary else J.g(m, "dots"))]
+		return [(m.get("uid") if m is Dictionary else J.g(m, "uid")), (m.get("hp") if m is Dictionary else J.g(m, "hp")), (m.get("st") if m is Dictionary else J.g(m, "st")), (m.get("dots") if m is Dictionary else J.g(m, "dots")), m.get("mw")]
 	ROOM0 = (null if (J.t((r.get("siege") if r is Dictionary else J.g(r, "siege"))) or J.t((r.get("trial") if r is Dictionary else J.g(r, "trial")))) else {"r": r, "j": J.call_static("JSON", "stringify", [r]), "s": J.call_static("JSON", "stringify", [{"p": J.mc_map(["hp", "mana", "shield", "st", "dots"], _f1), "a": J.mc_map(L_GameData.S.get("army"), _f2)}])})
 
 static func canRetry():
@@ -1636,6 +1636,7 @@ static func retryRoom():
 	var o = J.call_static("JSON", "parse", [(ROOM0.get("j") if ROOM0 is Dictionary else J.g(ROOM0, "j"))])
 	var s = J.call_static("JSON", "parse", [(ROOM0.get("s") if ROOM0 is Dictionary else J.g(ROOM0, "s"))])
 	var P_ = L_GameData.S.get("player")
+	L_GameGateRules.clearAll(P_)
 	for k in J.iter(["kills", "dt", "dd", "mh", "hurt", "soulT", "tt", "recF", "grace", "revives", "draftU", "xordU", "abbotU"]):
 		if (J.gi(r, k) != null):
 			J.si(o, k, J.gi(r, k))
@@ -1653,8 +1654,8 @@ static func retryRoom():
 			J.si(P_, k_1, J.gi((s.get("p") if s is Dictionary else J.g(s, "p")), i))
 	J.mc_forEach(["hp", "mana", "shield", "st", "dots"], _f1)
 	for m in J.iter(L_GameData.S.get("army")):
-		J.del(m, "sx")
-		J.del(m, "mw")
+		L_GameGateRules.clearAll(m)   # what the lost fight did to it: a locked door, a taken trait, a swapped row
+		for k in ["sx", "mkU", "amU"]: m.erase(k)
 		var _f2 = func(y = null):
 			return J.eq((y[0] if y is Array and y.size() > 0 else J.gi(y, 0.0)), (m.get("uid") if m is Dictionary else J.g(m, "uid")))
 		var x = J.mc_find((s.get("a") if s is Dictionary else J.g(s, "a")), _f2)
@@ -1672,6 +1673,7 @@ static func retryRoom():
 			else: J.sk(m, "dots", (x[3] if x is Array and x.size() > 3 else J.gi(x, 3.0)))
 		else:
 			J.del(m, "dots")
+		if J.t(J.gi(x, 4.0)): m["mw"] = x[4]   # the ward it came in with
 	if P_ is Dictionary: P_["hp"] = J.m_min_v([L_GamePlayer.pMax(), (P_.get("hp") if P_ is Dictionary else J.g(P_, "hp"))])
 	else: J.sk(P_, "hp", J.m_min_v([L_GamePlayer.pMax(), (P_.get("hp") if P_ is Dictionary else J.g(P_, "hp"))]))
 	if P_ is Dictionary: P_["mana"] = J.m_min_v([L_GamePlayer.pMana(), (P_.get("mana") if P_ is Dictionary else J.g(P_, "mana"))])
