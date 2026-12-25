@@ -2973,7 +2973,12 @@ func _run(r: Dictionary, L: Dictionary, width: float) -> Control:
 	h.add_child(mid)
 	var top := HFlowContainer.new()
 	top.add_theme_constant_override("h_separation", 8)
-	top.add_child(_label(str(r.get("where", "")), Gothic.BONE, Gothic.TEXT, Gothic.heading_font(), false))
+	var at := _label(str(r.get("where", "")), Gothic.BONE, Gothic.TEXT, Gothic.heading_font(), false)
+	if at.get_combined_minimum_size().x > width - 150.0:   # a long name beside the badge and the letter: over two lines
+		at.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		mid.add_child(at)
+	else:
+		top.add_child(at)
 	for t in r.get("tags", []):
 		var tl := _label(str(t), Gothic.DIM, Gothic.NOTE, Gothic.body_font(), false)
 		tl.size_flags_vertical = Control.SIZE_SHRINK_END
