@@ -583,7 +583,7 @@ static func _market_forge(o: Dictionary) -> void:
 	var full := bag_full()
 	var need := J.n(L_GameSkillsMarket.FORGE_N)
 	o["forge_h"] = tx("Trophy forge")
-	o["forge_q"] = tx(J.s(need) + " trophies from one gate (a boss heart counts as 5) and a little gold forge that gate's gear in the slot you pick. One in five comes out a masterwork from the next gate. Or brew a potion from any " + J.s(L_GameSkillsMarket.BREW_N) + " trophies.")
+	o["forge_q"] = tx(J.s(need) + " trophies from one gate (a boss heart counts as 5) and a little gold forge that gate's gear in the slot you pick. " + J.s(J.m_round(J.n(J.add(L_GameSkillsMarket.MASTERWORK, L_GameTown2.smithK())) * 100.0)) + "% come out a masterwork from the next gate. Or brew a potion from any " + J.s(L_GameSkillsMarket.BREW_N) + " trophies.")
 	var rows := []
 	for i in int(J.length_(L_GameData.DUNGEONS)):
 		var pts := J.n(L_GameSkillsMarket.forgePoints(float(i)))
@@ -751,9 +751,9 @@ static func _market_spirits(o: Dictionary) -> void:
 		var why = L_GameSpirit.bossCallWhy(n)
 		var t := _tile("bcall", n, tx(n), not J.t(why), tx(n) + (("\n" + tx(why)) if why is String and why != "" else ""))
 		t["ic"] = _ic(L_UiIcons.ico(n, 0.0, {"boss": true}))
-		t["price"] = J.n(L_GameSpirit.BOSS_CALL)
+		t["price"] = J.n(L_GamePurse.rsBossCall())
 		t["coin"] = "ess"
-		t["poor"] = ess < J.n(L_GameSpirit.BOSS_CALL)
+		t["poor"] = ess < J.n(L_GamePurse.rsBossCall())
 		calls.append(t)
 	if not calls.is_empty():
 		o["calls"] = calls

@@ -2213,12 +2213,23 @@ static func _top():
 			J.fcall(ok_6, [L_GameResearch.rsLearn("lens")])
 			J.fcall(eq_6, [J.g((L_GameData.S.get("rift") if L_GameData.S is Dictionary else J.g(L_GameData.S, "rift")), "shards"), 0.0])
 			J.fcall(ok_6, [J.gt(L_GameRift.rbK(), L_GameRift.RB_OUT)])
+			var ring := {"id": "x", "rb": {"p": "walker", "d": 50.0}}
+			var worn = L_GameData.S.equip.duplicate()
+			L_GameData.S.equip = {"weapon": null, "armor": null, "relic": ring}
+			J.fcall(ok_6, [" 45%." in L_GameRift.rbDesc(ring), "a Riftborn piece names the share it now has outside: " + L_GameRift.rbDesc(ring)])
+			J.fcall(eq_6, [L_GameRift.rbGoldOut(), 1.0 + J.n(L_GameRift.rbWalk()) * 0.45, "the walker's gold too"])
+			L_GameData.S.equip = worn
 			if L_GameData.S is Dictionary: L_GameData.S["essence"] = 40.0
 			else: J.sk(L_GameData.S, "essence", 40.0)
 			var lc = L_GameSpirit.lanternCap()
 			J.fcall(ok_6, [L_GameResearch.rsLearn("wells")])
 			J.fcall(eq_6, [L_GameSpirit.lanternCap(), J.add(lc, 1.0)])
 			J.fcall(eq_6, [L_GamePurse.rsBossCall(), 15.0])
+			var sp := {}
+			L_GameData.S.essence = 16.0; L_GameData.S.kills["The Rat King"] = 999.0
+			L_Screens._market_spirits(sp)
+			J.fcall(ok_6, [sp.get("calls", []).all(func(t): return t.price == 15.0 and not t.poor) and sp.has("calls"), "the Altar asks the same price"])
+			L_GameData.S.essence = 0.0
 			J.fcall(eq_6, [((L_GameData.S.get("essence") if L_GameData.S is Dictionary else J.g(L_GameData.S, "essence")) if J.t((L_GameData.S.get("essence") if L_GameData.S is Dictionary else J.g(L_GameData.S, "essence"))) else 0.0), 0.0])
 			var _o284 = L_GameVillages.vilAll()
 			var _t285 = 6.0

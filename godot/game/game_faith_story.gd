@@ -70,7 +70,6 @@ static var CMDS = null
 static var SB_TAKE = null
 static var GUARD = null
 static var TETHER = null
-static var TETHER_TXT = null
 static var STORY = null
 static var STORY_BY = null
 static var ACTS = null
@@ -126,7 +125,6 @@ static func _top():
 	SB_TAKE = 1.5
 	GUARD = {"name": "Guard", "desc": (("Costs your turn. Until your next turn, the first foe blow that would kill you, boss moves included, is taken by a vanguard in your front row at " + J.s(J.m_round((J.n(SB_TAKE) * 100.0)))) + "% of its damage. It may fall to it.")}
 	TETHER = 0.5
-	TETHER_TXT = (("While a minion of yours stands in the front row, no single foe blow takes more than " + J.s(J.m_round((J.n(TETHER) * 100.0)))) + "% of your max HP: the sturdiest front-row minion takes the rest. Bleeding, burns and other damage over time are not blows.")
 	var _f1 = func():
 		return J.ge(L_GamePlayer.T_("raised"), 1.0)
 	var _f2 = func():
@@ -1039,3 +1037,7 @@ static func extraMul(m = null, k = null):
 
 static var _RE0 = J.re("^\\d+-\\d+$", "")
 static var _RE1 = J.re("^\\d+$", "")
+
+## The Soul Tether in words, with the share of today: an ascension rule loosens it, research tightens it.
+static func tetherTxt() -> String:
+	return (("While a minion of yours stands in the front row, no single foe blow takes more than " + J.s(J.m_round((J.n(L_GameAsc.ascTether()) * 100.0)))) + "% of your max HP: the sturdiest front-row minion takes the rest. Bleeding, burns and other damage over time are not blows.")

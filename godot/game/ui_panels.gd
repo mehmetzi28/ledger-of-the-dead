@@ -35,6 +35,7 @@ const L_GameRivalTrials = preload("res://game/game_rival_trials.gd")
 const L_GameRuns = preload("res://game/game_runs.gd")
 const L_GameSkillsMarket = preload("res://game/game_skills_market.gd")
 const L_GameSpirit = preload("res://game/game_spirit.gd")
+const L_GameTown2 = preload("res://game/game_town2.gd")
 const L_GameWorkshop = preload("res://game/game_workshop.gd")
 const L_Scenes = preload("res://game/scenes.gd")
 const L_Screens = preload("res://game/screens.gd")
@@ -218,7 +219,7 @@ static func temperBtn(it = null, i = null):
 	var to = L_GamePhasesTown.temperTo(it, i)
 	var mx = L_GamePhasesTown.rollMax(it, (r[0] if r is Array and r.size() > 0 else J.gi(r, 0.0)))
 	var c = L_GamePhasesTown.temperCost(it)
-	return ((("<span class=\"u-sub\">" + J.s(statTxt((r[0] if r is Array and r.size() > 0 else J.gi(r, 0.0)), (r[1] if r is Array and r.size() > 1 else J.gi(r, 1.0))))) + ": at its best</span>") if (to == null) else (((((((((((((("<button class=\"btn small\" data-a=\"temper\" data-k=\"" + J.s((it.get("u") if it is Dictionary else J.g(it, "u")))) + "|") + J.s(i)) + "\"") + (" disabled" if J.lt(J.g(L_GameData.S, "gold"), c) else "")) + " title=\"Move this line a quarter of the way to its best roll\">Temper: ") + J.s((r[1] if r is Array and r.size() > 1 else J.gi(r, 1.0)))) + " &rarr; ") + J.s(to)) + " (max ") + J.s(mx)) + ") &middot; ") + J.s(gold(c))) + "</button>"))
+	return ((("<span class=\"u-sub\">" + J.s(statTxt((r[0] if r is Array and r.size() > 0 else J.gi(r, 0.0)), (r[1] if r is Array and r.size() > 1 else J.gi(r, 1.0))))) + ": at its best</span>") if (to == null) else (((((((((((((("<button class=\"btn small\" data-a=\"temper\" data-k=\"" + J.s((it.get("u") if it is Dictionary else J.g(it, "u")))) + "|") + J.s(i)) + "\"") + (" disabled" if J.lt(J.g(L_GameData.S, "gold"), c) else "")) + " title=\"Move this line " + ("half" if J.n(L_GameTown2.temperStep()) > 1.0 else "a quarter") + " of the way to its best roll\">Temper: ") + J.s((r[1] if r is Array and r.size() > 1 else J.gi(r, 1.0)))) + " &rarr; ") + J.s(to)) + " (max ") + J.s(mx)) + ") &middot; ") + J.s(gold(c))) + "</button>"))
 
 static func pc(p = null):
 	p = (J.n(p) * 100.0)

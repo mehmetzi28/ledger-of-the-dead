@@ -222,7 +222,7 @@ static func spiritsHTML():
 	if J.t((float(bc.size()) if bc is Array else J.length_(bc))):
 		var _f14 = func(n = null):
 			return (((((("<button class=\"btn small\" data-a=\"bcall\" data-k=\"" + J.s(n)) + "\"") + (" disabled" if J.t(L_GameSpirit.bossCallWhy(n)) else "")) + ">") + J.s(n)) + "</button>")
-		h = (J.s(h) + (((("<p class=\"group-h\">Call a boss back &middot; " + J.s(L_GameSpirit.BOSS_CALL)) + " essence</p><div class=\"chips\">") + J.mc_join(J.mc_map(bc, _f14), "")) + "</div>"))
+		h = (J.s(h) + (((("<p class=\"group-h\">Call a boss back &middot; " + J.s(L_GamePurse.rsBossCall())) + " essence</p><div class=\"chips\">") + J.mc_join(J.mc_map(bc, _f14), "")) + "</div>"))
 	var _f15 = func(sl_3 = null):
 		return J.gi(L_GameData.S.get("equip"), sl_3)
 	var _f16 = func(it_2 = null):
