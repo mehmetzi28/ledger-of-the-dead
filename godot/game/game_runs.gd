@@ -1535,8 +1535,8 @@ static func defeat():
 		L_GameData.S["mode"] = "defeat"
 		var _f1 = func(m = null):
 			if J.le((m.get("hp") if m is Dictionary else J.g(m, "hp")), 0.0):
-				if m is Dictionary: m["hp"] = J.m_ceil((J.n((m.get("maxHp") if m is Dictionary else J.g(m, "maxHp"))) * 0.4))
-				else: J.sk(m, "hp", J.m_ceil((J.n((m.get("maxHp") if m is Dictionary else J.g(m, "maxHp"))) * 0.4)))
+				if m is Dictionary: m["hp"] = J.m_ceil((J.n((m.get("maxHp") if m is Dictionary else J.g(m, "maxHp"))) * J.n(L_GameAsc.ascBind())))
+				else: J.sk(m, "hp", J.m_ceil((J.n((m.get("maxHp") if m is Dictionary else J.g(m, "maxHp"))) * J.n(L_GameAsc.ascBind()))))
 		J.mc_forEach(L_GameData.S.get("army"), _f1)
 		L_GameScars.scarFall(r)
 		L_GamePhasesTown.siegeLost(false)
@@ -1556,8 +1556,8 @@ static func defeat():
 	L_GameModes.ironFall(r)
 	var _f2 = func(m_1 = null):
 		if J.le((m_1.get("hp") if m_1 is Dictionary else J.g(m_1, "hp")), 0.0):
-			if m_1 is Dictionary: m_1["hp"] = J.m_ceil((J.n((m_1.get("maxHp") if m_1 is Dictionary else J.g(m_1, "maxHp"))) * 0.4))
-			else: J.sk(m_1, "hp", J.m_ceil((J.n((m_1.get("maxHp") if m_1 is Dictionary else J.g(m_1, "maxHp"))) * 0.4)))
+			if m_1 is Dictionary: m_1["hp"] = J.m_ceil((J.n((m_1.get("maxHp") if m_1 is Dictionary else J.g(m_1, "maxHp"))) * J.n(L_GameAsc.ascBind())))
+			else: J.sk(m_1, "hp", J.m_ceil((J.n((m_1.get("maxHp") if m_1 is Dictionary else J.g(m_1, "maxHp"))) * J.n(L_GameAsc.ascBind()))))
 	J.mc_forEach(L_GameData.S.get("army"), _f2)
 	if J.t(L_GameRivalTrials.rivalStanding(r)):
 		L_GameRivalTrials.rivalLost(r)
@@ -1799,8 +1799,8 @@ static func flee():
 		J.sk(L_GameData.S.get("run"), "loot", [])
 		var _f1 = func(m = null):
 			if J.le((m.get("hp") if m is Dictionary else J.g(m, "hp")), 0.0):
-				if m is Dictionary: m["hp"] = J.m_ceil((J.n((m.get("maxHp") if m is Dictionary else J.g(m, "maxHp"))) * 0.4))
-				else: J.sk(m, "hp", J.m_ceil((J.n((m.get("maxHp") if m is Dictionary else J.g(m, "maxHp"))) * 0.4)))
+				if m is Dictionary: m["hp"] = J.m_ceil((J.n((m.get("maxHp") if m is Dictionary else J.g(m, "maxHp"))) * J.n(L_GameAsc.ascBind())))
+				else: J.sk(m, "hp", J.m_ceil((J.n((m.get("maxHp") if m is Dictionary else J.g(m, "maxHp"))) * J.n(L_GameAsc.ascBind()))))
 		J.mc_forEach(L_GameData.S.get("army"), _f1)
 		L_GamePhasesTown.siegeLost(true)
 		L_GameData.S["mode"] = "defeat"
