@@ -1132,7 +1132,12 @@ static func _top():
 				L_GameRuns.startRun(1.0)
 				var room1 = J.fcall(roomSig, [])
 				L_GameRuns.flee()
-				return {"shop1": shop1, "mod1": mod1, "room0": room0, "shop2": shop2, "mod2": mod2, "room1": room1}
+				var dawn := []
+				L_GamePlaylog.chSeeded(func():
+					L_GameBoard.dawnStart(); L_GameBoard.dawnSys("raid")
+					for x in int(noise_): J.m_random()   # one's raids roll more than another's
+					L_GameBoard.dawnSys("appr"); dawn.append(J.m_random()); L_GameBoard.dawnEnd(), 1.0, 9.0)
+				return {"shop1": shop1, "mod1": mod1, "room0": room0, "shop2": shop2, "mod2": mod2, "room1": room1, "dawn": J.s(dawn)}
 			var play = _f107
 			var a_4 = J.fcall(play, [0.0])
 			var b_4 = J.fcall(play, [37.0])

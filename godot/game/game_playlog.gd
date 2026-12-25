@@ -36,7 +36,7 @@ static var PLOG_TAB = null
 static var PLOG_HIT = null
 
 static func _top():
-	CH_SYS = {"dawn": 1.0, "shop": 2.0, "room": 3.0, "doors": 4.0, "curse": 5.0, "floor": 6.0, "start": 7.0}
+	CH_SYS = {"dawn": 1.0, "shop": 2.0, "room": 3.0, "doors": 4.0, "curse": 5.0, "floor": 6.0, "start": 7.0, "night": 8.0}
 	CH_KIND = {"fight": 0.0, "elite": 1.0, "nem": 2.0}
 	CH_SEEDED = J.data("game_playlog", "CH_SEEDED")
 	CH_HIST_KEY = "lotd-codes"

@@ -16,6 +16,7 @@ const L_GameNemesis = preload("res://game/game_nemesis.gd")
 const L_GamePhasesTown = preload("res://game/game_phases_town.gd")
 const L_GamePit = preload("res://game/game_pit.gd")
 const L_GamePlayer = preload("res://game/game_player.gd")
+const L_GamePlaylog = preload("res://game/game_playlog.gd")
 const L_GameRivalTrials = preload("res://game/game_rival_trials.gd")
 const L_GameRoads = preload("res://game/game_roads.gd")
 const L_GameSiege2 = preload("res://game/game_siege2.gd")
@@ -350,6 +351,8 @@ static func dawnSys(k = null):
 	if (DAWN is Array or DAWN is Dictionary or (DAWN and DAWN == DAWN)):
 		if DAWN is Dictionary: DAWN["sys"] = k
 		else: J.sk(DAWN, "sys", k)
+		if J.t(L_GamePlaylog.chOn()):   # a stream for each part of the dawn: what one player's raids roll never moves another's apprentice
+			J.sk(J.builtin("Math"), "random", L_GamePlaylog.chRng(L_GamePlaylog.CH_SYS.get("dawn"), L_GameData.S.get("day"), float(hash(J.s(k)))))
 
 static func dawnStart():
 	DAWN = {"day": L_GameData.S.get("day"), "sys": "day", "list": []}

@@ -990,6 +990,11 @@ static func _top():
 				else: J.sk(_o146, "day", _t147)
 				L_GameRivalArc.arcTick()
 				J.fcall(eq_2, [J.g(L_GameRivalArc.arc(), "ch"), 2.0, "no siege held yet"])
+				var was_arc: String = var_to_str(L_GameRivalArc.arc())
+				L_GameData.S["custom"] = {"foeHp": 100.0, "foeAtk": 100.0, "raise": 100.0, "gold": 100.0, "siege": 0.0}
+				L_GameRivalArc.arcTick()
+				J.fcall(eq_2, [J.g(L_GameRivalArc.arc(), "ch"), 4.0, "a game without sieges goes on to their gate"])
+				L_GameData.S.erase("custom"); L_GameRivalArc.arc().merge(str_to_var(was_arc), true)
 				if J.t(J.fcall(L_GamePhasesTown.siegeOpen, [])):
 					J.sk((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")), "siegeWins", J.add((J.g((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")), "siegeWins") if J.t(J.g((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")), "siegeWins")) else 0.0), 1.0))
 					L_GameRivalArc.arcTick()

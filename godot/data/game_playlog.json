@@ -6,7 +6,8 @@
   "The foes in each gate and Rift room, by day, gate, room and door",
   "The doors and events between rooms",
   "Hell Tower floors",
-  "Your first day"
+  "Your first day",
+  "The night in each gate, by day and gate"
  ],
  "PLOG_TOWN": {
   "buypot": "buy",
