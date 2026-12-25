@@ -19,10 +19,12 @@ const L_GameData = preload("res://game/game_data.gd")
 const L_GameExp = preload("res://game/game_exp.gd")
 const L_GameFaithStory = preload("res://game/game_faith_story.gd")
 const L_GameFights = preload("res://game/game_fights.gd")
+const L_GameForge = preload("res://game/game_forge.gd")
 const L_GameGarden = preload("res://game/game_garden.gd")
 const L_GameGateRules = preload("res://game/game_gate_rules.gd")
 const L_GameKits = preload("res://game/game_kits.gd")
 const L_GameLines = preload("res://game/game_lines.gd")
+const L_GamePacing = preload("res://game/game_pacing.gd")
 const L_GamePantheon = preload("res://game/game_pantheon.gd")
 const L_GamePhasesTown = preload("res://game/game_phases_town.gd")
 const L_GamePit = preload("res://game/game_pit.gd")
@@ -94,6 +96,7 @@ static func _top():
 	var _f11 = func():
 		return L_GamePhasesTown.townOpen()
 	var _f12 = func():
+		if L_GamePacing.held("bm"): return false
 		return (J.ge(L_GameData.S.get("day"), L_GameBrew.BM_DAY) if J.t(J.ge(L_GameData.S.get("day"), L_GameBrew.BM_DAY)) else L_GameBrew.bmOpen())
 	var _f13 = func():
 		return (L_GamePit.pitOpen() if (L_GamePit.PIT_ON is Array or L_GamePit.PIT_ON is Dictionary or (L_GamePit.PIT_ON and L_GamePit.PIT_ON == L_GamePit.PIT_ON)) else L_GamePit.PIT_ON)
@@ -114,11 +117,11 @@ static func _top():
 			_t22 = ((J.length_(L_GameScars.scarsL()) > 0.0) or (not not J.t(J.g(L_GameData.S.get("player"), "scarP"))))
 		return _t22
 	HOMES = [
-		{"id": "h-valley", "name": "Gates", "subs": [["gates", "Gates"], ["vmap", "Map"], ["war", _f6, J.fv(warOpen)], ["tower", "Tower", _f1], ["rift", _f2, _f3], ["trial", _f4, _f5]]},
-		{"id": "h-army", "name": "Crypt", "subs": [["army", "Army"], ["crypt", "Defences", _f14]]},
-		{"id": "h-pit", "name": "Flesh Pit", "subs": [["fuse", "Flesh Pit"], ["workshop", "Workshop", _f9], ["charms", "Charms", _f8], ["garden", "Garden", _f10], ["pit", "The Pit", _f13]]},
-		{"id": "h-forge", "name": "Forge", "subs": [["hforge", "Heartforge"]]},
-		{"id": "h-market", "name": "Market", "subs": [["market", "Market"], ["brew", "Brewing", _f19], ["bm", "Black market", _f12], ["purse", "Purse"]]},
+		{"id": "h-valley", "name": "Gates", "subs": [["gates", "Gates"], ["vmap", "Map", func(): return not L_GamePacing.held("valley")], ["war", _f6, J.fv(warOpen)], ["tower", "Tower", _f1], ["rift", _f2, _f3], ["trial", _f4, _f5]]},
+		{"id": "h-army", "name": "Crypt", "subs": [["army", "Army", func(): return not _first_days() or J.length_(L_GameRuns.allMinions()) > 0.0 or J.t(L_GamePlayer.T_("raised"))], ["crypt", "Defences", _f14]]},
+		{"id": "h-pit", "name": "Flesh Pit", "subs": [["fuse", "Flesh Pit", func(): return not L_GamePacing.held("fuse")], ["workshop", "Workshop", _f9], ["charms", "Charms", func(): return _f8.call() and not L_GamePacing.held("fuse")], ["garden", "Garden", _f10], ["pit", "The Pit", _f13]]},
+		{"id": "h-forge", "name": "Forge", "subs": [["hforge", "Heartforge", func(): return not _first_days() or not L_GamePacing.held("tower") or (J.t(L_GamePhasesTown.workOpen()) and J.length_(L_GameForge.hfHearts()) > 0.0)]]},
+		{"id": "h-market", "name": "Market", "subs": [["market", "Market"], ["brew", "Brewing", _f19], ["bm", "Black market", _f12], ["purse", "Purse", func(): return not L_GamePacing.held("town")]]},
 		{"id": "h-lib", "name": "Library", "subs": [["library", "Library", _f15]]},
 		{"id": "h-temple", "name": "Temple", "subs": [["pantheon", "Temple", _f17]]},
 		{"id": "h-necro", "name": "Town", "subs": [["town", "Buildings", _f11]]},
@@ -216,7 +219,12 @@ static func _top():
 static func winP(id = null, t = null, b = null):
 	return (((((((("<section class=\"win\" aria-labelledby=\"h-" + J.s(id)) + "\"><h2 class=\"win-h\" id=\"h-") + J.s(id)) + "\">") + J.s(t)) + "</h2>") + J.s(b)) + "</section>")
 
+## A first game still opening one thing at a time (L_GamePacing.ORDER).
+static func _first_days() -> bool:
+	return L_GameData.S is Dictionary and L_GameData.S.get("slow") is Dictionary
+
 static func warOpen():
+	if L_GamePacing.held("raids"): return false
 	var _t1 = J.mc_some(L_GameSkillsMarket.raidPool(), J.fv(L_GameSkillsMarket.isCommander))
 	var _t2 = (_t1 if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else (J.length_(L_GameSkillsMarket.raidOrders()) > 0.0))
 	var _t3 = (_t2 if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else (J.length_((L_GameData.S.get("raidLog") if J.t(L_GameData.S.get("raidLog")) else [])) > 0.0))

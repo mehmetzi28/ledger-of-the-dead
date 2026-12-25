@@ -72,6 +72,7 @@ python3 godot/dev/tests_par.py [filter]                              # the 811 g
 godot --headless --path godot -s res://dev/tests.gd [-- filter]     # the same on one core (--shard=k/n: every n-th test)
 godot --headless --path godot -s res://dev/bots.gd -- '{"bots":2,"days":30,"modes":["market"]}'   # the balance bot
 python3 godot/dev/duels_par.py '{"trials":1}' OUT/*.saves   # the rival and sieges from bot saves, in minutes (saves: bots_par.py with "saveAt"; "kinds":["night"]: the fights of a night)
+godot --headless --path godot -s res://dev/newplayer.gd -- '{"n":5,"days":8,"seed":1,"trace":1}'   # a newcomer who does only what the guide says: what opens when, falls, and whether the guide ever leaves them stuck
 python3 godot/dev/nights_sum.py OUT   # campaigns won by night, from bots_par.py with "nights":"fair" (or "kind": burns nobody, "cold": burns anybody)
 godot --headless --path godot --resolution 1366x768 -s res://dev/textcheck.gd -- [--lang=tr] [--scale=1.3]   # every text: on the type scale, bright enough, whole
 godot --headless --path godot -s res://dev/viewcheck.gd             # the page reader on every town page and fight screen

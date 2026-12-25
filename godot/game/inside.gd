@@ -64,6 +64,7 @@ static func press(a, k = null) -> void:
 		return
 	if not (a in L_UiInput.CONFIRM_ACTS): L_UiIcons.ui["confirm"] = null   # any other press calls off a "press again"
 	var old = L_UiIcons.ui.get("msg")
+	L_GameGuide.pressed(a, k)
 	J.fcall(f, [null if k == null else J.s(k)])
 	var msg = L_UiIcons.ui.get("msg")
 	said = msg if msg is Dictionary and not is_same(msg, old) else null
@@ -104,8 +105,9 @@ static func _top():
 		return {"engine": "Ledger of the Dead (web rules)", "gates": (float(L_GameData.DUNGEONS.size()) if L_GameData.DUNGEONS is Array else J.length_(L_GameData.DUNGEONS)), "saveKey": L_GameData.SAVE_KEY}
 	var _f27 = func():
 		return {}
-	var _f28 = func():
-		L_GamePlayer.newGame()
+	var _f28 = func():   # as the Ledger's New game page starts one: with the nights that lead the campaign
+		L_GameModes.newGameMode("normal")
+		L_GameData.S["notices"] = []   # the first scene and the guide say it
 		L_UiIcons.ui["title"] = false
 		return {}
 	var _f29 = func(c_6 = null):

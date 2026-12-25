@@ -160,8 +160,8 @@ func _make_card(c: Dictionary) -> PanelContainer:
 	col.add_child(head)
 	var words := Label.new()
 	words.text = str(c.get("m", ""))
-	if main.PadS.on and str(c.get("id", "")) == "battle":   # it numbers the blows by their keys
-		words.text = RegEx.create_from_string("(?<=^| )[1-3] ").sub(words.text, "", true)
+	if main.PadS.on:   # the keys in brackets are the keyboard's
+		words.text = RegEx.create_from_string(" \\([1-9QWR]\\)").sub(words.text, "", true)
 	words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	words.add_theme_font_size_override("font_size", Gothic.TEXT)
 	words.add_theme_color_override("font_color", Gothic.BONE.darkened(0.05))
@@ -339,6 +339,8 @@ func _find() -> Control:
 		var want := str(pat)
 		var any := want.ends_with(":*")
 		var pre := want.trim_suffix("*")
+		if want == "tab:" + str(main.state.get("tab", "")):   # that page is open: nothing left to press
+			return null
 		for b in btns:
 			if not b.is_visible_in_tree() or (b is BaseButton and b.disabled):
 				continue

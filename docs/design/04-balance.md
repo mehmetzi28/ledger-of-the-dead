@@ -33,6 +33,20 @@ a campaign is measured with `"nights":"fair"`; every older table is of the campa
 
 ## 4.2 Current measurements
 
+### One opening a dawn (Godot, 2026-12-25, full bot, 30 days, nights "fair", 6 bots each on the same seeds)
+
+`"rush":1` plays as before (everything opens as it is earned); without it the bot plays a first game
+([00-unlocks.md](systems/00-unlocks.md)). Six bots are few: read it as "no harm", not as a gain.
+
+| | all at once | one a dawn |
+|---|---|---|
+| Level on day 10 / 20 / 30 | 8.3 / 12.7 / 18.5 | 8.5 / 13.8 / 19.0 |
+| Runs cleared | 82% | 87% |
+| Keepers fall, gates 1-4 | day 2, 5, 16, 26 | day 1, 7, 14, 23 |
+
+A newcomer who does only what the guide says (`dev/newplayer.gd`) wins the first Warren run without a fall in about 6 games
+of 10 (1 of 20 before the Warren eased), and the Warren by night on day 1 or 2 in most.
+
 ### Late rooms with leaders (Godot, 2026-12-24, full bot, 100 days, nights "fair", 4 bots each on the same seeds)
 
 The second rank's leaders come up gathering a great blow ([03-combat.md](systems/03-combat.md)). "Answers" uses Taunt, Focus, Bone Ward and a freeze on them;

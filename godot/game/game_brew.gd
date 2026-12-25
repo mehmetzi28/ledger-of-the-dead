@@ -10,6 +10,7 @@ const L_GameData = preload("res://game/game_data.gd")
 const L_GameDread = preload("res://game/game_dread.gd")
 const L_GameFaithStory = preload("res://game/game_faith_story.gd")
 const L_GameForge = preload("res://game/game_forge.gd")
+const L_GamePacing = preload("res://game/game_pacing.gd")
 const L_GamePantheon = preload("res://game/game_pantheon.gd")
 const L_GamePhasesTown = preload("res://game/game_phases_town.gd")
 const L_GamePlayer = preload("res://game/game_player.gd")
@@ -155,6 +156,7 @@ static func stashN(id = null):
 	return (_t1 if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else 0.0)
 
 static func brewOpen():
+	if L_GamePacing.held("brew"): return false
 	var _f1 = func(b = null):
 		return J.ge(J.bor(b, 0.0), L_GameData.PACE_BREW_TRO)
 	var _t3 = (not not (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)))
@@ -599,6 +601,7 @@ static func commTxt(c = null):
 	return (((("A " + J.s((c.get("role") if c is Dictionary else J.g(c, "role")))) + " minion at ") + J.mc_trim(J.gi(L_GameSkillsMarket.STAGES, (c.get("st") if c is Dictionary else J.g(c, "st"))))) + " or beyond")
 
 static func bmOpen():
+	if L_GamePacing.held("bm"): return false
 	var _t1 = (J.ge(L_GameData.S.get("day"), BM_DAY) if J.t((not not (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)))) else (not not (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S))))
 	var _t2 = (J.eq(L_GameData.S.get("mode"), "town") if J.t((J.eq(J.mod(L_GameData.S.get("day"), BM_DAY), 0.0) if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else _t1)) else (J.eq(J.mod(L_GameData.S.get("day"), BM_DAY), 0.0) if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else _t1))
 	return ((not J.eq(J.g(L_GameDread.dreadBand(), "id"), "terror")) if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else _t2)

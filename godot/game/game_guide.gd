@@ -14,6 +14,7 @@ const L_GameFaithStory = preload("res://game/game_faith_story.gd")
 const L_GameNights = preload("res://game/game_nights.gd")
 const L_GamePacing = preload("res://game/game_pacing.gd")
 const L_GamePlayer = preload("res://game/game_player.gd")
+const L_GameRuns = preload("res://game/game_runs.gd")
 const L_GameSkillsMarket = preload("res://game/game_skills_market.gd")
 const L_Inside = preload("res://game/inside.gd")
 const L_UiIcons = preload("res://game/ui_icons.gd")
@@ -24,7 +25,6 @@ const L_UiScreens = preload("res://game/ui_screens.gd")
 
 ## Which buttons a tip points at, first found first. A pointer names a button by its press: "a:k", or "a:*" for any k.
 const POINT := {
-	"g_night": ["nightpick:0", "gpick:0"],
 	"stats": ["alloc:constitution", "alloc:*"],
 	"battle": ["act:siphon", "act:strike"],
 	"raise": ["raise:*", "raisebest:*"],
@@ -51,11 +51,10 @@ const POINT := {
 	"g_siphon": ["act:siphon"],
 	"g_lowhp": ["act:pot:hp", "act:siphon", "act:ward"],
 	"g_mana": ["act:pot:mp", "act:strike"],
-	"g_bossdoor": ["door:rest", "town:*"],
-	"g_lvlup": ["alloc:constitution", "alloc:*"],
+	"g_bossdoor": ["town:*"],
+	"g_lvlup": ["alloc:constitution", "alloc:*", "tab:h-valley"],
 	"g_gear": ["equip:*", "tab:gear", "tab:h-hero"],
 	"g_army": ["tab:army", "tab:h-army"],
-	"g_watch": ["rest:*", "tab:gates", "tab:h-valley"],
 }
 
 ## The first steps (L_UiPanels.FIRST_STEPS, same order) and where each one is done.
@@ -65,7 +64,7 @@ const STEP_POINT := [
 	["enter:0", "door:*", "gpick:0", "tab:gates", "tab:h-valley"],
 	["learn:spear", "learn:*", "tab:skills", "tab:h-hero"],
 	["buypot:hp", "buypot:*", "tab:market", "tab:h-market"],
-	["enter:*", "tab:gates", "tab:h-valley"],
+	["nightpick:0", "gpick:0", "tab:gates", "tab:h-valley"],
 	["enter:*", "tab:gates", "tab:h-valley"],
 	["enter:*", "tab:gates", "tab:h-valley"],
 	["enter:*", "tab:gates", "tab:h-valley"],
@@ -73,10 +72,25 @@ const STEP_POINT := [
 ## From this step on the way forward is the next gate not yet cleared: the ring goes on it first.
 const STEP_GATES := 6
 
+## What a dawn of a first game opened (L_GamePacing.ORDER): what it is and what it does for a night, the buttons it points
+## at, and the game's own tips it stands in for.
+const OPENS := {
+	"town": ["The town rises", "Raise houses here: each one helps for good. Bounties open too. A bounty claimed gives a Buyer's list, and with it a night's loot is worth half as much again.", ["tab:town", "tab:h-necro"], ["townopen", "reserve"]],
+	"work": ["The workbench", "Break gear you will not wear into bone dust, and use the dust to better what you do wear. It is on the Gear page.", ["tab:gear", "tab:h-hero"], ["salvage"]],
+	"valley": ["The valley map", "Villages ask for favors. Do one and it gives you Village tallow: carry it down and walking burns a third less light.", ["tab:vmap", "tab:h-valley"], ["board"]],
+	"brew": ["Brewing", "Trophies from the fallen brew into drinks, oils and charms. Drinks on your belt go down with you at night.", ["tab:brew", "tab:h-market"], ["brews"]],
+	"fuse": ["The Flesh Pit", "Two of your dead can become one stronger. Only four go down at night, so one strong body beats two weak ones.", ["tab:fuse", "tab:h-pit"], []],
+	"heat": ["Harder gates", "A gate you have won can be run on Hard. Clear it so and you bring home Black salt: the first body you raise at night rises as an elite.", ["tab:gates", "tab:h-valley"], ["heat"]],
+	"raids": ["The War table", "A Commander of yours can lead a squad against a gate you have won. If they win, you get a Scout's map: every room of a night, known from the start.", ["tab:war", "tab:h-valley"], ["raid"]],
+	"faith": ["The Temple", "Five Old Gods will hear an oath. Each gives a boon at every rank and asks a vow. You may also swear to none.", ["tab:pantheon", "tab:h-temple"], ["faith"]],
+	"tower": ["The Hell Tower", "A climb of its own, one fight a floor. Every tenth floor has a warden, and a warden leaves Tower coal: when your lantern goes out at night, it lights again.", ["tab:tower", "tab:h-valley"], ["tower"]],
+	"bm": ["The black market", "Every seventh day a stall trades without gold: hearts, bone dust, a set piece or a Soul.", ["tab:bm", "tab:h-market"], ["bmarket"]],
+}
+
 ## Which page a system that opens lives on (L_GamePacing.UNLOCK ids -> a sub-tab), for the "New" seals.
 const UNLOCK_TAB := {
 	"work": "gear", "brew": "brew", "town": "town", "orders": "town", "faith": "pantheon", "tower": "tower",
-	"sieges": "town", "raids": "war", "pit": "pit", "appr": "library", "garden": "garden", "bm": "bm", "ult": "skills",
+	"sieges": "town", "raids": "war", "pit": "pit", "appr": "library", "garden": "garden", "bm": "bm", "valley": "vmap", "fuse": "fuse", "ult": "skills",
 	"crypt": "crypt", "workshop": "workshop", "cons": "workshop", "trials": "trial", "rift": "rift",
 }
 
@@ -88,40 +102,48 @@ static var GTIPS: Array = []
 static func _top() -> void:
 	GTIPS = [
 		{"id": "g_lowhp", "at": "battle", "t": "You are badly hurt",
-			"m": "Drink a Healing Draught (Q) if you carry one, or use Soul Siphon (2), which heals as it hits. Bone Ward (3) soaks the next blows. If the room is lost, Flee takes you home alive but leaves the room's spoils behind.",
+			"m": "Soul Siphon (2) heals as it hits, and a Healing Draught (Q) heals at once. Bone Ward (3) soaks the next blows.",
 			"when": func(): return J.n(_P().get("hp", 0)) < J.n(L_GamePlayer.pMax()) * 0.4},
 		{"id": "g_mana", "at": "battle", "t": "Out of mana",
-			"m": "Soul Siphon and Bone Ward cost mana. Every Strike (1) gives some back, and a Mana Tonic (W) fills it. Mana refills when you rest or come home.",
+			"m": "Every Strike (1) gives some mana back. It also refills when you rest or come home.",
 			"when": func(): return J.n(_P().get("mana", 0)) < 6.0},
 		{"id": "g_siphon", "at": "battle", "t": "Soul Siphon heals",
-			"m": func(): return "Soul Siphon (2) hits for about %d and heals you by what it drains; Strike (1) hits for about %d and gives mana back. Early on, Siphon is the stronger blow. Strike when mana runs low." % [int(L_GamePlayer.pSiph()), int(L_GamePlayer.pAtk())],
+			"m": func(): return "Soul Siphon (2) hits for about %d and heals you. Strike (1) hits for about %d. Siphon while you have the mana, Strike when it runs low." % [int(L_GamePlayer.pSiph()), int(L_GamePlayer.pAtk())],
 			"when": func(): return _turn() >= 2 and J.n(L_GamePlayer.pSiph()) >= J.n(L_GamePlayer.pAtk()) and J.n(_P().get("mana", 0)) >= J.n(L_GameFaithStory.siphonCost())},
 		{"id": "g_signs", "at": "battle", "t": "Read the signs",
-			"m": "The sign over a foe is its next move. A sword is a blow, a cross a heal, a shield a guard, a flame a great move. The number is its damage, once you know its kind. Click a foe to aim at it (Tab picks the next). Click one of your dead with a gold seal to use its power.",
+			"m": "The sign over a foe is its next move. A sword is a blow, a shield a guard, a cross a heal, a flame a great move. Click a foe to aim at it.",
 			"when": func(): return J.t(_tips().get("battle"))},
+		{"id": "g_power", "at": "battle", "t": "Your dead have powers",
+			"m": "Click one of your dead with a gold seal to use its power.",
+			"when": func(): return not L_GamePacing.learning() and J.t(_tips().get("g_signs"))},
 		{"id": "g_bossdoor", "at": "raise", "t": "The boss is next",
-			"m": "The last room of the gate holds its boss. You are hurt, so take the quiet ossuary if it is offered, or Leave with spoils. What you carry home is kept, and the gate waits for you.",
-			"when": func(): return _boss_next() and J.n(_P().get("hp", 0)) < J.n(L_GamePlayer.pMax()) * 0.6},
+			"m": "The last room of the gate holds its boss, and you are hurt. If you doubt it, leave with your spoils. The gate waits.",
+			"when": func(): return _boss_next() and not L_GamePacing.learning() and J.n(_P().get("hp", 0)) < J.n(L_GamePlayer.pMax()) * 0.6},
 		{"id": "g_lvlup", "at": "town", "t": "You rose a level",
-			"m": "Every level brings stat points and a skill point. Press + by a stat in the Status panel. Constitution keeps you alive, Will raises more of the dead.",
+			"m": "Press + by a stat. Constitution keeps you alive, Will raises more of the dead.",
 			"when": func(): return J.n(_P().get("lvl", 1)) > 1.0 and J.n(_P().get("pts", 0)) > 0.0},
 		{"id": "g_gear", "at": "town", "t": "Gear to wear",
-			"m": "You carry a piece of gear for an empty slot. Open The Hero, then Gear, and press Equip on it.",
+			"m": "You carry a piece of gear for an empty slot. Open Hero, then Gear, and press Equip.",
 			"when": func(): return _gear_waits()},
 		{"id": "g_army", "at": "town", "t": "Your army",
-			"m": "The dead you raise wait on The Army page, each with its card, its trait and whether it stands in the front or the back row. Front rows take the blows.",
+			"m": "The dead you raise wait on the Crypt page. Those in the front row take the blows.",
 			"when": func(): return (_S().get("army", []) as Array).size() > 0 and not _seen("army")},
-		{"id": "g_night", "at": "town", "t": "Now go down by night",
-			"m": "A run brings home gold, bodies and levels. Its keeper falls for good only at night. You choose four, take one light, and walk the gate room by room. That opens the next gate. A night can wait until your last watch, and it ends the day.",
-			"when": func(): return L_GameNights.leads() and L_GameNights.next_gate() == 0 and L_GameNights.open(0.0)},
 		{"id": "g_watch", "at": "town", "t": "Watches and days",
-			"m": "A day has %d watches, the candles at the top. Entering a gate or the Tower burns one; when the last is spent the day ends. Rest until dawn ends it early, and every dawn brings a new daily quest." % int(L_GameData.WATCHES),
+			"m": "The candles at the top are the day's %d watches. Entering a gate burns one. When the last is spent, the day ends." % int(L_GameData.WATCHES),
 			"when": func(): return J.n(_S().get("watches", 0)) < J.n(L_GameData.WATCHES)},
 	]
 	var acts: Dictionary = L_UiInput.ACTIONS
 	acts["gintro"] = func(k = null): intro_done(str(k) != "off")
 	acts["gstep"] = func(k = null): _tips()["s:" + str(k)] = 1.0
 	acts["gagain"] = func(_k = null): again()
+	var tip_f = acts.get("tip")
+	acts["tip"] = func(k = null):
+		_said(str(k))
+		if str(_S().get("mode")) == "town" and _plain(str(k)):
+			_tips()["told"] = J.n(_S().get("day", 1))
+		J.fcall(tip_f, [k])
+		if str(k) == "ready":
+			_tips()["ready"] = J.n(_S().get("day", 1))   # only for today
 	var tab_f = acts.get("tab")
 	acts["tab"] = func(k = null):
 		J.fcall(tab_f, [k])
@@ -129,6 +151,38 @@ static func _top() -> void:
 		var cur = L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else null
 		if cur != null:
 			seen_tab(str(cur))
+
+
+## A press, before it is done: one that a tip rings teaches it, so the card goes without a "Got it". A tip that leads to
+## a page stays, as its words are about that page.
+static func pressed(a, k) -> void:
+	if L_GameData.S == null or off():
+		return
+	var c := card()
+	if str(c.get("kind", "")) != "tip" or c.id in ["stats", "ready"]:   # those go when the thing is done
+		return
+	var ak := "%s:%s" % [J.s(a), "" if k == null else J.s(k)]
+	for p in ["act:*"] if c.id in ["battle", "g_signs"] else c.point:   # any blow answers what is said of all of them
+		if not str(p).begins_with("tab:") and (ak == p or (str(p).ends_with(":*") and ak.begins_with(str(p).trim_suffix("*")))):
+			L_GameSkillsMarket.dismissTip(c.id)
+			return
+
+
+## The card of what this dawn opened, until it is put away.
+static func _opened() -> Dictionary:
+	var id := L_GamePacing.today()
+	if id == "" or J.t(_tips().get("o:" + id)):
+		return {}
+	var o: Array = OPENS[id]
+	return {"kind": "tip", "id": "o:" + id, "t": o[0], "m": o[1], "point": o[2], "cx": "", "sys": true}
+
+
+## Its card stands in for the game's own tips on the same thing.
+static func _said(id: String) -> void:
+	if L_GameData.S == null or not id.begins_with("o:") or not OPENS.has(id.substr(2)):
+		return
+	for t in OPENS[id.substr(2)][3]:
+		_tips()[t] = 1.0
 
 
 static func _S() -> Dictionary:
@@ -192,6 +246,7 @@ static func intro_done(guide: bool) -> void:
 	_tips().erase("again")
 	if not guide:
 		_tips()["off"] = 1.0
+		L_GamePacing.hurry()
 
 
 ## Options -> Start the guide again: every tip and step shows once more, from the welcome.
@@ -209,10 +264,10 @@ static func _fresh_game() -> bool:
 ## The welcome card's four lines: [sign, head, words].
 static func intro_lines() -> Array:
 	return [
-		["atk", "Fight in the gates", "Each gate is a few rooms of foes and a boss. Choose a target, then Strike, Siphon or Ward; the foes answer."],
-		["raise", "Raise what you kill", "Every fallen foe leaves a body. Raise it and it fights for you from the next room on."],
-		["town", "Grow between runs", "Come home to spend stat and skill points, buy potions and gear, and later build up the necropolis."],
-		["day", "Days and watches", "A gate run burns one of the day's watches. A night ends the day, and only a night wins a gate for good and opens the next."],
+		["atk", "Fight in the gates", "A gate is a few rooms of foes, and a boss."],
+		["raise", "Raise what you kill", "Every fallen foe leaves a body. Raise it, and it fights for you."],
+		["town", "Grow at home", "Spend your points, buy a potion, dress for the next gate. Something new opens most dawns."],
+		["day", "Win gates by night", "By day you gather. Only a night wins a gate for good and opens the next."],
 	]
 
 
@@ -230,9 +285,80 @@ static func _step() -> Dictionary:
 	var point: Array = STEP_POINT[first]
 	if first >= STEP_GATES:
 		var g := _next_gate()
-		point = ["enter:%d" % g, "nightpick:%d" % g, "gpick:%d" % g] + (["enter:%d" % (g - 1)] if g > 0 else []) + point   # sealed by level: the one before it
-	return {"i": first, "done": done, "n": steps.size(), "t": str(steps[first][0]), "m": str(steps[first][2]),
+		var day := _day_gate()
+		if not L_GameNights.leads():
+			point = ["enter:%d" % g, "gpick:%d" % g] + point
+		elif L_GameNights.can(float(g)):
+			point = ["nightpick:%d" % g, "gpick:%d" % g] + point
+		elif day >= 0:   # not tonight: a run by day in a gate already won
+			point = ["enter:%d" % day, "gpick:%d" % day] + point
+	if first in [1, 2, 5, 6, 7, 8] and J.n(_S().get("watches", 0)) <= 0.0:   # no watch left: end the day first
+		point = ["rest:*"] + point
+	var words := str(steps[first][2])
+	if first >= STEP_GATES and L_GameNights.leads():   # the next gate is still sealed: what to do till then
+		var g := L_GameNights.next_gate()
+		var need := J.n(J.g(J.gi(L_GameData.RK, float(g)), "unlock"))
+		if g > 0 and J.n(_P().get("lvl", 1)) < need:
+			words = "The next gate opens at level %d. Until then, runs in the gates you have won bring levels, gold and bodies." % int(need)
+	return {"i": first, "done": done, "n": steps.size(), "t": str(steps[first][0]), "m": words,
 		"point": point}
+
+
+## Before the next gate, while the steps last: the one thing at hand that would make you stronger, said until it is done
+## or put away for the day. The gates past the first ask for all of it, and nothing else says so twice.
+static func _ready_card(step: Dictionary) -> Dictionary:
+	if step.is_empty() or int(step.i) < STEP_GATES - 1 or J.n(_tips().get("ready", 0)) >= J.n(_S().get("day", 1)):
+		return {}
+	var c := func(m: String, point: Array) -> Dictionary:
+		return {"kind": "tip", "id": "ready", "t": "Before you go", "m": m, "point": point, "cx": "", "sys": false}
+	if J.n(_P().get("pts", 0)) > 0.0:
+		return c.call("You have stat points to spend. Press + by a stat.", ["alloc:constitution", "alloc:*", "tab:h-valley"])   # the town plan covers the stats
+	if J.n(_P().get("sp", 0)) > 0.0 and _can_learn():
+		return c.call("You have a skill point to spend. Every skill makes the next gate easier.", ["learn:spear", "learn:*", "tab:skills", "tab:h-hero"])
+	var it := _better()
+	if it != "":
+		return c.call("Better gear lies in your bag. Put it on.", _gear_point(it))
+	if J.n(J.g(_S().get("belt"), "hp")) < 1.0 and J.n(_S().get("gold", 0)) >= J.n(J.mcall(L_GameSkillsMarket.POTIONS.get("hp"), "price", [])):
+		return c.call("No Healing Draught on your belt, and you have the gold for one.", ["buypot:hp", "tab:market", "tab:h-market"])
+	var g := _day_gate()
+	if int(step.i) >= STEP_GATES and g >= 0 and J.n(_S().get("watches", 0)) >= J.n(L_GameData.WATCHES) and L_GameRuns.allMinions().size() < L_GameNights.START:   # a morning's run, never the whole day
+		return c.call("Four of your dead can go down with you. Run a gate you have won and raise more.", ["enter:%d" % g, "gpick:%d" % g, "tab:gates", "tab:h-valley"])
+	return {}
+
+
+## A skill the point can buy now.
+static func _can_learn() -> bool:
+	for s in L_GameSkillsMarket.SKILLS:
+		var rk := J.n(L_GameData.sk(s.id))
+		if rk < J.n(L_GameSkillsMarket.SK_MAX) and J.n(_P().get("lvl", 1)) >= J.n(L_GameSkillsMarket.skReq(s, rk + 1.0)):
+			return true
+	return false
+
+
+## The gate for a day's run: the last one won, or the one before it while its foes are still too strong. -1 for none.
+static func _day_gate() -> int:
+	var g := _next_gate() - 1
+	if g > 0 and J.n(_P().get("lvl", 1)) < J.n(L_GameData.tierRec(float(g), 0.0)) + 2.0:
+		g -= 1
+	return g
+
+
+## The way to one piece in the bag: Equip on its panel, its tile, the Gear page.
+static func _gear_point(u: String) -> Array:
+	return ["equip:" + u, "mkpick:gear|b:" + u, "tab:gear", "tab:h-hero"]
+
+
+## The first piece in the bag of a higher tier than what is worn there (or for an empty slot), by its uid; "" for none.
+static func _better() -> String:
+	var eq = _S().get("equip")
+	for it in _S().get("inv", []):
+		var d = J.gi(L_GameData.ITEM, it.get("id")) if it is Dictionary else null
+		if not (d is Dictionary) or not (eq is Dictionary) or not eq.has(str(d.get("slot", ""))):
+			continue
+		var cur = eq.get(str(d.slot))
+		if cur == null or J.n(d.get("tier", 0)) > J.n(J.g(J.gi(L_GameData.ITEM, J.g(cur, "id")), "tier")):
+			return J.s(it.get("u"))
+	return ""
 
 
 ## The first of the six gates not cleared yet (the last one if all are).
@@ -254,11 +380,16 @@ static func _gtip(where: String) -> Dictionary:
 	return {}
 
 
+## A tip of the game's own that only explains: it rings nothing.
+static func _plain(id: String) -> bool:
+	return not POINT.has(id) and not id.begins_with("g_") and not id.begins_with("o:") and id != "ready"
+
+
 static func _card_of_tip(t, where: String) -> Dictionary:
 	var id := str(J.g(t, "id"))
 	var m = J.g(t, "m")
 	var words: String = str(m.call()) if m is Callable else str(m)
-	return {"kind": "tip", "id": id, "t": str(J.g(t, "t")), "m": words, "point": POINT.get(id, []),
+	return {"kind": "tip", "id": id, "t": str(J.g(t, "t")), "m": words, "point": _gear_point(_better()) if id == "g_gear" else POINT.get(id, []),
 		"cx": L_GameSkillsMarket.tipCx(t) if where == "town" else "", "sys": L_GameSkillsMarket.tipKind(t) == "sys"}
 
 
@@ -279,7 +410,19 @@ static func card() -> Dictionary:
 		var g := _gtip("battle")
 		if not g.is_empty():
 			return _card_of_tip(g, where)
+	if where == "town":
+		var o := _opened()
+		if not o.is_empty():
+			return o
+	if where == "town" and _S().get("slow") is Dictionary and not J.t(J.fcall(L_UiPanels.FIRST_STEPS[3][1], [])):
+		_tips()["skill"] = 1.0   # the fourth step says it
 	var t = L_GameSkillsMarket.currentTip()
+	if where == "town" and _S().get("slow") is Dictionary:   # a first game: what asks for a press first, then one thing to know a day
+		var g1 := _gtip(where)
+		if not g1.is_empty():
+			return _card_of_tip(g1, where)
+		if t != null and _plain(str(J.g(t, "id"))) and J.n(T_.get("told", 0)) >= J.n(_S().get("day", 1)):
+			t = null
 	if t != null:
 		return _card_of_tip(t, where)
 	var g2 := _gtip(where)
@@ -287,6 +430,9 @@ static func card() -> Dictionary:
 		return _card_of_tip(g2, where)
 	if where == "town":
 		var s := _step()
+		var rd := _ready_card(s)
+		if not rd.is_empty():
+			return rd
 		if not s.is_empty():
 			s["kind"] = "step"
 			s["id"] = "s:" + str(s.i)
@@ -302,7 +448,8 @@ static func fresh() -> Array:
 	var out: Array = []
 	for id in UNLOCK_TAB:
 		var tab: String = UNLOCK_TAB[id]
-		var d := J.n(L_GamePacing.unlkDay(id))
+		var sl = _S().get("slow")
+		var d := J.n(sl[id]) if sl is Dictionary and sl.has(id) else J.n(L_GamePacing.unlkDay(id))
 		if d > 0.0 and d >= since and not _seen(tab) and not out.has(tab):
 			out.append(tab)
 			var h = L_UiScreens.homeOf(tab)

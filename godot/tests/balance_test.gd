@@ -3029,7 +3029,9 @@ static func simBot(seed_ = null, B = null, days = null):
 		pass
 	var nl := {"nights": [], "book": {}, "days": [], "runs": [], "sieges": [], "rooms": []}
 	if J.t(B.get("nights")):
-		if not J.eq(B.nights, "none"): L_GameNights.fix(L_GameData.S)
+		if not J.eq(B.nights, "none"):
+			L_GameNights.fix(L_GameData.S)
+			if not J.t(B.get("rush")): L_GamePacing.begin(L_GameData.S)   # as the title's new game: one thing opens a dawn
 		NLOG.append(nl)
 	if (J.gt((B.get("ngp") if B is Dictionary else J.g(B, "ngp")), 0.0) and J.eq(J.typeof_(J.fv(L_GameAsc.ascBegin)), "function")):
 		if L_GameData.S is Dictionary: L_GameData.S["ngp"] = (B.get("ngp") if B is Dictionary else J.g(B, "ngp"))
@@ -4748,7 +4750,7 @@ static func run(opts_in = null):
 				break
 			var _f16 = func(k = null):
 				return [k, 1.0]
-			var B = {"skills": skills, "market": market, "full": full, "push": J.g(opts[0], "push"), "dread": J.g(opts[0], "dread"), "faith": (J.g(opts[0], "faith") if J.t(J.g(opts[0], "faith")) else ((J.gi(L_GamePantheon.GODS, J.mod(b, (float(L_GamePantheon.GODS.size()) if L_GamePantheon.GODS is Array else J.length_(L_GamePantheon.GODS)))) if (not J.eq(J.typeof_(L_GamePantheon.GODS), "undefined")) else ("dis" if J.t(J.mod(b, 2.0)) else "hon")) if (full is Array or full is Dictionary or (full and full == full)) else null)), "ult": J.g(opts[0], "ult"), "heat": (J.g(opts[0], "heat") if (J.g(opts[0], "heat") != null) else (1.0 if (full is Array or full is Dictionary or (full and full == full)) else 0.0)), "tiers": J.g(opts[0], "tiers"), "stats": J.g(opts[0], "stats"), "mods": J.g(opts[0], "mods"), "mod": J.g(opts[0], "mod"), "rival": J.g(opts[0], "rival"), "runes": J.g(opts[0], "runes"), "lean": J.g(opts[0], "lean"), "ngp": J.g(opts[0], "ngp"), "asc": J.g(opts[0], "asc"), "pacts": J.g(opts[0], "pacts"), "siege": J.g(opts[0], "siege"), "custom": J.g(opts[0], "custom"), "iron": J.g(opts[0], "iron"), "villages": J.g(opts[0], "villages"), "form": J.g(opts[0], "form"), "saveAt": J.g(opts[0], "saveAt"), "off": J.call_static("Object", "fromEntries", [J.mc_map((J.g(opts[0], "off") if J.t(J.g(opts[0], "off")) else []), _f16)])}
+			var B = {"skills": skills, "market": market, "full": full, "push": J.g(opts[0], "push"), "rush": J.g(opts[0], "rush"), "dread": J.g(opts[0], "dread"), "faith": (J.g(opts[0], "faith") if J.t(J.g(opts[0], "faith")) else ((J.gi(L_GamePantheon.GODS, J.mod(b, (float(L_GamePantheon.GODS.size()) if L_GamePantheon.GODS is Array else J.length_(L_GamePantheon.GODS)))) if (not J.eq(J.typeof_(L_GamePantheon.GODS), "undefined")) else ("dis" if J.t(J.mod(b, 2.0)) else "hon")) if (full is Array or full is Dictionary or (full and full == full)) else null)), "ult": J.g(opts[0], "ult"), "heat": (J.g(opts[0], "heat") if (J.g(opts[0], "heat") != null) else (1.0 if (full is Array or full is Dictionary or (full and full == full)) else 0.0)), "tiers": J.g(opts[0], "tiers"), "stats": J.g(opts[0], "stats"), "mods": J.g(opts[0], "mods"), "mod": J.g(opts[0], "mod"), "rival": J.g(opts[0], "rival"), "runes": J.g(opts[0], "runes"), "lean": J.g(opts[0], "lean"), "ngp": J.g(opts[0], "ngp"), "asc": J.g(opts[0], "asc"), "pacts": J.g(opts[0], "pacts"), "siege": J.g(opts[0], "siege"), "custom": J.g(opts[0], "custom"), "iron": J.g(opts[0], "iron"), "villages": J.g(opts[0], "villages"), "form": J.g(opts[0], "form"), "saveAt": J.g(opts[0], "saveAt"), "off": J.call_static("Object", "fromEntries", [J.mc_map((J.g(opts[0], "off") if J.t(J.g(opts[0], "off")) else []), _f16)])}
 			for k_n in ["nights", "again"]:
 				if J.g(opts[0], k_n) != null: B[k_n] = J.g(opts[0], k_n)
 			if J.gt(J.g(opts[0], "cycles"), 0.0):

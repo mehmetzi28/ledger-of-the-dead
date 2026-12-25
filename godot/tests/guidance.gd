@@ -861,9 +861,6 @@ static func _top():
 				var c_4 = J.fcall(cdx_2, ["basics"])
 				var _t107 = J.mc_test(_RE27, c_4)
 				J.fcall(ok_3, [((not J.mc_test(_RE28, c_4)) if (_t107 is Array or _t107 is Dictionary or (_t107 and _t107 == _t107)) else _t107)])
-				if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "help"
-				else: J.sk(L_UiIcons.ui, "tab", "help")
-				J.fcall(ok_3, [J.mc_test(_RE29, J.fcall(renderAll_3, ["help"]))])
 			var _f108 = func():
 				J.fcall(setLvl_3, [60.0])
 				if L_GameData.S is Dictionary: L_GameData.S["mode"] = "town"
@@ -912,8 +909,8 @@ static func _top():
 				J.fcall(setLvl_3, [7.0])
 				var _t122 = (not J.t(L_GamePhasesTown.faithOpen()))
 				J.fcall(ok_3, [((not J.t(L_GamePantheon.swear("hon"))) if (_t122 is Array or _t122 is Dictionary or (_t122 and _t122 == _t122)) else _t122)])
-			return J.fcall(J.get_global("steps"), [["an unfinished daily quest costs nothing at dawn, and the Codex and help say so", _f105], ["the town opens after the 2nd clear, the shrine and the Tower after the 3rd, the rival after the 4th, whatever the level", _f108]])
-		J.fcall(test_3, ["Hub: an unfinished daily quest costs nothing at dawn, and the Codex and help say so (and 1 more)", _f104])
+			return J.fcall(J.get_global("steps"), [["an unfinished daily quest costs nothing at dawn, and the Codex says so", _f105], ["the town opens after the 2nd clear, the shrine and the Tower after the 3rd, the rival after the 4th, whatever the level", _f108]])
+		J.fcall(test_3, ["Hub: an unfinished daily quest costs nothing at dawn, and the Codex says so (and 1 more)", _f104])
 		var _f123 = func():
 			var _f124 = func():
 				J.fcall(setLvl_3, [30.0])
@@ -2270,7 +2267,7 @@ static func _top():
 			G.ok((L_GameSkillsMarket.TIPS + L_GameGuide.GTIPS).any(func(t): return str(J.g(t, "id")) == id), "a pointer for a tip that exists: " + id)
 		for st in L_GameGuide.STEP_POINT:
 			for pt in st:
-				G.ok(A.has(str(pt).get_slice(":", 0)), "a first step points at a press the game has: " + str(pt))
+				G.ok(A.has(str(pt).get_slice(":", 0)) or str(pt).begins_with("nightpick:"), "a first step points at a press the game has: " + str(pt))
 		L_GamePlayer.alloc("constitution")
 		L_GamePlayer.alloc("constitution")
 		L_GamePlayer.alloc("will")
@@ -2326,6 +2323,68 @@ static func _top():
 		L_GameGuide.card()
 		G.ok(L_GameGuide.fresh().is_empty(), "an old save: what opened before the guide came wears no seal")
 	)
+	G.test("First days: the title's new game has nights and opens one thing each dawn, in order, and I know the way opens all", func():
+		L_GameModes.newGameMode("normal")   # what the title's new game calls
+		var S_: Dictionary = L_GameData.S
+		G.ok(S_.get("kept") is Dictionary and S_.get("slow") is Dictionary, "nights from the first day, and nothing open yet")
+		G.eq(L_GameRuns.raiseCost({"lvl": 1.0, "rankI": 0.0}), 0.0, "the first raise asks no mana")
+		S_["firstRaise"] = 0.0
+		S_.player["lvl"] = 12.0
+		S_["day"] = 9.0
+		S_["troph"] = {"dust": 9.0}
+		S_["ti"] = {"clr": {"0": 1.0, "1": 1.0, "2": 1.0}}
+		S_["kept"] = {"0": 1.0, "1": 1.0, "2": 1.0}
+		G.ok(not J.t(L_GamePhasesTown.townOpen()) and not J.t(L_GamePhasesTown.towerOpen()) and not J.t(L_GamePhasesTown.faithOpen()), "earned, but no dawn has opened them")
+		var seen := []
+		for i in 12:
+			S_["day"] = J.n(S_["day"]) + 1.0
+			var id := L_GamePacing.dawn()
+			if id != "": seen.append(id)
+		G.eq(str(seen), str(L_GamePacing.ORDER.filter(func(x): return seen.has(x))), "one a dawn, in order")
+		G.eq(seen[0], "town", "the town first")
+		G.ok(seen.has("tower") and J.t(L_GamePhasesTown.towerOpen()) and J.t(L_GamePhasesTown.townOpen()), "and all that is earned opens")
+		var back = L_GamePlayer.normalizeSave(JSON.parse_string(JSON.stringify(S_)))
+		G.eq(str(back.slow.keys()), str(S_.slow.keys()), "a save keeps what has opened")
+		L_GameModes.newGameMode("normal")
+		L_GameData.S["ti"] = {"clr": {"0": 1.0, "1": 1.0, "2": 1.0}}
+		J.fcall(L_UiInput.ACTIONS.gintro, ["off"])
+		G.ok(not L_GameData.S.has("slow") and J.t(L_GamePhasesTown.townOpen()), "I know the way: open as soon as earned")
+		var old = L_GamePlayer.normalizeSave({"v": 2.0, "player": {"lvl": 3.0}})
+		G.ok(not old.has("slow"), "an older save holds nothing back")
+	)
+	G.test("Guide: the ringed press ends its tip, and before the next gate it names what you left undone", func():
+		L_GameModes.newGameMode("normal")
+		var S_: Dictionary = L_GameData.S
+		J.fcall(L_UiInput.ACTIONS.gintro, ["on"])
+		S_["run"] = null
+		S_["tips"] = {"intro": 1.0}
+		for t in L_GameSkillsMarket.TIPS + L_GameGuide.GTIPS: S_.tips[J.g(t, "id")] = 1.0
+		for i in 5: S_.tips["s:%d" % i] = 1.0
+		S_.player["pts"] = 0.0
+		S_.player["lvl"] = 5.0
+		S_.player["sp"] = 1.0
+		var c := L_GameGuide.card()
+		G.eq(str(c.get("id")) + " " + c.point[0], "ready learn:spear", "a skill point waits")
+		S_.player["sp"] = 0.0
+		S_["gold"] = 500.0
+		G.eq(L_GameGuide.card().point[0], "buypot:hp", "gold and no draught")
+		L_GameSkillsMarket.buyPotion("hp")
+		c = L_GameGuide.card()
+		G.eq(str(c.get("id")) + " " + c.point[0], "s:5 nightpick:0", "ready: the night")
+		S_.player["sp"] = 1.0
+		J.fcall(L_UiInput.ACTIONS.tip, ["ready"])
+		G.eq(L_GameGuide.card().get("id"), "s:5", "Got it puts it away")
+		S_["day"] = 2.0
+		G.eq(L_GameGuide.card().get("id"), "ready", "till tomorrow")
+		S_["watches"] = 0.0
+		S_.player["sp"] = 0.0
+		G.eq(L_GameGuide.card().point[0], "rest:*", "no watch left: end the day")
+		S_.tips.erase("g_lvlup")
+		S_.player["pts"] = 1.0
+		L_GameGuide.pressed("alloc", "constitution")
+		G.ok(J.t(S_.tips.get("g_lvlup")), "the ringed press ended the tip")
+	)
+
 
 static var _RE1 = J.re("From the Ledger", "")
 static var _RE2 = J.re("The Ledger is open", "")
@@ -2337,8 +2396,8 @@ static var _RE10 = J.re("Hard\\/Brutal\\/Nightmare: E \\d+\\/\\d+\\/\\d+, D 7\\/
 static var _RE11 = J.re("^Her zorluk çipi", "")
 static var _RE12 = J.re("title=\"Foes shrug off 66% of every hit you and your minions land\\. Piercing skills such as Bone Spear ignore part of it\\.\">armor 66%<span class=\"sr-only\">", "")
 static var _RE13 = J.re("^Düşmanlar senin ve hizmetkârlarının her vuruşunun %30", "")
-static var _RE15 = J.re("your first never does", "")
-static var _RE16 = J.re("your first raise always answers", "")
+static var _RE15 = J.re("Your first always answers", "")
+static var _RE16 = J.re("Your first raise always answers", "")
 static var _RE17 = J.re("<p class=\"q-note guide-link\"><button class=\"linkbtn\" data-a=\"tab\" data-k=\"help\">How to play &middot; first steps (\\d)\\/9<\\/button><\\/p>", "")
 static var _RE18 = J.re("Begin: to the gates", "")
 static var _RE21 = J.re("[A-Z]<", "")
@@ -2347,7 +2406,6 @@ static var _RE25 = J.re("raise more of the dead", "")
 static var _RE26 = J.re("clear the gates you know again", "")
 static var _RE27 = J.re("simply lapses at dawn, at no cost", "")
 static var _RE28 = J.re("dawn costs", "")
-static var _RE29 = J.re("An unfinished quest costs nothing", "")
 static var _RE30 = J.re("data-k=\"town\"", "")
 static var _RE31 = J.re("data-k=\"tower\"", "")
 static var _RE32 = J.re("The Board", "")

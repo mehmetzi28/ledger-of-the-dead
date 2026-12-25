@@ -7,6 +7,7 @@ const J = preload("res://game/j.gd")
 const L_GameData = preload("res://game/game_data.gd")
 const L_GameNemesis = preload("res://game/game_nemesis.gd")
 const L_GameNights = preload("res://game/game_nights.gd")
+const L_GamePacing = preload("res://game/game_pacing.gd")
 const L_GamePhasesTown = preload("res://game/game_phases_town.gd")
 const L_GamePlayer = preload("res://game/game_player.gd")
 const L_GameRuns = preload("res://game/game_runs.gd")
@@ -71,6 +72,7 @@ static func newGameMode(mode = null, custom = null):
 		L_GameData.S["iron"] = true
 		L_GameData.S["ironDeaths"] = 0.0
 	L_GameNights.fix(L_GameData.S)
+	L_GamePacing.begin(L_GameData.S)
 	var c = (custClamp(custom) if (mode is String and mode == "custom") else (custClamp(J.g(J.gi(CUSTOM_PRESETS, mode), "c")) if J.t(J.gi(CUSTOM_PRESETS, mode)) else null))
 	if ((c is Array or c is Dictionary or (c and c == c)) and not J.t(custNorm(c))):
 		L_GameData.S["custom"] = c

@@ -956,6 +956,7 @@ static func _top():
 			J.fcall(setLvl_2, [10.0])
 			J.fcall(ok_2, [(not J.t(J.fcall(L_GamePhasesTown.siegeOpen, []))), "sieges off"])
 			L_GameModes.newGameMode("custom", {"foeHp": 100.0, "foeAtk": 100.0, "raise": 100.0, "gold": 100.0, "siege": 50.0})
+			L_GamePacing.hurry()   # level 10 on day 1: no dawns to open things
 			if L_GameData.S is Dictionary: L_GameData.S["build"] = {"crypt": 1.0, "forge": 1.0}
 			else: J.sk(L_GameData.S, "build", {"crypt": 1.0, "forge": 1.0})
 			J.fcall(setLvl_2, [10.0])
