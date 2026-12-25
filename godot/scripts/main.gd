@@ -1369,6 +1369,7 @@ func _night_home(c: Dictionary) -> void:
 	remove_child(_night)
 	_night.queue_free()
 	_night = null
+	arena._wx_key = ""   # the gate's drips stay down there
 	arena.visible = true
 	arena.cam.make_current()
 	_top.visible = true
@@ -1406,6 +1407,7 @@ func _ending_drop() -> void:
 	remove_child(_ending)
 	_ending.queue_free()
 	_ending = null
+	arena._wx_key = ""   # its own wind and rain go with the scene
 	arena.visible = true
 	arena.cam.make_current()
 	_top.visible = true
@@ -1432,6 +1434,7 @@ func _night_end() -> void:
 	Bridge.call_cmd({"cmd": "night", "do": "end"})
 	if not own:
 		Bridge.notes_path = _night_notes
+	arena._wx_key = ""
 	arena.visible = true
 	arena.cam.make_current()
 	_top.visible = true
@@ -1804,11 +1807,11 @@ func _apply(res: Dictionary) -> void:
 				_show_banner(T("Second phase"), BAD, true)   # R111
 				break
 		arena.numbers(state.get("fx", {}))
+		if mode == "town":
+			arena.set_theme(-1)   # before the sync, which gives the yard its sky, its light and its sounds
+			_hide_banner()   # "Room 1/4" or the boss's card must not hang over the town after a quick flight
 		arena.sync(state)
 		_insp_refresh()
-		if mode == "town":
-			arena.set_theme(-1)
-			_hide_banner()   # "Room 1/4" or the boss's card must not hang over the town after a quick flight
 		var wxs: Dictionary = state.get("wx", {}) if state.get("wx") is Dictionary else {}
 		if mode == "battle" and str(wxs.get("k", "")) == "storm" and state.has("run"):   # R88: the storm's blow
 			var turn := int(state.run.get("turn", 0))
@@ -4207,10 +4210,15 @@ func _tale_smoke() -> void:
 	Bridge.start()
 	EndingS.Place.rush = 40.0
 	var bad := []
+	var air := {}
 	for scene in TaleS.TALES:
 		for how in (["won", "broke"] if TaleS.TALES[scene].has("won") else (["rend", "rspare"] if scene == "red" else ["won"])):
 			await _tale_case(scene, 0, how)
 			var presses := 0
+			if air.is_empty():   # what the town sounds like with no scene behind it
+				arena._wx_key = ""
+				arena.set_weather(arena.wx)
+				air = Sound._amb_want
 			while _ending != null and presses < 9:
 				for f in 4:
 					await get_tree().process_frame
@@ -4221,6 +4229,8 @@ func _tale_smoke() -> void:
 					await get_tree().process_frame
 			if _ending != null or busy or not arena.visible or not _sheet.visible:
 				bad.append("%s: no way back to town" % scene)
+			elif Sound._amb_want != air:
+				bad.append("%s: the town keeps the scene's air: %s" % [scene, Sound._amb_want])
 			if not load("res://game/game_data.gd").S.tale.seen.has(scene):
 				bad.append("%s was not written down" % scene)
 	for b in bad:
