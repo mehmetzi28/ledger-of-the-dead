@@ -634,15 +634,15 @@ static func bondsClean():
 			J.del(m, "bond")
 			L_GamePlayer.syncMinion(m)
 
-static func bondsRoom__f():
+static func bondsRoom__f(here = null):   # here: who fought, if not the whole army (a night)
 	var _t1 = (L_GameData.S.get("bondT") if (J.t(L_GameData.S.get("bondT")) and J.eq(J.typeof_(L_GameData.S.get("bondT")), "object")) else {})
 	L_GameData.S["bondT"] = _t1
 	var T_ = _t1
 	var _f2 = func(m = null):
 		var _t3 = (J.gt((m.get("hp") if m is Dictionary else J.g(m, "hp")), 0.0) if J.t((not J.t((m.get("thrall") if m is Dictionary else J.g(m, "thrall"))))) else (not J.t((m.get("thrall") if m is Dictionary else J.g(m, "thrall")))))
 		return ((not J.t((m.get("bond") if m is Dictionary else J.g(m, "bond")))) if (_t3 is Array or _t3 is Dictionary or (_t3 and _t3 == _t3)) else _t3)
-	var live = J.mc_filter(L_GameData.S.get("army"), _f2)
-	var r = L_GameData.S.get("run")
+	var live = J.mc_filter(L_GameData.S.get("army") if here == null else here, _f2)
+	var r = L_GameData.S.get("run") if here == null else null   # a night has no list of events: the town tells
 	var i = 0.0
 	while J.lt(i, (float(live.size()) if live is Array else J.length_(live))):
 		var j = J.add(i, 1.0)

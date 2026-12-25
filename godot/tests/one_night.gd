@@ -261,14 +261,30 @@ static func _top() -> void:
 			var ids: Array = r.dead.map(func(m): return m.id)
 			L_GameNight.cmd({"do": "fight", "foes": [Rules.G], "party": ids, "boss": null})
 			J.fcall(eq, [L_GameData.S.army.size(), 4, "the others stay out of it"])
+			var Sn: Dictionary = L_GameData.S
+			L_GameWx.WX_ON = true
+			Sn["wxCall"] = {"d": Sn.day, "k": "storm"}
+			Sn["bondT"] = {}
+			for m in Sn.army:
+				m.erase("bond")
+			var storms = L_GamePlayer.T_("stormWins")
+			was["fast"] = str(Sn.rec.get("fast"))
 			for t in 40:
 				if L_GameData.S.mode == "battle":
 					for e in L_GameData.S.run.enemies:
 						e.hp = minf(e.hp, 1.0)
 					L_GameRuns.act("strike")
 			J.fcall(eq, [L_GameNight.out.how, "won"])
+			L_GameWx.WX_ON = false
+			J.fcall(eq, [L_GamePlayer.T_("stormWins"), storms + 1.0, "a fight won in a storm counts at night too"])
+			J.fcall(eq, [Sn.bondT.size(), 6, "the four who fought are a room closer to a bond, the others not"])
 			L_Inside.state()
 			J.fcall(eq, [L_GameData.S.army.size(), was.army])
+			Sn.night.r["loot"] = ["rustblade"]   # dropped in that fight
+			L_GameNight.cmd({"do": "fight", "foes": [Rules.G], "party": ids, "boss": null})
+			L_GameRuns.flee()
+			L_Inside.state()
+			J.fcall(eq, [str(Sn.night.r.loot), str(["rustblade"]), "the next fight leaves it with you"])
 			L_GameNight.cmd({"do": "gone", "id": ids[0]})
 			r.dead.pop_front()
 			L_GameNight.cmd({"do": "join", "who": {"id": "x0", "n": "The tall one", "k": "Skeleton Guard", "hp": 0.6}})
@@ -297,6 +313,7 @@ static func _top() -> void:
 			var S1: Dictionary = L_GameData.S
 			J.fcall(ok, [S1.gold > a.gold, "loot is gold at home"])
 			J.fcall(eq, [S1.get("night"), null])
+			J.fcall(eq, [str(S1.rec.get("fast")), a.fast, "a night's few turns are no record for a run"])
 			J.fcall(eq, [a.left, -1.0 if a.left is float else -1, "one burnt, one locked up, one raised"])
 			J.fcall(eq, [L_GameNights.below(1.0).size(), 1])
 			J.fcall(ok, [not S1.army.any(func(m): return J.s(m.nick) == "The tall one"), "it has a name now"])

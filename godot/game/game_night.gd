@@ -222,6 +222,8 @@ static func rest(hero: float, others: float, mana: float) -> void:
 static func scorch(share: float) -> void:
 	var P_: Dictionary = L_GameData.S.player
 	P_["hp"] = J.m_max_v([minf(1.0, J.n(P_.hp)), J.m_round(J.n(P_.hp) - L_GamePlayer.pMax() * share)])
+	if real:
+		L_GameData.S.night.r["hurt"] = true   # no night "without losing any HP" (gateCleared)
 	for m in dead.values():
 		if J.n(m.hp) > 0.0:
 			m["hp"] = J.m_max_v([minf(1.0, J.n(m.hp)), J.m_round(J.n(m.hp) - J.n(m.maxHp) * share)])
