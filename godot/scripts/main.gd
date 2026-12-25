@@ -1407,6 +1407,7 @@ func _ending_drop() -> void:
 	remove_child(_ending)
 	_ending.queue_free()
 	_ending = null
+	_fade_veil(0.0, 0.3)   # put away in the middle of a cut to black: nobody else brings the light back
 	arena._wx_key = ""   # its own wind and rain go with the scene
 	arena.visible = true
 	arena.cam.make_current()
