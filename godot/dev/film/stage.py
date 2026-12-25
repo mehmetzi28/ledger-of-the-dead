@@ -123,6 +123,16 @@ def reach(root,side,at):
     for b in('upperarm','lowerarm','hand'):
         c=arm_of(root).pose.bones[b+'.'+side].constraints.new('DAMPED_TRACK'); c.target=e; c.track_axis='TRACK_Y'
     return e
+def raise_arm(root,side,elbow,hand):
+    """An arm with its elbow bent: the upper arm points at one place, the forearm and hand at another. Returns both, to be moved."""
+    out=[]
+    for bs,at in((('upperarm',),elbow),(('lowerarm','wrist','hand'),hand)):
+        e=bpy.data.objects.new('aim',None); S().collection.objects.link(e); e.parent=root; e.location=at; out.append(e)
+        for b in bs:
+            c=arm_of(root).pose.bones[b+'.'+side].constraints.new('DAMPED_TRACK'); c.target=e; c.track_axis='TRACK_Y'
+    e=bpy.data.objects.new('thumb',None); S().collection.objects.link(e); e.parent=root; e.location=(0,.05,1.95)   # thumbs in, so the palm faces ahead
+    for b in('wrist','hand'): c=arm_of(root).pose.bones[b+'.'+side].constraints.new('LOCKED_TRACK'); c.target=e; c.track_axis='TRACK_Z'; c.lock_axis='LOCK_Y'
+    return out
 def light(kind,at,power,col=(1,1,1),size=.3,to=None,angle=60,blend=.6,sy=None,glossy=True):
     d=bpy.data.lights.new(kind,kind); d.energy=power; d.color=col; o=bpy.data.objects.new(kind,d); S().collection.objects.link(o); o.location=at
     if kind=='SUN': d.angle=math.radians(size)
