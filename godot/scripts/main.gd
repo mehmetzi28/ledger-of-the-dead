@@ -639,11 +639,11 @@ func _set_speed(v: float) -> void:
 
 # ======================================================================= R87: Options
 ## Sound, display and game choices on one panel over the game, opened by the Options button or Esc; each choice is
-## kept in user://settings.json at once. Clicking outside the panel or Esc closes it. The choices sit under six tabs;
+## kept in user://settings.json at once. Clicking outside the panel or Esc closes it. The choices sit under seven tabs;
 ## the panel opens on the tab last looked at.
 var _opts_layer: Control
 var _opts_tab := "Game"
-const OPTS_TABS := ["Game", "Saves", "Display", "Graphics", "Sound", "Controls"]
+const OPTS_TABS := ["Game", "Saves", "Display", "Graphics", "Sound", "Controls", "Credits"]
 const GFX_ROWS := {"shadows": "Shadows", "lights": "Lights at once", "scale": "3D resolution", "effects": "Effects and scenery",
 		"glow": "Glow", "msaa": "Smooth edges"}
 
@@ -651,6 +651,13 @@ const GFX_ROWS := {"shadows": "Shadows", "lights": "Lights at once", "scale": "3
 const PAD_KEYS := [[["PAD", "LS"], "Move to the next button, foe or place"], [["A"], "Press it"], [["RS"], "Turn the view, scroll the page"], [["B"], "Back, or close the guide's card"],
 	[["X"], "The page's main button; Strike in a fight"], [["Y"], "Raise the dead; Soul Siphon; cover the lantern"], [["LB", "RB"], "The ten pages; next target in a fight"], [["LT", "RT"], "The parts of a page; nearer and further in a fight"],
 	[["LS"], "Pressed: bring the field closer"], [["RS"], "Pressed: turn the view back"], [["BACK"], "Look: choose signs that only explain"], [["START"], "Options"]]
+## Who made the music, sounds, fonts and engine: some of their licences ask to be named in the game (audio/CREDITS.md has every file).
+const CREDITS := [["Crow Shade", "Music: Moonlight, Echoes at Dusk, Something's Wrong. Volume evened out by us.", " CC BY 4.0: creativecommons.org/licenses/by/4.0"],
+	["Pablo Alegria - Music Producer", "Music: the gates, the bosses, the town in terror, victory and defeat"], ["RyanAvx", "Music: the Sunken Crypt and the Hollow Cathedral"],
+	["CAPTNPHANTOM", "Music: the Tower and the Rift"],
+	["Sound effects", "StarNinjas, rubberduck, thimras, PagDev, gmason, Kenney, qubodup, looneybits, themightyglider, supergamez2014, Zane Little Music, congusbongus, stumpystrust, JaggedStone, artisticdude, Someoneman, ArcadeParty, Luke.RUSTLTD, WuxiaScrub, PWL, kindland, Kresiek The Furry, Wolfgang_, OwlishMedia"],
+	["Fonts", "", "Cinzel, EB Garamond: SIL Open Font License 1.1"], ["Engine", "", "Godot Engine, MIT: godotengine.org"]]
+var _cr_full := false   # Credits shows the licences' own words
 var _ctl_pad := false   # the controller's list is shown, not the keys
 
 func _show_options(again := false) -> void:
@@ -872,6 +879,37 @@ func _show_options(again := false) -> void:
 		_ctl_pad = not _ctl_pad
 		_show_options(true)))
 
+	# --- Credits
+	var lic_box: VBoxContainer
+	if _cr_full:
+		pages["Credits"].columns = 1
+		var sc := ScrollContainer.new()   # the button is inside it, so a controller's right stick scrolls the words
+		sc.custom_minimum_size = Vector2(860, 410)
+		sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		pages["Credits"].add_child(sc)
+		lic_box = VBoxContainer.new()
+		lic_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		sc.add_child(lic_box)
+	for c in [] if _cr_full else CREDITS:
+		var what := _para((T(c[1]) if c[1] else "") + (c[2] if c.size() > 2 else ""), DIM)   # the third part is names and numbers, the same in every language
+		var who: Label = row.call("Credits", T(c[0]), what)
+		who.custom_minimum_size.x = 250
+		who.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	var lic := _button(T("Back" if _cr_full else "Read the licences"), func():
+		_cr_full = not _cr_full
+		_show_options(true))
+	lic.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	if _cr_full:
+		lic_box.add_child(lic)
+		var words := RichTextLabel.new()   # it draws only the lines in view
+		words.fit_content = true
+		words.add_theme_font_size_override("normal_font_size", Gothic.NOTE)
+		words.text = _licence_text()
+		words.mouse_filter = Control.MOUSE_FILTER_PASS
+		lic_box.add_child(words)
+	else:
+		row.call("Credits", T("Licences"), lic)
+
 	var foot := Control.new()
 	foot.custom_minimum_size.y = 4
 	col.add_child(foot)
@@ -883,6 +921,18 @@ func _show_options(again := false) -> void:
 	var tw := create_tween().set_parallel()
 	tw.tween_property(panel, "modulate:a", 1.0, 0.12)
 	tw.tween_property(panel, "scale", Vector2.ONE, 0.12)
+
+
+## The fonts' licence and the engine's, with those of the parts it is built from, as they must go with every copy.
+func _licence_text() -> String:
+	var out := PackedStringArray([FileAccess.get_file_as_string("res://fonts/OFL.txt"), "GODOT ENGINE", Engine.get_license_text()])
+	for c in Engine.get_copyright_info():
+		for q in c.parts:
+			out.append("%s\n(c) %s\n%s" % [c.name, "; ".join(q.copyright), q.license])
+	var all := Engine.get_license_info()
+	for k in all:
+		out.append("%s\n%s" % [k, all[k]])
+	return "\n\n".join(out)
 
 
 func _close_options() -> void:
@@ -3142,6 +3192,14 @@ func _auto() -> void:
 			if _opts_tab != t or seen.size() != 1 or seen[0].get_child_count() < (5 if t == "Saves" else 8):   # three slots, a line, the code
 				fail.call("the Options tab %s did not open its page" % t)
 				return
+		for b in _opts_layer.find_children("*", "Button", true, false):   # the last tab, Credits: the licences are in the build and open
+			if b.text == T("Read the licences"):
+				b.pressed.emit()
+		var words: Array = _opts_layer.find_children("*", "RichTextLabel", true, false)
+		if words.is_empty() or not "SIL OPEN FONT LICENSE" in words[0].text or not "Godot Engine contributors" in words[0].text:
+			fail.call("Credits does not show the licences")
+			return
+		_cr_full = false
 		_opts_tab = "Game"
 		var esc := InputEventKey.new()
 		esc.keycode = KEY_ESCAPE
