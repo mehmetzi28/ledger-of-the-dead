@@ -254,6 +254,12 @@ static func _top_bar(src: String) -> bool:   # a "|" outside every group
 		i += 1
 	return false
 
+static func _swallows(g, rep: String) -> bool:   # a $ part (put in as it is, untranslated) runs over the end of a sentence
+	for i in range(1, J.length_(g)):
+		var x = J.gi(g, i)
+		if x is String and x.contains(". ") and rep.contains("$" + str(i)): return true
+	return false
+
 static func trText1(s = null):
 	var m = J.mc_match(s, _RE10)
 	var pre = (m[1] if m is Array and m.size() > 1 else J.gi(m, 1.0))
@@ -303,6 +309,7 @@ static func trText1(s = null):
 					v = r
 					break
 				continue
+			if g and core.contains(". ") and _swallows(g, J.s(rep)): continue   # a name with a sentence in it: read the sentences one by one instead
 			if (g is Array or g is Dictionary or (g and g == g)):
 				var _f3 = func(_x_1 = null, n = null):
 					return trText((J.gi(g, J.n(n)) if J.t(J.gi(g, J.n(n))) else ""))
@@ -312,7 +319,8 @@ static func trText1(s = null):
 				break
 	if (v == null):
 		var i = J.mc_indexOf(core, ": ")
-		if (J.gt(i, 0.0) and J.lt(i, 40.0)):
+		var left: String = core.left(int(i)) if i > 0.0 else ""
+		if i > 0.0 and i < 40.0 and left.count("(") <= left.count(")"):   # a colon inside brackets is no heading
 			var b_1 = J.mc_slice(core, J.add(i, 2.0))
 			var tb = trCore(b_1)
 			if ((tb == null) and J.mc_includes(b_1, ". ")):

@@ -223,6 +223,7 @@ static func temperBtn(it = null, i = null):
 
 static func pc(p = null):
 	p = (J.n(p) * 100.0)
+	if p > 0.0 and p < 0.005: return "<0.01%"
 	return ((J.mc_toFixed(p, 0.0) if J.ge(p, 10.0) else (J.mc_toFixed(p, 1.0) if J.ge(p, 1.0) else J.mc_toFixed(p, 2.0))) + "%")
 
 static func traitTip(m = null, t = null):
