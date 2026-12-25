@@ -4,6 +4,7 @@ extends RefCounted
 # The rules files used below, each looked up once (dev/preloads.py writes this block and says why).
 @warning_ignore_start("shadowed_global_identifier")
 const J = preload("res://game/j.gd")
+const L_GameAbbey = preload("res://game/game_abbey.gd")
 const L_GameBrew = preload("res://game/game_brew.gd")
 const L_GameCollection = preload("res://game/game_collection.gd")
 const L_GameData = preload("res://game/game_data.gd")
@@ -294,9 +295,13 @@ static func ordHash(n = null):
 	a = J.ushr(J.m_imul(a, 2246822519.0), 0.0)
 	return J.div(J.ushr(J.bxor(a, J.ushr(a, 13.0)), 0.0), 4294967296.0)
 
+## Roles a Harvest order may ask for. Up to the Throne only a boss is a reaper, and a boss serves once: three in a day exist from Vane Abbey on.
+static func harvestRoles() -> Array:
+	return J.keys(L_GameData.ROLES).filter(func(r): return not J.eq(r, "reaper") or J.t(L_GameAbbey.abbeyOpen()))
+
 static func makeOrders(bon = null):
 	var g = L_GamePhasesTown.topGate()
-	var roles = J.call_static("Object", "keys", [L_GameData.ROLES])
+	var roles := harvestRoles()
 	var pool = ["harvest", "clean", "debt"]
 	var out = []
 	var bn = (bon if (bon is Array or bon is Dictionary or (bon and bon == bon)) else [])

@@ -529,6 +529,14 @@ static func commCan(i = null):
 		return (not not J.t(commItem(c)))
 	return (not not J.t(commMinion(c)))
 
+## Who or what a commission takes for good, by name ("" for trophies): the Board asks once before it goes.
+static func commGives(i) -> String:
+	var c = J.gi(commissions(), i)
+	var it = commItem(c)
+	if it is Dictionary: return J.s(J.g(J.gi(L_GameData.ITEM, it.id), "name"))
+	var m = commMinion(c)
+	return J.s(m.nick) if m is Dictionary else ""
+
 static func commFill(i = null):
 	if not J.t(commCan(i)):
 		return false

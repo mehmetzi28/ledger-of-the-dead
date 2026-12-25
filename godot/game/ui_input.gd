@@ -624,6 +624,11 @@ static func _top():
 	var _f171 = func(k_103 = null):
 		L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (("The charm burns down. The next siege comes " + J.s(L_GameBrew.QUIET_DAYS)) + " days later."), "c": "ok"} if J.t(L_GameBrew.useCharm(k_103)) else null)
 	var _f172 = func(k_104 = null):
+		var gone := L_GameBrew.commGives(J.n(k_104))
+		if gone != "" and not J.eq(L_UiIcons.ui.get("confirm"), "comm" + gone):
+			L_UiIcons.ui["confirm"] = "comm" + gone
+			return null
+		L_UiIcons.ui["confirm"] = null
 		var p_1 = L_GameBrew.commFill(J.n(k_104))
 		L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (((("Commission filled: +" + J.s((p_1.get("g") if p_1 is Dictionary else J.g(p_1, "g")))) + " gold and +") + J.s((p_1.get("d") if p_1 is Dictionary else J.g(p_1, "d")))) + " bone dust."), "c": "ok"} if (p_1 is Array or p_1 is Dictionary or (p_1 and p_1 == p_1)) else null)
 	var _f173 = func(k_105 = null):

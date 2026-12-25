@@ -30,7 +30,7 @@ keeping a fallen attacker).
 bosses, the cursed gate, a flawless clear, arches, orders, Tower floors, poisonings. Pay gold, salts, dust or gear,
 growing with your deepest gate.
 
-**Commissions**: three town orders a week on the bounty board (trophy parts of a role from a gate, a heartforged piece,
+**Commissions** (the Board names the piece or minion that goes and asks once): three town orders a week on the bounty board (trophy parts of a role from a gate, a heartforged piece,
 a Greater-or-better minion of a role); they pay gold and dust and lapse at the week's end. **Black market**: a market
 section open every seventh day from day 7; each trade once a week: 3 spare lower hearts for a cleared gate's heart, 30
 gate-C+ trophies for 50 dust, 8 Tower trophies for a warden's heart, a master's heart for a set piece of your best gate,

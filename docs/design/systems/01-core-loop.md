@@ -9,7 +9,7 @@ HP and mana refill, the siege and rival schedules tick, and a new curse, omen, s
 **Daily quest** (`QUEST`): 8 kills, 4 rooms, 1 clear. Pays 1 stat point and 15% of a level's XP, claimed automatically at
 dawn. Once a building stands it gives way to **daily orders** (`godot/game/game_dread.gd`, `S.orders`): three drawn each dawn from
 a hash of the day (a Hunt about 60% of days; Plunder in Terror), you take one in town, and it pays once with 15% of a
-level: Hunt (clear the deepest gate or the one above it: +1 stat point), Harvest (raise 3 of a role: bone dust), Clean
+level: Hunt (clear the deepest gate or the one above it: +1 stat point), Harvest (raise 3 of a role, reapers only once Vane Abbey is open: bone dust), Clean
 kill (a room with no minion downed: +5% raise chance tomorrow), Stand watch (spend a watch: the Charnel Yard trains
 twice), Tribute (fill a commission: dread -5), Climb (3 Tower floors: a Tower trophy), Old debt (claim a bounty: half its
 gold again), Plunder (half a siege's gold at once, dread +8). Since R32 Tribute and Old debt no longer post: on a day the

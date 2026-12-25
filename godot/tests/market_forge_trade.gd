@@ -1616,6 +1616,10 @@ static func _top():
 				if m_7 is Dictionary: m_7["stage"] = 1.0
 				else: J.sk(m_7, "stage", 1.0)
 				var n_5 = J.length_((L_GameData.S.get("army") if L_GameData.S is Dictionary else J.g(L_GameData.S, "army")))
+				var row = L_GameBoard.boardList().filter(func(x): return x.src == "market" and x.i == 1.0)[0]
+				J.fcall(ok_5, [L_UiTown.boardRowHTML(row).contains(">Hand over " + J.s(m_7.nick) + "<"), "the Board names who goes"])
+				J.fcall(L_UiInput.ACTIONS["comm"], ["1"])
+				J.fcall(ok_5, [L_GameData.S.army.has(m_7) and L_UiTown.boardRowHTML(row).contains(">Confirm: hand over "), "and asks once"])
 				J.fcall(ok_5, [L_GameBrew.commFill(1.0)])
 				J.fcall(eq_5, [J.length_((L_GameData.S.get("army") if L_GameData.S is Dictionary else J.g(L_GameData.S, "army"))), (J.n(n_5) - 1.0)])
 				var g_10 = L_GamePlayer.normalizeSave(J.call_static("JSON", "parse", [J.call_static("JSON", "stringify", [J.call_static("Object", "assign", [{}, L_GameData.S, {"comm": {"week": 1.0, "list": [{"k": "tro", "role": "x", "g": 0.0, "n": 4.0}, {"k": "hf", "slot": "armor"}, {"k": "nope"}]}}])])]))
