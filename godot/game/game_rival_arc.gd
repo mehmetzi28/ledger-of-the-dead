@@ -177,7 +177,7 @@ static func arcTick(r = null):
 				if a is Dictionary: a["gu"] = J.add(L_GameData.S.get("day"), ARC_GATE_DAYS)
 				else: J.sk(a, "gu", J.add(L_GameData.S.get("day"), ARC_GATE_DAYS))
 				L_GamePlayer.notify((("The Rival's Ledger opens again on the Gates page for " + J.s(ARC_GATE_DAYS)) + " days."), "bad")
-	if (((J.eq((a.get("ch") if a is Dictionary else J.g(a, "ch")), 3.0) and J.eq((a.get("rs") if a is Dictionary else J.g(a, "rs")), 1.0)) and J.t(L_GamePhasesTown.siegeWarned())) and (not J.eq((a.get("rw") if a is Dictionary else J.g(a, "rw")), J.g(L_GamePhasesTown.sg(), "next")))):
+	if (((J.eq((a.get("ch") if a is Dictionary else J.g(a, "ch")), 3.0) and J.eq((a.get("rs") if a is Dictionary else J.g(a, "rs")), 1.0)) and J.t(L_GamePhasesTown.siegeWarned())) and not J.t(L_GameSiege2.purgeDue()) and (not J.eq((a.get("rw") if a is Dictionary else J.g(a, "rw")), J.g(L_GamePhasesTown.sg(), "next")))):
 		if a is Dictionary: a["rw"] = J.g(L_GamePhasesTown.sg(), "next")
 		else: J.sk(a, "rw", J.g(L_GamePhasesTown.sg(), "next"))
 		L_GamePlayer.notify((J.s((g.get("name") if g is Dictionary else J.g(g, "name"))) + " has paid the living. Their siege comes with the rival and their stolen dead in the Captain's place."), "bad")
@@ -354,6 +354,8 @@ static func rivalSiegeNow():
 	var _t2 = (J.fcall(L_GameRivalTrials.rivalOpen, []) if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else _t1)
 	var _t3 = ((not not J.t(J.g(L_GameRivalTrials.rv(), "name"))) if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else _t2)
 	var _t4 = (J.eq(J.g(arc(), "ch"), 3.0) if (_t3 is Array or _t3 is Dictionary or (_t3 and _t3 == _t3)) else _t3)
+	if J.t(L_GameSiege2.purgeDue()):   # the Purge is the Grand Inquisitor's: the rival waits for the siege after it
+		return false
 	return (J.eq(J.g(arc(), "rs"), 1.0) if (_t4 is Array or _t4 is Dictionary or (_t4 and _t4 == _t4)) else _t4)
 
 static func rivalSiegeWave(list = null, r = null):

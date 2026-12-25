@@ -1521,9 +1521,11 @@ static func _top():
 			L_GameSiege2.stierMove(true)
 			L_GameSiege2.stierMove(true)
 			J.fcall(eq_2, [(g_8.get("pd") if g_8 is Dictionary else J.g(g_8, "pd")), 1.0])
+			J.fcall(eq_2, [float(L_Screens.siege_plan().waves.size()), L_GameFights.PURGE_WAVES, "the plan shows the Purge's own waves"])
 			J.fcall(mkMinion_2, [{"lvl": 40.0}])
 			J.fcall(night_1, [5.0])
 			L_GamePhasesTown.beginSiege()
+			J.fcall(eq_2, [L_GameData.S.run.rooms, L_GameFights.PURGE_WAVES])
 			var _f201 = func(e_31 = null):
 				if e_31 is Dictionary: e_31["hp"] = 1000000000.0
 				else: J.sk(e_31, "hp", 1000000000.0)

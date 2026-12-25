@@ -135,6 +135,8 @@ static func runTier():
 
 static func siegeRooms(t = null):
 	t = (t if (t is Array or t is Dictionary or (t and t == t)) else siegeTier())
+	if J.t(purgeDue()):
+		return L_GameFights.PURGE_WAVES
 	return (L_GamePhasesTown.SIEGE_WAVES if J.le(t, 1.0) else J.length_(J.gi(STIER_WAVES, (J.n(t) - 1.0))))
 
 static func siegeBossName(t = null):
@@ -590,7 +592,7 @@ static func stierAfter(g = null, t0 = null):
 			if not J.t((g.get("pd") if g is Dictionary else J.g(g, "pd"))):
 				if g is Dictionary: g["pd"] = 1.0
 				else: J.sk(g, "pd", 1.0)
-				L_GamePlayer.notify("The Inquisition has had enough. The next siege is the Purge: the Grand Inquisitor, five waves, every wall at once.", "bad")
+				L_GamePlayer.notify("The Inquisition has had enough. The next siege is the Purge: the Grand Inquisitor, three waves of two ranks, every wall at once.", "bad")
 
 static func siegeDeeds(r = null, won = null):
 	if (not (won is Array or won is Dictionary or (won and won == won)) or not (r is Array or r is Dictionary or (r and r == r))):
