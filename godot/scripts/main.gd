@@ -2362,7 +2362,7 @@ func _unhandled_input(e: InputEvent) -> void:
 		if _night.key(e):
 			get_viewport().set_input_as_handled()
 		return
-	var key := OS.get_keycode_string(e.keycode)
+	var key := str(_digit(e)) if _digit(e) >= 0 else OS.get_keycode_string(e.keycode)
 	if state.get("mode") != "battle" and _page_key(e):
 		return
 	if state.get("mode") == "raise":   # between rooms: the doors by the numbers on them

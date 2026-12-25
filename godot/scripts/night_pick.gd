@@ -285,12 +285,13 @@ func go() -> void:
 
 
 func _input(e: InputEvent) -> void:
-	if not (e is InputEventKey and e.pressed and not e.echo):
+	if not (e is InputEventKey and e.pressed and not e.echo) or e.keycode == KEY_F11:
 		return
+	var d: int = main._digit(e)
 	get_viewport().set_input_as_handled()
 	if e.keycode == KEY_ESCAPE:
 		close()
 	elif e.keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER]:
 		go()
-	elif e.keycode >= KEY_1 and e.keycode <= KEY_9 and e.keycode - KEY_1 < _d.who.size():
-		_pick(_d.who[e.keycode - KEY_1].uid)
+	elif d > 0 and d <= _d.who.size():
+		_pick(_d.who[d - 1].uid)
