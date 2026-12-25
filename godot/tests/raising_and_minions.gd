@@ -1465,6 +1465,10 @@ static func _top():
 				J.fcall(ok_7, [L_GamePhasesTown.toReserve((a_20.get("uid") if a_20 is Dictionary else J.g(a_20, "uid")))])
 				J.fcall(eq_7, [J.length_((L_GameData.S.get("army") if L_GameData.S is Dictionary else J.g(L_GameData.S, "army"))), 1.0])
 				J.fcall(eq_7, [J.gi((L_GameData.S.get("reserve") if L_GameData.S is Dictionary else J.g(L_GameData.S, "reserve")), 0.0), a_20])
+				a_20["mw"] = 40.0
+				a_20["lock"] = 9.0
+				L_GameRuns.returnTown()
+				J.fcall(ok_7, [not a_20.has("mw") and not a_20.has("lock"), "what a room did to it is over in the Reserve too"])
 				J.fcall(eq_7, [J.g(L_GameData.S, "gold"), g_6, "free"])
 				J.fcall(ok_7, [L_GamePhasesTown.toArmy((a_20.get("uid") if a_20 is Dictionary else J.g(a_20, "uid")))])
 				J.fcall(eq_7, [J.length_((L_GameData.S.get("reserve") if L_GameData.S is Dictionary else J.g(L_GameData.S, "reserve"))), 0.0])
