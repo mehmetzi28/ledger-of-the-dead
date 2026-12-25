@@ -2051,6 +2051,8 @@ static func _top():
 		var charms: Dictionary = draw.call(L_ScreensArmy.charms_html, "cboard")
 		J.fcall(A["gplot"], ["1"])
 		var garden: Dictionary = draw.call(L_ScreensArmy.garden_html, "garden")
+		L_GameData.S.gold = 1e6
+		var fused = L_GamePhasesTown.fuse(4683.0, 5297.0)
 		for k in ui:
 			L_UiIcons.ui[k] = ui[k]
 		LT_GameTests.eq("".join(PackedStringArray(first.lanes.map(func(l): return l.id))), "fbr", "a lane for each row and one for the Reserve")
@@ -2063,6 +2065,7 @@ static func _top():
 		LT_GameTests.ok(first.tools.sorts.is_empty() and sorting.tools.sorts.size() == 2, "the orders for the army and the Reserve wait behind Sort")
 		LT_GameTests.ok(one.has("a") and not one.has("out"), "one body waits for a second")
 		LT_GameTests.ok(two.has("b") and two.out.btn.a == "fuse", "two of a role show what climbs out, and Fuse")
+		LT_GameTests.eq(str(["lvl", "maxHp", "title"].map(func(k): return two.out[k])), str(["lvl", "maxHp", "title"].map(func(k): return L_ScreensArmy._face(fused)[k])), "and it climbs out as shown")
 		LT_GameTests.eq(charms.pan.who[0].uid, "3517", "a worn charm shows who wears it")
 		LT_GameTests.eq(str(garden.plots.map(func(t): return t.sel)), str([false, true, false]), "the picked plot is the open one"))
 	# B4: the hero's boards (game/screens_hero.gd)

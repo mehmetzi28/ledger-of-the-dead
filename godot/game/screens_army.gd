@@ -401,9 +401,14 @@ static func flesh_html() -> String:
 		o.b["press"] = "fuse2"
 		var ord := J.to_array(L_GamePhasesTown.fuseOrder(a, b))
 		var f = L_GamePhasesTown.fuseTraits(ord[0], ord[1])
-		var res := _face(ord[0])
+		var body: Dictionary = ord[0].duplicate(true)   # as it will climb out (game_phases_town.gd fuse)
+		body["traits"] = J.to_array(J.g(f, "tr")).duplicate()
+		body["stage"] = maxf(J.n(J.bor(J.g(a, "stage"), 0.0)), J.n(J.bor(J.g(b, "stage"), 0.0)))
+		body["lvl"] = minf(J.n(J.g(J.g(L_Screens.S(), "player"), "lvl")) + 2.0, maxf(J.n(J.g(a, "lvl")), J.n(J.g(b, "lvl"))) + J.n(L_GamePhasesTown.FUSE_LV))
+		L_GamePlayer.syncMinion(body)
+		body["hp"] = body.maxHp
+		var res := _face(body)
 		var hid := func(t) -> bool: return J.t(J.gi(L_GameSkillsMarket.COMPOUND, t)) and not J.t(L_GamePhasesTown.compoundFound(t))
-		res.lvl = int(minf(J.n(J.g(J.g(L_Screens.S(), "player"), "lvl")) + 2.0, maxf(J.n(J.g(a, "lvl")), J.n(J.g(b, "lvl"))) + J.n(L_GamePhasesTown.FUSE_LV)))
 		res["chips"] = J.to_array(J.g(f, "tr")).map(func(t): return {"n": "???" if hid.call(t) else tx(J.g(J.gi(L_GameSkillsMarket.TRAITS, t), "name")), "tip": tx("Something new will form") if hid.call(t) else tx(L_UiPanels.traitTip(ord[0], t)), "c": "cmdr" if J.eq(t, "commander") else ""})
 		if J.to_array(J.g(f, "made")).any(hid): res["new"] = tx("Something new will form")
 		var cost := J.n(L_GamePhasesTown.fuseCost(a, b))
