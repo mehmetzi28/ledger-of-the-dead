@@ -799,7 +799,6 @@ static func spkPitSides(o = null, mine = null, foes = null):
 			var k = J.gi(L_GamePit.PIT_K, L_GamePit.pitRankOf((o.get("i") if o is Dictionary else J.g(o, "i"))))
 			var hp = J.m_round((J.n((s.get("hp") if s is Dictionary else J.g(s, "hp"))) * J.n(k)))
 			J.mc_push(mine, {"n": (C[0] if C is Array and C.size() > 0 else J.gi(C, 0.0)), "kind": J.gi(J.gi((C[1] if C is Array and C.size() > 1 else J.gi(C, 1.0)), 0.0), 0.0), "role": (I.get("role") if I is Dictionary else J.g(I, "role")), "hp": hp, "maxHp": hp, "atk": J.m_round((J.n((s.get("atk") if s is Dictionary else J.g(s, "atk"))) * J.n(k))), "tr": (J.gi(J.gi((C[1] if C is Array and C.size() > 1 else J.gi(C, 1.0)), 0.0), 1.0) if J.t(J.gi(J.gi((C[1] if C is Array and C.size() > 1 else J.gi(C, 1.0)), 0.0), 1.0)) else ""), "side": "p", "j": (float(mine.size()) if mine is Array else J.length_(mine)), "vil": 1.0})
-			L_GamePlayer.tally("pitVilAlly")
 			note = (((J.s((C[0] if C is Array and C.size() > 0 else J.gi(C, 0.0))) + " fights beside you for ") + J.s(J.g(J.gi(L_GameVillages.VILLAGES, J.gi(L_GamePit.PIT_VIL, f)), "name"))) + ".")
 	if ((not J.eq((o.get("k") if o is Dictionary else J.g(o, "k")), "nem")) and J.t(spkPitFoe((o.get("i") if o is Dictionary else J.g(o, "i"))))):
 		for u in J.iter(foes):

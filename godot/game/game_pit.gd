@@ -357,6 +357,22 @@ static func pitOdds(mine = null, foes = null, tac = null, salt = null):
 static func pitPay(bet = null, p = null):
 	return J.m_round(J.div((J.n(bet) * (1.0 - J.n(L_GamePantheon.godHouse()))), J.n(p)))
 
+## Both sides of a bout as they step in: a village's champion beside you or against you, the Crown, the foes' fear of you.
+## The odds, the bout turn by turn and the bout itself all count the same two sides. [mine, foes, note]
+static func pitSides(o, uids) -> Array:
+	var mine := J.to_array(pitMine(uids))
+	var foes := J.to_array(L_GameSpokes.spkPitNemFoes(o) if J.eq(J.g(o, "k"), "nem") else pitChamp(J.g(o, "i")))
+	var note = L_GameSpokes.spkPitSides(o, mine, foes)
+	if J.t(J.g(pitSt(), "crown")):
+		for u in mine:
+			u["atk"] = J.m_round(J.n(u.atk) * (1.0 + J.n(PIT_CROWN)))
+			u["maxHp"] = J.m_round(J.n(u.maxHp) * (1.0 + J.n(PIT_CROWN)))
+			u["hp"] = u.maxHp
+	var fear: float = J.n(L_GameMarks.mkPitFear())
+	if fear != 1.0:
+		for u in foes: u["atk"] = maxf(1.0, J.m_round(J.n(u.atk) * fear))
+	return [mine, foes, note]
+
 static func pitFight(uids = null, tac = null, bet = null):
 	if J.t(pitWhy(uids)):
 		return null
@@ -367,24 +383,11 @@ static func pitFight(uids = null, tac = null, bet = null):
 		return (k if J.t(J.gi(PIT_TAC, k)) else "none")
 	tac = (J.mc_map(tac, _f1) if J.call_static("Array", "isArray", [tac]) else (tac if J.t(J.gi(PIT_TAC, tac)) else "none"))
 	bet = J.m_max_v([0.0, J.m_min_v([pitBetMax(), J.m_floor((J.n(bet) if J.t(J.n(bet)) else 0.0))])])
-	var mine = pitMine(uids)
-	var foes = (L_GameSpokes.spkPitNemFoes(o) if J.eq((o.get("k") if o is Dictionary else J.g(o, "k")), "nem") else pitChamp(i))
-	var sideN = L_GameSpokes.spkPitSides(o, mine, foes)
-	if J.t((P_.get("crown") if P_ is Dictionary else J.g(P_, "crown"))):
-		var _f2 = func(u = null):
-			if u is Dictionary: u["atk"] = J.m_round((J.n((u.get("atk") if u is Dictionary else J.g(u, "atk"))) * J.n(J.add(1.0, PIT_CROWN))))
-			else: J.sk(u, "atk", J.m_round((J.n((u.get("atk") if u is Dictionary else J.g(u, "atk"))) * J.n(J.add(1.0, PIT_CROWN)))))
-			var _t3 = J.m_round((J.n((u.get("maxHp") if u is Dictionary else J.g(u, "maxHp"))) * J.n(J.add(1.0, PIT_CROWN))))
-			if u is Dictionary: u["maxHp"] = _t3
-			else: J.sk(u, "maxHp", _t3)
-			if u is Dictionary: u["hp"] = _t3
-			else: J.sk(u, "hp", _t3)
-		J.mc_forEach(mine, _f2)
-	if (not J.eq(L_GameMarks.mkPitFear(), 1.0)):
-		var _f4 = func(u_1 = null):
-			if u_1 is Dictionary: u_1["atk"] = J.m_max_v([1.0, J.m_round((J.n((u_1.get("atk") if u_1 is Dictionary else J.g(u_1, "atk"))) * J.n(L_GameMarks.mkPitFear())))])
-			else: J.sk(u_1, "atk", J.m_max_v([1.0, J.m_round((J.n((u_1.get("atk") if u_1 is Dictionary else J.g(u_1, "atk"))) * J.n(L_GameMarks.mkPitFear())))]))
-		J.mc_forEach(foes, _f4)
+	var sides := pitSides(o, uids)
+	var mine: Array = sides[0]
+	var foes: Array = sides[1]
+	var sideN = sides[2]
+	if mine.any(func(u): return J.t(u.get("vil"))): L_GamePlayer.tally("pitVilAlly")
 	var odds = (pitOdds(mine, foes, tac, i) if (bet is Array or bet is Dictionary or (bet and bet == bet)) else 0.0)
 	var res = pitSim(mine, foes, tac, L_GameRivalTrials.dayHash(L_GameData.S.get("day"), J.bor(L_GameData.S.get("ngp"), 0.0), i, 2327.0))
 	if P_ is Dictionary: P_["day"] = L_GameData.S.get("day")

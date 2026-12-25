@@ -719,10 +719,12 @@ static func cmdSync():
 	var P_ = (L_GameData.S.get("player") if (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) else L_GameData.S)
 	if not (P_ is Array or P_ is Dictionary or (P_ and P_ == P_)):
 		return null
-	if P_ is Dictionary: P_["cmd"] = cmdPow()
-	else: J.sk(P_, "cmd", cmdPow())
-	if P_ is Dictionary: P_["hp"] = J.m_min_v([(P_.get("hp") if P_ is Dictionary else J.g(P_, "hp")), pMax()])
-	else: J.sk(P_, "hp", J.m_min_v([(P_.get("hp") if P_ is Dictionary else J.g(P_, "hp")), pMax()]))
+	var was: float = J.n(pMax())
+	P_["cmd"] = cmdPow()
+	var now: float = J.n(pMax())
+	if J.eq(L_GameData.S.get("mode"), "town") and not L_GameNight.on and J.gt(P_.get("hp"), 0.0) and now > was:   # no one is wounded by changing their army or their gear at home
+		P_["hp"] = J.n(P_.hp) + now - was
+	P_["hp"] = J.m_min_v([P_.get("hp"), now])
 
 static func statMinion():
 	return ((J.m_max_v([0.0, L_GameData.A("strength")]) * J.n(STR_MINION)) + (J.m_max_v([0.0, L_GameData.A("intelligence")]) * J.n(INT_MINION)))

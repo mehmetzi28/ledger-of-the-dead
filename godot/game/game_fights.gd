@@ -14,7 +14,6 @@ const L_GamePlayer = preload("res://game/game_player.gd")
 const L_GameRift = preload("res://game/game_rift.gd")
 const L_GameRivalTrials = preload("res://game/game_rival_trials.gd")
 const L_GameRuns = preload("res://game/game_runs.gd")
-const L_GameSpokes = preload("res://game/game_spokes.gd")
 const L_GameWake = preload("res://game/game_wake.gd")
 const L_Scenes = preload("res://game/scenes.gd")
 const L_UiCodex = preload("res://game/ui_codex.gd")
@@ -244,9 +243,8 @@ static func pitStepView():
 	var o = L_GamePit.pitOpp()
 	if not (o is Array or o is Dictionary or (o and o == o)):
 		return null
-	var mine = L_GamePit.pitMine((st.get("u") if st is Dictionary else J.g(st, "u")))
-	var foes = (L_GameSpokes.spkPitNemFoes(o) if J.eq((o.get("k") if o is Dictionary else J.g(o, "k")), "nem") else L_GamePit.pitChamp((o.get("i") if o is Dictionary else J.g(o, "i"))))
-	return L_GamePit.pitSim(mine, foes, ((st.get("o") if st is Dictionary else J.g(st, "o")) if J.t(J.length_((st.get("o") if st is Dictionary else J.g(st, "o")))) else "none"), L_GameRivalTrials.dayHash(L_GameData.S.get("day"), J.bor(L_GameData.S.get("ngp"), 0.0), (o.get("i") if o is Dictionary else J.g(o, "i")), 2327.0), J.length_((st.get("o") if st is Dictionary else J.g(st, "o"))))
+	var sides := L_GamePit.pitSides(o, J.g(st, "u"))
+	return L_GamePit.pitSim(sides[0], sides[1], ((st.get("o") if st is Dictionary else J.g(st, "o")) if J.t(J.length_((st.get("o") if st is Dictionary else J.g(st, "o")))) else "none"), L_GameRivalTrials.dayHash(L_GameData.S.get("day"), J.bor(L_GameData.S.get("ngp"), 0.0), (o.get("i") if o is Dictionary else J.g(o, "i")), 2327.0), J.length_((st.get("o") if st is Dictionary else J.g(st, "o"))))
 
 static func pitStep(order = null):
 	var st = pitStepSt()

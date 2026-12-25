@@ -2359,6 +2359,9 @@ static func _top():
 					return null
 				J.fcall(ok_6, [L_GameFights.pitStepStart([(m_19.get("uid") if m_19 is Dictionary else J.g(m_19, "uid"))], 0.0)])
 				J.fcall(ok_6, [L_GameFights.pitStepSt()])
+				L_GamePit.pitSt()["crown"] = 1.0
+				J.fcall(eq_6, [L_GameFights.pitStepView().mine[0].maxHp, J.m_round(L_GamePit.pitMine([m_19.uid])[0].maxHp * (1.0 + L_GamePit.PIT_CROWN)), "the turns you watch are the bout's own: the Crown counts"])
+				L_GamePit.pitSt().erase("crown")
 				var out = null
 				var i_12 = 0.0
 				var _first218 = true

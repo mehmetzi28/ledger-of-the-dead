@@ -715,6 +715,12 @@ static func _top():
 				L_GamePlayer.restDay()
 				L_GamePlayer.cmdSync()
 				J.fcall(eq_3, [P_.hp, L_GamePlayer.pMax(), "whole at dawn"])
+				var away: Array = L_GameData.S.army
+				L_GameData.S.army = []
+				L_GamePlayer.cmdSync()
+				L_GameData.S.army = away
+				L_GamePlayer.cmdSync()
+				J.fcall(eq_3, [P_.hp, L_GamePlayer.pMax(), "and after sending the army away and calling it back"])
 				J.fcall(eq_3, [(L_GameData.S.get("day") if L_GameData.S is Dictionary else J.g(L_GameData.S, "day")), 2.0])
 				J.fcall(arena_3, [[J.fcall(foe_3, [])]])
 				L_GamePlayer.restDay()
