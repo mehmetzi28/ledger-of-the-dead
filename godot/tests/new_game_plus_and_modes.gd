@@ -756,6 +756,14 @@ static func _top():
 			var _f69 = func(e_10 = null):
 				return (e_10.get("m") if e_10 is Dictionary else J.g(e_10, "m"))
 			J.fcall(ok_1, [(J.mc_test(_RE9, J.mc_join(J.mc_map(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "events"), _f69))) if J.t((not J.t(J.g(J.gi(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "corpses"), 0.0), "tried")))) else (not J.t(J.g(J.gi(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "corpses"), 0.0), "tried")))), "a boss needs a Soul"])
+			# at home there are no Souls to pay with: a body kept in the Embalmery answers, and to the Reserve when the army is full
+			var S_: Dictionary = L_GameData.S
+			S_["mode"] = "town"; S_["run"] = null
+			S_["build"] = {"embalm": 1.0, "crypt": 3.0}
+			while J.lt(L_GameSkillsMarket.armyUsed(), L_GamePlayer.slots()): J.fcall(mkMinion_1, [])
+			S_["embalm"] = [{"day": S_.day, "c": {"name": "The Rat King", "base": "The Rat King", "boss": true, "rankI": 0.0, "lvl": 5.0, "role": "reaper"}}]
+			J.fcall(ok_1, [not L_UiTown.bldExtra("embalm").contains("disabled"), "a full army still leaves the Reserve"])
+			J.fcall(ok_1, [J.t(L_GameTown2.embRaise(0.0)) and S_.embalm.is_empty(), "a kept boss answers without a Soul"])
 			if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["lang"] = "tr"
 			else: J.sk(L_Scenes.VIEW, "lang", "tr")
 			var _f70 = func(k_7 = null):

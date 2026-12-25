@@ -1986,6 +1986,10 @@ static func saltAdd():
 static func saltChance(c = null):
 	return (0.0 if J.t(soulBound(c)) else (100.0 if J.t(firstRaise()) else L_GameData.clamp_(J.add(raiseChance(c), saltAdd()), RAISE_MIN, SALT_CAP)))
 
+## Pact of Deaf Graves: a boss below costs a Soul to raise. Souls exist only on a run, so a body kept or planted at home rises without one.
+static func deaf_boss(c, r) -> bool:
+	return J.t(J.g(c, "boss")) and not J.t(J.g(r, "home")) and J.t(L_GameProgression.pactOn("deaf"))
+
 static func tryRaise(id = null, salt = null, bench = null):
 	if (not J.eq(L_GameData.S.get("mode"), "raise")):
 		return null
@@ -2009,7 +2013,7 @@ static func tryRaise(id = null, salt = null, bench = null):
 	if (J.ge(L_GameSkillsMarket.armyUsed(), L_GamePlayer.slots()) and not (toRes is Array or toRes is Dictionary or (toRes and toRes == toRes))):
 		J.mc_push((r.get("events") if r is Dictionary else J.g(r, "events")), {"m": "Your army is full. Release someone first.", "c": "bad"})
 		return null
-	if ((J.t((c.get("boss") if c is Dictionary else J.g(c, "boss"))) and J.t(L_GameProgression.pactOn("deaf"))) and not J.gt(((r.get("souls") if r is Dictionary else J.g(r, "souls")) if J.t((r.get("souls") if r is Dictionary else J.g(r, "souls"))) else 0.0), 0.0)):
+	if ((deaf_boss(c, r)) and not J.gt(((r.get("souls") if r is Dictionary else J.g(r, "souls")) if J.t((r.get("souls") if r is Dictionary else J.g(r, "souls"))) else 0.0), 0.0)):
 		J.mc_push((r.get("events") if r is Dictionary else J.g(r, "events")), {"m": "Deaf Graves: a boss's body needs a Soul to answer. You have none.", "c": "bad"})
 		return null
 	var cost = raiseCost(c)
@@ -2028,7 +2032,7 @@ static func tryRaise(id = null, salt = null, bench = null):
 		var _t6 = J.n((_o5.get("salts") if _o5 is Dictionary else J.g(_o5, "salts")))
 		if _o5 is Dictionary: _o5["salts"] = _t6 + -1.0
 		else: J.sk(_o5, "salts", _t6 + -1.0)
-	if (J.t((c.get("boss") if c is Dictionary else J.g(c, "boss"))) and J.t(L_GameProgression.pactOn("deaf"))):
+	if (deaf_boss(c, r)):
 		var _o7 = r
 		var _t8 = J.n((_o7.get("souls") if _o7 is Dictionary else J.g(_o7, "souls")))
 		if _o7 is Dictionary: _o7["souls"] = _t8 + -1.0

@@ -231,7 +231,7 @@ static func gardenRaise(i = null):
 	var mode0 = L_GameData.S.get("mode")
 	var mana = J.g(L_GameData.S.get("player"), "mana")
 	var res = null
-	L_GameData.S["run"] = {"corpses": [c], "events": [], "raised": 0.0, "di": J.bor((c.get("rankI") if c is Dictionary else J.g(c, "rankI")), 0.0), "enemies": [], "log": []}
+	L_GameData.S["run"] = {"home": true, "corpses": [c], "events": [], "raised": 0.0, "di": J.bor((c.get("rankI") if c is Dictionary else J.g(c, "rankI")), 0.0), "enemies": [], "log": []}
 	L_GameData.S["mode"] = "raise"
 	var _f1 = func(k = null):
 		return (J.gi((p.get("f") if p is Dictionary else J.g(p, "f")), k) if J.t((p.get("f") if p is Dictionary else J.g(p, "f"))) else (p.get("f") if p is Dictionary else J.g(p, "f")))
