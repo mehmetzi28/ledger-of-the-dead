@@ -169,7 +169,7 @@ func show_walk(on: bool) -> void:
 	hud.visible = on
 	main.arena.visible = not on
 	if on:
-		Sound.set_music({})
+		Sound.hush()
 		Sound.set_ambience(place.ambience)
 	else:
 		main.arena.cam.make_current()

@@ -62,6 +62,7 @@ const EndingS = preload("res://scripts/ending.gd")
 const TaleS = preload("res://scripts/tale.gd")
 const PadS = preload("res://scripts/pad.gd")   # the controller
 const Saves = preload("res://scripts/saves.gd")   # C1: the save files on disk
+const Report = preload("res://scripts/report.gd")   # "Report a problem"
 const SETTINGS_PATH := "user://settings.json"
 const UI_ONLY := ["asort", "view", "mdet", "mtab", "renameo", "rename", "renamex", "keys", "lostv", "settings", "spell"]
 const BONE := Gothic.BONE
@@ -134,6 +135,7 @@ func _ready() -> void:
 	Bridge.failed.connect(func(m): _say(m, BAD))
 	if not _test_run():
 		Bridge.notes_path = "user://lotd-notes.json"
+		print("Ledger of the Dead %s, %s, %s" % [Report.version(), Time.get_datetime_string_from_system(false, true), RenderingServer.get_video_adapter_name()])
 	Gfx.stepped_down.connect(func(lv): _say(T("The game ran slowly, so the graphics were lowered.") + " " + T("Quality") + ": " + T(lv.capitalize()), GOLD))
 	if opts.has("times"):   # --times: how long launching, loading and each screen take (dev)
 		_times.call_deferred()
@@ -189,6 +191,8 @@ func _notification(what: int) -> void:
 ## (a double free while the rules' scripts are freed; the editor and debug builds are fine), so a release build leaves
 ## without that clean-up. Nothing is lost: saves and settings are written to disk as they happen.
 func _leave(code := 0) -> void:
+	if _night != null and _night.real.is_empty():
+		_night_end()   # a trial left halfway is in the play log, too
 	_save_now()
 	Bridge.keep_notes(true)
 	var rules := Bridge.ready_ok or Bridge._bg
@@ -663,6 +667,11 @@ var _ctl_pad := false   # the controller's list is shown, not the keys
 func _show_options(again := false) -> void:
 	if not again:
 		_ctl_pad = PadS.on
+		if _opts_tab == "Report":
+			_opts_tab = "Game"
+		if _opts_layer == null and Engine.get_process_frames() > _opts_shut + 1 and DisplayServer.get_name() != "headless":
+			_report_pic = get_viewport().get_texture().get_image()   # the frame on screen, before this panel is on it
+			_report_fps = Engine.get_frames_per_second()
 	if _opts_layer and is_instance_valid(_opts_layer):
 		_close_options()
 		if not again:
@@ -714,8 +723,9 @@ func _show_options(again := false) -> void:
 	var tabs := {}
 	var show_tab := func(k: String) -> void:
 		_opts_tab = k
-		for t in OPTS_TABS:
+		for t in pages:
 			pages[t].visible = t == k
+		for t in tabs:
 			tabs[t].add_theme_color_override("font_color", GOLD if t == k else DIM)
 			if t == k:
 				tabs[t].add_theme_stylebox_override("normal", _sel_box)
@@ -738,6 +748,9 @@ func _show_options(again := false) -> void:
 		tb.set_meta("padtab", true)   # a controller's shoulders go through them
 		tab_row.add_child(tb)
 		tabs[t] = tb
+	pages["Report"] = VBoxContainer.new()
+	body.add_child(pages["Report"])
+	_opt_report(pages["Report"])
 	show_tab.call(_opts_tab)
 
 	var row := func(tab: String, txt: String, c: Control) -> Label:
@@ -910,8 +923,13 @@ func _show_options(again := false) -> void:
 	else:
 		row.call("Credits", T("Licences"), lic)
 
-	var foot := Control.new()
-	foot.custom_minimum_size.y = 4
+	var foot := HBoxContainer.new()
+	var ver := _para(T("Version") + " " + Report.version(), DIM)
+	ver.add_theme_font_size_override("font_size", Gothic.NOTE)
+	ver.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ver.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	foot.add_child(ver)
+	foot.add_child(_button(T("Report a problem"), func(): show_tab.call("Report")))
 	col.add_child(foot)
 	if again:
 		return
@@ -939,6 +957,105 @@ func _close_options() -> void:
 	if _opts_layer and is_instance_valid(_opts_layer):
 		_opts_layer.queue_free()
 	_opts_layer = null
+	_opts_shut = Engine.get_process_frames()
+
+
+# ----------------------------------------------------------------------- "Report a problem" (scripts/report.gd)
+var _opts_shut := -9        # the frame Options closed in: opened again at once (another language), it is still in the picture
+var _report_pic: Image      # the game as it was before Options opened
+var _report_fps := 0.0
+var _report_note := ""
+
+## One line for a note and one button: the file is written and shown, and sending it is up to the player.
+func _opt_report(page: Container) -> void:
+	page.add_theme_constant_override("separation", 14)
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 22)
+	page.add_child(top)
+	if _report_pic != null and not _report_pic.is_empty():
+		var pic := TextureRect.new()
+		pic.texture = ImageTexture.create_from_image(_report_pic)
+		pic.custom_minimum_size = Vector2(360, 203)
+		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		top.add_child(pic)
+	var col := VBoxContainer.new()
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.add_theme_constant_override("separation", 14)
+	top.add_child(col)
+	col.add_child(_para(T("Makes one file: this picture, your save and the game's log. Nothing is sent: you send the file yourself."), BONE))
+	var note := LineEdit.new()
+	note.placeholder_text = T("What went wrong? (optional)")
+	note.max_length = 300
+	note.text = _report_note
+	note.text_changed.connect(func(t: String): _report_note = t)
+	col.add_child(note)
+	var said := _para("", OK)
+	var make := func():
+		var where := _make_report()
+		said.text = T("Saved in {dir}. Send this file.").replace("{dir}", where.get_base_dir().get_file()) + "\n" + where.get_file() if where != "" else T("The report could not be written. Check that the disk has room.")
+		said.add_theme_color_override("font_color", OK if where != "" else BAD)
+		if where != "" and not _test_run():
+			OS.shell_show_in_file_manager(where)
+	note.text_submitted.connect(func(_t): make.call())
+	var b := _button(T("Save the report"), make)
+	b.add_theme_color_override("font_color", GOLD)
+	b.custom_minimum_size.y = 48
+	col.add_child(b)
+	col.add_child(said)
+	if not Bridge.ready_ok or _night != null and _night.real.is_empty():
+		return   # the play log is the rules' (and a trial night plays with it put aside)
+	var hb := HBoxContainer.new()
+	hb.add_theme_constant_override("separation", 22)
+	hb.add_child(_opt_seg([[T("Off"), false], [T("On"), true]], _plog_on(), _plog_set))
+	var why := _para(T("Play log: how your runs and nights went. It helps the next report."), DIM)
+	why.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	why.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	hb.add_child(why)
+	page.add_child(hb)
+
+
+func _make_report() -> String:
+	var facts := {"Note": _report_note.strip_edges()}
+	facts.merge(Report.machine())
+	facts.merge({"Graphics": "%s (%s), %s, limit %d, vsync %s" % [Gfx.quality, Gfx.level(), Gfx.cur, Gfx.fps_cap, Gfx.vsync], "Frames a second": _report_fps,
+		"Language": state.get("lang", _menu_lang), "Where": _place_now()})
+	var now := ""
+	var log_ := ""
+	if not state.is_empty() and Bridge.ready_ok:
+		var r := Bridge.call_cmd({"cmd": "export", "nocode": true})
+		if r.get("ok", false):
+			now = str(r.data.save)
+		if _night == null or not _night.real.is_empty():
+			r = Bridge.call_cmd({"cmd": "plog"})
+			if r.get("ok", false):
+				log_ = str(r.data.text)
+	var home := ProjectSettings.globalize_path("user://")
+	return Report.write(Report.collect(facts, now, log_, _report_pic), [home] if _test_run() else [OS.get_system_dir(OS.SYSTEM_DIR_DOCUMENTS), home])
+
+
+## Where the player is, for the report and the log.
+func _place_now() -> String:
+	if state.is_empty():
+		return "title"
+	var run = state.get("run")
+	var out := str(state.get("mode", "?")) + ", day %d" % int(state.get("day", 0))
+	if _night != null:
+		out += ", night in gate %d%s, room %d" % [_night.gate, " (trial)" if _night.real.is_empty() else "", _night.rules.at if _night.rules else 0]
+	elif run is Dictionary and run.has("room"):
+		out += ", gate %d, room %d" % [int(run.get("di", 0)), int(run.get("room", 0))]
+	return out
+
+
+func _plog_set(v: bool) -> void:
+	Bridge.call_cmd({"cmd": "plogset", "on": v})
+	Bridge.keep_notes()
+	_save_setting("plog_asked", true)
+	ask_plog = false
+
+
+## The one question about the play log (guide.gd, on the welcome of a new game), until it is answered once.
+var ask_plog := false
 
 
 ## Options' Saves: the player's own slots, the starts of the last days, and the save code. Every press that overwrites,
@@ -1297,6 +1414,12 @@ func _title_screen() -> void:
 		wait.offset_top = -64
 		wait.offset_bottom = -18
 		_title.add_child(wait)
+	var ver := Label.new()
+	ver.text = Report.version()
+	ver.add_theme_font_size_override("font_size", Gothic.NOTE)
+	ver.add_theme_color_override("font_color", DIM)
+	ver.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 16)
+	_title.add_child(ver)
 	_title.modulate.a = 0.0
 	_title.create_tween().tween_property(_title, "modulate:a", 1.0, 0.9).set_trans(Tween.TRANS_SINE)
 
@@ -1354,7 +1477,12 @@ func _new_game() -> void:
 	_other_game = true
 	_scrolls.clear()
 	_at = ""
+	ask_plog = not bool(st.get("plog_asked", false)) and not _plog_on()
 	await _apply(Bridge.call_cmd({"cmd": "new_game"}))
+
+
+func _plog_on() -> bool:
+	return bool(Bridge.call_cmd({"cmd": "plogset"}).get("data", {}).get("on", false))
 
 
 # ----------------------------------------------------------------------- the trial night (scripts/night.gd)
@@ -1416,6 +1544,7 @@ func _night_home(c: Dictionary) -> void:
 	busy = true   # nor to the title halfway home
 	await _fade_veil(1.0, 0.3)
 	busy = false
+	c["rooms"] = _night.rules.done.size()   # for the play log
 	var res := Bridge.call_cmd(c)
 	remove_child(_night)
 	_night.queue_free()
@@ -1481,11 +1610,13 @@ func _night_end() -> void:
 		return
 	remove_child(_night)
 	var own := not _night.real.is_empty()
+	var ru := _night.rules
 	_night.queue_free()
 	_night = null
-	Bridge.call_cmd({"cmd": "night", "do": "end"})
+	Bridge.call_cmd({"cmd": "night", "do": "end", "over": ru.over, "rooms": ru.done.size(), "loot": ru.loot, "home": ru.dead.size(), "left": ru.taken.size()})
 	if not own:
 		Bridge.notes_path = _night_notes
+		Bridge.keep_notes(true)
 	arena._wx_key = ""
 	arena.visible = true
 	arena.cam.make_current()
@@ -1740,6 +1871,8 @@ func _press(a: String, k = null) -> void:
 	if a == "plogexp":
 		_export_plog()
 		return
+	if not _test_run():   # the log's last line is the press that went wrong (a release build reports no script errors)
+		print("%.1f %s: %s %s" % [Time.get_ticks_msec() / 1000.0, _place_now(), a, "" if k == null else str(k)])
 	var res := Bridge.press(a, k)
 	if res.get("other", false):   # New Game+, or a new game from the Ledger: the one before is put aside
 		_other_game = true
@@ -1806,7 +1939,7 @@ func _apply(res: Dictionary) -> void:
 		busy = false
 		return
 	if mode == "night":   # a fight of the trial night is over: the last blows, then back to the walk
-		await arena.play(events, speed, func(ev): _log_line(ev.m, ev.c))
+		await arena.play(events, speed, func(ev): _log_line(ev.m, ev.c, str(ev.get("b", ""))))
 		arena.sync({"mode": "town"}, false)
 		busy = false
 		_set_battle_ui(false)
@@ -1833,7 +1966,7 @@ func _apply(res: Dictionary) -> void:
 		# the new room's foes rise after the old ones are gone; the log tells what happened on the way in
 		for ev in events:
 			if ev.t == "log":
-				_log_line(ev.m, ev.c)
+				_log_line(ev.m, ev.c, str(ev.get("b", "")))
 			elif ev.t == "sfx":
 				Sound.play(str(ev.k))
 		arena.sync(state)
@@ -1853,7 +1986,7 @@ func _apply(res: Dictionary) -> void:
 			_show_banner(T("Room %d/%d" % [int(r.get("room", 0)) + 1, int(r.get("rooms", 0))]), GOLD, true)
 	else:
 		arena.set_fx(state.get("fx", {}))
-		await arena.play(events, speed, func(ev): _log_line(ev.m, ev.c))
+		await arena.play(events, speed, func(ev): _log_line(ev.m, ev.c, str(ev.get("b", ""))))
 		for ev in events:
 			if str(ev.get("kind", "")) == "phase" and str(ev.get("k", "")) == arena._lair_key and arena._lair_key != "":
 				_show_banner(T("Second phase"), BAD, true)   # R111
@@ -2598,14 +2731,14 @@ func _scroll_to(y: int) -> void:   # the page may still be growing (its last blo
 # ======================================================================= drawing the HUD
 var _log_turn := -1
 
-func _log_line(m: String, c: String) -> void:   # R76: each line led by its sign, numbers picked out, a rule between turns
+func _log_line(m: String, c: String, bar := "") -> void:   # R76: each line led by its sign, numbers picked out, a rule between turns; bar: its words over the fight
 	var col: Color = {"bad": BAD, "ok": OK, "story": GOLD, "down": BAD}.get(c, BONE)
 	var turn := int(state.get("run", {}).get("turn", -1)) if str(state.get("mode", "")) == "battle" else -1
 	if turn > 0 and turn != _log_turn:
 		_log_turn = turn
 		_log.append_text("\n[center][color=#%s][font_size=15]~  %s  ~[/font_size][/color][/center]\n" % [GOLD.darkened(0.15).to_html(false), Gothic.upper(T("Turn %d" % turn))])
-	if c in ["bad", "story"] and turn >= 0 and not arena.log_open:   # R115: with the log shut, what matters is still said
-		_tell_line(m, col.lightened(0.2))
+	if bar != "" and turn >= 0 and not arena.log_open:   # R115: with the log shut, what matters is still said
+		_tell_line(bar, col.lightened(0.2))
 	var glyph: String = {"bad": "atk", "ok": "heal", "story": "abil", "down": "atk"}.get(c, "")
 	if glyph != "":
 		_log.add_image(Figure.intent_icon(glyph), 17, 17)
@@ -2682,12 +2815,10 @@ func _open_tray(k: String) -> void:
 
 ## The one line worth words in a fight, shown under the rooms for a moment.
 func _tell_line(txt: String, c: Color) -> void:
-	var gath: Array = state.get("foes", []).filter(func(f): return f.has("gather") and float(f.hp) > 0)
-	if gath.size() > 1 and gath.any(func(f): return txt.contains(str(f.gather.txt))):   # two gather at once: both named, neither line hides the other
-		txt = "   ·   ".join(gath.map(func(f): return "%s: %s" % [f.name, f.gather.txt]))
 	_tell.text = Gothic.thousands(txt, _lg() == "tr")
 	_tell.add_theme_color_override("font_color", c.lightened(0.3))
 	var w := minf(_tell.get_theme_font("font").get_string_size(_tell.text, HORIZONTAL_ALIGNMENT_LEFT, -1, _tell.get_theme_font_size("font_size")).x + 44.0, 760.0)
+	_tell.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if w >= 760.0 else TextServer.AUTOWRAP_OFF   # one line stands on a ground one line high
 	_tell.offset_left = -w / 2.0   # the ground is as wide as the words
 	_tell.offset_right = w / 2.0
 	_tell.offset_bottom = _tell.offset_top
@@ -3979,6 +4110,11 @@ func _shot() -> void:
 		if str(opts.options) in OPTS_TABS:
 			_opts_tab = str(opts.options)
 		_show_options()
+		if str(opts.options) == "Report":   # "Report a problem"; --report: writes it, too
+			_opts_tab = "Report"
+			_show_options(true)
+		if opts.has("report"):
+			print("report: ", ProjectSettings.globalize_path(_make_report()))
 		await get_tree().create_timer(0.3).timeout
 	if opts.has("scroll"):
 		# --scroll=PX: the page scrolled down that far
@@ -4575,7 +4711,8 @@ func _insp_card(u: Dictionary) -> PanelContainer:
 		return l
 	var hd := HBoxContainer.new()
 	hd.add_theme_constant_override("separation", 8)
-	var nm: Label = mk.call(str(u.get("name", "")), edge.lightened(0.2), 17, Gothic.heading_font())
+	var role := str(u.get("role", ""))
+	var nm: Label = mk.call(T(role.capitalize()) if foe else str(u.get("name", "")), edge.lightened(0.2), 17, Gothic.heading_font())
 	nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hd.add_child(nm)
 	var tag := "Boss" if u.get("boss", false) else ("Elite" if u.get("elite", false) else "")
@@ -4583,10 +4720,9 @@ func _insp_card(u: Dictionary) -> PanelContainer:
 		hd.add_child(mk.call(T(tag), Color("f2902e"), 13, Gothic.heading_font()))
 	v.add_child(hd)
 	var bits := []
-	if str(u.get("kind", "")) != "" and str(u.get("kind", "")) != str(u.get("name", "")):
+	if not foe and str(u.get("kind", "")) != "" and str(u.get("kind", "")) != str(u.get("name", "")):
 		bits.append(T(str(u.kind)))
-	var role := str(u.get("role", ""))
-	if role != "" and role != "hero":
+	if not foe and role != "" and role != "hero":
 		bits.append(T(role.capitalize()))
 	if int(u.get("lvl", 0)) > 0:
 		bits.append("%s %d" % [T("Lv"), int(u.lvl)])
@@ -4596,9 +4732,9 @@ func _insp_card(u: Dictionary) -> PanelContainer:
 		v.add_child(mk.call(" · ".join(bits), Gothic.DIM, 12, Gothic.body_font(), true))
 	var hp := float(u.get("hp", 0))
 	var mx := maxf(1.0, float(u.get("max", 1)))
-	v.add_child(_insp_bar(hp / mx, Color("b2342a") if hp / mx >= 0.3 else Color("e0703a"), "%s %s / %s" % [T("HP"), Hud.num(hp, _lg()), Hud.num(mx, _lg())]))
+	v.add_child(_insp_bar(hp / mx, Color("b2342a") if hp / mx >= 0.3 else Color("e0703a"), "" if foe else "%s %s / %s" % [T("HP"), Hud.num(hp, _lg()), Hud.num(mx, _lg())]))
 	if float(u.get("shield", 0)) > 0:
-		v.add_child(mk.call("%s %s" % [T("Bone Ward"), Hud.num(float(u.shield), _lg())], Color("c8d0d8"), 13, Gothic.body_font()))
+		v.add_child(mk.call(T("Bone Ward") if foe else "%s %s" % [T("Bone Ward"), Hud.num(float(u.shield), _lg())], Color("c8d0d8"), 13, Gothic.body_font()))
 	if u.has("maxMana"):
 		v.add_child(_insp_bar(float(u.get("mana", 0)) / maxf(1.0, float(u.maxMana)), Color("4a7ac8"), "%s %s / %s" % [T("Mana"), Hud.num(float(u.get("mana", 0)), _lg()), Hud.num(float(u.maxMana), _lg())]))
 	var it = u.get("intent")

@@ -264,7 +264,7 @@ static func plogActive(o = null):
 
 static func plogRun():
 	var r = L_GameData.S.get("run")
-	if (not (r is Array or r is Dictionary or (r and r == r)) or not J.t(plogOn())):
+	if (not (r is Array or r is Dictionary or (r and r == r)) or not J.t(plogOn()) or J.t(J.g(r, "night"))):   # a night has a record of its own (plogNight)
 		return null
 	var g = ("t" if J.t((r.get("tw") if r is Dictionary else J.g(r, "tw"))) else ("r" if J.t((r.get("rift") if r is Dictionary else J.g(r, "rift"))) else ("s" if J.t((r.get("siege") if r is Dictionary else J.g(r, "siege"))) else (r.get("di") if r is Dictionary else J.g(r, "di")))))
 	var key = ((((J.s(L_GameData.S.get("runs")) + ":") + J.s(g)) + ":") + J.s(L_GameData.S.get("day")))
@@ -388,6 +388,59 @@ static func plogDeath(r = null):
 		else: J.sk(d, "sh", (1.0 if J.t((PLOG_HIT.get("sh") if PLOG_HIT is Dictionary else J.g(PLOG_HIT, "sh"))) else 0.0))
 	if e is Dictionary: e["death"] = d
 	else: J.sk(e, "death", d)
+	PLOG_DIRTY = true
+
+# ------------------------------------------------------------------ the nights
+## One record for each night, apart from the runs, which the bot's replay reads: {key, g: gate, d: day, lv, n: which night
+## in it, who: [[kind, level]], fights: [[how, turns, seconds, foes, the gate's own, whose blow felled you]], ms, and once
+## it is over: out, rooms, home, lost, left (locked in the cells), gold, gear}. trial: the title screen's own night.
+const NIGHTS_KEPT := 300
+
+static func _nights(p: Dictionary) -> Array:   # a log older than these has none
+	if not p.get("nights") is Array:
+		p["nights"] = []
+	return p.nights
+
+
+static func night_new(key: String, di: float, n: float, who: Array) -> Dictionary:
+	return {"key": key, "g": di, "d": L_GameData.S.get("day"), "lv": J.g(L_GameData.S.get("player"), "lvl"), "n": n, "who": who.map(func(m): return [J.s(m.name), m.lvl]), "fights": [], "ms": 0.0}
+
+
+static func night_add(p: Dictionary, e: Dictionary) -> void:
+	_nights(p).append(e)
+	if p.nights.size() > NIGHTS_KEPT:
+		p.nights.pop_front()
+
+
+## The record of the night your game is in, null while the log is off. It is found again after a restart.
+static func plogNight():
+	var N = L_GameData.S.get("night")
+	if not N is Dictionary or not plogOn():
+		return null
+	var key := J.s(L_GameData.S.get("runs")) + ":" + J.s(N.di) + ":" + J.s(L_GameData.S.get("day"))
+	var list := _nights(plogLoad())
+	for e in list:
+		if e.key == key and not e.has("out"):
+			return e
+	var who: Array = J.to_array(L_GameData.S.army).filter(func(m): return N.went.any(func(id): return J.eq(N.ids.get(id), m.uid)))
+	night_add(PLOG, night_new(key, N.di, N.n, who))
+	PLOG_DIRTY = true
+	return list.back()
+
+
+static func night_fight(e: Dictionary, how: String, turns, secs: float, foes: int, boss: bool, by) -> void:
+	var f := [how, turns, secs, foes, 1 if boss else 0]
+	if how == "fell" and by is Dictionary:
+		f.append(J.s(J.g(by, "n")))
+	e.fights.append(f)
+	plogActive(e)
+	PLOG_DIRTY = true
+
+
+static func night_end(e: Dictionary, got: Dictionary) -> void:
+	plogActive(e)
+	e.erase("last")
+	e.merge(got, true)
 	PLOG_DIRTY = true
 
 static func plogEnd(r = null):
@@ -516,7 +569,7 @@ static func plogExport():
 	var _t1 = codeOf()
 	var _f2 = func(e = null):
 		return (e.get("out") if e is Dictionary else J.g(e, "out"))
-	return J.call_static("JSON", "stringify", [{"v": 1.0, "kind": "lotd-play-log", "made": J.mcall(J.new_obj("Date", []), "toISOString", []), "game": {"day": L_GameData.S.get("day"), "lvl": J.g(L_GameData.S.get("player"), "lvl"), "ngp": J.bor(L_GameData.S.get("ngp"), 0.0), "code": (_t1 if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else null), "iron": (not not J.t(L_GameData.S.get("iron"))), "custom": (L_GameData.S.get("custom") if J.t(L_GameData.S.get("custom")) else null)}, "runs": J.mc_filter((p.get("runs") if p is Dictionary else J.g(p, "runs")), _f2), "days": (p.get("days") if p is Dictionary else J.g(p, "days")), "seen": (p.get("seen") if p is Dictionary else J.g(p, "seen")), "never": plogNever(), "pruned": J.bor((p.get("pruned") if p is Dictionary else J.g(p, "pruned")), 0.0)}])
+	return J.call_static("JSON", "stringify", [{"v": 1.0, "kind": "lotd-play-log", "made": J.mcall(J.new_obj("Date", []), "toISOString", []), "game": {"day": L_GameData.S.get("day"), "lvl": J.g(L_GameData.S.get("player"), "lvl"), "ngp": J.bor(L_GameData.S.get("ngp"), 0.0), "code": (_t1 if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else null), "iron": (not not J.t(L_GameData.S.get("iron"))), "custom": (L_GameData.S.get("custom") if J.t(L_GameData.S.get("custom")) else null)}, "runs": J.mc_filter((p.get("runs") if p is Dictionary else J.g(p, "runs")), _f2), "days": (p.get("days") if p is Dictionary else J.g(p, "days")), "seen": (p.get("seen") if p is Dictionary else J.g(p, "seen")), "nights": _nights(p), "never": plogNever(), "pruned": J.bor((p.get("pruned") if p is Dictionary else J.g(p, "pruned")), 0.0)}])
 
 static func plogDownload():
 	var _xs1 = J.exc_save()

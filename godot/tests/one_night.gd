@@ -50,6 +50,66 @@ static func _top() -> void:
 		L_GameNight.end()
 		J.fcall(ok, [is_same(L_GamePlaylog.PLOG, plog), "the play log knows nothing of the night"])
 		J.fcall(ok, [L_Inside.state().mode != "night"])])
+	J.fcall(test, ["Play log: a trial night and one of your own each leave a record, and the runs stay as they were", func():
+		var was := [L_GamePlaylog.PLOG, L_GamePlaylog.PLOG_RUN, L_GamePlaylog.PLOG_DIRTY]
+		var old := {"v": 1.0, "on": true, "runs": [], "days": [], "seen": {"tabs": {}, "cx": {}}}   # a log from before nights were in it
+		J.fcall(J.g(h, "fresh"), [30.0])
+		L_GamePlaylog.PLOG = old
+		L_GamePlaylog.PLOG_RUN = null
+		J.fcall(eq, [JSON.parse_string(L_GamePlaylog.plogExport()).nights.size(), 0])
+		L_GameNight.begin(Rules.new().first, 1.0)
+		L_GameNight.fight([Rules.G, Rules.G], ["bram"])
+		L_GameNight.over("fled")
+		L_GameNight.cmd({"do": "end", "over": "", "rooms": 3.0, "home": 4.0, "left": 0.0})
+		J.fcall(ok, [is_same(L_GamePlaylog.PLOG, old)])
+		var e: Dictionary = old.nights[0]
+		J.fcall(eq, ["%s %d %d %s %d %s" % [e.key, e.g, e.who.size(), e.out, e.rooms, e.fights[0][0]], "trial 1 4 quit 3 fled"])
+		J.fcall(eq, [int(e.fights[0][3]), 2, "two foes"])
+		J.fcall(J.g(h, "fresh"), [30.0])
+		var S_: Dictionary = L_GameData.S
+		S_["army"] = []
+		for i in 5:
+			S_["uid"] = J.n(S_.uid) + 1.0
+			var m := {"uid": S_.uid, "armed": false, "eq": null, "nick": "N%d" % i, "name": "Crypt Ghoul", "kind": "Crypt Ghoul", "role": "striker", "rankI": 1.0, "lvl": 30.0, "lvl0": 30.0, "xp": 0.0,
+				"boss": false, "elite": false, "hf": 1.0, "af": 1.0, "hp": 1.0, "maxHp": null, "atk": 0.0, "stage": 0.0, "traits": []}
+			L_GamePlayer.syncMinion(m)
+			m["hp"] = m.maxHp
+			S_.army.append(m)
+		S_["watches"] = 3.0
+		J.fcall(ok, [L_GameNights.begin(1.0, S_.army.slice(0, 4).map(func(m): return m.uid)), "down it goes"])
+		var went: Array = S_.night.went.duplicate()
+		L_GameNight.fight([Rules.G], went)
+		L_GameRuns.act("strike")
+		if S_.mode == "battle":
+			L_GameNight.over("won")
+		L_GameNight.state()
+		old = JSON.parse_string(JSON.stringify(old))   # the game closed and opened again
+		L_GamePlaylog.PLOG = old
+		L_GameNights.resume()
+		L_GameNight.fight([Rules.G], went)
+		L_GameNight.over("fled")
+		L_GameNight.state()
+		J.fcall(eq, [old.nights.size(), 2, "the same night, not another"])
+		L_GameNights.finish({"over": "home", "loot": 10.0, "dead": went, "taken": [], "hold": {}, "rooms": 5.0})
+		e = old.nights[1]
+		J.fcall(eq, ["%d %d %s %d %d %d" % [e.g, e.fights.size(), e.out, e.rooms, e.home, e.lost], "1 2 home 5 4 0"])
+		J.fcall(eq, [JSON.stringify(e.who[0]), "[\"Crypt Ghoul\",30.0]"])
+		J.fcall(ok, [e.gold > 0.0 and not e.has("last"), "what it brought home"])
+		J.fcall(eq, [old.runs.size(), 0, "a night is not one of the runs the bot's replay reads"])
+		J.fcall(eq, [JSON.parse_string(L_GamePlaylog.plogExport()).nights.size(), 2])
+		old["on"] = false
+		L_GamePlaylog.PLOG_RUN = null
+		S_["watches"] = 3.0
+		J.fcall(ok, [L_GameNights.begin(1.0, S_.army.slice(0, 4).map(func(m): return m.uid))])
+		J.fcall(eq, [old.nights.size(), 2, "nothing while it is off"])
+		L_GameNight.on = false
+		L_GameNight.real = false
+		L_GameNight.dead = {}
+		S_["night"] = null
+		L_GamePlaylog.PLOG = was[0]
+		L_GamePlaylog.PLOG_RUN = was[1]
+		L_GamePlaylog.PLOG_DIRTY = was[2]
+		J.store.erase("lotd-log")])
 	J.fcall(test, ["One night: what your dead ask for leads to the Warden's name, and he is relieved", func():
 		var s := Rules.new()
 		s.start(0, 1)

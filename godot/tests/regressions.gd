@@ -823,6 +823,22 @@ static func _top():
 			two.free()
 			DirAccess.remove_absolute(path)
 		])
+		J.fcall(test_3, ["Report a problem: one zip with everything in it, and neither the user's name nor the PC's", func():
+			var Report = load("res://scripts/report.gd")
+			var home := "C:\\Users\\Moth"
+			var said: String = Report.clean("C:/Users/Moth/a C:\\Users\\moth\\b on CRYPT-PC: Moth, Mothwing", home, ["Moth", "CRYPT-PC", ""])
+			J.fcall(eq_3, [said, "~/a ~\\b on ***: ***, Mothwing"])
+			J.fcall(eq_3, [Report.clean_paths("{\"nick\":\"Moth\",\"p\":\"C:\\\\Users\\\\Moth\\\\x\"}", home), "{\"nick\":\"Moth\",\"p\":\"~\\\\x\"}", "a save keeps its own words"])
+			var files: Dictionary = Report.collect({"Note": "it froze", "Version": Report.version()}, "{\"day\":3}", "{\"runs\":[]}", Image.create(8, 8, false, Image.FORMAT_RGB8))
+			for f in ["report.txt", "picture.jpg", "save-now.json", "play-log.json"]:
+				J.fcall(ok_3, [files.has(f), f])
+			J.fcall(ok_3, [files["report.txt"].get_string_from_utf8().contains("it froze") and Report.version() != "?"])
+			var p: String = Report.write(files, ["", "user://no-such-folder/x", "user://"])
+			J.fcall(ok_3, [p.begins_with("user://ledger-report-") and Report.whole(p, files), "the first folder that takes it"])
+			files["report.txt"] = PackedByteArray([1])
+			J.fcall(ok_3, [not Report.whole(p, files), "read back"])
+			DirAccess.remove_absolute(p)
+		])
 		J.fcall(test_3, ["Bug hunt 7 (Dec 23): lines left half in English are whole in Turkish", func():
 			for x in [["The Ledger is open. Spend your 3 points, then enter the Rat Warren. Raise what you kill.", "Defter açık. 3 puanını harca, sonra Rat Warren'a gir. Öldürdüğünü dirilt."],
 				["Shiv Cutpurse hits you for 9 (crit, bleeding).", "Shiv Cutpurse sana 9 vuruyor (kritik, kanama)."],

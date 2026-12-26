@@ -51,7 +51,8 @@ static var real := false   # in your own game (L_GameNights), not the trial of t
 static var di := 1.0    # the gate it is played in
 static var dead := {}   # the night's name for one of yours -> the minion
 static var out := {}    # how the last fight went: {how: won, fled or fell, turns}
-static var _log := {}   # the play log as it was before the night
+static var _log := {}   # the play log as it was before the night; night: this one's own record, for that log
+static var _fight := {}   # the fight being fought, for the play log: {t0, foes, boss}
 
 
 static func begin(who: Array, gate := 1.0) -> void:
@@ -59,6 +60,7 @@ static func begin(who: Array, gate := 1.0) -> void:
 	di = gate
 	if not on:
 		_log = {"p": L_GamePlaylog.PLOG, "d": L_GamePlaylog.PLOG_DIRTY, "r": L_GamePlaylog.PLOG_RUN, "title": L_UiIcons.ui.get("title")}
+	var logs: bool = L_GamePlaylog.plogOn() if not on else _log.has("night")
 	on = true
 	L_GamePlaylog.PLOG = L_GamePlaylog.plogBlank()
 	L_GamePlaylog.PLOG_RUN = null
@@ -90,6 +92,9 @@ static func begin(who: Array, gate := 1.0) -> void:
 	L_GamePlayer.cmdSync()   # as every fight will count it
 	P_["hp"] = L_GamePlayer.pMax()
 	P_["mana"] = L_GamePlayer.pMana()
+	if logs:
+		_log["night"] = L_GamePlaylog.night_new("trial", gate, 0.0, dead.values())
+		_log.night["trial"] = 1.0
 
 
 ## Someone comes to your side: {id, n, k, lvl}.
@@ -110,6 +115,7 @@ static func join(w: Dictionary) -> void:
 static func fight(foes: Array, party: Array, boss = null) -> void:
 	var S_: Dictionary = L_GameData.S
 	var r_ = L_GameNights.run_for([]) if real else null
+	_fight = {"t0": Time.get_ticks_msec(), "foes": foes.size() + (1 if boss is Dictionary else 0), "boss": boss is Dictionary}
 	S_["army"] = party.filter(func(id): return dead.has(str(id))).map(func(id): return dead[str(id)])
 	L_GamePlayer.syncArmy()
 	out = {}
@@ -184,6 +190,10 @@ static func over(how: String) -> void:
 	var S_: Dictionary = L_GameData.S
 	var r = S_.get("run")
 	out = {"how": how, "turns": J.n(r.turn) if r is Dictionary else 0.0}
+	var rec = L_GamePlaylog.plogNight() if real else _log.get("night")
+	if rec is Dictionary and not _fight.is_empty():
+		L_GamePlaylog.night_fight(rec, how, out.turns, roundf((Time.get_ticks_msec() - _fight.t0) / 1000.0), _fight.foes, _fight.boss, r.get("blow") if r is Dictionary else null)
+	_fight = {}
 	for a in L_GameRuns.allies(): L_GameGateRules.clearAll(a)   # as between any two rooms: wounds stay, what was cast is over
 	S_.player["shield"] = 0.0
 	if r is Dictionary: r.merge({"cd": {}, "frenzy": 0.0, "silence": 0.0}, true)
@@ -250,7 +260,7 @@ static func look() -> Dictionary:
 
 
 ## The night is over: what the rules remember outside a save is as it was.
-static func end() -> void:
+static func end(c := {}) -> void:
 	if real:   # it waits in its save
 		on = false
 		real = false
@@ -264,6 +274,10 @@ static func end() -> void:
 	L_GamePlaylog.PLOG = _log.p
 	L_GamePlaylog.PLOG_DIRTY = _log.d
 	L_GamePlaylog.PLOG_RUN = _log.r
+	if _log.has("night"):
+		var how := str(c.get("over", ""))
+		L_GamePlaylog.night_add(L_GamePlaylog.PLOG, _log.night)
+		L_GamePlaylog.night_end(_log.night, {"out": how if how != "" else "quit", "rooms": c.get("rooms", 0.0), "home": c.get("home", 0.0), "left": c.get("left", 0.0)})
 	L_UiIcons.ui["title"] = _log.title
 	_log = {}
 	L_GamePlayer.newGame()
@@ -299,6 +313,6 @@ static func cmd(c: Dictionary) -> Dictionary:
 		"mend": mend(str(c.id), float(c.hp))
 		"gone": gone(str(c.id))
 		"end":
-			end()
+			end(c)
 			return {}
 	return look()

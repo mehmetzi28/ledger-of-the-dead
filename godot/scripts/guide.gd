@@ -262,6 +262,16 @@ func _show_intro(c: Dictionary) -> void:
 	btns.add_child(go)
 	btns.add_child(main._button(main.T("I know the way"), func(): main._press("gintro", "off")))
 	col.add_child(btns)
+	if main.ask_plog:   # once, on a player's first new game; not answered, it asks again on the next
+		var ask := HBoxContainer.new()
+		ask.alignment = BoxContainer.ALIGNMENT_CENTER
+		ask.add_theme_constant_override("separation", 14)
+		var q := Label.new()
+		q.text = main.T("Keep a log of how you play? It stays on this PC until you send it.")
+		q.add_theme_color_override("font_color", Gothic.BONE)
+		ask.add_child(q)
+		ask.add_child(main._opt_seg([[main.T("Yes"), true], [main.T("No"), false]], null, main._plog_set))
+		col.add_child(ask)
 	var foot := Label.new()
 	foot.text = main.T("You can turn tips off, or start the guide again, on the Options panel.")
 	foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
