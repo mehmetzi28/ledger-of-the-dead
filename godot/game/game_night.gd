@@ -59,7 +59,7 @@ static func begin(who: Array, gate := 1.0) -> void:
 	real = false
 	di = gate
 	if not on:
-		_log = {"p": L_GamePlaylog.PLOG, "d": L_GamePlaylog.PLOG_DIRTY, "r": L_GamePlaylog.PLOG_RUN, "title": L_UiIcons.ui.get("title")}
+		_log = {"p": L_GamePlaylog.plogLoad(), "d": L_GamePlaylog.PLOG_DIRTY, "r": L_GamePlaylog.PLOG_RUN, "title": L_UiIcons.ui.get("title")}
 	var logs: bool = L_GamePlaylog.plogOn() if not on else _log.has("night")
 	on = true
 	L_GamePlaylog.PLOG = L_GamePlaylog.plogBlank()

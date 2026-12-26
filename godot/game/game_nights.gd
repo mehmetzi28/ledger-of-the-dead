@@ -320,7 +320,7 @@ static func begin(di, uids: Array, key := "", pack: Array = []) -> bool:
 			"raised": 0.0, "cleared": false, "gained": 0.0, "ups": 0.0, "loot": [], "spoils": [], "lostLoot": [], "mod": null, "heat": 0.0, "roomKind": "fight", "night": true}}
 	S_.night.merge(race)
 	resume()
-	L_GamePlaylog.plogNight()
+	L_GamePlaylog.plogNight(true)
 	return true
 
 

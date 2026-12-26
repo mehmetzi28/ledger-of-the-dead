@@ -412,16 +412,17 @@ static func night_add(p: Dictionary, e: Dictionary) -> void:
 		p.nights.pop_front()
 
 
-## The record of the night your game is in, null while the log is off. It is found again after a restart.
-static func plogNight():
+## The record of the night your game is in, null while the log is off. It is found again after a restart; fresh: it just begins.
+static func plogNight(fresh := false):
 	var N = L_GameData.S.get("night")
 	if not N is Dictionary or not plogOn():
 		return null
 	var key := J.s(L_GameData.S.get("runs")) + ":" + J.s(N.di) + ":" + J.s(L_GameData.S.get("day"))
 	var list := _nights(plogLoad())
-	for e in list:
-		if e.key == key and not e.has("out"):
-			return e
+	if not fresh:
+		for i in range(list.size() - 1, -1, -1):   # the last: an earlier try of the same night may stand open
+			if list[i].key == key and not list[i].has("out"):
+				return list[i]
 	var who: Array = J.to_array(L_GameData.S.army).filter(func(m): return N.went.any(func(id): return J.eq(N.ids.get(id), m.uid)))
 	night_add(PLOG, night_new(key, N.di, N.n, who))
 	PLOG_DIRTY = true

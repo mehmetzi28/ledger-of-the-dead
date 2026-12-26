@@ -54,15 +54,18 @@ static func _top() -> void:
 		var was := [L_GamePlaylog.PLOG, L_GamePlaylog.PLOG_RUN, L_GamePlaylog.PLOG_DIRTY]
 		var old := {"v": 1.0, "on": true, "runs": [], "days": [], "seen": {"tabs": {}, "cx": {}}}   # a log from before nights were in it
 		J.fcall(J.g(h, "fresh"), [30.0])
-		L_GamePlaylog.PLOG = old
+		old.runs.append({"key": "a", "g": 0.0, "d": 1.0, "rooms": [], "acts": 0.0, "out": "clear"})
+		J.store["lotd-log"] = JSON.stringify(old)
+		L_GamePlaylog.PLOG = null   # the game just opened: nothing has read the log yet
 		L_GamePlaylog.PLOG_RUN = null
-		J.fcall(eq, [JSON.parse_string(L_GamePlaylog.plogExport()).nights.size(), 0])
+		L_GamePlaylog.PLOG_DIRTY = false
 		L_GameNight.begin(Rules.new().first, 1.0)
 		L_GameNight.fight([Rules.G, Rules.G], ["bram"])
 		L_GameNight.over("fled")
 		var mid := L_GameNight.log_so_far()
 		L_GameNight.cmd({"do": "end", "over": "", "rooms": 3.0, "home": 4.0, "left": 0.0})
-		J.fcall(ok, [is_same(L_GamePlaylog.PLOG, old)])
+		old = L_GamePlaylog.PLOG
+		J.fcall(eq, ["%s %d %d" % [old.on, old.runs.size(), JSON.parse_string(mid).runs.size()], "true 1 1", "a trial played first keeps the log it found"])
 		var e: Dictionary = old.nights[0]
 		J.fcall(eq, ["%s %d %d %s %d %s" % [e.key, e.g, e.who.size(), e.out, e.rooms, e.fights[0][0]], "trial 1 4 quit 3 fled"])
 		J.fcall(eq, [int(e.fights[0][3]), 2, "two foes"])
@@ -107,7 +110,7 @@ static func _top() -> void:
 		J.fcall(eq, ["%d %d %s %d %d %d" % [e.g, e.fights.size(), e.out, e.rooms, e.home, e.lost], "1 2 home 5 4 0"])
 		J.fcall(eq, [JSON.stringify(e.who[0]), "[\"Crypt Ghoul\",30.0]"])
 		J.fcall(ok, [e.gold > 0.0 and not e.has("last"), "what it brought home"])
-		J.fcall(eq, [old.runs.size(), 0, "a night is not one of the runs the bot's replay reads"])
+		J.fcall(eq, [old.runs.size(), 1, "a night is not one of the runs the bot's replay reads"])
 		J.fcall(eq, [JSON.parse_string(L_GamePlaylog.plogExport()).nights.size(), 2])
 		old.nights.append({"key": "x", "g": 0.0, "out": "fell", "fights": []})
 		var page: String = L_UiLedger.playHTML()
@@ -115,6 +118,17 @@ static func _top() -> void:
 		for x in ["Nights logged", "1 won", "1 came home", "1 lost", "1 broken off"]:
 			J.fcall(ok, [L_UiView.trText(x) != x, x])
 		old.nights.pop_back()
+		for i in 2:   # begun, left, the save from before it loaded, and the same gate again that day
+			S_["night"] = null
+			S_["watches"] = 3.0
+			L_GameNights.begin(1.0, S_.army.slice(0, 4).map(func(m): return m.uid))
+		J.fcall(eq, [old.nights.size(), 4, "each try has its own record"])
+		L_GameNight.fight([Rules.G], S_.night.went)
+		L_GameNight.over("fled")
+		L_GameNight.state()
+		J.fcall(eq, ["%d %d" % [old.nights[2].fights.size(), old.nights[3].fights.size()], "0 1", "and the later one goes on"])
+		S_["night"] = null
+		old.nights.resize(2)
 		old["on"] = false
 		L_GamePlaylog.PLOG_RUN = null
 		S_["watches"] = 3.0
