@@ -9,6 +9,7 @@ const World = preload("res://scripts/world.gd")
 const Vfx = preload("res://scripts/vfx.gd")
 const Pics = preload("res://scripts/pics.gd")
 const Batch = preload("res://scripts/batch.gd")
+const FogBank = preload("res://scripts/fog_bank.gd")
 
 signal unit_clicked(key: String)
 signal inspect(key: String, on: bool)   # R75: the pointer is on a fighter, or left it
@@ -39,6 +40,7 @@ var figures := {}   # key -> Figure
 var target_key := ""
 var _floor_root: Node3D
 var _props_root: Node3D
+var _bank: FogBank   # the fog round a fight's floor, over the empty space beyond it
 var _sun: DirectionalLight3D
 var _env: Environment
 var _ring: MeshInstance3D
@@ -155,6 +157,8 @@ func _ready() -> void:
 	add_child(_floor_root)
 	_props_root = Node3D.new()
 	add_child(_props_root)
+	_bank = FogBank.new()
+	add_child(_bank)
 
 	_ring = MeshInstance3D.new()
 	var tor := TorusMesh.new()
@@ -468,6 +472,8 @@ func _process(dt: float) -> void:
 	_t += dt
 	_feel_step(dt)
 	_ring.rotation.y += dt * 1.2
+	if _bank.visible:
+		_bank.step(dt, _env.fog_light_color - _fog_base, _lair_state == "wrath", _sides[0][2], _sides[1][2])
 	if _lair_runes and is_instance_valid(_lair_runes):   # R111: the boss's ring of runes turns slowly
 		_lair_runes.rotation.y += dt * float(_lair_runes.get_meta("spin", 0.25))
 	_critters_step()
@@ -615,6 +621,8 @@ func set_theme(gate: int, night := false, room := 0) -> void:
 		Batch.bake(s[0])
 	Batch.bake(_props_root)
 	_clear_sight(true)
+	if not yard:
+		_bank.dress(gate, th, _torches, NIGHT_FOG if night else Color(NIGHT_FOG, 0.0))
 
 
 func _glow(c: Color, energy := 3.0) -> StandardMaterial3D:
@@ -1371,6 +1379,8 @@ func sync(state: Dictionary, animate_new := true) -> void:
 	_daylight(int(state.get("watches", 0)) if place and state.get("mode") == "town" else -1)
 	_floor_root.visible = not place
 	_props_root.visible = not place
+	# none in the fights of a night walked through a gate (main holds the walk; _night here is only a moonlit backdrop)
+	_bank.visible = sc == "fight" and _theme != -1 and get_parent().get("_night") == null
 	for fk in figures:
 		figures[fk].visible = not place and fk != intro_key
 	in_battle = str(state.get("mode", "town")) == "battle"

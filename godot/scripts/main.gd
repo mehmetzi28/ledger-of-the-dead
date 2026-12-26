@@ -1858,7 +1858,7 @@ func _apply(res: Dictionary) -> void:
 				_show_banner(T("Second phase"), BAD, true)   # R111
 				break
 		arena.numbers(state.get("fx", {}))
-		if mode == "town":
+		if mode == "town" or mode == "siege":   # a night can end on the siege page, its gate's room still standing
 			arena.set_theme(-1)   # before the sync, which gives the yard its sky, its light and its sounds
 			_hide_banner()   # "Room 1/4" or the boss's card must not hang over the town after a quick flight
 		arena.sync(state)
