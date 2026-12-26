@@ -79,7 +79,7 @@ JavaScript names. How the halves fit together: [design/07-godot.md](design/07-go
 - `game_valley.gd`: R13: five more curses, ten events, three gate chains, three omens, joined to the old tables
 - `game_siege2.gd`: R14: siege tiers, the new living, walls, the tier bosses, siege works, the Inquisition's arc, the Purge and the peace; every siege perk read goes through `sbl`
 - `game_modes.gd`: R15: Ironman and custom difficulty, `newGameMode`
-- `game_playlog.gd`: R15 PR B: challenge codes `chSeeded`/`newChallenge`, the opt-in play log `plog*` and How I play; the bot replays a log with `{"log":...}` (`godot/tests/replay_log.gd`)
+- `game_playlog.gd`: R15 PR B: challenge codes `chSeeded`/`newChallenge`, the opt-in play log `plog*` (nights: `plogNight`) and How I play; the bot replays a log with `{"log":...}` (`godot/tests/replay_log.gd`)
 - `game_lost.gd`: R18: the turn journal `S.run.tj`/`tjh` and Why did I lose `S.lost`/`lostRecord`, read by `lostHTML` in ui_panels.gd
 - `game_map.gd`: R19: the valley map `VALLEY_NODES`/`VALLEY_ROADS`, the hero's place `S.map`, travel `mapCan`/`mapGo` (every `MAP_STEP` steps spend a watch; every run start calls them), fog `mapSeen`, graveyards and battlefields `siteVisit`/`siteRaise`, dawn `mapDawn`; `MAP_ON` is the bots' off-switch
 - `game_roads.gd`: R19 PR B: the other sites `siteOpts`/`siteAct`, site fights `svStart` (runs flagged `r.sv`), road encounters `encRoll`/`encAct`, scouting `scout`/`roadsDawn`, the raven, the map's markers
@@ -142,6 +142,7 @@ R40 gave each home its own page file:
   `--hunt`, `--listen`).
 - `arena.gd`: the 3D field: fights, the yard at night, each gate's room, the Tower, the Rift, sieges; blows, missiles,
   impacts, weather, ambience, the boss's entrance, the fallen on the floor, the title's camp.
+- `report.gd`: "Report a problem": what goes into the zip, and the names taken out of it.
 - `fog_bank.gd`: the fog round a fight, over the empty space beyond its floor.
 - `world.gd`: the valley map and the town plan in 3D, daylight by the watches.
 - `pad.gd`: the controller: what can be chosen, the way from one to the next, its buttons, the letters on the screen and the signs it draws (tested by `dev/padcheck.gd`)

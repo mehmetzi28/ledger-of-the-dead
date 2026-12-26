@@ -40,7 +40,7 @@ market stock, Tower floors, the night in each gate, and the rooms, doors and eve
 gate, room and door (`chSeeded`), so nothing the player does elsewhere shifts them; each part of the dawn has a stream of its own (`dawnSys`). Fights are not seeded. `S.code = {c, s}`;
 the game keeps a list of challenges played (`lotd-codes`). The play log (`lotd-log`, opt-in, never in the save, ~2 MB
 cap) records runs, rooms, doors, events, orders, skills, the fatal blow (whether its intent showed, HP before), town spending
-and time per tab; the Ledger's How I play page reads it and Records exports it as JSON for the bot replay.
+and time per tab, and apart from the runs one record for each night (`plogNight`: gate, who went, fights, how it ended, what came home); a player's first new game asks once whether to keep it. The Ledger's How I play page reads it and Records exports it as JSON for the bot replay. The replay reads only the runs; *How I play* also counts the nights and how they ended.
 
 **Collection** (R16, `godot/game/game_collection.gd`). Every title has one of ten families (Gates, Army, Raising, Hero, Tower and
 Rift, Town, Faith, Rival and sieges, Story, Secrets). Up to three earned titles are inscribed (`S.insc`; slots at 40, 80

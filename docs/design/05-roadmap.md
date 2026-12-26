@@ -128,6 +128,16 @@ remembers: wings you hold, your fallen waiting below, safe doors, minions who ea
 Abbey (done). 7. A soul: the rival's race (done), voices (done), endings (the music stays as it is). 8. Whole game check: bots balance it (done, 4.2 of [04-balance](04-balance.md)), a bug hunt and polish (#269, #270).
 9. Ready to show, all kept private (done: weaker PCs, [07-godot](07-godot.md)).
 
+## Proposed next (2026-12-26, not decided)
+
+From the ideas of all the roles. Mehmet has said "Start" to round 1, *Ready for friends* (last row of the table below); the
+rounds after it are a proposal, and what friends find comes first.
+
+2. **The dead rise**: a real raising scene, separate bodies for the mender and the hexer, minions that show who they were, sounds for the army's blows.
+3. **Simple pages**: the won-room page, the siege page, guide cards as pictures.
+4. **Days feed nights**: each gate, held room and god gives something for the night.
+5. **The valley**: mist at the edges, a landmark for each gate.
+
 ## Phases
 
 Phase 11 rounds join this table as they merge.
@@ -194,6 +204,7 @@ Phase 11 rounds join this table as they merge.
 | Visual bug fixes | - | #336 | bodies stand on raised floors in nights and story scenes, and the tale smoke run fails if one does not; the Abbey night's boss stands at a kerbed well; night speech keeps clear of the map and the story card; fight numbers fade without turning black; the town's names no longer lie over each other; earned titles keep their English names in the Turkish game (Mehmet), and a few missing Turkish lines are in. |
 | Fog round the fights | - | #337 | Mehmet: "Add a fog surrounding the fight scenes to cover up void. Except nights." A bank of fog lies round every fight's floor, tinted by place, dark red in a boss's second phase, lighter to draw and still on Low; the fights of a night have none ([16-presentation.md](systems/16-presentation.md)) |
 | Small visual fixes | - | #338 | what the two rounds before it saw and left: no wall corner hides the Warren's, the Crypt's and the Cathedral's night bosses when the last room has a door in its back wall; no river water inside the boat in the story scenes; the lines quoted in the endings have their quote marks; no fight numbers or banners ("Victory", "Room 1/4") hang over the yard or the title; the Abbey's fog in its boss's second phase is a duller red |
+| Ready for friends | round 1 | #339 | what a friend's PC can tell us, before friends play. **Report a problem** in Options writes one zip to Documents (note, picture, saves, settings, play log, game logs, the machine) with the player's and the PC's names taken out of the notes and logs; nothing is sent. The game's log is written line by line, so a crash no longer leaves it empty. A **version** stands on the title, in Options and in the report. The **play log** has a record for each night, and a first new game asks once whether to keep it. Also: a night's walk is silent (the last track used to play on), and the fight's band and hover card show no foe's name or health numbers |
 
 ## Ride-alongs
 

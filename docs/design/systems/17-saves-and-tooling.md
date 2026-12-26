@@ -17,6 +17,12 @@
 - What the rules remember outside a save (the play log, challenge codes played, Codex pages read, view choices) is
   `user://lotd-notes.json` (`bridge.gd` `NOTES`, C6): read before the rules start, written with each save and on quitting; test runs
   neither read nor write it. *Export play log* writes `ledger-play-log-dayN.json` to the Documents folder and shows it.
+- **Report a problem** (Options, `scripts/report.gd`): one `ledger-report-DATE.zip` in Documents with the player's note, version, machine,
+  frame rate, the save, the open game, settings, play log, the last three game logs and a picture taken before Options opened. Nothing is sent. The Windows
+  user's name and the PC's are taken out of the notes and logs, and the user's folder out of the rest.
+- The game's log is `user://logs` (the last five runs), written line by line (`run/flush_stdout_on_print`), with every press of a page or a fight in it. A
+  release export reports no script errors at all: only a debug export (`--export-debug`) puts them in the log.
+- The version is `config/version` in `project.godot`, raised for each build; the title and Options show it.
 - **Options, Saves** (`main._opt_saves`) has the player's three slots (`lotd-save.slot1..3.json`: Save here, Load, Delete)
   and the first save of each of the last three days, each of which can be opened again; whatever overwrites, loads or
   deletes asks once more. It works in town and on the title screen, not in a fight; an Ironman game saves to no slot.
@@ -37,7 +43,7 @@
 godot --path godot                                        # play
 godot --headless --path godot --import                    # once, and after adding a png, glTF or class_name
 godot --headless --path godot -- --smoke                  # load day 26, fight a room, check the field, go home
-godot --headless --path godot -s res://dev/tests.gd [-- filter]    # the 861 game tests (about 3 minutes); a script error in one fails it (dev/crashes.gd)
+godot --headless --path godot -s res://dev/tests.gd [-- filter]    # the 864 game tests (about 3 minutes); a script error in one fails it (dev/crashes.gd)
 godot --headless --path godot -s res://dev/bots.gd -- '{"bots":2,"days":30,"modes":["market"]}'   # balance bot
 godot --headless --path godot --resolution 1366x768 -s res://dev/textcheck.gd -- [--lang=tr] [--scale=1.3]   # every text: on the type scale, bright enough, whole
 godot --headless --path godot -s res://dev/viewcheck.gd            # the page reader on every town page and fight screen

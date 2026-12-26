@@ -124,7 +124,7 @@ These are the connections that make the game feel like one thing. Don't break th
 | Gap | What is weak | Systems | Status |
 |---|---|---|---|
 | G10 | **Late gold outruns the sinks for a player who ignores the side systems.** The full bot ends a game with ~14k gold (target 10-20k), but the market bot, which skips the side sinks, averages 38-45k (median 14-19k). | Economy, town, Awakening | Reduced by R4 and R33. Watch it; see B3 in [04-balance.md](04-balance.md). |
-| G50 | **No human has played and logged a game.** Every number in 04-balance comes from bots. The play log and its replay exist (R15) and wait for a log. | Balance | Open. Needs Mehmet's play log; see B6. |
+| G50 | **No human has played and logged a game.** Every number in 04-balance comes from bots. The play log and its replay exist (R15) and wait for a log. Since 2026-12-26 it holds nights too, a new game asks once whether to keep it, and *Report a problem* puts it in the file a player sends. | Balance | Open: nobody has played with it yet. Needs Mehmet's play log; see B6. |
 
 ## 3.5 Closed gaps
 
