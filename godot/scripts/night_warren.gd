@@ -34,6 +34,7 @@ func _init() -> void:
 	stair_at = Vector3(-3.6, 1.2, -0.6)
 	arch = "drain_door"
 	pit_side = "pit_side_earth"
+	puts = {"court": {"br": Vector3(1.25, 0, 0)}}   # clear of the alcove's corner
 	shapes = {
 		"mouth": ["####.", "#####", ".####"],
 		"gutter": ["..#####", "#######", "#####.."],

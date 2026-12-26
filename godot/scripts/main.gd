@@ -1106,6 +1106,7 @@ func _show_menu() -> void:
 	_fade_veil(0.0, 0.3)   # left in the middle of a fade: what dimmed the scene is gone with it
 	state = {}
 	_guide.show_card({}, "menu")   # the guide's card stays with its game, not over the title
+	_hide_banner()
 	arena.set_theme(-1)
 	arena.sync({"mode": "town"}, false)
 	arena.menu_view()
@@ -2260,7 +2261,10 @@ func _input(e: InputEvent) -> void:
 			f.release_focus()
 
 
+var _banner_n := 0   # counts the banners shown and put away
+
 func _hide_banner() -> void:
+	_banner_n += 1
 	if _banner_tw and _banner_tw.is_valid():
 		_banner_tw.kill()
 	if _banner:
@@ -2284,7 +2288,11 @@ func _show_banner(txt: String, c: Color, small := false, over := "") -> void:
 	if _banner_tw and _banner_tw.is_valid():
 		_banner_tw.kill()
 	_banner.visible = false
+	_banner_n += 1
+	var mine := _banner_n
 	await get_tree().process_frame   # after the page is drawn, so the banner knows where the panel is
+	if mine != _banner_n:   # home, or another banner, in that one frame
+		return
 	_banner.text = txt
 	var fs := 46 if small else 86
 	if over != "":   # R97: a name under a small word (the boss): the name sized to fit

@@ -6,6 +6,8 @@ extends "res://scripts/ending_place.gd"
 const B := 0.68          # the boat's size, by the people in it
 const WATER_Z := 0.0
 const DECK := 0.37       # how high the landing stands over the water
+const RIBS := [[-3.0, 0.1, 0.05, 1.02, 0.42], [-2.55, 0.55, 0.32, 0.86, 0.06], [-1.7, 0.93, 0.66, 0.68, -0.14], [-0.4, 1.08, 0.8, 0.58, -0.2], [1.0, 1.05, 0.78, 0.58, -0.2], [2.1, 0.92, 0.68, 0.66, -0.14],
+	[2.75, 0.74, 0.54, 0.78, -0.02]]   # as dev/blender/tale.py builds it: along it, half its width at the rail and the bottom, their heights
 const HULL := Vector3(-1.0, 0.0, 1.4)   # where the boat lies
 ## What each gate's corner is made of, who kept it, and what is found there: [model, its size, how high it lies].
 const CORNERS := [
@@ -226,8 +228,32 @@ func _build_river(r: Node3D) -> void:
 	_boat.position = HULL
 	_boat.rotation.y = PI / 2.0
 	r.add_child(_boat)
-	_own("boat", Vector3.ZERO, 0.0, B, _boat)
+	_dry(_own("boat", Vector3.ZERO, 0.0, B, _boat))
 	_now["you"] = _soul("ferryman", Vector3(-3.9, DECK, 1.35), PI / 2.0, r)
+
+
+## The boat's floor lies lower than the river: a lid on its rail that is not seen, and that the water is not drawn behind.
+## Under its boards, which leave gaps, a dark bottom.
+func _dry(boat: Node3D) -> void:
+	var sh := Shader.new()
+	sh.code = "shader_type spatial;\nrender_mode unshaded, cull_disabled, shadows_disabled, depth_draw_always;\nvoid fragment() { ALBEDO = vec3(0.0); ALPHA = 0.0; }"
+	var lid := ShaderMaterial.new()
+	lid.shader = sh
+	lid.render_priority = -1   # after what is solid, before the water
+	var tar: StandardMaterial3D = _look(Color("0c0907"), 1.0).duplicate()
+	tar.cull_mode = BaseMaterial3D.CULL_FRONT   # seen from above only: gone when the boat is over
+	for k in 2:
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
+		for q in RIBS:
+			for x in [-1.0, 1.0]:
+				st.set_normal(Vector3.UP)
+				st.add_vertex(Vector3(x * q[1 + k], q[3 + k] if q[3 + k] > -0.1 else -0.17, -q[0]))   # -0.17: inside the boards
+		var n := MeshInstance3D.new()
+		n.mesh = st.commit()
+		n.material_override = lid if k == 0 else tar
+		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		boat.add_child(n)
 
 
 ## The boat is boarded: you at the oar, her in the bow, and whoever pays.

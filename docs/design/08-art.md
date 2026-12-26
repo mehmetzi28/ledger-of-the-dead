@@ -145,9 +145,6 @@ colours of its own floor and lights. A boss's second phase turns it the red of d
 
 ## Open art work
 
-- **Seen and not fixed yet** (2026-12-26): the Crypt's and the Cathedral's night bosses are partly hidden by a wall corner when
-  the last room has a door in its back wall; river water shows inside the boat in the story scenes; the lines quoted in
-  the endings show without their quote marks.
 - Quaternius' Bestiary kit (goblins, demons, a lycan) is not CC0 (its own licence), so it was left out.
 - A10 looked at the Gothic Undertaker, Bones (Ini.tial) and Lowpo Undead packs and left them out: their realistic
   proportions do not match KayKit's chunky figures.

@@ -14,7 +14,7 @@ Where an older page in `docs/` disagrees, this section wins.
 - Done: phase 11, nights at all seven gates, the story, the trailer, the first hours and the credits (up to PR #334).
 - Next: Mehmet and friends play the .exe; fix what they find first. Make late fights no harder until people have played.
 - Never tried: a real weak PC, a real controller.
-- On Mehmet's PC: the test .exe is in `Desktop\lotd-wintest`, Windows is in Turkish, and local `main` holds an unpushed "Depth effects" commit: leave it alone. `vault/` is an Obsidian vault made from the game: never overwrite its "My notes" or `.obsidian`.
+- On Mehmet's PC: the test .exe is in `Desktop\lotd-wintest`, Windows is in Turkish, and the local branch `depth-effects` holds an unpushed "Depth effects" commit: leave it alone. `vault/` is an Obsidian vault made from the game: never overwrite its "My notes" or `.obsidian`.
 
 ## Where things are
 - `godot/game/`: the rules and pages, one class per former JS file (`game_player.gd` = `L_GamePlayer`, `ui_town.gd` = `L_UiTown`...), still in the translation's style over the runtime `j.gd` (class `J`: JavaScript values and methods). Which file holds what: [docs/source-map.md](docs/source-map.md).
@@ -26,7 +26,7 @@ Where an older page in `docs/` disagrees, this section wins.
 ## Run and test
 - `godot --headless --path godot --import` once, and after adding a `class_name` (a GDScript parse error makes Godot hang: wrap runs in `timeout`).
 - Play: `godot --path godot`. Smoke test: `godot --headless --path godot -- --smoke` (options in godot/README.md).
-- Tests (run after every change): `python3 godot/dev/tests_par.py [filter]` runs all 837 tests, one Godot per core (about 1.5 minutes on 4 cores; `GODOT=` names the binary, `J=n` the number at once; a filter word runs only matching ones). One core: `godot --headless --path godot -s res://dev/tests.gd [-- filter] [--shard=k/n]`. Keep the suite lean: add a test for new behaviour, a save change or a fixed bug, in its system's file.
+- Tests (run after every change): `python3 godot/dev/tests_par.py [filter]` runs all 861 tests, one Godot per core (about 1.5 minutes on 4 cores; `GODOT=` names the binary, `J=n` the number at once; a filter word runs only matching ones). One core: `godot --headless --path godot -s res://dev/tests.gd [-- filter] [--shard=k/n]`. Keep the suite lean: add a test for new behaviour, a save change or a fixed bug, in its system's file.
 - Balance bot: `godot --headless --path godot -s res://dev/bots.gd -- '{"bots":2,"days":30,"modes":["market"]}'` (options in docs/tuning.md). It is slow (about 35x Node; a full 100-day bot takes ~5 minutes): run big ones in the background and write the output to a file, or use `python3 godot/dev/bots_par.py OUT OPTS SEED N` to run one bot per core and get a pooled summary (`LOTD_GSRC=1` adds a gold-by-function trace per bot).
 - Rules fuzz (bug hunts): `godot --headless --path godot -s res://dev/fuzz.gd -- --save=PATH --n=3000 [--lang=tr] [--ngp=K]` presses at random on the rules, checking the tests' invariants and that a save reads back unchanged (godot/README.md).
 - Page reader check: `godot --headless --path godot -s res://dev/viewcheck.gd`. CI runs the smoke tests, click hunts, viewcheck, a bot run and the tests as five jobs side by side, each running one Godot per core (`godot/dev/par.sh` runs a list of smoke/hunt runs at once, each with its own user:// folder).

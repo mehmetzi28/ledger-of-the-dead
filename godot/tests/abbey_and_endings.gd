@@ -899,6 +899,21 @@ static func _top():
 			if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["lang"] = "en"
 			else: J.sk(L_Scenes.VIEW, "lang", "en")
 		J.fcall(test_2[0], ["Endings: Records, New Game+, Codex and Turkish", _f95])
+		J.fcall(test_2[0], ["Endings: their lines keep their quote marks on the Codex page and the last page, in Turkish too", func():
+			LT_GameTests.fresh()
+			L_GameData.S["lastPage"] = 1.0
+			for lang in ["en", "tr"]:
+				L_Scenes.VIEW["lang"] = lang
+				var codex: String = str(L_ScreensLedger._blocks(L_UiCodex.codexSection("endings")))
+				var page: String = J.s(L_UiPanels.lastPageHTML())
+				var said := []
+				for k in L_GameAbbey.ENDINGS:
+					var line: String = L_GameAbbey.ENDINGS[k].line
+					var shown: String = "“" + L_Screens.tx(line) + "”"
+					said.append([shown, codex.contains(shown + (" Title: " if lang == "en" else " Unvan: ")), page.contains("&ldquo;" + line + "&rdquo;") and L_Screens.tx("&ldquo;" + line + "&rdquo;") == shown, lang == "en" or not shown.contains(line)])
+				L_Scenes.VIEW["lang"] = "en"
+				for x in said: J.fcall(ok_2[0], [x[1] and x[2] and x[3], str(x) + codex.left(900)])
+		])
 	J.fcall(_f69, [])
 
 static var _RE0 = J.re("Vane Abbey", "")

@@ -70,6 +70,7 @@ static func play(parent: Node3D, name: String, at: Vector3, size := 1.0, tint :=
 	mi.material_override = m
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(mi)
+	mi.add_to_group("fight_fx")
 	mi.global_position = at
 	made += 1
 	var frames: int = sh.frames

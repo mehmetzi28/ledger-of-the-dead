@@ -16,6 +16,7 @@ uniform vec3 pale : source_color;
 uniform vec3 glow : source_color;
 uniform vec3 turned;   // what the weather has changed the scene's own fog by
 uniform float wrath;   // 1 in a boss's second phase: the fog goes the red of dried blood, as bright as it was
+uniform vec3 blood;
 uniform vec4 inner;   // left, right, back, front: where the lowest sheet begins
 uniform vec2 steep = vec2(1.0);   // how much faster it thickens on the left and at the back, where a sunk wall leaves the edge bare
 uniform vec4 fires[4];   // place, and 1 when there is one
@@ -42,7 +43,7 @@ void fragment() {
 		lit += fires[i].w / (1.0 + dot(to, to) * 0.35);
 	}
 	col += glow * min(lit, 1.0) * (0.4 + c);
-	col = mix(max(col + turned * (0.4 + c) * far, vec3(0.0)), dot(col, vec3(0.2126, 0.7152, 0.0722)) * vec3(1.25, 0.3, 0.2), wrath);
+	col = mix(max(col + turned * (0.4 + c) * far, vec3(0.0)), dot(col, vec3(0.2126, 0.7152, 0.0722)) * blood, wrath);
 	ALBEDO = col;
 	if (sheet < 0.01) {
 		ALBEDO *= mix(gap, 1.0, max(smoothstep(-0.2, 0.8, d), smoothstep(4.8, 6.0, -p.y)));   // a gap inside the floor is dark; past its edge the fog stands clear
@@ -146,6 +147,7 @@ func dress(gate: int, th: Array, torches: Array, moon: Color) -> void:
 	_hanging = gate == 11
 	_under = -2.4 if _hanging else -0.62
 	_mat.set_shader_parameter("gap", 0.8 if _hanging else 0.3)
+	_mat.set_shader_parameter("blood", Vector3(1.05, 0.36, 0.27) if gate == 6 else Vector3(1.25, 0.3, 0.2))   # the Abbey's own fog is the brightest: a duller red
 	_wrath = 0.0
 	_inner = RIFT if _hanging else ROOM
 	_fit()

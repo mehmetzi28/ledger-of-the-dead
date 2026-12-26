@@ -539,6 +539,11 @@ func set_theme(gate: int, night := false, room := 0) -> void:
 	_lair_clear()
 	_clear_mess()
 	var yard := gate == -1
+	if yard:   # home: the last blows' numbers and flashes stay behind
+		for n in get_tree().get_nodes_in_group("fight_fx"):
+			if n.get_parent() == self:
+				n.queue_free()
+		_stack.clear()
 	# R79: the yard is under the moon; the fire, not the sky, gives the warm light
 	_room_sun()
 	_amb = Color("3a3f52").darkened(0.2) if yard else (NIGHT_AMB if night else th[2].darkened(0.55))
@@ -2006,6 +2011,7 @@ func _float_text(at: Vector3, txt: String, c: Color, big := false, who := "") ->
 	l.render_priority = 8
 	l.outline_render_priority = 7
 	add_child(l)
+	l.add_to_group("fight_fx")
 	var n := int(_stack.get(who, 0)) if who != "" else 0
 	if who != "":
 		_stack[who] = n + 1
