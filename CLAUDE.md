@@ -2,7 +2,7 @@ Ledger of the Dead: a necromancer RPG made in Godot 4.8. Since the cut-over (R53
 
 ## Mehmet's rules (Dec 26, 2026)
 Where an older page in `docs/` disagrees, this section wins.
-- Work in big rounds, start the next one without waiting for him, and merge your own PRs once CI is green. The balance pass comes after a whole set of rounds, not after each.
+- Work in big rounds, start the next one without waiting for Mehmet, and merge your own PRs once CI is green. The balance pass comes after a whole set of rounds, not after each.
 - PC first: a single Windows .exe, all Godot and GDScript.
 - Screens: simple, visual, little to read; rebuild a bad one rather than trim it. No enemy names or health numbers on the fight screen.
 - Art: our own Blender models only, no asset packs, one original gothic style with Darkest Dungeon as the mood. Reaper and Will are purple, Hexer and Intelligence blue.
