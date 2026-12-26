@@ -63,7 +63,12 @@ front in a fight) and drawn panels on the right. The look is set in
   the iron fence, dead trees, the camp's kit. The figures turn to the fire and lose their bars.
 - **The valley map and the town** (`world.gd`): the valley's places as landmarks on a hilly, wooded map with a river,
   roads and mist; your band walks the roads when you travel. The town shows each building (KayKit Medieval Hexagon) at
-  its level, burnt or unpaid, with folk walking between them. Click a place to act on it.
+  its level, burnt or unpaid, with folk walking between them. Click a place to act on it. The town's names never lie over
+  each other: one that would is lifted clear, again whenever the view turns (`world._part_names`).
+- **Fog round a fight** (`fog_bank.gd`; Mehmet, 2026-12-26): a bank of fog covers the empty space beyond the floor's edge
+  and behind the walls, and stays clear of the fighters. Each place has its own tint, lit by its torches; in a boss's
+  second phase it turns dark red. Every fight has it, gate runs under a night backdrop too, except those of a night
+  walked through a gate ([18-one-night](18-one-night.md)). On Low it has fewer layers and stands still.
 - **Light**: an hour of the day lights the maps (`_daylight`); one colour grade lies over everything (A4).
 - **Weather** (`set_weather`): rain, storms with lightning, blood rain, snow, fog or heat haze outdoors, or the
   season's sign on a clear day; rooms under the ground keep their own air.
@@ -105,6 +110,7 @@ licences ask to be named in the game, with the fonts' and the engine's licences 
 
 **Numbers.** Damage to the foes is bone-white, tinted by its damage type (fire, frost, rot, shadow); a heavy blow is gold,
 bigger and slammed in; damage to your side is red; heals are green. Several on one fighter stack instead of covering.
+They fade out in their own colour: the outline goes first, or it would turn them black.
 
 **Playing with a controller.** Everything can be done with one: the cross or left stick jumps between buttons, fighters
 and map places, and a gold frame shows which is chosen; its card or words open as under the mouse. The buttons that do
@@ -280,7 +286,9 @@ The rules may write them plain.
 ## Language
 
 English and Turkish. The rules translate their own text (`TR_DICT`/`TR_RX` in `godot/data/tr.json`); every new
-string needs a Turkish entry at the top of `TR_DICT`. The language is a setting in Options.
+string needs a Turkish entry at the top of `TR_DICT`. The language is a setting in Options. Earned titles are the
+exception: their names stay in English in the Turkish game, on every page and in the messages that name them (Mehmet,
+2026-12-26); what they ask for and give is translated.
 
 ## Checking it
 

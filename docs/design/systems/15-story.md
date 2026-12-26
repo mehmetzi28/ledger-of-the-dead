@@ -34,7 +34,7 @@ page. A save from before has seen what it lived through, and gets one notice tha
 
 ```
 python3 godot/dev/tests_par.py "Tale:"                                  # tests/tale.gd: when, old saves, Turkish
-godot --headless --path godot -- --smoke --tale [--lang=tr]             # every scene, through the buttons on the screen
+godot --headless --path godot -- --smoke --tale [--lang=tr]             # every scene, through the buttons on the screen; fails if somebody stands off the floor
 xvfb-run -a godot --path godot --rendering-driver opengl3 -- --shot=a.png --at=tale --scene=m3 --beat=2 --how=broke   # red: --how=rend or rspare
 xvfb-run -a godot --path godot --rendering-driver opengl3 -- --shot=a.png --at=night --own=day26 --gate=0 --steps=J2,E6   # Linnet, as one who knows six memories sees her
 ```

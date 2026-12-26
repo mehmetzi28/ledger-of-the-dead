@@ -45,6 +45,7 @@ flowchart LR
 | What the player sees | Drawn by | Notes |
 |---|---|---|
 | A fight, the yard, every gate room, the Tower, the Rift, sieges | `arena.gd` | A perspective camera from the front in a fight (your side left), isometric orthographic at the camp and on the maps (R101); hit feel in `_hit_feel`. Rooms are dressed from the art packs ([08-art.md](08-art.md)). Turn cues play in order: lunges, casts, blows (`_blow` per role), hits, falls, raises. |
+| The fog round a fight | `fog_bank.gd`, shown by `arena.gd` | One mesh, one draw, a shader of its own (no light or scene fog on it): a full sheet under the floor and five above it with a hole for the fighters, each higher one beginning further out. Two, standing still, when effects are at half or less (Low). It is drawn before every other see-through thing, so rings, bars and numbers lie over it. Off in the fights of a night. |
 | Each fighter | `figure.gd` (bars, signs, intent, hover) over `model.gd` (the body) | `kaykit.gd` picks a KayKit or Quaternius body; bodies with no pack match are built in code. Paintings (`--figures=paintings`) are the fallback look. |
 | The valley map and the town plan | `world.gd` | Built once per land signature and cached; the party and the town's walkers are live on top. Light follows the watches left. |
 | Pages (town tabs, the Codex, reference text) | `page.gd` | Laid out from the layout tree that `page_reader.gd` makes from the page's HTML and `page_style.gd` from the styles in `page_css.gd`. Drawn in steps of ~35 ms a frame. |

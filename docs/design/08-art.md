@@ -136,8 +136,18 @@ triangles a stone, cutting one shape from another); `make.py`, `arms.py` and `to
 | A13 | Livelier town and valley (R112), from the models already in the game (no new files). **Still dressing** (`dress.gd`): tools of each building's trade, level banners, scorched ruins with fire and smoke, dark unpaid buildings, siege works (palisade, caltrops, oil, catapult, wards), the state of each valley place. **Moving folk** (`folk.gd`): your own dead at work, guards, the reserve on the wall, squads, nemeses, the siege column and its camp, villagers, crows. **Camp** (`arena._yard_duties`): one paces, one digs, two spar. Small bodies cast no shadow, still pieces are batched, and crowds thin out on lower graphics |
 | A6 | Sound and effects from CC0 packs (sources in `godot/audio/CREDITS.md`): a recorded track for every place (home by dread band, each gate, the Tower, the Rift, the siege, three boss tracks and two for second phases, a defeat sting), picked by `Sound.track_for(scene)` and crossfaded like the made themes; recorded effects (`audio/sfx/KIND_N.ogg`: swords, shield blocks, bone cracks, rattling bones with moans for raising, spells, coins, roars, a page turn on every press), a different one each time, pitch ±6%; the yard's fire, wind, cellar drips and storm as recorded loops; flipbook effects (`scripts/vfx.gd`, Brackeys VFX Bundle) on hits, heavy blows, wards, mends, hexes, deaths (smoke), bosses (fire ring, blast) and the raised climbing out in green wisps. Anything without a recording still uses the made sound | done (#184) |
 
+## Fog round the fights
+
+The empty space round a fight's floor is fog, not void (Mehmet, 2026-12-26; nights keep their dark). Its colours are in
+`TINT` in `scripts/fog_bank.gd`, the fog and what the torches add to it: the Crypt cold and drowned, the Cathedral plain grey with a little
+candle in it, the Throne ash with gold in it, the Abbey ink and its green candles. A place with no row there takes the
+colours of its own floor and lights. A boss's second phase turns it the red of dried blood.
+
 ## Open art work
 
+- **Seen and not fixed yet** (2026-12-26): the Crypt's and the Cathedral's night bosses are partly hidden by a wall corner when
+  the last room has a door in its back wall; river water shows inside the boat in the story scenes; the lines quoted in
+  the endings show without their quote marks.
 - Quaternius' Bestiary kit (goblins, demons, a lycan) is not CC0 (its own licence), so it was left out.
 - A10 looked at the Gothic Undertaker, Bones (Ini.tial) and Lowpo Undead packs and left them out: their realistic
   proportions do not match KayKit's chunky figures.
