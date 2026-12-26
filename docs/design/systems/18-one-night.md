@@ -125,13 +125,14 @@ who the Warden was?
   writing room teaches whichever is missing. Ask it to give them back.
 - **The trial is played late**: a level 48 necromancer with gear, and dead of level 40 (`LATE` in `game_night.gd`, which
   also says how much more of a foe there is), because nothing of this gate's fits the young one of the other trials.
+- **The last room**: the Hunger stands at a kerbed well of ink, and walks round it, not through it.
 
 Left for the rounds after it: binding, the town, new bodies.
 
 ## Voices in the dark
 
 What your dead and the hunter say aloud, one short line over the head of whoever says it (`night_voices.gd`; round 7). No page,
-nothing to press: it fades by itself.
+nothing to press: it fades by itself. It keeps clear of the map, the signs under it and the story card (`night_hud._place_talk`).
 
 - **Yours speak when something happens to them**: given to the lantern (last words, then the friend's), led off, found again,
   cracked, raised (a body's first words), left to hold a room. In between: the first time the lantern is dark, the first
@@ -289,7 +290,8 @@ drop, `C` a cut corner in a drop, `P` a pillar), `tall`, `walls`, `paves` (model
 `clutter` (stands along the walls of the larger rooms), and `arch`, the gate's own doorway. `lay()` lays them on the night's plan: `longer` draws the plan
 out so that they fit, what would touch another room is left off, and the bays on the way to a door are always flat floor. The
 `_room_...` functions still place things as if a room were five bays by three; `put()` moves them to the walls and corners the
-room has (`puts` where that is not enough). The camera stands nearer in a small room and farther in a large one.
+room has (`puts` where that is not enough). A body stands on the floor under it: its `ground` (`model.gd`) is that floor's
+height, on a dais or a stair too. The camera stands nearer in a small room and farther in a large one.
 To look at them: a step `J5` stands you in room 5 at once, and `--bare` leaves out what is written over the place.
 
 Options can be changed during a night; the walk goes on as it was. Keys: 1 to 9 for the choice or the way out with that number (in a room you hold, the ways out are numbered after its one choice), arrows or WASD to walk that way, C covers the lantern, E
