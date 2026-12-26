@@ -24,7 +24,7 @@ rounds live in [history/](history/), so the pages stay short enough to read befo
 | [history/](history/) | The full roadmap R0-R99, the port diary, the connection audits, every balance measurement to R41, and the single systems page as it was on 2026-12-14 | When you need to know why something is the way it is |
 
 Outside this folder: [docs/source-map.md](../source-map.md) (which file holds what), [docs/tuning.md](../tuning.md)
-(difficulty constants and their history), [claude.md](../../claude.md) (the short rules for working in the code), and
+(difficulty constants and their history), [CLAUDE.md](../../CLAUDE.md) (the short rules for working in the code), and
 [godot/README.md](../../godot/README.md) (running, testing and building).
 
 ## Mehmet's rules for this project
@@ -32,10 +32,9 @@ Outside this folder: [docs/source-map.md](../source-map.md) (which file holds wh
 - **Never publish or deploy the game**: no hosting, no release, no uploaded build. Builds stay on your own machine.
 - **Every round is substantial**: a feature or a rework, not a tweak. Small fixes ride along inside a big round.
 - **Merge on green**: open the PR, wait for CI, merge it yourself, and start the next round at once from a fresh `main`.
-- **No new systems for now** (2026-12-03): connect and polish what exists. The parking lot in 05 waits for his go.
 - **Balance only with the bots**, and the big passes after the rounds that change the numbers.
 - **Art** (2026-12-22): every model is our own, made in Blender with more detail; no new packs. Never another game's look.
-- **Roadmap** (2026-12-22): art redo, polish, quality of life and bug hunts only; nothing new is added.
+- The current rules and what comes next are in [CLAUDE.md](../../CLAUDE.md); it wins where a page here is older.
 
 ## How a round works
 
@@ -44,7 +43,7 @@ Outside this folder: [docs/source-map.md](../source-map.md) (which file holds wh
 2. **Plan** against [systems/](systems/) and [03-connections.md](03-connections.md): list every system the round touches
    and every gap or balance problem it closes. A rules round should connect at least two systems, not add an island.
 3. **Build** the rules and pages in `godot/game/`, what you see in `godot/scripts/` ([07-godot.md](07-godot.md)), with
-   tests in `godot/tests/`. Follow `claude.md` for saves, Turkish and random rolls.
+   tests in `godot/tests/`. Follow `CLAUDE.md` for saves, Turkish and random rolls.
 4. **Measure** rules changes with the bot (both seeds, market and full) and compare with [04-balance.md](04-balance.md).
 5. **Check it in Godot**: the tests, the smoke tests, a click hunt, and screenshots of every page and place the round
    touched, in English and Turkish ([systems/17-saves-and-tooling.md](systems/17-saves-and-tooling.md)).

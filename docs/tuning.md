@@ -6,7 +6,7 @@ takes the same options `tests/run-balance.js` took and prints the raw result as 
 times slower than Node did, so prefer fewer bots or days, or run it in the background. The numbers below were all
 measured in Node; the Godot bot gives the same results (checked to the save, day by day, in R52).
 
-The difficulty constants and the bot measurements behind them, moved here from `claude.md` as they were written. Read `docs/design/04-balance.md` first: it holds the target bands, the current measurements and the open balance items. This page is the long history and the per-constant detail.
+The difficulty constants and the bot measurements behind them, moved here from `CLAUDE.md` as they were written. Read `docs/design/04-balance.md` first: it holds the target bands, the current measurements and the open balance items. This page is the long history and the per-constant detail.
 
 ## Constants by system
 

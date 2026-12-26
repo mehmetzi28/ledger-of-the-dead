@@ -1,5 +1,21 @@
 Ledger of the Dead: a necromancer RPG made in Godot 4.8. Since the cut-over (R53, 2026-12-15) everything is GDScript in `godot/`; the old HTML/JS game is in git history only.
 
+## Mehmet's rules (Dec 26, 2026)
+Where an older page in `docs/` disagrees, this section wins.
+- Work in big rounds, start the next one without waiting for Mehmet, and merge your own PRs once CI is green. The balance pass comes after a whole set of rounds, not after each.
+- PC first: a single Windows .exe, all Godot and GDScript.
+- Screens: simple, visual, little to read; rebuild a bad one rather than trim it. No enemy names or health numbers on the fight screen.
+- Art: our own Blender models only, no asset packs, one original gothic style with Darkest Dungeon as the mood. Reaper and Will are purple, Hexer and Intelligence blue.
+- Music: keep the present tracks; none made by us, no Suno. Trailer: Nolan-like, scripted scenes are fine, no dripping water.
+- Nights carry the campaign: the boss, the next gate, the story. Classic runs are short daily trips for supplies and levels. Keep the Rift, hell gates, Tower, Trials, Pit and every other system; old saves must still open.
+- Every activity gives something that matters to the army or the nights, not only gold or XP (Path of Exile is the reference). Few, strong minions.
+
+## Where the game stands (Dec 26, 2026)
+- Done: phase 11, nights at all seven gates, the story, the trailer, the first hours and the credits (up to PR #334).
+- Next: Mehmet and friends play the .exe; fix what they find first. Make late fights no harder until people have played.
+- Never tried: a real weak PC, a real controller.
+- On Mehmet's PC: the test .exe is in `Desktop\lotd-wintest`, Windows is in Turkish, and local `main` holds an unpushed "Depth effects" commit: leave it alone. `vault/` is an Obsidian vault made from the game: never overwrite its "My notes" or `.obsidian`.
+
 ## Where things are
 - `godot/game/`: the rules and pages, one class per former JS file (`game_player.gd` = `L_GamePlayer`, `ui_town.gd` = `L_UiTown`...), still in the translation's style over the runtime `j.gd` (class `J`: JavaScript values and methods). Which file holds what: [docs/source-map.md](docs/source-map.md).
 - `godot/data/`: the fixed tables as JSON, read with `J.data()`. `godot/scripts/`: the client (field, pages, sound, bridge). `godot/tests/`: the tests, the balance bot and save fixtures. `godot/dev/`: the test, bot and speed runners.
@@ -25,7 +41,7 @@ Ledger of the Dead: a necromancer RPG made in Godot 4.8. Since the cut-over (R53
 - A new page goes in `HOMES` and `HOME_PANEL`; a new building needs a `TOWN_PLAN` spot. Words in the glossary `TERMS` must not appear in player text.
 - Turkish: every new UI string needs a `TR_DICT` entry (`godot/data/tr.json`, numbers as `#`); text containing names uses a `TR_RX` pattern.
 - Any new random roll must be skipped when its feature is off, or it reshuffles the fixed-seed bots.
-- Look: dark, worn and textured, not cartoonish; no italic fonts. Blue and purple are only for Rare and Epic items, except mana, which is blue. Art is our own (models built by `godot/dev/blender/make.py` into `godot/art/own/`); the CC0 packs still in `godot/art/` are being replaced by our own, so add no new ones; never copy another game's look. Art direction: [docs/design/08-art.md](docs/design/08-art.md).
+- Look: dark, worn and textured, not cartoonish; no italic fonts. Blue and purple are only for Rare and Epic items, except mana (blue) and the two colours under Mehmet's rules. Models are built by `godot/dev/blender/make.py` into `godot/art/own/`; never copy another game's look. Art direction: [docs/design/08-art.md](docs/design/08-art.md).
 - Line endings are LF everywhere.
 - Keep the output clean: the editor shows no GDScript warnings (only `incompatible_ternary` is off, for the rules' JavaScript-style values) and the smoke test ends with no errors or warnings. A control or body kept off the tree for later must be freed in `main.gd` `_free_kept` at exit, and anything thrown away must be freed; a lambda that holds its own box (`f[0] = func(): f[0]...`) must let go of it after use. To list the warnings without the editor, run it with `--lsp-port` and read the language server's diagnostics.
 - Never publish or deploy the game.
