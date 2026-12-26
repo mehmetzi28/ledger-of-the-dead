@@ -33,6 +33,7 @@ func _init() -> void:
 	stair_at = Vector3(-4.2, 1.6, -1.2)
 	arch = "cath_door"
 	pillars = ["pier_round", "pier"]
+	puts = {"altar": {"br": Vector3(1.25, 0, 0)}}   # clear of the alcove's corner
 	shapes = {
 		"west": ["#######", "#######", ".#####."],
 		"porch": ["#######", "P#####P", "#######", "P#####P", "#######"],

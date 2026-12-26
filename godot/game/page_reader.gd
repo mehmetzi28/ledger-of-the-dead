@@ -23,7 +23,7 @@ const INLINE := {"span": 1, "b": 1, "strong": 1, "i": 1, "em": 1, "a": 1, "small
 const LETTERING := {"b": 1, "i": 1, "em": 1, "strong": 1, "u": 1, "small": 1}   # inside a button these do not part words
 const HEADS := ["win-h", "group-h", "rub", "sect-h", "card-h"]   # classes that make a heading
 const ENTITIES := {"&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": "\"", "&middot;": "·", "&rarr;": "→", "&larr;": "←",
-	"&times;": "×", "&minus;": "−", "&hellip;": "…", "&nbsp;": " ", "&mdash;": "—", "&ndash;": "–"}
+	"&times;": "×", "&minus;": "−", "&hellip;": "…", "&nbsp;": " ", "&mdash;": "—", "&ndash;": "–", "&ldquo;": "“", "&rdquo;": "”"}
 const NODE := "<!--[\\s\\S]*?-->|<(/?)([a-zA-Z0-9]+)([^>]*)>|([^<]+)"   # a comment, a tag (1 closing, 2 name, 3 attributes) or text (4)
 
 static var _rx := {}

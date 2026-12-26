@@ -26,7 +26,7 @@ func _init() -> void:
 		"cells": ["#########", "#########", "..#####.."],
 		"door": ["..^^^..", "^^^^^^^", "#######", "#######", ".#####."]}
 	tall = {"stair": 1.25, "chapel": 1.35, "cells": 0.82, "vault": 1.15, "post": 0.9, "door": 1.35}
-	puts = {"chapel": {"back": true, "br": Vector3(-3.6, 0, -2.4)}}
+	puts = {"chapel": {"back": true, "br": Vector3(-3.6, 0, -2.4)}, "door": {"br": Vector3(1.25, 0, 0)}}   # the last door: clear of the alcove's corner
 	clutter = [["coffin", 0.45], ["urn", 0.7], ["skulls", 0.55], ["sitting_dead", 0.8], ["drowned_stump", 0.6], ["coffin_effigy", 0.5], ["jars", 0.8], ["debris", 0.6], ["candles_slab", 0.7]]
 	pit = {"flood": "water"}
 	walls = {"": ["room_wall", "room_wall_niche", "room_wall_cracked"], "passage": ["room_wall", "room_wall_tombs", "room_wall_cracked", "room_wall_skulls", "room_wall"],
