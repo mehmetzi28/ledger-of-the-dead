@@ -63,6 +63,7 @@ func show_now(now := false) -> void:
 	if now or _path.is_empty():
 		_path = []
 		_body.position = goal
+		place._feet(_body, INF)   # at once
 	elif not race.out:
 		_path[-1] = goal
 	_see()
@@ -177,6 +178,8 @@ func _process(dt: float) -> void:
 		_see()
 	elif _body.visible:
 		place._face(_body, place.hero_place() - _body.position if race.met else Vector3(0.6, 0, -1.0), dt)
+	for m in [_body] + _with:
+		place._feet(m, dt)
 	for k in _with.size():
 		var d: Vector3 = _body.position + _behind(k) - _with[k].position
 		d.y = 0.0

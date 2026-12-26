@@ -14,6 +14,7 @@ var j := {}            # joint name -> Node3D
 var _t := 0.0
 var _phase := 0.0
 var _float := 0.0      # spirits hover this high
+var ground := 0.0      # the floor under it, where a place has steps (night_place.gd)
 var _scattered := false
 var _stride := false   # R94: walking the valley roads
 var _gear := {}        # R92: the hero's worn pieces: slot -> {t: tier, name}
@@ -147,7 +148,7 @@ func _process(dt: float) -> void:
 	if _scattered or _ap == null:
 		return
 	_t += dt
-	position.y = _float + (0.06 * sin(_t * 1.3 + _phase) if _float > 0 else 0.0)
+	position.y = ground + _float + (0.06 * sin(_t * 1.3 + _phase) if _float > 0 else 0.0)
 	_drive()
 
 
@@ -175,7 +176,7 @@ func collapse() -> bool:
 		d = _qa.death
 	if _float > 0.0:
 		_float = 0.0
-		create_tween().tween_property(self, "position:y", 0.0, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		create_tween().tween_property(self, "position:y", ground, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	_ap.speed_scale = 1.15 if d == "fall_front" else 1.0
 	_ap.play(d, 0.1)
 	return true
@@ -654,7 +655,7 @@ func laid() -> void:
 		return
 	_act = ""
 	_float = 0.0
-	position.y = 0.0
+	position.y = ground
 	_ap.play(_qa.death, 0.0)
 	_ap.seek(_ap.get_animation(_qa.death).length - 0.01, true)
 	_ap.pause()

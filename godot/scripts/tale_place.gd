@@ -336,6 +336,7 @@ func act(what: String) -> void:
 			_now.you.hold("row", 0.0)
 			small.hold("sit_hold", 0.0)
 			small.position = Vector3(0, -0.02, 0.98)
+			small.ground = -0.02
 			small.rotation.y = PI
 			_oar.rotation = Vector3(1.35, 0, 0.15)
 			_oar.position = Vector3(0.2, 0.4, -0.3)
@@ -394,6 +395,7 @@ func act(what: String) -> void:
 			_now.deck.position.y = 0.06   # only the posts stand out of it
 			_now.you.visible = true
 			_now.you.position = Vector3(-4.85, 0.06, 1.2)
+			_now.you.ground = 0.06
 			_now.you.rotation.y = -PI / 2.0
 			_now.you.take_lamp(0.0)
 			_now.you.drop_lamp()
@@ -580,6 +582,15 @@ func _rain() -> void:
 	_now["rain"] = p
 
 
+## Who stands above or below the floor or the landing (part of --smoke --tale); those in the boat or the water are left out.
+func off_floor() -> String:
+	var top: float = _now.deck.position.y if _in == "river" else 0.0
+	for m in _now.root.get_children():
+		if m is Model and m.visible and not _now.get("bobs", []).has(m) and m._float >= 0.0 and absf(m.position.y - top) > 0.1:
+			return "somebody stands at %.2f, the floor is at %.2f" % [m.position.y, top]
+	return ""
+
+
 func _process(dt: float) -> void:
 	super._process(dt)
 	if _hero == null:
@@ -592,7 +603,7 @@ func _process(dt: float) -> void:
 		_boat.rotation.z = _rock * sin(_t * 1.3 + 0.5)
 		_boat.rotation.x = _rock * 0.6 * sin(_t * 0.9)
 	for m in _now.get("bobs", []):
-		m.position.y += 0.05 * cos(_t * 1.6) * dt
+		m.ground += 0.05 * cos(_t * 1.6) * dt
 	if _rowing and is_instance_valid(_oar):
 		var k := _t * TAU / 2.6
 		_oar.rotation = Vector3(0.38 * cos(k), 0, -0.95 + 0.16 * sin(k))

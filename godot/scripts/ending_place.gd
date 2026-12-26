@@ -108,6 +108,7 @@ func _soul(who: String, at: Vector3, yaw: float, root: Node3D, warm := true, hea
 	var m := TaleBody.new()
 	m.raise(who, warm, head)
 	m.position = at
+	m.ground = at.y
 	m.rotation.y = yaw
 	root.add_child(m)
 	return m
@@ -493,8 +494,7 @@ func _dawn(how: float, t := 4.0, c := DAWN) -> void:
 # --------------------------------------------------------------------------------------------- walking, and the camera
 ## Sends a body along these points. face: what it turns to once there; done: what happens then.
 func _send(m: Node3D, points: Array, pace: float, face := Vector3.INF, done := Callable()) -> void:
-	var was: Dictionary = _paths.get(m, {"h": 0.0, "hover": m._float})
-	_paths[m] = {"way": points, "pace": pace, "face": face, "done": done, "h": was.h, "hover": was.hover}
+	_paths[m] = {"way": points, "pace": pace, "face": face, "done": done}
 	m.stride(true, pace)
 
 
@@ -524,8 +524,7 @@ func _process(dt: float) -> void:
 		var to: Vector3 = p.way[0]
 		var d := Vector3(to.x - m.position.x, 0, to.z - m.position.z)
 		var step: float = p.pace * dt * rush
-		p.h = lerpf(p.h, to.y, clampf(step / maxf(d.length(), 0.001), 0.0, 1.0))
-		m._float = p.hover + p.h   # a body keeps its own height (model.gd): down into the water, up the stair
+		m.ground = lerpf(m.ground, to.y, clampf(step / maxf(d.length(), 0.001), 0.0, 1.0))   # down into the water, up the stair
 		if d.length() <= step:
 			m.position = Vector3(to.x, m.position.y, to.z)
 			p.way.pop_front()

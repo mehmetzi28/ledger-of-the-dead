@@ -2869,7 +2869,7 @@ func _draw_town() -> void:
 var _hero_fig: Control
 var _hero_fig_key := 0
 
-func seat_hero_figure(seat: Control, px: Vector2) -> void:
+func seat_hero_figure(seat, px: Vector2) -> void:   # seat has no type: called deferred, the page may be freed by then
 	if not is_instance_valid(seat) or not seat.is_inside_tree() or not (state.get("hero") is Dictionary) or arena.figure_style != "models":
 		return
 	var key := [state.hero.get("gear"), state.hero.get("lvl"), px].hash()
@@ -4282,6 +4282,9 @@ func _tale_smoke() -> void:
 				for f in 4:
 					await get_tree().process_frame
 				_night_words(_ending._ui, bad)
+				var off: String = _ending.place.off_floor()
+				if off != "":
+					bad.append("%s, %s, line %d: %s" % [scene, how, presses, off])
 				presses += 1
 				_ending._ui.find_children("*", "Button", true, false).filter(func(b): return not b.is_queued_for_deletion())[0].pressed.emit()
 				for f in 16:
