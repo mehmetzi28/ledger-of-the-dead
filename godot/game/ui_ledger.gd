@@ -153,7 +153,8 @@ static func plogRecHTML():
 
 static func playHTML():
 	var h = "<section class=\"win\" aria-labelledby=\"h-play\"><h2 class=\"win-h\" id=\"h-play\">How I play</h2><h3 class=\"win-title\">What the play log saw</h3>"
-	if (not J.t(L_GamePlaylog.plogOn()) and not J.t(J.length_(J.g(L_GamePlaylog.plogLoad(), "runs")))):
+	var nt := L_GamePlaylog.night_stats()
+	if (not J.t(L_GamePlaylog.plogOn()) and not J.t(J.length_(J.g(L_GamePlaylog.plogLoad(), "runs"))) and nt[0] == 0):
 		return (J.s(h) + "<p class=\"lede\">The play log is off. Turn it on to see where you fall, what you choose and what you never open. It stays on this computer.</p><div class=\"btns\"><button class=\"btn small primary\" data-a=\"plogon\">Turn the play log on</button></div></section>")
 	var st = L_GamePlaylog.plogStats()
 	var _f1 = func(t = null, v = null):
@@ -162,9 +163,18 @@ static func playHTML():
 	var _f2 = func(ms = null):
 		return (J.s(J.m_max_v([1.0, J.m_round(J.div(J.n(ms), 60000.0))])) + " min")
 	var mins = _f2
+	var nights := ""
+	if nt[0] > 0:
+		var ends := []
+		for x in [[nt[1], "won"], [nt[2], "came home"], [nt[3], "lost"], [nt[4], "broken off"]]:
+			if x[0] > 0:
+				ends.append("<span class=\"dim\">&middot; %d %s</span>" % x)
+		nights = J.s(J.fcall(row, ["Nights logged", "<b>%d</b> %s" % [nt[0], " ".join(ends)]]))
+	if not J.t((st.get("runs") if st is Dictionary else J.g(st, "runs"))) and nights != "":
+		return J.s(h) + "<div class=\"items\">" + nights + "</div>" + J.s(plogRecHTML()) + "</section>"
 	if not J.t((st.get("runs") if st is Dictionary else J.g(st, "runs"))):
 		return (((J.s(h) + "<p class=\"lede\">Nothing logged yet. Finish a run and come back.</p>") + J.s(plogRecHTML())) + "</section>")
-	h = (J.s(h) + ((((("<div class=\"items\">" + J.s(J.fcall(row, ["Runs logged", (((((("<b>" + J.s((st.get("runs") if st is Dictionary else J.g(st, "runs")))) + "</b> <span class=\"dim\">&middot; ") + J.s((st.get("clears") if st is Dictionary else J.g(st, "clears")))) + " cleared, ") + J.s((st.get("dn") if st is Dictionary else J.g(st, "dn")))) + " fallen</span>")]))) + J.s(J.fcall(row, ["Time a run", (("<b>" + J.s(J.fcall(mins, [(st.get("ms") if st is Dictionary else J.g(st, "ms"))]))) + "</b> <span class=\"dim\">of play, idle minutes left out</span>")]))) + J.s((J.fcall(row, ["Gate clears", (((("<b>" + J.s(J.m_round((st.get("gClr") if st is Dictionary else J.g(st, "gClr"))))) + "%</b> <span class=\"dim\">&middot; the bot clears ") + J.s(J.m_round((st.get("botClr") if st is Dictionary else J.g(st, "botClr"))))) + "% at the same gates</span>")]) if J.t((st.get("gn") if st is Dictionary else J.g(st, "gn"))) else ""))) + J.s((J.fcall(row, ["Actions a fight", (((("<b>" + J.mc_toFixed((st.get("apr") if st is Dictionary else J.g(st, "apr")), 1.0)) + "</b> <span class=\"dim\">&middot; the bot takes ") + J.mc_toFixed((st.get("bpr") if st is Dictionary else J.g(st, "bpr")), 1.0)) + "</span>")]) if J.t((st.get("rooms") if st is Dictionary else J.g(st, "rooms"))) else ""))) + "</div>"))
+	h = (J.s(h) + ((((("<div class=\"items\">" + J.s(J.fcall(row, ["Runs logged", (((((("<b>" + J.s((st.get("runs") if st is Dictionary else J.g(st, "runs")))) + "</b> <span class=\"dim\">&middot; ") + J.s((st.get("clears") if st is Dictionary else J.g(st, "clears")))) + " cleared, ") + J.s((st.get("dn") if st is Dictionary else J.g(st, "dn")))) + " fallen</span>")]))) + nights + J.s(J.fcall(row, ["Time a run", (("<b>" + J.s(J.fcall(mins, [(st.get("ms") if st is Dictionary else J.g(st, "ms"))]))) + "</b> <span class=\"dim\">of play, idle minutes left out</span>")]))) + J.s((J.fcall(row, ["Gate clears", (((("<b>" + J.s(J.m_round((st.get("gClr") if st is Dictionary else J.g(st, "gClr"))))) + "%</b> <span class=\"dim\">&middot; the bot clears ") + J.s(J.m_round((st.get("botClr") if st is Dictionary else J.g(st, "botClr"))))) + "% at the same gates</span>")]) if J.t((st.get("gn") if st is Dictionary else J.g(st, "gn"))) else ""))) + J.s((J.fcall(row, ["Actions a fight", (((("<b>" + J.mc_toFixed((st.get("apr") if st is Dictionary else J.g(st, "apr")), 1.0)) + "</b> <span class=\"dim\">&middot; the bot takes ") + J.mc_toFixed((st.get("bpr") if st is Dictionary else J.g(st, "bpr")), 1.0)) + "</span>")]) if J.t((st.get("rooms") if st is Dictionary else J.g(st, "rooms"))) else ""))) + "</div>"))
 	var _f3 = func(a = null, b = null):
 		return (J.n((b[1] if b is Array and b.size() > 1 else J.gi(b, 1.0))) - J.n((a[1] if a is Array and a.size() > 1 else J.gi(a, 1.0))))
 	var D_ = J.mc_sort(J.call_static("Object", "entries", [(st.get("deaths") if st is Dictionary else J.g(st, "deaths"))]), _f3)

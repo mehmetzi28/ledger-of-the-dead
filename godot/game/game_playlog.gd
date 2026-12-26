@@ -425,6 +425,7 @@ static func plogNight():
 	var who: Array = J.to_array(L_GameData.S.army).filter(func(m): return N.went.any(func(id): return J.eq(N.ids.get(id), m.uid)))
 	night_add(PLOG, night_new(key, N.di, N.n, who))
 	PLOG_DIRTY = true
+	_due = true
 	return list.back()
 
 
@@ -435,6 +436,16 @@ static func night_fight(e: Dictionary, how: String, turns, secs: float, foes: in
 	e.fights.append(f)
 	plogActive(e)
 	PLOG_DIRTY = true
+	_due = true
+
+
+## A night just begun, or a fight just added: handed over at once, so that a crash does not take it (the save goes with it).
+static var _due := false
+
+static func night_keep() -> void:
+	if _due:
+		plogFlush(true)
+	_due = false
 
 
 static func night_end(e: Dictionary, got: Dictionary) -> void:
@@ -597,6 +608,14 @@ static func plogDownload():
 		var _e = J.exc_take()
 		return false
 	J.exc_restore(_xs1)
+
+## How the nights in it ended: [how many, won, came home, lost, broken off].
+static func night_stats() -> Array:
+	var ends := _nights(plogLoad()).map(func(e): return J.s(J.g(e, "out")))
+	var won := ends.filter(func(x): return x in ["won", "broke"]).size()
+	var lost := ends.filter(func(x): return x in ["fell", "locked"]).size()
+	return [ends.size(), won, ends.count("home"), lost, ends.size() - won - ends.count("home") - lost]
+
 
 static func plogStats():
 	var p = plogLoad()

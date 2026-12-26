@@ -72,6 +72,17 @@ static func _top() -> void:
 		J.fcall(eq, [L_Inside.bar_line("More come up from below: %s, %s." % [n, other], "bad"), "More come up from below."])
 		J.fcall(eq, [L_Inside.bar_line("Bram is down.", "bad"), "Bram is down."])
 		J.fcall(eq, [L_Inside.bar_line("You strike " + n + " for 12.", ""), "", "only what matters is said"])
+		r["siege"] = 1.0   # a siege opens with who comes
+		r["rooms"] = 4.0
+		J.fcall(eq, [L_Inside.bar_line("The Purge: the Grand Inquisitor comes at every wall at once.", "bad"), ""])
+		for t in L_GameSiege2.STIERS:
+			J.fcall(eq, [L_Inside.bar_line("Tier 3: %s. %s" % [t.name, t.rule], "bad"), "4 waves"])
+		var was = L_GameData.S.get("nem")
+		L_GameData.S["nem"] = [{"name": "Gnash the Unburied"}]
+		L_Inside._see_foes()
+		J.fcall(eq, [L_Inside.bar_line("Gnash the Unburied has come down the road with the living. It waits for the last wave.", "bad"), "Has come down the road with the living. It waits for the last wave."])
+		L_GameData.S["nem"] = was
+		r.erase("siege")
 		L_Scenes.VIEW["lang"] = "tr"
 		var said := L_Inside.bar_line(n + " marks Lull: next turn every foe that can reach it strikes it.", "bad")
 		L_Scenes.VIEW["lang"] = "en"

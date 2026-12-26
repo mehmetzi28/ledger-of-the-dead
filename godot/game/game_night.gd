@@ -95,6 +95,7 @@ static func begin(who: Array, gate := 1.0) -> void:
 	if logs:
 		_log["night"] = L_GamePlaylog.night_new("trial", gate, 0.0, dead.values())
 		_log.night["trial"] = 1.0
+		L_GamePlaylog.night_add(_log.p, _log.night)
 
 
 ## Someone comes to your side: {id, n, k, lvl}.
@@ -276,11 +277,15 @@ static func end(c := {}) -> void:
 	L_GamePlaylog.PLOG_RUN = _log.r
 	if _log.has("night"):
 		var how := str(c.get("over", ""))
-		L_GamePlaylog.night_add(L_GamePlaylog.PLOG, _log.night)
 		L_GamePlaylog.night_end(_log.night, {"out": how if how != "" else "quit", "rooms": c.get("rooms", 0.0), "home": c.get("home", 0.0), "left": c.get("left", 0.0)})
 	L_UiIcons.ui["title"] = _log.title
 	_log = {}
 	L_GamePlayer.newGame()
+
+
+## The play log with the trial's night so far in it, "" when it is off: the client writes it down before a crash can (Bridge.keep_log).
+static func log_so_far() -> String:
+	return L_GamePlaylog.plogPrune(_log.p, L_GamePlaylog.PLOG_MAX) if _log.has("night") else ""
 
 
 ## The client's one command: {cmd: "night", do: ..., ...}; every answer says how everyone is.
@@ -300,6 +305,7 @@ static func cmd(c: Dictionary) -> Dictionary:
 			L_GameData.S.night["walk"] = str(c.walk)
 			if L_GameData.S.night.get("race") is Dictionary:
 				L_GameData.S.night.race["walk"] = str(c.get("race", ""))
+			L_GamePlaylog.night_keep()
 		"finish":
 			L_GameNights.finish(c)
 			return {}

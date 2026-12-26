@@ -198,11 +198,18 @@ static var _foe_names := {}   # of this command, the ones that fell in it too
 
 static func _see_foes() -> void:
 	if L_GameData.S == null or not J.eq(L_GameData.S.get("mode"), "battle") or not J.t(L_GameData.S.get("run")): return
-	for e in J.iter(L_GameData.S.run.get("enemies")): _foe_names[J.s(e.name)] = true
+	for e in J.iter(L_GameData.S.run.get("enemies")):
+		_foe_names[J.s(e.name)] = true
+		_foe_names[J.s(e.name).trim_suffix(" the Turncoat")] = true
+	if J.t(L_GameData.S.run.get("siege")):   # one of them may be on the road, named before it stands there
+		for n in J.iter(L_GameData.S.get("nem")): _foe_names[J.s(n.name)] = true
 
 
 static func bar_line(m: String, c: String) -> String:
 	if not c in ["bad", "story"] or L_GameData.S == null or not J.eq(L_GameData.S.get("mode"), "battle"): return ""
+	if J.t(L_GameData.S.run.get("siege")):   # its opening lines name who comes: the band says how many times
+		if m.begins_with("The Purge: "): return ""
+		if L_PageReader._re("^Tier \\d+: ").search(m) != null: return tx("%d waves" % int(J.n(L_GameData.S.run.rooms)))
 	if m.contains(" gathers itself for "):
 		var up: Array = L_GameRuns.liveFoes().map(func(e): return L_GameGateRules.chargeInfo(e)).filter(func(x): return x is Dictionary)
 		if up.size() == 1: return "%s  ·  %s" % [tx(up[0].name), tx(up[0].hint)]

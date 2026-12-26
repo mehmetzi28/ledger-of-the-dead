@@ -1515,6 +1515,7 @@ func _night_begin(gate := 1, seed_ := -1, nights := -1) -> void:
 	arena.sync({"mode": "town"}, false)
 	_night = NightS.new(self, gate, nights, seed_)
 	add_child(_night)
+	Bridge.keep_log(_night_notes)
 
 var _night_notes := ""
 
@@ -1945,6 +1946,8 @@ func _apply(res: Dictionary) -> void:
 		_set_battle_ui(false)
 		_night_ui()
 		_hide_banner()
+		if _night.real.is_empty():
+			Bridge.keep_log(_night_notes)
 		await _night.fought(state.night)
 		return
 	var intro := {}
