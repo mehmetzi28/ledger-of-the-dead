@@ -10,7 +10,6 @@ const GILT := Color("b8914a")     # the ink it writes them in
 const INK := Color("030405")
 
 var _worn := ""                   # whom it wears: a new face is a new body
-var _well: MeshInstance3D
 
 
 func _init() -> void:
@@ -109,6 +108,7 @@ func changed(rules: RefCounted, _now := false) -> void:
 		return
 	var old := _hunter   # it changes where it stands, in the middle of a step
 	_hunter = _body(hunter_unit, bare, old.position, old.rotation.y, self, null if bare else GILT)
+	_hunter.ground = old.ground
 	_hunter.scale = Vector3.ONE * hunter_size
 	_hunter.visible = old.visible
 	_hunter_lamp = _light_on(Vector3(0.5, 1.2, 0.5), hunter_lamp, 5.5, 2.2, _hunter)
@@ -120,7 +120,14 @@ func changed(rules: RefCounted, _now := false) -> void:
 
 func hunter(room: int, now := false, close := false) -> void:
 	var fresh := _hunter == null
+	var was := _w_at
 	super.hunter(room, now, close)
+	if room != was and not _w_path.is_empty():   # round the well, not through it
+		var by := [_w_spot(8) + Vector3(-2.3, 0, 2.4), _w_spot(8) + Vector3(-2.3, 0, 0)]
+		if room == 8:
+			_w_path = _w_path.slice(0, -1) + by + _w_path.slice(-1)
+		elif was == 8:
+			_w_path = [by[1], by[0], room_at(8)] + _w_path
 	if fresh:
 		if _worn != "":   # the shared code makes foes of hunters; this one is one of yours
 			_hunter.queue_free()
@@ -286,7 +293,11 @@ func _room_desks(r: Node3D, _i: int) -> void:
 
 func _room_last(r: Node3D, _i: int) -> void:
 	_own("lair_dais", Vector3(3.7, 0, -2.0), 0.0, 0.62, r)
-	_well = _ink(Vector3(3.7, 0.3, -1.6), Vector2(1.3, 0.8), r)
+	var well := Node3D.new()   # where the Hunger stands, the ink on the floor before it
+	well.position = Vector3(3.7, 0, -1.5)
+	r.add_child(well)
+	_ink(Vector3(0, 0.02, 0.95), Vector2(1.3, 0.8), well)
+	_own("ink_kerb", Vector3(0, 0, 0.95), 0.0, 0.82, well)
 	_own("lectern", Vector3(3.7, 0, -3.0), 0.0, 0.8, r)
 	_light_on(Vector3(3.7, 1.9, -2.2), Color("e8d090"), 5.4, 1.7, r)
 	for s in [-1.0, 1.0]:

@@ -380,7 +380,7 @@ func _seat(t: Dictionary) -> Control:
 
 
 func _family(t: Dictionary, w: float) -> Button:   # a family's seal: its sign in a ring that fills
-	var b := _tile(t, Vector2(w, 100))
+	var b := _tile(t, Vector2(w, 108))
 	var f := float(t.n) / maxf(1.0, float(t.of))
 	var on := bool(t.on)
 	var col: Color = (Gothic.GOLD if t.sel or f >= 1.0 else Gothic.BONE.darkened(0.15)) if on else Gothic.DIM.darkened(0.5)

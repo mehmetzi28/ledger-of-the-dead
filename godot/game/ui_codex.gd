@@ -484,7 +484,7 @@ static func codexSection(k = null):
 		var _f113 = func(c_3 = null):
 			return cxRow(J.gi(J.gi(L_GameModes.CUSTOM_KEYS, c_3), 3.0), (((((J.s((50.0 if (c_3 is String and c_3 == "siege") else J.gi(J.gi(L_GameModes.CUSTOM_KEYS, c_3), 0.0))) + "% to ") + J.s(J.gi(J.gi(L_GameModes.CUSTOM_KEYS, c_3), 1.0))) + "%") + (", or off" if (c_3 is String and c_3 == "siege") else "")) + ((". This game: " + ("off" if ((c_3 is String and c_3 == "siege") and not J.t(J.gi(L_GameModes.custOf(), c_3))) else (J.s(J.gi(L_GameModes.custOf(), c_3)) + "%"))) if J.t(L_GameModes.custOf()) else "")))
 		var _f114 = func(id_6 = null):
-			return cxRow(J.g(J.gi(L_GamePlayer.TITLE, id_6), "name"), J.g(J.gi(L_GamePlayer.TITLE, id_6), "req"))
+			return cxRow("<span lang=\"en\">" + J.s(J.g(J.gi(L_GamePlayer.TITLE, id_6), "name")) + "</span>", J.g(J.gi(L_GamePlayer.TITLE, id_6), "req"))
 		return ((((((J.s(J.add(cxP("A mode is chosen on the Ledger's New game page and kept for the whole game, New Game+ too."), cxList(J.mc_map(J.call_static("Object", "keys", [L_GameModes.NG_MODES]), _f112)))) + "<p class=\"group-h\">Custom difficulty</p>") + J.s(cxP("Each setting moves in steps of 10%. A game that eases any of them (foes or sieges below 100%, raise or gold above) is Custom and earns no titles; making it only harder keeps them."))) + J.s(cxList(J.mc_map(L_GameModes.CUSTOM_IDS, _f113)))) + "<p class=\"group-h\">Ironman titles</p>") + J.s(cxList(J.mc_map(L_GameModes.IRON_TITLES, _f114)))) + J.s((cxP((("This is an Ironman game: " + J.s(J.bor(L_GameData.S.get("ironDeaths"), 0.0))) + " falls so far.")) if J.t(L_GameModes.ironOn()) else "")))
 	if (k is String and k == "codes"):
 		var _f115 = func(t_12 = null, i_21 = null):

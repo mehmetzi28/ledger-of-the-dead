@@ -78,6 +78,7 @@ func _process(dt: float) -> void:
 			_live_bob[i].position.y = _live_bob[i].get_meta("y0", 0.0) + 0.08 * sin(_t * 2.0 + i)
 	if visible:
 		_burn(dt)
+		_part_names()
 	for i in _dots.size():   # a glint runs along the road you would take
 		if is_instance_valid(_dots[i]):
 			var k := 0.5 + 0.5 * sin(_t * 4.0 - i * 0.55)
@@ -85,6 +86,36 @@ func _process(dt: float) -> void:
 	for i in _swing.size():
 		if is_instance_valid(_swing[i]):
 			_swing[i].rotation.x = 0.25 * sin(_t * 1.6 + i)
+
+
+## The town's names never lie over each other: from the lowest up, one that would is lifted clear. Again when the view turns.
+var _names: Array[Label3D] = []
+var _names_seen := Basis()
+
+func _part_names() -> void:
+	var cam := get_viewport().get_camera_3d()
+	if _names.is_empty() or cam == null or cam.global_basis == _names_seen:
+		return
+	_names_seen = cam.global_basis
+	var boxes := []
+	for l in _names:
+		var home: Vector3 = l.get_meta("home")
+		var at: Vector3 = l.get_parent().position + home
+		var sz := Vector2(l.font.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.font_size).x + 14.0, l.font_size * 1.15) * l.pixel_size
+		boxes.append([Rect2(Vector2(at.dot(_names_seen.x), at.dot(_names_seen.y)) - sz / 2.0, sz), l, home])
+	boxes.sort_custom(func(a, b): return a[0].position.y < b[0].position.y)
+	var used: Array[Rect2] = []
+	for b in boxes:
+		var box: Rect2 = b[0]
+		var hit := true
+		while hit:
+			hit = false
+			for u in used:
+				if u.intersects(box):
+					box.position.y = u.end.y + 0.001
+					hit = true
+		used.append(box)
+		b[1].position = b[2] + _names_seen.y * (box.position.y - b[0].position.y)
 
 
 ## R112: the flames lick and the banners stir.
@@ -259,6 +290,8 @@ func _clear_land() -> void:
 		c.queue_free()
 	_bob.clear()
 	_swing.clear()
+	_names.clear()
+	_names_seen = Basis()
 	_ring.visible = false
 
 
@@ -763,7 +796,9 @@ func _town(w: Dictionary) -> void:
 			col = Color("8f8676")
 		elif pl.dmg or pl.unpaid:
 			col = Color("e0705a")
-		_label(p, label, Vector3(0, top + 0.35, 0), col, 26)
+		var nl := _label(p, label, Vector3(0, top + 0.35, 0), col, 26)
+		nl.set_meta("home", nl.position)
+		_names.append(nl)
 		if str(pl.badge) != "":
 			var bd := SphereMesh.new()
 			bd.radius = 0.1

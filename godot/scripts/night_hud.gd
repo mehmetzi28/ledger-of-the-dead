@@ -461,7 +461,19 @@ func _place_talk() -> void:
 	p -= Vector2(_talk.size.x / 2.0, _talk.size.y + 10.0)
 	if _talk_id == "linnet":   # she stands under the sign of a door: her words go at her feet
 		p.y += _talk.size.y + 90.0
-	_talk.position = Vector2(clampf(p.x, 16.0, size.x - _talk.size.x - 16.0), clampf(p.y, 150.0, size.y - 290.0 - _talk.size.y))
+	var box := Rect2(Vector2(clampf(p.x, 16.0, size.x - _talk.size.x - 16.0), clampf(p.y, 150.0, size.y - 290.0 - _talk.size.y)), _talk.size)
+	var side := (_signs.get_parent() as Control).get_rect().grow(10.0)   # the map and the signs under it
+	if box.intersects(side):   # beside them or below, whichever is nearer
+		if box.end.x - side.position.x < side.end.y - box.position.y:
+			box.position.x = side.position.x - box.size.x
+		else:
+			box.position.y = side.end.y
+	var card := _story.get_rect().grow(10.0)
+	if _story.visible and box.intersects(card):
+		box.position.y = card.position.y - box.size.y
+		if box.intersects(side):   # no room between the two
+			box.position.x = side.position.x - box.size.x
+	_talk.position = box.position
 
 
 func _talk_step(dt: float) -> void:

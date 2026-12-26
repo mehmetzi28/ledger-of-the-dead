@@ -253,7 +253,7 @@ static func _top():
 		if not J.mc_has(TR_DICT, k_33):
 			J.mc_set(TR_DICT, k_33, v_33)
 	J.mc_forEach(J.data("tr", "TR_DICT+#32"), _f36)
-	J.mcall(TR_RX, "push", [[_RE62, "Yeniden bas: {t1}"], [_RE63, "Unvan: {t1}. Yeni Oyun+ şu olur: {t2}: {t3}"], [_RE64, "“{t1}” Unvan: {t2}. Yeni Oyun+ şu olur: {t3}: {t4}"], [_RE65, "Kazanıldı: {t1}"], [_RE66, "Kazanma yolu: {t1}. {t2}"], [_RE67, "Defter bir yazıt saklıyor: {t1}. {t2}"], [_RE68, "Bu döngüyü oynamayı sürdürebilirsin. Yeni Oyun+ (Defter, Yeni oyun) artık {t1} ile başlar"], [_RE69, "Taşıdığın Defter yazıtları: $1"], [_RE70, "döngü $1, gün $2"], [_RE71, "Bir anahtar parçası daha: Kule kat $1, $2 sayfa ya da altı efendi"], [_RE72, "Defter $1 adını hatırlıyor. $2 içinde Defter biçiminde bekliyor: baştan ikinci evresinde, kalbi iki kez ödenir"]])
+	J.mcall(TR_RX, "push", [[_RE62, "Yeniden bas: {t1}"], [_RE63, "Unvan: $1. Yeni Oyun+ şu olur: {t2}: {t3}"], [_RE64, "{t1}$2 Unvan: $3. Yeni Oyun+ şu olur: {t4}: {t5}"], [_RE65, "Kazanıldı: {t1}"], [_RE66, "Kazanma yolu: {t1}. {t2}"], [_RE67, "Defter bir yazıt saklıyor: {t1}. {t2}"], [_RE68, "Bu döngüyü oynamayı sürdürebilirsin. Yeni Oyun+ (Defter, Yeni oyun) artık {t1} ile başlar"], [_RE69, "Taşıdığın Defter yazıtları: $1"], [_RE70, "döngü $1, gün $2"], [_RE71, "Bir anahtar parçası daha: Kule kat $1, $2 sayfa ya da altı efendi"], [_RE72, "Defter $1 adını hatırlıyor. $2 içinde Defter biçiminde bekliyor: baştan ikinci evresinde, kalbi iki kez ödenir"]])
 	var _f37 = func(_p0 = null):
 		var k_34 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
 		var v_34 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
@@ -909,7 +909,8 @@ static func _top():
 		return ((", dikenler " + J.s((m_5[1] if m_5 is Array and m_5.size() > 1 else J.gi(m_5, 1.0)))) + " geri ısırıyor")
 	TR_HIT_TAIL = [[_RE985, _f136], [_RE986, _f137], [_RE987, _f138], [_RE988, _f139], [_RE989, _f140], [_RE990, _f141],
 		[_RE1042, func(m): return ", %s can emdi" % J.s(m[1])], [_RE1043, func(m): return ", %s hedefinden %s emdi" % [J.s(m[1]), J.s(m[2])]],
-		[_RE1044, func(m): return ", biçme: %s %s hasar" % [J.s(m[1]), J.s(m[2])]], [_RE1045, func(m): return ", diğerlerini %s kavurdu" % J.s(m[1])], [_RE1046, func(m): return ", ve yeniden %s" % J.s(m[1])]]
+		[_RE1044, func(m): return ", biçme: %s %s hasar" % [J.s(m[1]), J.s(m[2])]], [_RE1045, func(m): return ", diğerlerini %s kavurdu" % J.s(m[1])], [_RE1046, func(m): return ", ve yeniden %s" % J.s(m[1])],
+		[_RE1085, func(m): return ", vebası %s hedefine sıçrıyor" % J.s(m[1])]]
 	var _f142 = func(g = null):
 		var tl = trHitTail((g[5] if g is Array and g.size() > 5 else J.gi(g, 5.0)))
 		if (tl == null):
@@ -1112,7 +1113,7 @@ static var _RE60 = J.re("^(.+?) plants itself in the margin\\. (.+?) bites it fo
 static var _RE61 = J.re("^(.+?) devours (.+?) from the margin\\.?$", "")
 static var _RE62 = J.re("^Press again: (.+)$", "")
 static var _RE63 = J.re("^Title: (.+?)\\. New Game\\+ becomes (.+?): (.+)$", "")
-static var _RE64 = J.re("^“(.+)” Title: (.+?)\\. New Game\\+ becomes (.+?): (.+)$", "")
+static var _RE64 = J.re("^([^:]+?)(”?) Title: (.+?)\\. New Game\\+ becomes (.+?): (.+)$", "")
 static var _RE65 = J.re("^Earned: (.+)$", "")
 static var _RE66 = J.re("^Earned by (.+?)\\. (.+)$", "")
 static var _RE67 = J.re("^The Ledger keeps an inscription: (.+?)\\. (.+)$", "")
@@ -2134,3 +2135,4 @@ static var _RE1081 = J.re("^([^.]+?) brings down a Sundering Blow on you for (\\
 static var _RE1082 = J.re("^([^:.]+?) came back with (.+) \\(and kept the trophies and a body for themselves\\)$", "")
 static var _RE1083 = J.re("^([^.]+) crawls out of the pit changed: ((?:(?! instead)[^.])+)$", "")
 static var _RE1084 = J.re("^([^.]+) counts, but no minion stands to be counted\\.?$", "")
+static var _RE1085 = J.re("^ and its plague jumps to (.+?)(?= and |, |$)", "")

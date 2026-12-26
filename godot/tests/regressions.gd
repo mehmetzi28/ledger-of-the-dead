@@ -826,6 +826,9 @@ static func _top():
 		J.fcall(test_3, ["Bug hunt 7 (Dec 23): lines left half in English are whole in Turkish", func():
 			for x in [["The Ledger is open. Spend your 3 points, then enter the Rat Warren. Raise what you kill.", "Defter açık. 3 puanını harca, sonra Rat Warren'a gir. Öldürdüğünü dirilt."],
 				["Shiv Cutpurse hits you for 9 (crit, bleeding).", "Shiv Cutpurse sana 9 vuruyor (kritik, kanama)."],
+				["Warren Bandit hits you for 3, 6 mana stolen.", "Warren Bandit sana 3 vuruyor, 6 mana çalındı."],
+				["Warren Bandit hits Moth for 3 (crit), hexed, 2 bitten back.", "Warren Bandit → Moth: 3 hasar (kritik), büyülenmiş, 2 geri ısırıldı."],
+				["Moth hits Tomb Rat for 9 and its plague jumps to Bone Rat and cleaves Grave Rat for 3.", "Moth → Tomb Rat: 9 hasar, vebası Bone Rat hedefine sıçrıyor, yarma: Grave Rat 3 hasar."],
 				["The Bone Queen won. Your bet was lost.", "The Bone Queen kazandı. Bahsin kaybedildi."],
 				["Sable (Striker, day 64, on its headstone)", "Sable (Vurucu, 64. gün, mezar taşında)"],
 				["New Game+ 1 begins. Foes have 15% more HP and attack, and pay 20% more XP and gold.", "Yeni Oyun+ 1 başlıyor. Düşmanların canı ve saldırısı %15 daha yüksek, ödedikleri TP ve altın %20 daha fazla."]]:

@@ -438,6 +438,8 @@ func build(rules: RefCounted) -> void:
 		for n in root.get_children():
 			if n is Node3D and n.position.length() > 0.01 and not Sides.is_side(rules.what[i]):   # a group round the middle places itself, and so does a side room
 				n.position = put(i, n.position)
+			if n is Model:
+				n.ground = maxf(0.0, ground_y(root.position + n.position))
 		_fill(i, root)
 
 
@@ -690,6 +692,7 @@ func _body(u: Dictionary, foe: bool, pos: Vector3, yaw: float, parent: Node3D, c
 	var m := Model.new()
 	m.build(u, col if col is Color else Figure.kind_color(str(u.kind), foe), foe)
 	m.position = pos
+	m.ground = maxf(0.0, pos.y)
 	m.rotation.y = yaw
 	parent.add_child(m)
 	return m
@@ -892,7 +895,7 @@ func guards(hold: Dictionary, units: Dictionary) -> void:
 		var id: String = hold[i].id
 		if not _guards.has(id) and units.has(id):
 			var u: Dictionary = units[id]
-			_guards[id] = _body(u, false, room_at(i) + GUARD_AT, 0.0, self, Figure.kind_color(str(u.kind), false).lerp(Figure.BONE, 0.35))
+			_guards[id] = _body(u, false, room_at(i) + GUARD_AT + Vector3(0, ground_y(room_at(i) + GUARD_AT), 0), 0.0, self, Figure.kind_color(str(u.kind), false).lerp(Figure.BONE, 0.35))
 			_light_on(Vector3(0.6, 0.5, 0.4), Color("ffb060"), 4.0, 1.4, _guards[id])
 
 
@@ -1099,7 +1102,7 @@ func _face(m: Node3D, d: Vector3, dt: float) -> void:
 
 ## Up the steps and down again.
 func _feet(m: Node3D, dt: float) -> void:
-	m.position.y = move_toward(m.position.y, maxf(0.0, ground_y(m.position)), dt * 2.5 * rush)
+	m.ground = move_toward(m.ground, maxf(0.0, ground_y(m.position)), dt * 2.5 * rush)
 
 
 ## Moves someone along a path; true when its end is reached.
