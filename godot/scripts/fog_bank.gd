@@ -46,7 +46,7 @@ void fragment() {
 	col = mix(max(col + turned * (0.4 + c) * far, vec3(0.0)), dot(col, vec3(0.2126, 0.7152, 0.0722)) * blood, wrath);
 	ALBEDO = col;
 	if (sheet < 0.01) {
-		ALBEDO *= mix(gap, 1.0, max(smoothstep(0.5, 2.2, d), smoothstep(4.8, 6.0, -p.y)));   // a gap in the floor is dark until the sheet above has covered it, or its seams and edges show as pale lines
+		ALBEDO *= mix(gap, 1.0, max(smoothstep(-0.2, 0.8, d), smoothstep(4.8, 6.0, -p.y)));   // a gap inside the floor is dark; past its edge the fog stands clear
 		ALPHA = 1.0;
 	} else {
 		ALPHA = smoothstep(0.0, 1.4, d - at.y * LEAN - (1.0 - c) * 0.6) * mix(0.96, thick, sheet) * (0.8 + 0.2 * c);
