@@ -143,6 +143,19 @@ func keep_notes(all := false) -> void:
 		_notes = txt
 
 
+## The play log alone, during a trial night: the rest of the notes waits for its end (main._night_begin).
+func keep_log(path: String) -> void:
+	var log_: String = load("res://game/game_night.gd").log_so_far() if path != "" and ready_ok else ""
+	if log_ == "":
+		return
+	var js := JSON.new()
+	var d: Dictionary = js.data if _notes != "" and js.parse(_notes) == OK and js.data is Dictionary else {}
+	d["lotd-log"] = log_
+	var txt := JSON.stringify(d)
+	if txt != _notes and Saves.put(path, txt):
+		_notes = txt
+
+
 func press(a: String, k = null) -> Dictionary:
 	var cmd := {"cmd": "press", "a": a}
 	if k != null:

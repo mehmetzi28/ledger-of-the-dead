@@ -320,6 +320,7 @@ static func begin(di, uids: Array, key := "", pack: Array = []) -> bool:
 			"raised": 0.0, "cleared": false, "gained": 0.0, "ups": 0.0, "loot": [], "spoils": [], "lostLoot": [], "mod": null, "heat": 0.0, "roomKind": "fight", "night": true}}
 	S_.night.merge(race)
 	resume()
+	L_GamePlaylog.plogNight(true)
 	return true
 
 
@@ -675,6 +676,10 @@ static func finish(e: Dictionary) -> void:
 	if not left.is_empty():
 		lines.append(["Still down there: " + ", ".join(left.map(func(m): return J.s(m.nick))) + ". They wait in the cells.", "bad"])
 	L_GameRace.finish(di, N, e.get("race"), how in ["won", "broke"], lines)
+	var rec = L_GamePlaylog.plogNight()
+	if rec is Dictionary:
+		L_GamePlaylog.night_end(rec, {"out": how, "rooms": e.get("rooms", 0.0), "lost": N.lost, "left": left.size(), "home": walked.size(),
+			"gold": J.n(_or(r.get("lastGold"), 0.0)) if good else 0.0, "gear": J.iter(r.get("spoils")).size() if good else 0, "xp": J.n(r.gained)})
 	S_["night"] = null
 	L_GamePlayer.syncArmy()
 	L_GamePlayer.cmdSync()

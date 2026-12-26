@@ -41,7 +41,7 @@ static var TL = null
 static var log0 = null
 static var VIEW_MEMO := {}
 static var ICO_MEMO := {}
-const QUIET := {"svgs": true, "icons": true, "tr": true, "export": true}   # R77: commands that only look things up
+const QUIET := {"svgs": true, "icons": true, "tr": true, "export": true, "plogset": true}   # R77: commands that only look things up
 static var CMDS = null
 
 static func _loaded() -> void:   # in town the hero's share of the army is what it is now, not what the file kept: max HP fell at the first press
@@ -74,6 +74,7 @@ static func _top():
 	TL = []
 	log0 = L_GameRuns.log_
 	var _f1 = func(m = null, c = null):
+		_see_foes()
 		J.mc_push(TL, {"t": "log", "m": J.s(m), "c": (c if (c is Array or c is Dictionary or (c and c == c)) else "")})
 		return J.fcall(log0, [m, c])
 	L_GameRuns.log_ = _f1
@@ -152,9 +153,11 @@ static func _top():
 	var _f41 = func(c_13 = null):
 		press(J.g(c_13, "a"), J.g(c_13, "k"))
 		return {}
-	CMDS = {"night": func(c_n = null): return L_GameNight.cmd(c_n), "seed": _f23, "hello": _f26, "state": _f27, "new_game": _f28, "load_json": _f29, "load_code": _f30, "export": _f31, "type": _f32, "icons": _f33, "svgs": _f35, "tr": _f38, "lang": _f40, "press": _f41, "plog": func(_c = null): return {"text": L_GamePlaylog.plogExport(), "day": J.g(L_GameData.S, "day")}}
+	CMDS = {"night": func(c_n = null): return L_GameNight.cmd(c_n), "seed": _f23, "hello": _f26, "state": _f27, "new_game": _f28, "load_json": _f29, "load_code": _f30, "export": _f31, "type": _f32, "icons": _f33, "svgs": _f35, "tr": _f38, "lang": _f40, "press": _f41, "plogset": func(c_p = null): return {"on": L_GamePlaylog.plogSet(c_p.on) if c_p.has("on") else L_GamePlaylog.plogOn()}, "plog": func(_c = null): return {"text": L_GamePlaylog.plogExport(), "day": J.g(L_GameData.S, "day")}}
 	var _f50 = func(cmd_ = null):
 		J.set_len(TL, 0.0)
+		_foe_names.clear()
+		_see_foes()
 		var f_2 = J.gi(CMDS, ((cmd_.get("cmd") if cmd_ is Dictionary else J.g(cmd_, "cmd")) if (cmd_ is Array or cmd_ is Dictionary or (cmd_ and cmd_ == cmd_)) else cmd_))
 		if not (f_2 is Array or f_2 is Dictionary or (f_2 and f_2 == f_2)):
 			return {"ok": false, "error": ("Unknown command " + J.s(((cmd_.get("cmd") if cmd_ is Dictionary else J.g(cmd_, "cmd")) if (cmd_ is Array or cmd_ is Dictionary or (cmd_ and cmd_ == cmd_)) else cmd_)))}
@@ -165,7 +168,7 @@ static func _top():
 			return {"ok": true, "data": data, "events": []}
 		if J.exc == null:
 			var _f53 = func(e_8 = null):
-				return ({"t": "log", "m": tx((e_8.get("m") if e_8 is Dictionary else J.g(e_8, "m"))), "c": (e_8.get("c") if e_8 is Dictionary else J.g(e_8, "c"))} if J.eq((e_8.get("t") if e_8 is Dictionary else J.g(e_8, "t")), "log") else e_8)
+				return ({"t": "log", "m": tx((e_8.get("m") if e_8 is Dictionary else J.g(e_8, "m"))), "c": (e_8.get("c") if e_8 is Dictionary else J.g(e_8, "c")), "b": bar_line(J.s(J.g(e_8, "m")), J.s(J.g(e_8, "c")))} if J.eq((e_8.get("t") if e_8 is Dictionary else J.g(e_8, "t")), "log") else e_8)
 			var ev_ = J.mc_map(TL, _f53)
 			L_Native.memo_begin()
 			var st_ = state()
@@ -188,6 +191,48 @@ static func plain(h = null) -> String:
 
 static func buttons(html = null) -> Array:   # what the fight's screen offers to press
 	return L_PageReader.buttons(J.s(html))
+
+## What the band over a fight says of a line of its log: the log's words without any foe's name, or "" for nothing.
+## A plain blow is seen; a great move is its name and what stops it (the flame stands over whoever gathers it).
+static var _foe_names := {}   # of this command, the ones that fell in it too
+
+static func _see_foes() -> void:
+	if L_GameData.S == null or not J.eq(L_GameData.S.get("mode"), "battle") or not J.t(L_GameData.S.get("run")): return
+	for e in J.iter(L_GameData.S.run.get("enemies")):
+		_foe_names[J.s(e.name)] = true
+		_foe_names[J.s(e.name).trim_suffix(" the Turncoat")] = true
+	if J.t(L_GameData.S.run.get("siege")):   # one of them may be on the road, named before it stands there
+		for n in J.iter(L_GameData.S.get("nem")): _foe_names[J.s(n.name)] = true
+
+
+static func bar_line(m: String, c: String) -> String:
+	if not c in ["bad", "story"] or L_GameData.S == null or not J.eq(L_GameData.S.get("mode"), "battle"): return ""
+	if J.t(L_GameData.S.run.get("siege")):   # its opening lines name who comes: the band says how many times
+		if m.begins_with("The Purge: "): return ""
+		if L_PageReader._re("^Tier \\d+: ").search(m) != null: return tx("%d waves" % int(J.n(L_GameData.S.run.rooms)))
+	if m.contains(" gathers itself for "):
+		var up: Array = L_GameRuns.liveFoes().map(func(e): return L_GameGateRules.chargeInfo(e)).filter(func(x): return x is Dictionary)
+		if up.size() == 1: return "%s  ·  %s" % [tx(up[0].name), tx(up[0].hint)]
+		return "  ·  ".join(up.map(func(x): return tx(x.name)))
+	var out := tx(m)
+	var names := _foe_names.keys()
+	names.sort_custom(func(a, b): return a.length() > b.length())   # "Ashen Pyre Witch" before "Pyre Witch"
+	for n in names:
+		if m.begins_with(n + " hits ") or m.begins_with(n + " is hasted and strikes "): return ""
+		for nm in [n, tx(n)]:
+			var lead := L_PageReader._re("^\\Q" + nm + "\\E(['’]\\w+)?,? ").search(out)
+			if lead != null:
+				out = out.substr(lead.get_end())
+				out = ("İ" if out[0] == "i" and L_Scenes.VIEW.get("lang") == "tr" else out[0].to_upper()) + out.substr(1)
+	for n in names:   # named further on: what was said before it
+		for nm in [n, tx(n)]:
+			var at := L_PageReader._re("(?<!\\w)\\Q" + nm + "\\E(?!\\w)").search(out)
+			if at != null:
+				var said_ := out.left(at.get_start())
+				var end := maxi(said_.rfind(". "), maxi(said_.rfind(": "), said_.rfind("! ")))
+				out = said_.left(end) + "." if end > 0 else ""
+	return out
+
 
 static func tx(s = null) -> String:
 	return L_PageReader.tx(s)
@@ -292,6 +337,8 @@ static func foeUnit(e = null):
 	var it = L_GameGateRules.intentInfo(e)
 	if o is Dictionary: o["intent"] = ({"k": (it.get("k") if it is Dictionary else J.g(it, "k")), "txt": tx((it.get("txt") if it is Dictionary else J.g(it, "txt"))), "tip": tx(((it.get("tip") if it is Dictionary else J.g(it, "tip")) if J.t((it.get("tip") if it is Dictionary else J.g(it, "tip"))) else ""))} if (it is Array or it is Dictionary or (it and it == it)) else null)
 	else: J.sk(o, "intent", ({"k": (it.get("k") if it is Dictionary else J.g(it, "k")), "txt": tx((it.get("txt") if it is Dictionary else J.g(it, "txt"))), "tip": tx(((it.get("tip") if it is Dictionary else J.g(it, "tip")) if J.t((it.get("tip") if it is Dictionary else J.g(it, "tip"))) else ""))} if (it is Array or it is Dictionary or (it and it == it)) else null))
+	if o is Dictionary and o.get("intent") is Dictionary and o.intent.k == "heal" and J.g(it, "txt") != "Heals itself":   # whom it mends is a foe, and foes are not named in a fight
+		o["intent"] = {"k": "heal", "txt": o.intent.tip, "tip": ""}
 	if it is Dictionary and o is Dictionary and o.get("intent") is Dictionary and it.get("tg") != null:   # R71: whom it means to strike
 		o["intent"]["tk"] = J.s(L_GameRuns.fxKey(it.get("tg")))
 	if o is Dictionary: o["aim"] = (J.s(J.g((e.get("it") if e is Dictionary else J.g(e, "it")), "t")) if (J.t((e.get("it") if e is Dictionary else J.g(e, "it"))) and (J.g((e.get("it") if e is Dictionary else J.g(e, "it")), "t") != null)) else null)

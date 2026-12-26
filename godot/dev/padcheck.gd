@@ -319,6 +319,9 @@ func night() -> void:
 	var rooms := {}
 	while m._night != null and m._night.rules.over == "" and n < 400 and bad.is_empty():
 		n += 1
+		if (Sound.current_scene() != "") != (m.state.mode == "battle"):   # the walk has no music, its fights do
+			say("in room %d (%s) the music is '%s'" % [m._night.rules.at, m.state.mode, Sound.current_scene()])
+			break
 		if m.state.mode == "battle":
 			await hit("X")
 			if n % 6 == 5 and m.state.mode == "battle":
@@ -346,6 +349,8 @@ func night() -> void:
 			await frames(5)
 	if m._night != null:
 		say("the night does not end (%d presses, %s)" % [n, m._night.rules.over])
+	elif m.state.get("mode") == "town" and Sound.current_scene() == "":   # (leaving to the title is silent)
+		say("home from the night, no music plays")
 	print("pad: a night, %d rooms, %d presses" % [rooms.size(), n])
 
 

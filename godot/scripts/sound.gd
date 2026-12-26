@@ -139,8 +139,7 @@ func set_options(sound: bool, music_: bool, vol: float) -> void:
 	music_vol = clampf(vol, 0.0, 1.0)
 	_apply_volumes()
 	if not music_on:
-		_fade_all()
-		_scene = ""
+		hush()
 
 
 func set_levels(master: float, sfx: float) -> void:
@@ -374,6 +373,12 @@ func set_music(info: Dictionary) -> void:
 		_themes.append(_start_theme(info))
 	if cue != "":
 		sting(cue)
+
+
+## The music fades out and stays out until the next set_music (a night's walk). An empty set_music changes nothing.
+func hush() -> void:
+	_fade_all()
+	_scene = ""
 
 
 ## The recorded track for a place, or "" when it has none: town:BAND, gN (the gates), tower:N, rift, boss:NAME[|2].

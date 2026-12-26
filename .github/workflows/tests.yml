@@ -84,7 +84,7 @@ jobs:
             "-- --smoke --tale --lang=tr" \
             "--resolution 1600x900 -- --smoke --pad=welcome,pages" \
             "--resolution 1366x768 -- --smoke --pad=options,map,fight" \
-            "--resolution 1600x900 -- --smoke --pad=night,ending --seed=3" \
+            "--resolution 1600x900 -- --smoke --pad=night,ending --seed=4" \
             "--resolution 1600x900 -- --smoke --pad=storm --seed=2 --lang=tr" \
             "--resolution 1366x768 -- --smoke --night=6 --seed=2" \
           | godot/dev/par.sh "SMOKE OK" 300

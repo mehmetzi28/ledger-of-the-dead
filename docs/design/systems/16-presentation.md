@@ -28,9 +28,10 @@ front in a fight) and drawn panels on the right. The look is set in
 - **Log** (right, in a fight): one line per event with a sign per kind and a rule at each turn. Shut by default (R115):
   L or the corner sign opens it, and the choice is kept (*Fight log* in Options > Display). While it is shut, only bad
   news and story lines show, one at a time, over the field on a small
-  dark plate (`main._tell`); two leaders gathering at once share one line, each with its blow.
+  dark plate (`main._tell`), and they name no foe (`inside.bar_line`): a great move is its name and what stops it (two at
+  once: both names), a plain blow says nothing, anything else loses the foe's name. The log itself still names them.
 - **Guide card** (R105, `scripts/guide.gd`): one card over the field, between the rail and the sheet (or the fight's
-  log): the welcome on a fresh game, a tip or the next first step, with a gold ring and arrow on the button it means.
+  log): the welcome on a fresh game (the first time it also asks whether to keep a play log), a tip or the next first step, with a gold ring and arrow on the button it means.
   Every pressable control wears its press as meta `"ak"` (`main.tag_ak`), which is how the guide finds it. Tabs of
   systems just opened wear a small gold "New" seal. On an enlarged interface the town's page narrows while a card shows.
   In a fight the card stands small in the top left corner, and points at the fold when its button is folded away.
@@ -39,17 +40,18 @@ front in a fight) and drawn panels on the right. The look is set in
   takes a number no skill uses; L the log; Flee has no key. Between rooms the numbers pick a door. The page's "?" opens Options,
   where the keys are listed.
 - **Inspect card**: hovering a fighter shows its name, HP, conditions as pills, its intent (and its damage), an elder's
-  power and its kit
-  (`main._inspect`).
-- **Options** (Esc, `main._show_options`): six tabs, opening on the one last looked at. *Saves*: slots, the last days, the save code. *Game*: language, fight speed,
+  power and its kit (`main._inspect`). A foe's card says its role in place of its name, and its health is a bar without numbers.
+- **Options** (Esc, `main._show_options`): seven tabs, opening on the one last looked at. *Saves*: slots, the last days, the save code. *Game*: language, fight speed,
   screen shake, hit pause, tips and the guide on or off, start the guide again (R105), the dawn page. *Display*:
   full screen, interface size 90-130%, fighters as models or paintings, names over fighters, the fight log, frame limit, vsync.
   *Graphics* (R100, `scripts/gfx.gd`): Auto/Low/Medium/High, then shadows, lights at once, 3D resolution, effects and
   scenery, glow, smooth edges. *Sound*: master, music, effects and ambience volume. *Controls*: the keys. Main menu
-  (in a game) and Close stay at the top on every tab.
+  (in a game) and Close stay at the top on every tab; the version and *Report a problem* at the foot. That page has a
+  picture of the game as it was, a line for a note, one button that writes the file, and the play log on or off; what is in
+  the file: [17](17-saves-and-tooling.md).
 - **Title** (`main._title_screen`): the carved name over the yard at night, where the hooded necromancer casts over the
   fire with four of the dead round it; Continue (with the save's day, level and army), a new game, bring a save,
-  Options, Quit. In the player's language (R100: read straight from `tr.json`, the rules may still be compiling).
+  Options, Quit, and the version in the corner. In the player's language (R100: read straight from `tr.json`, the rules may still be compiling).
   While the rules compile behind it a line and a bar at its foot show how far; Continue or New game pressed before
   that opens a "Waking the dead" card with the bar and the time left instead of freezing.
 
@@ -81,9 +83,9 @@ front in a fight) and drawn panels on the right. The look is set in
   Options can show the game's paintings instead (`figure_style`).
 - **Over each fighter**: an HP bar with a ghost, conditions as drawn signs (up to six), and a foe's intent sign with the
   damage it will do beside it (R115; only once the bestiary knows that much of its kind, as on its card). A fighter of
-  yours that is aimed at shows the total coming at it. The target wears only its ring (its name and HP are on the hover card); a foe you can't reach has a
+  yours that is aimed at shows the total coming at it. The target wears only its ring (its role and health are on the hover card); a foe you can't reach has a
   faint bar; a boss's bar is wider. A dead with a power of its own wears a gold seal while the power is ready: click it to
-  use it. Names appear on hover or with *Names over fighters*.
+  use it. Your own dead are named on hover; *Names over fighters* (off by default) names everybody.
 - **Animation**: idle, attacks by role, casting, hits, deaths, walking; skeletons and golems break apart.
 
 ## Fight feel
@@ -275,7 +277,8 @@ track for every place (home by dread band, each gate, the Tower, the Rift, the s
 defeat sting) picked by `Sound.track_for(scene)` and crossfaded; effects (`audio/sfx/KIND_N.ogg`, a different take each
 time, pitch ±6%, a page turn on every press); and loops for fire, wind, drips and storm. Everything without a recording
 is synthesized as before: effects per event, music per place, and ambience layers (rain, storm, wind, fire, crickets,
-drips) faded by the scene and weather. Flipbook effects (`vfx.gd`, CC0 sprite sheets in `godot/art/vfx`) play on hits,
+drips) faded by the scene and weather. A night's walk has no music, only its fights do (`Sound.hush`; an empty `set_music`
+changes nothing). Flipbook effects (`vfx.gd`, CC0 sprite sheets in `godot/art/vfx`) play on hits,
 heavy blows, wards, mends, hexes, deaths, bosses and raises.
 
 ## Numbers

@@ -271,7 +271,7 @@ Bots (2026-12-24, 16 nights a plan in three gates, with and without): no clear d
 | File | What |
 |---|---|
 | `scripts/night_rules.gd` | The walk's rules every gate shares; `night_rules_crypt.gd`, `night_rules_warren.gd` and so on extend it with their rooms, words and hunter. Draws and fights nothing: `fight` holds the fight to be fought, `fixes` what the game's side must do to someone |
-| `game/game_night.gd` (`L_GameNight`) | The game's side: the ready-made party and the real fights, by the command `{cmd: "night", do: begin, join, fight, flee, rest, mend, gone, end}`. While it is on, `roomWon`, `defeat` and `flee` end in `over()`: no gold, XP, history or saves. `end()` gives the play log back as it was |
+| `game/game_night.gd` (`L_GameNight`) | The game's side: the ready-made party and the real fights, by the command `{cmd: "night", do: begin, join, fight, flee, rest, mend, gone, end}`. While it is on, `roomWon`, `defeat` and `flee` end in `over()`: no gold, XP, history or saves. `end()` gives the play log back as it was, with one record of this night added (`plogNight` and `night_*` in `game_playlog.gd`, [12](12-climbs-and-modes.md)); a night does not count as a run there |
 | `game/game_nights.gd` (`L_GameNights`) | A night in your own game: who may go, foes and pay by your strength, who stays below; commands `roster, go, keep, finish` |
 | `scripts/night_voices.gd` | Voices in the dark: every line, who says it and when; `hear` after a step, `last` for the end page |
 | `scripts/night_small.gd` | Linnet, in your own nights: up to three times she stands by the door toward a secret not learned yet; only looks on, own dice, nothing saved ([15-story](15-story.md)) |
@@ -282,7 +282,7 @@ Bots (2026-12-24, 16 nights a plan in three gates, with and without): no clear d
 | `scripts/night_place.gd` | The place in 3D: rooms and passages from our own wall and floor pieces, one lantern, everybody who walks; `night_crypt.gd`, `night_warren.gd` and so on extend it with their plan and rooms |
 | `dev/roomcheck.gd` | Part of the night smoke: in six nights of every gate no room touches another, every door is reached on flat floor, and what stands in a corner stands in the room |
 | `scripts/night_hud.gd` | The signs over it: ways out, lantern, map, party cards, story and choices, the end |
-| `scripts/night.gd` | Leads the night: presses, sounds, and the hand-over to `main.gd` for fights |
+| `scripts/night.gd` | Leads the night: presses, sounds, and the hand-over to `main.gd` for fights. The walk is without music, the fights have theirs |
 
 **How a room is built.** The rules know only rooms and doors; the place decides the rest, so a new shape changes no night.
 Each gate's file says for each kind of room: `shapes` (rows of bays: `#` floor, `.` none, `c` a cut corner, `^` a step up, `v` a

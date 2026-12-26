@@ -58,3 +58,32 @@ static func _top() -> void:
 		J.fcall(ok, [P_.hp < L_GamePlayer.pMax() * 0.75, "an older one does not"])
 		J.fcall(ok, [L_UiView.trText(J.s(r.log[0].m)) != J.s(r.log[0].m)])
 		J.fcall(ok, [not L_GameWake.can({"di": 0.0, "trial": 1.0}), "Trials and the like set their own foes"])])
+	J.fcall(test, ["The band over a fight names no foe: a great move is its name and what stops it, a plain blow says nothing, the rest loses the name", func():
+		var r: Dictionary = enter.call(40.0)
+		var n: String = r.enemies[0].name
+		var other: String = r.enemies[-1].name
+		L_Inside._foe_names.clear()
+		L_Inside._see_foes()
+		r.enemies[0].charging = true
+		r.enemies[0].move = "sunder"
+		J.fcall(eq, [L_Inside.bar_line(n + " gathers itself for Sundering Blow! One blow.", "bad"), "Sundering Blow  ·  Taunt it onto a vanguard, or freeze it"])
+		J.fcall(eq, [L_Inside.bar_line(n + " hits you for 12 (crit).", "bad"), ""])
+		J.fcall(eq, [L_Inside.bar_line(n + "'s Grave Wail strikes you for 12.", "bad"), "Grave Wail strikes you for 12."])
+		J.fcall(eq, [L_Inside.bar_line("More come up from below: %s, %s." % [n, other], "bad"), "More come up from below."])
+		J.fcall(eq, [L_Inside.bar_line("Bram is down.", "bad"), "Bram is down."])
+		J.fcall(eq, [L_Inside.bar_line("You strike " + n + " for 12.", ""), "", "only what matters is said"])
+		r["siege"] = 1.0   # a siege opens with who comes
+		r["rooms"] = 4.0
+		J.fcall(eq, [L_Inside.bar_line("The Purge: the Grand Inquisitor comes at every wall at once.", "bad"), ""])
+		for t in L_GameSiege2.STIERS:
+			J.fcall(eq, [L_Inside.bar_line("Tier 3: %s. %s" % [t.name, t.rule], "bad"), "4 waves"])
+		var was = L_GameData.S.get("nem")
+		L_GameData.S["nem"] = [{"name": "Gnash the Unburied"}]
+		L_Inside._see_foes()
+		J.fcall(eq, [L_Inside.bar_line("Gnash the Unburied has come down the road with the living. It waits for the last wave.", "bad"), "Has come down the road with the living. It waits for the last wave."])
+		L_GameData.S["nem"] = was
+		r.erase("siege")
+		L_Scenes.VIEW["lang"] = "tr"
+		var said := L_Inside.bar_line(n + " marks Lull: next turn every foe that can reach it strikes it.", "bad")
+		L_Scenes.VIEW["lang"] = "en"
+		J.fcall(ok, [said.begins_with("Lull hizmet") and not said.contains(n), "in Turkish too: " + said])])
