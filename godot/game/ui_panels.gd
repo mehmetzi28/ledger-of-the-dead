@@ -319,11 +319,11 @@ static func statusHTML():
 		rws.append({"id": r[0], "name": L_Screens.tx(r[1]), "desc": L_Screens.tx(r[2]), "val": J.gi(st, r[0]), "gb": J.fcall(L_GameData.G, [r[0]]),
 			"next": (L_Screens.tx("Next point") + ": " + J.s(L_Screens.tx(statGain(r[0])))) if J.t(canAlloc) else "", "can": J.t(canAlloc)})
 	var insc := []
-	for id in J.to_array(L_GameCollection.inscList()): insc.append(L_Screens.tx(_f1.call(id)))
+	for id in J.to_array(L_GameCollection.inscList()): insc.append(J.s(_f1.call(id)))
 	var o := {"rank": J.s(J.gi(L_GameData.RANKS, ri)), "ri": int(J.n(ri)), "who": L_Screens.tx("Gravewalker"), "lvl": int(J.n(J.g(P_, "lvl"))),
 		"faith": (L_Screens.tx(J.g(J.gi(L_GamePantheon.FAITH, L_GamePantheon.faithOf()), "name")) + " · " + J.s(L_GamePantheon.faithRank())) if J.t(L_GamePantheon.faithOf()) else "",
 		"faith_id": J.s(L_GamePantheon.faithOf()) if J.t(L_GamePantheon.faithOf()) else "",
-		"title": L_Screens.tx(L_GamePlayer.titleName()) if J.t(L_GamePlayer.titleName()) else "", "insc": insc, "stats": rws,
+		"title": J.s(L_GamePlayer.titleName()) if J.t(L_GamePlayer.titleName()) else "", "insc": insc, "stats": rws,
 		"atk": J.n(L_GamePlayer.pAtk()), "siph": J.n(L_GamePlayer.pSiph()), "slots": J.n(L_GamePlayer.slots())}
 	var h1 := _h.get_slice("\u0001", 0)
 	var seals := J.s(sealsHTML())

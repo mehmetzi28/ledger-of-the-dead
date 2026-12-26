@@ -260,6 +260,12 @@ static func _swallows(g, rep: String) -> bool:   # a $ part (put in as it is, un
 		if x is String and x.contains(". ") and rep.contains("$" + str(i)): return true
 	return false
 
+static func _title_line(core):   # a line that names earned titles: the names stay in English (Mehmet, Dec 26)
+	var g = J.mc_match(core, _RE13)
+	if g == null: return null
+	var said: String = J.s(g[2]) + " unvanını kazan" if g[1] == "Earn the title" else J.s(trCore(J.mc_slice(g[1], 0.0, -1.0))) + ": " + J.s(g[2])
+	return said + (". " + J.s(trText(g[3])) if J.t(g[3]) else "")
+
 static func trText1(s = null):
 	var m = J.mc_match(s, _RE10)
 	var pre = (m[1] if m is Array and m.size() > 1 else J.gi(m, 1.0))
@@ -270,7 +276,8 @@ static func trText1(s = null):
 	if J.s(pre) + J.s(post) != "":
 		var whole = trCore(s)   # an entry that keeps its sign or its full stop: "+#% from the pack", "Nothing to load."
 		if whole != null: return whole
-	var v = trCore(core)
+	var v = _title_line(core)
+	if v == null: v = trCore(core)
 	if ((v == null) and J.mc_test(_RE11, core)):
 		var _f1 = func(_x = null, a = null, b = null):
 			return ((("(" + J.s(trCore(a))) + ((", " + J.s(trCore("gear-bearer"))) if (b is Array or b is Dictionary or (b and b == b)) else "")) + ")")
@@ -457,4 +464,5 @@ static var _RE9 = J.re("[eiöü]", "")
 static var _RE10 = J.re("^([\\s·.,:;+\\-−–“]*)([\\s\\S]*?)([\\s·.,:;!?\\-–”]*)$", "")
 static var _NUM_AT := RegEx.create_from_string("(?:^|\\s)(%?\\d)")
 static var _RE11 = J.re("\\((vanguard|striker|mender|reaper)", "")
+static var _RE13 = J.re("^(Title earned:|\\d+ titles earned:|Earn the title) ([^.]+)(?:\\. (.+))?$", "")
 static var _RE12 = J.re("^([+-]?\\d+(?:[.,]\\d+)*%?) (.+)$", "")

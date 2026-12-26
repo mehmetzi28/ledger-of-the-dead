@@ -79,7 +79,7 @@ static func plain(h) -> String:   # a piece of HTML as plain text (key hints lef
 
 static func tx(s) -> String:   # plain text in the player's language
 	var p := plain(s)
-	if not _turkish(): return p
+	if not _turkish() or J.s(s).begins_with("<span lang=\"en\">"): return p   # a name kept in English
 	return _tr_line(p)
 
 static func _tr_line(s: String) -> String:   # one line in Turkish; numbers its way too: %95, 2,5 and 23 Ara 15:02

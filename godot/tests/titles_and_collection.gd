@@ -1232,6 +1232,37 @@ static func _top():
 			L_GameData.S.run["tw"] = 5.0
 			J.fcall(eq_2, [L_Inside.state().run.night, false, "the Tower has no night backdrop"])
 		])
+		J.fcall(test_2, ["Titles: in Turkish every earned title keeps its English name; the same words elsewhere are Turkish", func():
+			LT_GameTests.fresh()
+			var got := {}
+			var bad := []
+			for t in L_GamePlayer.TITLES: got[t.id] = 1.0
+			L_GameData.S["ti"] = {"got": got, "sel": "d_study"}
+			L_Scenes.VIEW["lang"] = "tr"
+			for f in L_GameCollection.FAM_IDS:
+				L_UiIcons.ui["ttfam"] = f
+				var o := {}
+				L_ScreensLedger._titles(o)
+				for m in o.medals:
+					var t: Dictionary = L_GamePlayer.TITLE[m.k.get_slice("|", 1)]
+					got.erase(t.id)
+					if m.name != t.name: bad.append(m.name)
+			J.fcall(eq_2, [got.size(), 0, "every title has a medal"])
+			for t in L_GamePlayer.TITLES:
+				var head: String = "Unvan kazanıldı: " + t.name
+				if L_Screens.tx("Title earned: " + t.name) != head: bad.append(head)
+				if not L_Screens.tx("Title earned: " + t.name + ". " + J.s(J.g(t, "req")) + " Worn, it gives +2 Will.").begins_with(head + ". "): bad.append(head + ".")
+				if L_Screens.tx("Earn the title " + t.name) != t.name + " unvanını kazan": bad.append("Earn " + t.name)
+			var said := [L_Screens.tx("2 titles earned: Keen Eye, Last Word. See the Collection page for what each one gives."), L_Screens.tx("Keen Eye"), L_Screens.tx("Harvester")]
+			var ends := L_Screens.tx("&ldquo;Write your own name, and let the rest rest.&rdquo; Title: The Last Keeper. New Game+ becomes The Quiet Valley: " + L_GameAbbey.ENDINGS.closed.ngp)
+			var iron: String = J.json_stringify(L_ScreensLedger._blocks(L_UiCodex.codexSection("modes")))
+			L_Scenes.VIEW["lang"] = "en"
+			L_UiIcons.ui.erase("ttfam")
+			J.fcall(eq_2, [", ".join(bad), ""])
+			J.fcall(eq_2, ["|".join(said), "|".join(["2 unvan kazanıldı: Keen Eye, Last Word. Her birinin ne verdiğini Koleksiyon sayfasında gör.", "Keskin Göz", "Hasatçı"])])
+			J.fcall(ok_2, [ends.contains("Unvan: The Last Keeper. Yeni Oyun+"), ends])
+			for id in L_GameModes.IRON_TITLES: J.fcall(ok_2, [iron.contains("\"" + L_GamePlayer.TITLE[id].name + "\""), id])
+		])
 		J.fcall(test_2, ["Cosmetics on screen: the hero's robe and staff, the army banner, covers, seals, wardrobe, Codex", _f140])
 	J.fcall(_f124, [])
 

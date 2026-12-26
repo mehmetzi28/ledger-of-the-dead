@@ -284,7 +284,7 @@ static func _titles(o: Dictionary) -> void:
 	o["q"] = tx("Earned once, kept forever. The title you wear gives its bonus; inscribed titles give their family's perk.") + "\n" + tx(L_GamePlayer.titleColTxt(n))
 	var medal := func(id) -> Dictionary:
 		var t = J.gi(L_GamePlayer.TITLE, id)
-		return {"name": tx(J.g(t, "name")), "r": _i(J.g(t, "r")), "k": "title|" + J.s(id), "got": true}
+		return {"name": L_PageReader.plain(J.g(t, "name")), "r": _i(J.g(t, "r")), "k": "title|" + J.s(id), "got": true}
 	# what works now: the worn title, the three beside it
 	var seats := []
 	var w := {"l": tx("Worn"), "tip": tx("You wear no title, so no title bonus applies.")}
@@ -352,7 +352,7 @@ static func _titles(o: Dictionary) -> void:
 		var id := J.s(J.g(t, "id"))
 		var hid := J.t(L_GamePlayer.titleHidden(t))
 		var g := J.t(got.get(id))
-		var m := {"k": "title|" + id, "name": "???" if hid else tx(J.g(t, "name")), "r": _i(J.g(t, "r")), "got": g, "hid": hid, "on": worn != null and J.s(worn) == id, "ins": ins.has(J.g(t, "id")), "sel": id == pick}
+		var m := {"k": "title|" + id, "name": "???" if hid else L_PageReader.plain(J.g(t, "name")), "r": _i(J.g(t, "r")), "got": g, "hid": hid, "on": worn != null and J.s(worn) == id, "ins": ins.has(J.g(t, "id")), "sel": id == pick}
 		var p = L_GamePlayer.titleProg(t) if not g and not hid else null
 		if J.t(p):
 			m["pv"] = J.n(J.g(p, "v"))
