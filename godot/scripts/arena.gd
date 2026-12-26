@@ -2009,6 +2009,8 @@ func _float_text(at: Vector3, txt: String, c: Color, big := false, who := "") ->
 	tw.tween_property(l, "position:x", l.position.x + randf_range(-0.18, 0.18), 1.2)
 	tw.tween_property(l, "position:y", l.position.y + (0.7 if big else 0.85), 1.2).set_delay(0.12).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 	tw.tween_property(l, "modulate:a", 0.0, 0.5).set_delay(0.85 if big else 0.6)
+	# the outline also lies behind the fill: it fades ahead of it, or the number turns black
+	tw.tween_property(l, "outline_modulate:a", 0.0, 0.5).set_delay(0.85 if big else 0.6).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 	tw.chain().tween_callback(func():
 		if who != "":
 			_stack[who] = maxi(0, int(_stack.get(who, 1)) - 1)
