@@ -42,6 +42,7 @@ const L_GameSpirit = preload("res://game/game_spirit.gd")
 const L_GameSpokes = preload("res://game/game_spokes.gd")
 const L_GameStory = preload("res://game/game_story.gd")
 const L_GameTown2 = preload("res://game/game_town2.gd")
+const L_GameTurns = preload("res://game/game_turns.gd")
 const L_GameVillages = preload("res://game/game_villages.gd")
 const L_GameWx = preload("res://game/game_wx.gd")
 const L_Scenes = preload("res://game/scenes.gd")
@@ -1637,8 +1638,12 @@ static func spawnSiege():
 		for e in list:
 			e["maxHp"] = J.m_max_v([1.0, J.m_round(J.n(e.maxHp) * SIEGE_BURNT)])
 			e["hp"] = J.m_min_v([e.hp, e.maxHp])
-	if r is Dictionary: r["enemies"] = L_GameFights.rankSplit(r, list)
-	else: J.sk(r, "enemies", L_GameFights.rankSplit(r, list))
+	L_GameTurns.begin(r)
+	var first = L_GameFights.rankSplit(r, list)
+	if L_GameTurns.on:   # its ranks are what is past the first four
+		first = first + (r.rank2 if r.get("rank2") is Array else [])
+		L_GameTurns.weigh(r, first)
+	r["enemies"] = first
 	if r is Dictionary: r["corpses"] = []
 	else: J.sk(r, "corpses", [])
 	if r is Dictionary: r["events"] = []
@@ -1757,7 +1762,7 @@ static func nextWave():
 	else: J.sk(r, "event", null)
 	if r is Dictionary: r["doors"] = null
 	else: J.sk(r, "doors", null)
-	J.mc_forEach(L_GameRuns.allies(), J.fv(L_GameGateRules.clearAll))
+	J.mc_forEach([P_] + L_GameData.S.army, J.fv(L_GameGateRules.clearAll))
 	var _o3 = r
 	var _t4 = J.n((_o3.get("room") if _o3 is Dictionary else J.g(_o3, "room")))
 	if _o3 is Dictionary: _o3["room"] = _t4 + 1.0

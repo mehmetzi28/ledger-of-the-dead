@@ -16,6 +16,7 @@ const L_GamePacing = preload("res://game/game_pacing.gd")
 const L_GamePlayer = preload("res://game/game_player.gd")
 const L_GameRuns = preload("res://game/game_runs.gd")
 const L_GameSkillsMarket = preload("res://game/game_skills_market.gd")
+const L_GameTurns = preload("res://game/game_turns.gd")
 const L_Inside = preload("res://game/inside.gd")
 const L_UiIcons = preload("res://game/ui_icons.gd")
 const L_UiInput = preload("res://game/ui_input.gd")
@@ -27,6 +28,7 @@ const L_UiScreens = preload("res://game/ui_screens.gd")
 const POINT := {
 	"stats": ["alloc:constitution", "alloc:*"],
 	"battle": ["act:siphon", "act:strike"],
+	"g_turns": ["act:siphon", "act:strike"],
 	"raise": ["raise:*", "raisebest:*"],
 	"skill": ["learn:spear", "learn:*", "tab:skills", "tab:h-hero"],
 	"market": ["buypot:hp", "buypot:*"],
@@ -101,6 +103,12 @@ static var GTIPS: Array = []
 
 static func _top() -> void:
 	GTIPS = [
+		{"id": "g_turns", "at": "battle", "t": "Every fighter has its turn",
+			"m": "You open each round. Click a foe, then choose a blow. Strike (1) gives mana back, Soul Siphon (2) heals you, Bone Ward (3) shields you. Then your dead and the foes act one by one.",
+			"when": func(): return L_GameTurns.on and L_GameTurns.up() == "p"},
+		{"id": "g_yours", "at": "battle", "t": "One of your dead is up",
+			"m": "Click a foe, and it strikes. The second tile is its own move, which then rests a turn. The faces at the top show who acts next.",
+			"when": func(): return L_GameTurns.on and L_GameTurns.up() not in ["", "p"]},
 		{"id": "g_lowhp", "at": "battle", "t": "You are badly hurt",
 			"m": "Soul Siphon (2) heals as it hits, and a Healing Draught (Q) heals at once. Bone Ward (3) soaks the next blows.",
 			"when": func(): return J.n(_P().get("hp", 0)) < J.n(L_GamePlayer.pMax()) * 0.4},
@@ -112,9 +120,9 @@ static func _top() -> void:
 			"when": func(): return _turn() >= 2 and J.n(L_GamePlayer.pSiph()) >= J.n(L_GamePlayer.pAtk()) and J.n(_P().get("mana", 0)) >= J.n(L_GameFaithStory.siphonCost())},
 		{"id": "g_signs", "at": "battle", "t": "Read the signs",
 			"m": "The sign over a foe is its next move. A sword is a blow, a shield a guard, a cross a heal, a flame a great move. Click a foe to aim at it.",
-			"when": func(): return J.t(_tips().get("battle"))},
+			"when": func(): return J.t(_tips().get("g_turns" if L_GameTurns.on else "battle"))},
 		{"id": "g_power", "at": "battle", "t": "Your dead have powers",
-			"m": "Click one of your dead with a gold seal to use its power.",
+			"m": func(): return "On an Elder's turn, the third tile is its great power." if L_GameTurns.on else "Click one of your dead with a gold seal to use its power.",
 			"when": func(): return not L_GamePacing.learning() and J.t(_tips().get("g_signs"))},
 		{"id": "g_bossdoor", "at": "raise", "t": "The boss is next",
 			"m": "The last room of the gate holds its boss, and you are hurt. If you doubt it, leave with your spoils. The gate waits.",
@@ -162,7 +170,7 @@ static func pressed(a, k) -> void:
 	if str(c.get("kind", "")) != "tip" or c.id in ["stats", "ready"]:   # those go when the thing is done
 		return
 	var ak := "%s:%s" % [J.s(a), "" if k == null else J.s(k)]
-	for p in ["act:*"] if c.id in ["battle", "g_signs"] else c.point:   # any blow answers what is said of all of them
+	for p in ["act:*"] if c.id in ["battle", "g_turns", "g_signs"] else c.point:   # any blow answers what is said of all of them
 		if not str(p).begins_with("tab:") and (ak == p or (str(p).ends_with(":*") and ak.begins_with(str(p).trim_suffix("*")))):
 			L_GameSkillsMarket.dismissTip(c.id)
 			return

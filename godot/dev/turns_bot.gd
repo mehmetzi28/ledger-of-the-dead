@@ -6,7 +6,8 @@ extends SceneTree
 ## it can reach. "role":1 has them use their role move whenever it is ready instead. "off":1 plays the same fights by today's round;
 ## "trial":{"boss":[5.5,2.6]} tries other numbers.
 ## With "save" (day26, day101 or a path) and "gate" it plays day runs of that save instead, "n" of them, and sums them up by the kind
-## of room; "off":1 for today's fight. "set":{"PULL":0.4} tries other numbers there. "rooms":1 stops after that many.
+## of room; "place" plays another place instead of a gate: "tower" or "rift" (from "gate" on, until you fall or "rooms" are done), "trial",
+## "siege", "raid". "off":1 for today's fight. "set":{"PULL":0.4} tries other numbers there. "rooms":1 stops after that many.
 const Bridge := preload("res://scripts/bridge.gd")
 const Rules := preload("res://scripts/night_rules_crypt.gd")
 
@@ -83,13 +84,14 @@ func days(B, D, T, R, P, a: Dictionary, n: int) -> void:
 	var text := FileAccess.get_file_as_string(file)
 	var sums := {}
 	var ends := {"cleared": 0, "fell": 0}
+	var deep := 0
 	for i in n:
 		B.call_cmd({"cmd": "load_json", "save": JSON.parse_string(text)})
 		seed(int(a.get("seed", 1)) * 1000 + i)
 		B.call_cmd({"cmd": "seed", "n": int(a.get("seed", 1)) * 1000 + i})
 		D.S.watches = 3.0
 		if a.has("heat"): D.S["heat"] = float(a.heat)
-		R.startRun(float(a.get("gate", 0)))
+		_enter(D, R, str(a.get("place", "gate")), float(a.get("gate", 0)))
 		if not D.S.run is Dictionary:
 			printerr("that gate does not open")
 			return
@@ -107,7 +109,8 @@ func days(B, D, T, R, P, a: Dictionary, n: int) -> void:
 			var rounds := 1.0
 			var r: Dictionary = S.run
 			s.foes += foes.size() + (r.rank2.size() if r.get("rank2") is Array else 0)
-			while S.mode == "battle" and guard < 900:
+			var wave = r.room
+			while S.mode == "battle" and r.room == wave and guard < 900:
 				guard += 1
 				rounds = r.turn
 				if T.on and T.up() != "p": theirs(S, T)
@@ -122,14 +125,47 @@ func days(B, D, T, R, P, a: Dictionary, n: int) -> void:
 			s.you += hp0 - maxf(0.0, S.player.hp) / P.pMax()
 			s.army += army0 - _health(S.army)
 			room += 1
-			if S.mode == "defeat": ends.fell += 1
-			elif S.run.get("cleared"): ends.cleared += 1
+			if S.mode == "battle": continue   # the next wave of a siege
+			if S.mode == "defeat":
+				ends.fell += 1
+				deep += room - 1
+			elif S.run.get("cleared"):
+				ends.cleared += 1
+				if S.run.get("trialRes"): ends["scores"] = ends.get("scores", []) + [int(S.run.trialRes.s)]
+			if S.mode == "raise" and a.get("place") == "rift" and S.run.get("cleared"):   # one depth down
+				deep += 1
+				B.call_cmd({"cmd": "press", "a": "town"})
+				S.watches = 3.0
+				_enter(D, R, "rift", float(a.get("gate", 1)) + deep)
+				if S.mode == "battle": continue
 			if S.mode != "raise" or S.run.get("cleared") or room >= int(a.get("rooms", 99)) or not R.descend(): break
 	for k in sums:
 		var s: Dictionary = sums[k]
 		var c := float(s.n)
 		print("%-6s %3d fights  won %3d%%  %.1f foes  %.1f rounds  %.1f presses  you lose %d%%, your dead %.2f bodies" % [k, s.n, 100 * s.won / c, s.foes / c, s.rounds / c, s.presses / c, 100 * s.you / c, s.army / c])
-	print("runs: %s of %d" % [ends, n])
+	print("runs: %s of %d%s" % [ends, n, "   %.1f floors or rooms won before the fall" % (deep / float(n)) if a.has("place") else ""])
+
+
+func _enter(D, R, place: String, at: float) -> void:
+	var S: Dictionary = D.S
+	match place:
+		"gate": R.startRun(at)
+		"tower":
+			S.tower["best"] = maxf(S.tower.best, at)
+			R.startTower(at)
+		"rift":
+			if not S.get("rift") is Dictionary: S["rift"] = {}
+			S.rift["best"] = maxf(S.rift.get("best", 0.0), at)
+			load("res://game/game_skills_market.gd").startRift(at)
+		"trial": load("res://game/game_rival_trials.gd").startTrial()
+		"siege":
+			var P = load("res://game/game_phases_town.gd")
+			P.startSiege()
+			P.beginSiege()
+		"raid":
+			var V = load("res://game/game_villages.gd")
+			for v in V.VILLAGES.values():
+				if V.raidStart(v.node): return
 
 
 func _health(list: Array) -> float:

@@ -21,11 +21,12 @@ Foes favor vanguards 5:2.
 your max HP after your ward; the sturdiest front-row minion takes the rest. Damage over time is never tethered. This
 exists because ~97% of late deaths were one blow at full HP.
 
-**With the switch in Options on** (R116, `game_turns.gd`) every fighter has its own turn at the gates, on the roads and at
-night; the Tower, Rift, Trials, sieges and village raids keep the round described here. Four of your dead fight, the first of
-the army; the others wait and step up at the start of the next round where one fell. At most four foes stand at once. A
+**With the switch in Options on** (R116, `game_turns.gd`) every fighter has its own turn in every fight but
+the Bone Pit's. Four of your dead fight, the first of
+the army; the others wait and step up at the start of the next round where one fell (in a siege, those on the wall first). At most four foes stand at once. A
 gate you have outgrown has no second rank there: its foes have that health at once, and one or two come up gathering a
 great blow. At night a round burns 2 light and counts double for the rival; the unbeaten hunter rages from round 6.
+Records in turns and the Trial's par (14) are measured anew; a record of the old rules stays beside the new one, marked.
 
 **Free orders** (`CMDS`, once per room per role, no turn cost): Taunt (vanguards draw every blow for 2 turns and take
 Sundering Blows), Focus (strikers always crit this turn, a focused crit breaks a charging move), Bone Shield (menders

@@ -319,7 +319,7 @@ static func _top() -> void:
 			same.call(uids.call(T.field()), four)
 			same.call([L_GameData.S.army[2].hp, L_GameData.S.army[5].hp, T.up()], [3.0, 4.0, "p"])
 			same.call(L_GameData.S.run.enemies.map(func(e): return [e.id, e.maxHp]), foes))
-	test.call("the switch is heard when a fight begins; the places not weighed yet keep the old fight", func():
+	test.call("the switch is heard when a fight begins, in every place", func():
 		six.call()
 		T.want = false
 		ok.call(T.on and T.view() != null, "not in the middle of one")
@@ -328,10 +328,9 @@ static func _top() -> void:
 		L_GameGateRules.roomStart(L_GameData.S.run.enemies)
 		ok.call(not T.on and T.view() == null and T.field().size() == 6)
 		T.want = true
-		for r in [{"tw": 3.0}, {"rift": 2.0}, {"rift": 2.0, "wk": 1.0}, {"trial": "x"}, {"siege": 1.0}, {"sv": "raid"}, null]:
-			T.begin(r)
-			ok.call(not T.on, str(r))
-		for r in [{}, {"heat": 3.0}, {"rg": 1.0}, {"rk": 1.0}, {"sv": "escort"}, {"sv": "den"}, {"night": true}]:
+		T.begin(null)
+		ok.call(not T.on)
+		for r in [{"tw": 3.0}, {"rift": 2.0}, {"rift": 2.0, "wk": 1.0}, {"trial": 1.0}, {"siege": 1.0}, {"sv": "raid"}, {}, {"heat": 3.0}, {"rg": 1.0}, {"rk": 1.0}, {"sv": "escort"}, {"sv": "den"}, {"night": true}]:
 			T.begin(r)
 			ok.call(T.on, str(r)))
 	test.call("level 3, three of the dead, the Rat Warren: turns from the first room to the last, and no harder", func():
@@ -366,6 +365,108 @@ static func _top() -> void:
 		var all: float = r.enemies.reduce(func(n, e): return n + e.maxHp, 0.0)
 		ok.call(all / L_GameWake.round_of(r.enemies.size()) >= T.ROUNDS.room * 0.9)
 		L_GameWake.ON = false)
+	var at_home := func(lvl: float) -> void:   # six of yours, every place open
+		J.fcall(J.g(h, "fresh"), [lvl])
+		T.want = true
+		for x in ["vanguard", "striker", "mender", "reaper", "striker", "hexer"]: J.fcall(J.g(h, "mkMinion"), [{"role": x, "lvl": lvl}])
+		L_GameData.S.watches = 3.0
+		L_GameData.S["tower"] = {"best": 40.0, "got": {}}
+		L_GameData.S["rift"] = {"best": 5.0}
+		L_GameData.S["ti"] = {"clr": {"0": 1.0, "1": 1.0, "2": 1.0, "3": 1.0, "4": 1.0, "5": 1.0}}
+	test.call("the Tower and the Rift: turns, four foes at most, and a wall that still stands", func():
+		at_home.call(40.0)
+		L_GameRuns.startTower(41.0)
+		ok.call(T.on and T.up() == "p" and T.field().size() == 4 and L_GameData.S.run.enemies.size() <= 4)
+		L_GameData.S.mode = "town"
+		at_home.call(40.0)
+		L_GameSkillsMarket.startRift(3.0)
+		ok.call(T.on and T.up() == "p" and L_GameData.S.run.enemies.size() <= 4)
+		for tw in [1.0, null]:   # far too strong for you: it bites harder there than a gate's would, as it lasts shorter
+			var f: Dictionary = foe.call({"hp": 1e9, "maxHp": 1e9, "atk": 100.0})
+			var r: Dictionary = L_GameData.S.run
+			r.erase("rift")
+			r["tw"] = tw
+			T.weigh(r, [f])
+			ok.call(f.atk > 150.0 if tw else f.atk <= 110.0, str(f.atk)))
+	test.call("a siege: the wall steps up first, a wave past four comes in ranks, and each wave is yours to open", func():
+		at_home.call(40.0)
+		L_GameData.S["reserve"] = []
+		J.fcall(J.g(h, "mkMinion"), [{"role": "striker", "lvl": 40.0}])
+		L_GameData.S.reserve.append(L_GameData.S.army.pop_back())
+		var men: Array = L_GameData.S.army.duplicate()
+		L_GamePhasesTown.startSiege()
+		L_GamePhasesTown.sg()["wall"] = [L_GameData.S.reserve[0].uid]
+		ok.call(L_GamePhasesTown.beginSiege())
+		var r: Dictionary = L_GameData.S.run
+		ok.call(T.on and T.up() == "p" and r.enemies.size() <= 4)
+		same.call(T.behind().map(func(m): return J.t(m.get("wall"))), [true, false, false])
+		r.erase("rank2")
+		for e in r.enemies:
+			e.hp = 1.0
+			e.erase("st")
+		var wave = r.room
+		var guard := 0
+		while L_GameData.S.mode == "battle" and r.room == wave and guard < 80:
+			guard += 1
+			for e in r.enemies: if e.hp > 1.0: e.hp = 1.0
+			L_GameData.S.player.hp = L_GamePlayer.pMax()
+			if T.up() == "p": T.act("strike")
+			else: T.press(T.up(), "strike")
+		same.call([L_GameData.S.mode, r.room, r.turn, T.up()], ["battle", wave + 1.0, 1.0, "p"], "the next wave stands before you, and has not moved")
+		ok.call(not T.view().beats.is_empty(), "the last blow is still shown")
+		ok.call(men.all(func(m): return L_GameData.S.army.has(m))))
+	test.call("a weekly Trial and a raid on a village have turns, and the Trial a par of its own", func():
+		at_home.call(48.0)
+		eq.call(L_GameRivalTrials.par(), T.PAR)
+		T.want = false
+		eq.call(L_GameRivalTrials.par(), L_GameRivalTrials.TRIAL_PAR)
+		T.want = true
+		for r in [{"trial": 1.0}, {"sv": "raid"}]:
+			var f := [foe.call(), foe.call()]
+			T.begin(r)
+			T.weigh(r, f)
+			ok.call(f[0].maxHp < 100000.0, str(r)))
+	test.call("records in turns are measured anew: the old one stays, marked, and neither beats the other", func():
+		at_home.call(30.0)
+		T.on = false
+		L_GameData.S["rec"] = {}
+		L_GameGateRules.recLow("tw10", 20.0)
+		eq.call(T.rec_note(L_GameData.S.rec.tw10, "v"), " &middot; old rules")
+		T.on = true
+		L_GameGateRules.recLow("tw10", 31.0)
+		same.call([L_GameData.S.rec.tw10.v, L_GameData.S.rec.tw10.was.v], [31.0, 20.0])
+		L_GameGateRules.recLow("tw10", 33.0)
+		eq.call(L_GameData.S.rec.tw10.v, 31.0)
+		L_GameGateRules.recLow("tw10", 28.0)
+		same.call([L_GameData.S.rec.tw10.v, L_GameData.S.rec.tw10.was.v], [28.0, 20.0])
+		T.on = false
+		L_GameGateRules.recLow("tw10", 25.0)
+		eq.call(L_GameData.S.rec.tw10.was.v, 20.0)
+		L_GameGateRules.recLow("tw10", 18.0)
+		same.call([L_GameData.S.rec.tw10.v, L_GameData.S.rec.tw10.was.v], [28.0, 18.0])
+		eq.call(T.rec_note(L_GameData.S.rec.tw10, "v"), " &middot; old rules: 18")
+		L_GameData.S["trials"] = {"cur": null, "day": 1.0, "best": {"s": 9.0, "day": 1.0, "w": 1.0, "di": 5.0, "t": 0.0}, "log": [{"w": 1.0, "di": 5.0, "t": 0.0, "s": 9.0, "day": 1.0, "paid": 1.0, "hp": 0.0}]}
+		T.on = true
+		var gold: float = L_GameData.S.gold
+		L_GameRivalTrials.trialCleared({"trial": 1.0, "di": 5.0, "tt": 12.0, "events": []})
+		var back: Dictionary = L_GamePlayer.normalizeSave(J.json_clone(L_GameData.S)).trials
+		for x in [back.best, back.log[0]]: same.call([x.s, x.n, x.was.s], [12.0, 1.0, 9.0])
+		same.call([back.log.size(), L_GameData.S.gold], [1, gold], "the week is paid once"))
+	test.call("the cards in a fight speak of the fight they are in, and in Turkish", func():
+		field.call(["striker"], [foe.call()])
+		L_GameData.S["tips"] = {"nv": 1.0}
+		var c: Dictionary = L_GameGuide.card()
+		eq.call(c.id, "g_turns")
+		L_GameGuide.pressed("act", "strike")
+		L_GameRuns.act("strike")
+		eq.call(L_GameGuide.card().id, "g_yours")
+		var said := [c.m, L_GameGuide.card().m]
+		L_GameData.S.tips["g_signs"] = 1.0
+		for g in L_GameGuide.GTIPS: if g.id == "g_power": said.append(g.m.call())
+		for w in said: ok.call(L_UiView.trText(w) != w, w)
+		T.on = false
+		L_GameData.S["tips"] = {"nv": 1.0}
+		eq.call(L_GameGuide.card().id, "battle"))
 	test.call("a night at every gate: turns, four at a time, two of light a round, and home with everyone", func():
 		for g in 7:
 			J.fcall(J.g(h, "fresh"), [5.0])
@@ -406,6 +507,8 @@ static func _top() -> void:
 		var words: Array = T.STRIKE.values() + T.ROLE.values().map(func(x): return x[0]) + T.ROLE.values().map(func(x): return x[1])
 		for w in RegEx.create_from_string("return \"([A-Z][^\"]+)\"|\"([A-Z][^\"]+\\.)\"").search_all(FileAccess.get_file_as_string("res://game/game_turns.gd")):
 			words.append(w.get_string(1) + w.get_string(2))
-		words += ["Wait", "Every fighter has its turn", "At the gates, on the roads and at night, from the next fight on. Elsewhere the old fight stays.", "Bram steps up.", "Taunt: Bram bellows, and every foe turns on it.", "Bone Shield: Wick wards you.", "Bone Shield: Wick wards itself.",
+		words += ["Wait", "Every fighter has its turn", "From the next fight on, everywhere but in the Bone Pit.", "Bram steps up.", "Taunt: Bram bellows, and every foe turns on it.", "Bone Shield: Wick wards you.", "Bone Shield: Wick wards itself.",
 			"Bone Shield: Wick wards Bram.", "Curse: Lull speaks, and the whole row hears it."]
-		for w in words: ok.call(L_UiView.trText(w) != w, w))
+		for w in words: ok.call(L_UiView.trText(w) != w, w)
+		for w in ["day 12 · old rules", "day 12 · old rules: 20", "depth 12 · day 30 · old rules: 44", "day 9 · Hard · old rules: 8"]:
+			ok.call(L_UiView.trText(w).contains("gün") and L_UiView.trText(w).contains("eski kurallar"), w + " => " + L_UiView.trText(w)))

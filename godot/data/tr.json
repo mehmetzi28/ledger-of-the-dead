@@ -26528,8 +26528,32 @@
    "Her savaşçının kendi sırası var"
   ],
   [
-   "At the gates, on the roads and at night, from the next fight on. Elsewhere the old fight stays",
-   "Kapılarda, yollarda ve geceleri, bir sonraki dövüşten başlayarak. Başka yerlerde eski dövüş sürer"
+   "From the next fight on, everywhere but in the Bone Pit",
+   "Bir sonraki dövüşten başlayarak, Kemik Çukuru dışında her yerde"
+  ],
+  [
+   "You open each round. Click a foe, then choose a blow. Strike (#) gives mana back, Soul Siphon (#) heals you, Bone Ward (#) shields you. Then your dead and the foes act one by one",
+   "Her turu sen açarsın. Bir düşmana tıkla, sonra vuruşunu seç. Vuruş (#) mana geri verir, Ruh Emme (#) seni iyileştirir, Kemik Kalkanı (#) seni korur. Sonra ölülerin ve düşmanlar sırayla oynar"
+  ],
+  [
+   "One of your dead is up",
+   "Sıra ölülerinden birinde"
+  ],
+  [
+   "Click a foe, and it strikes. The second tile is its own move, which then rests a turn. The faces at the top show who acts next",
+   "Bir düşmana tıkla, vursun. İkinci kutu kendi hamlesidir, sonra bir tur dinlenir. Üstteki yüzler sıranın kimde olduğunu gösterir"
+  ],
+  [
+   "On an Elder's turn, the third tile is its great power",
+   "Bir Kadimin sırasında üçüncü kutu onun büyük gücüdür"
+  ],
+  [
+   "old rules",
+   "eski kurallar"
+  ],
+  [
+   "old rules: #",
+   "eski kurallar: #"
   ],
   [
    "Win Vane Abbey by night",

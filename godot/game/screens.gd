@@ -39,6 +39,7 @@ const L_GameSiege2 = preload("res://game/game_siege2.gd")
 const L_GameSkillsMarket = preload("res://game/game_skills_market.gd")
 const L_GameSpirit = preload("res://game/game_spirit.gd")
 const L_GameTown2 = preload("res://game/game_town2.gd")
+const L_GameTurns = preload("res://game/game_turns.gd")
 const L_GameWorkshop = preload("res://game/game_workshop.gd")
 const L_PageReader = preload("res://game/page_reader.gd")
 const L_Scenes = preload("res://game/scenes.gd")
@@ -355,7 +356,7 @@ static func gate_panel(i: int) -> String:
 	o["body"] = _tree("<div class=\"gate\"><div class=\"g-body\"><div class=\"meta\">" + facts + J.s(L_UiPanels.resTag(J.gi(L_GameData.GATE_RES, float(i)), J.gi(L_GameData.GATE_HITS, float(i)))) + "</div></div></div>")
 	o["body"] = _boxes(o.body, "meta") if not _boxes(o.body, "meta").is_empty() else _inner(o.body, "g-body")
 	var best = J.gi(J.g(J.g(S(), "rec"), "fast"), float(i)) if J.t(J.g(S(), "rec")) and J.t(J.g(J.g(S(), "rec"), "fast")) else null
-	if J.t(best): o["best"] = tx("Best " + J.s(J.g(best, "t")) + (" turn" if J.eq(J.g(best, "t"), 1.0) else " turns"))
+	if J.t(best): o["best"] = tx("Best " + J.s(J.g(best, "t")) + (" turn" if J.eq(J.g(best, "t"), 1.0) else " turns")) + _rec_mark(best, "t")
 	var stars = L_UiPanels.gateStars(float(i))
 	var heats := []
 	for b in _btns(tree):
@@ -1529,11 +1530,15 @@ static func trial_place(p, left, sub, html) -> Variant:
 		"enter": _btn("trial", null, "Enter the Trial · 1 watch", J.t(L_GameRivalTrials.trialReady()))}
 	return _place("trial")
 
+static func _rec_mark(o, key: String) -> String:   # " · old rules", in the player's language
+	var s := L_GameTurns.rec_note(o, key).trim_prefix(" &middot; ")
+	return " · " + tx(s) if s != "" else ""
+
 static func trial_best(wb, ever) -> String:   # your two scores, side by side
 	var rows := []
 	for x in [["Your best this week", wb], ["Your best ever", ever]]:
 		var has := J.t(x[1])
-		rows.append({"t": tx(x[0]), "v": J.s(J.g(x[1], "s")) if has else "", "sub": tx("day " + J.s(J.g(x[1], "day"))) if has else tx("not yet")})
+		rows.append({"t": tx(x[0]), "v": J.s(J.g(x[1], "s")) if has else "", "sub": tx("day " + J.s(J.g(x[1], "day"))) + _rec_mark(x[1], "s") if has else tx("not yet")})
 	_lists["trialb"] = {"k": "trialb", "rows": rows}
 	return _place("trialb")
 

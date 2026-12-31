@@ -48,7 +48,6 @@ static var on := false      # is this fight one with turns? (begin)
 const FIELD := 4            # those who stand at once, of yours and of theirs; the rest wait and fill the gaps at the start of a round
 const BURN := 2.0           # a round of a night takes this much light, and counts so often for the rival who walks below
 const RAGE_AT := 5.0        # from the round after this one the hunter who has never lost hits harder (L_GameNights.rage)
-const NOT_YET := ["tw", "rift", "wk", "trial", "siege"]   # runs that keep the old fight; a raid on a village does, too
 const TAUNT_LESS := 0.3     # what a taunting vanguard does not take
 const SHIELD := 1.5         # Bone Shield, of the mender's attack
 ## By day, for Balance Designer. ROUNDS: how long a fight should last, in rounds of your side's damage (L_GameWake.round_of).
@@ -59,6 +58,11 @@ static var ROUNDS := {"room": 1.9, "elite": 2.6, "boss": 3.9, "weak": 2.7}
 static var PULL := 0.4
 static var SPAN := [0.8, 1.6]
 static var BITE := [0.6, 1.1]
+## Where a player goes as deep as they can (CLIMBS), the wall has to stand where it stood: more of what a foe was stays.
+const CLIMBS := ["tw", "rift", "trial", "siege"]
+static var HARD_SPAN := [0.5, 2.5]
+static var HARD_BITE := [0.6, 3.0]
+const PAR := 14.0           # of the weekly Trial (L_GameRivalTrials.par)
 ## The trial in the Crypt, whose foes are weighed against each other alone, and the hunter who has never lost in any gate: [a room's health in rounds of your side's damage
 ## (L_GameWake.round_of), times what the night gives each of its foes; how much harder they strike]. boss: the Warden, whom
 ## nobody beats by strength; weak: the same one, shaken. dev/turns_bot.gd tries others with "trial".
@@ -96,6 +100,7 @@ static func press(who: String, move: String, target = null, by = null) -> bool:
 	if target != null and not can.has(target):
 		return false
 	var d := _rnd(r)
+	_fight = d
 	L_GamePlaylog.plogAct()
 	d.beats = []
 	var o: Dictionary = _next(d)
@@ -139,10 +144,11 @@ static func act(kind) -> bool:
 		return false
 	var r: Dictionary = L_GameData.S.run
 	L_GamePlaylog.plogAct(kind)
-	_rnd(r).beats = []
+	_fight = _rnd(r)
+	_fight.beats = []
 	_beat(r, "p")
 	var was := J.n(r.get("tt", 0.0))
-	if not L_GameRuns.your_turn(kind) and J.eq(L_GameData.S.mode, "battle") and J.n(r.get("tt", 0.0)) == was:
+	if not L_GameRuns.your_turn(kind) and J.eq(L_GameData.S.mode, "battle") and J.n(r.get("tt", 0.0)) == was and not _another(r):
 		return false
 	L_GameRuns.HITTER = null
 	if not _goes_on(r):
@@ -271,7 +277,7 @@ static func view():
 # ------------------------------------------------------------------ who fights
 ## A fight begins: is it one with turns? (roomStart, and spawnRoom before it weighs the foes.)
 static func begin(r) -> void:
-	on = want and r is Dictionary and not NOT_YET.any(func(k): return J.t(r.get(k))) and not J.eq(r.get("sv"), "raid")
+	on = want and r is Dictionary
 	if on: r.erase("rnd")
 
 
@@ -290,7 +296,8 @@ static func field() -> Array:
 ## Those who wait, in the order in which they will come.
 static func behind() -> Array:
 	var f := field()
-	return L_GameData.S.army.filter(func(m): return J.n(m.hp) > 0.0 and not f.any(func(x): return is_same(x, m)))
+	var out: Array = L_GameData.S.army.filter(func(m): return J.n(m.hp) > 0.0 and not f.any(func(x): return is_same(x, m)))
+	return out.filter(func(m): return J.t(m.get("wall"))) + out.filter(func(m): return not J.t(m.get("wall")))   # in a siege, those on the wall come first
 
 
 ## A round begins: who waits takes the place of one who fell.
@@ -373,8 +380,11 @@ static func weigh(r: Dictionary, list: Array) -> void:
 	else:
 		var lord := func(e): return J.t(e.get("boss")) or J.t(e.get("rival")) or J.t(e.get("secret"))
 		var want_: float = ROUNDS[w[0] if w is Array else ("boss" if list.any(lord) else ("elite" if list.any(func(e): return J.t(e.get("elite"))) else "room"))]
-		rounds = want_ if easy else want_ * clampf(pow(was / want_, PULL), SPAN[0], SPAN[1])
-		bite = 1.0 if easy else clampf(was / rounds, BITE[0], BITE[1])
+		var hard := CLIMBS.any(func(c): return J.t(r.get(c)))
+		var span: Array = HARD_SPAN if hard else SPAN
+		var bites: Array = HARD_BITE if hard else BITE
+		rounds = want_ if easy else want_ * clampf(pow(was / want_, PULL), span[0], span[1])
+		bite = 1.0 if easy else clampf(was / rounds, bites[0], bites[1])
 		bite *= (1.0 + field().size()) / (1.0 + L_GameData.S.army.size())   # those behind take none of the blows, so more of them find you
 	var k := rounds * L_GameWake.round_of(1) * maxf(1.0, float(list.size()) / FIELD) / maxf(1.0, all)
 	for e in list:
@@ -386,6 +396,31 @@ static func weigh(r: Dictionary, list: Array) -> void:
 	if list.size() > FIELD:
 		r["rank2"] = list.slice(FIELD)
 		list.resize(FIELD)
+
+
+## A record counted in turns is measured anew here, where a turn is a round. The one of the old rules stays inside the new
+## one as `was`; `n` marks the new. A better score (less is better): [what to keep, whether it beat another]; else null.
+static func rec(o, key: String, nu: Dictionary):
+	var old = o if o is Dictionary else null
+	var new_: bool = old != null and J.t(old.get("n"))
+	var than = old if new_ == on else (old.get("was") if new_ else null)
+	if than is Dictionary and J.n(nu[key]) >= J.n(than.get(key)): return null
+	if on:
+		nu["n"] = 1.0
+		if new_ and old.get("was") is Dictionary: nu["was"] = old.was
+		elif old != null and not new_: nu["was"] = {key: old.get(key), "day": old.get("day")}
+	elif new_:
+		var both: Dictionary = old.duplicate()
+		both["was"] = {key: nu[key], "day": nu.get("day")}
+		nu = both
+	return [nu, than is Dictionary]
+
+
+## What stands beside such a record on the pages.
+static func rec_note(o, key: String) -> String:
+	if not o is Dictionary: return ""
+	if J.t(o.get("n")): return " &middot; old rules: " + J.s(J.n(o.was.get(key))) if o.get("was") is Dictionary else ""
+	return " &middot; old rules" if want else ""
 
 
 ## A fighter by its key, or null.
@@ -421,15 +456,26 @@ static func _beat(r: Dictionary, k: String) -> void:
 	L_Fx.fxe("turn", k)
 
 
+static var _fight := {}   # the marks (_rnd) of the fight that the press being played was made in
+
+
+## The last blow brought the next wave of a siege: that is another fight, which you open. The turns just played are still shown.
+static func _another(r: Dictionary) -> bool:
+	if is_same(r.get("rnd"), _fight): return false
+	var d := _rnd(r)
+	if d.beats.is_empty(): d.beats = _fight.beats + [{"k": "", "fx": r.fx}]
+	return true
+
+
 ## After every turn: the fallen are counted, the fight may be won or lost, a boss may change, and whoever aimed at somebody
 ## out of reach aims again. False when the fight is over.
 static func _goes_on(r: Dictionary) -> bool:
-	if not J.eq(L_GameData.S.mode, "battle"):
+	if not J.eq(L_GameData.S.mode, "battle") or _another(r):
 		return false
 	if J.n(L_GameData.S.player.hp) <= 0.0 and J.t(L_GameGateRules.playerFalls()):
 		return false
 	L_GameRuns.checkDeaths()
-	if L_GameRuns._all_down(r) and (not J.eq(L_GameData.S.mode, "battle") or L_GameRuns.liveFoes().is_empty()):
+	if L_GameRuns._all_down(r) and (not J.eq(L_GameData.S.mode, "battle") or L_GameRuns.liveFoes().is_empty() or _another(r)):
 		return false
 	L_GamePhasesTown.checkPhase()
 	_taunts(r)
