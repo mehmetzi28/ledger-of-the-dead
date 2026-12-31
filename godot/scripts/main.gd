@@ -544,7 +544,7 @@ func _say(msg: String, c := BONE) -> void:
 		_toast.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_toast.offset_left = -w / 2.0
 	_toast.offset_right = w / 2.0
-	_toast.offset_top = 52 if not _turns.on() else 96   # under the round's faces
+	_toast.offset_top = 52.0 if not _turns.on() else _turns.under()   # under the round's faces
 	_toast.size.y = 0.0
 	if _say_tw:
 		_say_tw.kill()   # the last message's fade must not take this one away early
@@ -1993,7 +1993,7 @@ func _apply(res: Dictionary) -> void:
 	Sound.set_music(state.get("music", {}))
 	busy = true
 	_set_acts_enabled(false)
-	_turns.begin(state)
+	_turns.begin(state, events)
 	if mode == "night" and _night == null:   # down into a gate, or a save written there
 		busy = false
 		_night_walk()
@@ -2002,6 +2002,7 @@ func _apply(res: Dictionary) -> void:
 		busy = false
 		return
 	if mode == "night":   # a fight of the trial night is over: the last blows, then back to the walk
+		arena.set_fx(state.get("fx", {}))
 		await arena.play(events, speed, func(ev): _log_line(ev.m, ev.c, str(ev.get("b", ""))))
 		for f in arena.figures.values():   # the field stands as the last blow left it until the dark takes it (night.gd)
 			f.clear_intent()
@@ -2054,14 +2055,14 @@ func _apply(res: Dictionary) -> void:
 		elif int(r.get("rooms", 0)) > 0:
 			_show_banner(T("Room %d/%d" % [int(r.get("room", 0)) + 1, int(r.get("rooms", 0))]), GOLD, true)
 	else:
-		arena.set_fx(state.get("fx", {}))
+		arena.set_fx(_turns.fx(state))
 		await arena.play(events, speed, func(ev): _log_line(ev.m, ev.c, str(ev.get("b", ""))))
 		for ev in events:
 			if str(ev.get("kind", "")) == "phase" and str(ev.get("k", "")) == arena._lair_key and arena._lair_key != "":
 				_show_banner(T("Second phase"), BAD, true)   # R111
 				break
 		if prev_mode == "battle":   # after the fight fx still holds its last blow: every press on the next page showed it again
-			arena.numbers(state.get("fx", {}))
+			arena.numbers(_turns.fx(state))
 		if mode == "town" or mode == "siege":   # a night can end on the siege page, its gate's room still standing
 			arena.set_theme(-1)   # before the sync, which gives the yard its sky, its light and its sounds
 			_hide_banner()   # "Room 1/4" or the boss's card must not hang over the town after a quick flight
@@ -2553,6 +2554,8 @@ func _show_banner(txt: String, c: Color, small := false, over := "") -> void:
 	var top := _ui.size.y * 0.16
 	if _guide != null:
 		top = maxf(top, _guide.card_bottom() + 12.0 - (_banner.size.y - fs * 1.2 * (2 if over != "" else 1)) / 2.0)   # below the guide's card, not over its buttons
+	if _turns.on():   # below the faces and a message of two lines
+		top = maxf(top, _turns.under() + 74.0 - (_banner.size.y - fs * 1.2 * (2 if over != "" else 1)) / 2.0)
 	_banner.position = Vector2((room_w - 900) / 2.0, top)
 	_banner.pivot_offset = _banner.size / 2.0
 	_banner.scale = Vector2(1.25, 1.25)
@@ -2939,6 +2942,7 @@ func _tell_line(txt: String, c: Color) -> void:
 	_tell.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if w >= 760.0 else TextServer.AUTOWRAP_OFF   # one line stands on a ground one line high
 	_tell.offset_left = -w / 2.0   # the ground is as wide as the words
 	_tell.offset_right = w / 2.0
+	_tell.offset_top = 84.0 if not _turns.on() else _turns.under()
 	_tell.offset_bottom = _tell.offset_top
 	_tell.modulate.a = 1.0
 	if _tell_tw and _tell_tw.is_valid():

@@ -153,7 +153,7 @@ static func room_pips() -> Control:
 		v.rooms = int(r.get("rooms", 0)) if str(r.get("place", "gate")) in ["gate", "trial", "site"] else 0
 		v.boss = str(r.get("place", "gate")) == "gate"
 		v.txt = str(r.get("gate", ""))
-		v.late = str(T.call("%d more next turn" % int(r.late))) if int(r.get("late", 0)) > 0 else ""
+		v.late = str(T.call("%d more next turn" % int(r.late))) if int(r.get("late", 0)) > 0 and s.get("turns") == null else ""   # with turns they are heads after the row of faces
 		var wx: Dictionary = s.get("wx", {}) if s.get("wx") is Dictionary and bool(s.get("wx", {}).get("seen", false)) else {}
 		v.wx = str(wx.get("k", "")) if str(wx.get("k", "clear")) != "clear" else ""
 		var tip := v.txt as String
