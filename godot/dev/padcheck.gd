@@ -240,6 +240,25 @@ func map() -> void:
 	print("pad: the map, %d places" % there, " ", m._ui.size)
 
 
+## A press in a fight, as the signs on the bar say: X or Y on your own turn; for one of your dead A strikes, and X or Y is
+## tried first now and then, with A for the target. A press that is refused must leave it free to strike.
+func blow(i: int) -> void:
+	if not m._turns.mine():
+		await hit("Y" if i % 5 == 4 else "X")
+		return
+	for i_ in 3000:   # a press in a new bar's first moment is dropped (LOCK in turns_hud.gd), and this hand is faster than that
+		if m._turns.fresh(): break
+		await frames(1)
+	var who: String = m._turns.up
+	var was: Dictionary = m.state
+	if i % 3 == 2:
+		await hit("Y" if i % 2 else "X")
+	if m._turns.mine() and is_same(m.state, was):
+		await hit("A")
+		if is_same(m.state, was):
+			say("A does nothing for %s" % who)
+
+
 func fight() -> void:
 	await m._load_file("res://tests/fixtures/saves/day26.json")
 	await settle()
@@ -281,9 +300,9 @@ func fight() -> void:
 	for i in 200:
 		if m.state.mode != "battle":
 			break
-		await hit("Y" if i % 5 == 4 else "X")
+		await blow(i)
 	if m.state.mode not in ["raise", "defeat"]:
-		return say("X does not fight to the end (%s)" % m.state.mode)
+		return say("the buttons do not fight to the end (%s, %s is up)" % [m.state.mode, m._turns.up])
 	left = await unreached()
 	if not left.is_empty():
 		say("after a fight: %s" % [left])
@@ -294,7 +313,8 @@ func fight() -> void:
 	for i in 300:   # through the run and home
 		if m.state.mode == "town":
 			break
-		await hit(["X", "A"][i % 2] if m.state.mode != "battle" else "X")
+		if m.state.mode == "battle": await blow(i)
+		else: await hit(["X", "A"][i % 2])
 	if m.state.mode != "town":
 		say("no way home (%s)" % m.state.mode)
 	print("pad: a run and home")
@@ -323,7 +343,7 @@ func night() -> void:
 			say("in room %d (%s) the music is '%s'" % [m._night.rules.at, m.state.mode, Sound.current_scene()])
 			break
 		if m.state.mode == "battle":
-			await hit("X")
+			await blow(n)
 			if n % 6 == 5 and m.state.mode == "battle":
 				await m._apply(Bridge.call_cmd({"cmd": "night", "do": "win"}))
 				await settle()

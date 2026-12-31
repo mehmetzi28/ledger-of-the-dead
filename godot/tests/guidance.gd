@@ -2259,10 +2259,12 @@ static func _top():
 		var c := L_GameGuide.card()
 		G.eq(c.get("id"), "stats", "then the stat tip")
 		G.eq(c.point[0], "alloc:constitution", "pointing at Constitution's +")
+		var hud = load("res://scripts/turns_hud.gd")   # the tiles of one of your dead are the fight screen's own
+		var tiles: Array = hud.KEYS.keys().map(func(k): return "%s:%s" % [hud.ACT, k])
 		for t in L_GameSkillsMarket.TIPS + L_GameGuide.GTIPS:
 			var ps: Array = L_GameGuide.POINT.get(str(J.g(t, "id")), [])
 			for pt in ps:
-				G.ok(str(pt).contains(":") and (A.has(str(pt).get_slice(":", 0)) or str(pt).begins_with("nightpick:")), "%s points at %s, a press the game has" % [J.g(t, "id"), pt])
+				G.ok(str(pt).contains(":") and (A.has(str(pt).get_slice(":", 0)) or str(pt).begins_with("nightpick:") or tiles.has(str(pt))), "%s points at %s, a press the game has" % [J.g(t, "id"), pt])
 		for id in L_GameGuide.POINT:
 			G.ok((L_GameSkillsMarket.TIPS + L_GameGuide.GTIPS).any(func(t): return str(J.g(t, "id")) == id), "a pointer for a tip that exists: " + id)
 		for st in L_GameGuide.STEP_POINT:

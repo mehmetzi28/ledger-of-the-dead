@@ -3646,6 +3646,8 @@ func _auto() -> void:
 	if n_paint != arena.figures.size() or n_paint != 1 + state.army.size() + state.foes.size():
 		fail.call("switching to the paintings and back lost fighters")
 		return
+	var card := []        # a new game: the guide's first card in a fight, and what it rings
+	var won := false      # the press of the tile below ended the fight
 	if state.get("cmdbar") is Dictionary:   # R58 B: the bar is drawn as tiles, every button has one, its key works and Flee has none
 		var shown := _all_acts().size()
 		var want := 0
@@ -3664,6 +3666,9 @@ func _auto() -> void:
 			var t0 := int(state.run.turn)
 			var f0: Array = state.foes.map(func(f): return [f.key, f.hp])
 			while not _turns.fresh(): await get_tree().process_frame   # a press that comes too soon is not heard there
+			if _turns.on() and str(opts.get("save", "")) == "new":   # the press below is what its card asks for, and puts it away
+				await get_tree().create_timer(0.3).timeout
+				card = [_guide.shown, _guide.ringed()]
 			_hot["1"].pressed.emit()
 			var w := 0
 			while (busy or w < 2) and w < 2000:
@@ -3672,14 +3677,18 @@ func _auto() -> void:
 			if state.get("mode") == "battle" and int(state.run.turn) == t0 and state.foes.map(func(f): return [f.key, f.hp]) == f0:   # a second rank that comes up at once keeps the turn
 				fail.call("pressing the %s tile played no turn" % str(_hot["1"].tooltip_text).get_slice("\n", 0))
 				return
+			won = state.get("mode") != "battle"
 	print("fight: %s, %d foes, music %s" % [state.run.gate, state.foes.size(), Sound.current_scene()])
 	if str(opts.get("save", "")) == "new" and opts.has("smoke"):   # R105: the first fight's card rings a tile of the bar
 		await get_tree().create_timer(0.3).timeout
-		var rung: String = _guide.ringed()
-		if [_guide.shown, rung] not in ([["tip:g_turns", "act:strike"]] if _turns.on() else [["tip:battle", "act:siphon"], ["tip:g_siphon", "act:siphon"]]):
-			fail.call("the first fight shows %s and rings %s" % [_guide.shown, rung])
+		if card.is_empty(): card = [_guide.shown, _guide.ringed()]
+		elif _guide.shown == card[0]:
+			fail.call("the strike that the card asks for does not put it away (%s)" % card[0])
 			return
-		print("guide: %s, ring on %s" % [_guide.shown, rung])
+		if card not in ([["tip:g_turns", "act:strike"]] if _turns.on() else [["tip:battle", "act:siphon"], ["tip:g_siphon", "act:siphon"]]):
+			fail.call("the first fight shows %s and rings %s" % card)
+			return
+		print("guide: %s, ring on %s" % card)
 		print("SMOKE OK")   # a fresh game has no army or gear for the checks after the fight
 		_leave(0)
 		return
@@ -3757,7 +3766,7 @@ func _auto() -> void:
 		else: await _press("act", "strike")
 		turns += 1
 	while busy: await get_tree().process_frame   # the last press still plays
-	if opts.has("turns") and turns == 0 or not turn_bad.is_empty():
+	if opts.has("turns") and turns == 0 and not (won and str(opts.turns) == "off") or not turn_bad.is_empty():
 		fail.call("the fight with turns: %s" % [turn_bad])
 		return
 	print("after %d turns: %s, %d sound cues, %d notes made, %d tracks, %d effects drawn" % [turns, state.get("mode"), _sfx_heard, Sound.rendered_notes, Sound.tracks_played, Vfx.made])
