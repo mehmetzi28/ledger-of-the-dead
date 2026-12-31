@@ -161,7 +161,7 @@ On your own turn the present bar and its keys stay.
 
 ## 10. Steps
 
-Each part merges alone. A switch (`L_GameTurns.on`, off by default, "Every fighter has its turn (trial)" in Options) keeps the game as it is until part 7.
+Each part merges alone. A switch (`L_GameTurns.on`, "Every fighter has its turn" in Options) keeps the old fights. Since part 7 it is on for everybody but who turned it off by hand (`Hud.turns_wanted`).
 
 | # | Part | Role | What could go wrong |
 |---|---|---|---|
@@ -171,7 +171,7 @@ Each part merges alone. A switch (`L_GameTurns.on`, off by default, "Every fight
 | 4 (motions done, sounds open) | A motion for each role move, a step forward for the one whose turn it is, shorter blows; sounds | Animator, then SFX Designer | Longer clips slow every fight. Hold to 0.5 s |
 | 5 (done) | Four on the field, foe ranks, every place in section 6, retry, flight, defeat | Coder | Effects that hit "all your army" reach those behind. One function says who is on the field, and everything asks it |
 | 6 | Bot brain, then the full balance pass: gates, nights, Tower, sieges, rival, records | Balance Designer | Bots take no time to think. The seconds must come from people |
-| 7 | Switch on for everybody; old orders out; guide, Codex, Turkish, design pages; full QA | Coder, UI/UX, Dialogue Writer, Vault Keeper, QA Lead | Old words ("order", "turn") left in the text |
+| 7 (switch, guide and texts written, not tested) | Switch on for everybody; old orders out; guide, Codex, Turkish, design pages; full QA | Coder, UI/UX, Dialogue Writer, Vault Keeper, QA Lead | Old words ("order", "turn") left in the text |
 
 **How Mehmet judges part 3:** the Sunken Crypt trial on the title screen, which has a ready party of four (no Elders) and leaves his game alone. Three questions:
 did you use a move other than Strike because you wanted to? Did you know whose turn it was? Would you fight the same room again tomorrow?

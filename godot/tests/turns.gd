@@ -460,6 +460,16 @@ static func _top() -> void:
 		L_GameGuide.pressed("act", "strike")
 		L_GameRuns.act("strike")
 		eq.call(L_GameGuide.card().id, "g_yours")
+		var k := T.up()
+		L_GameGuide.pressed("turn", k + "|strike||")
+		var own: Dictionary = L_GameGuide.card()
+		same.call([own.id, own.point], ["g_move", ["tmove:role"]], "a blow learned: now its own move")
+		L_GameGuide.pressed("turn", k + "|strike||")
+		eq.call(L_GameGuide.card().id, "g_move", "only the move itself teaches it")
+		L_GameGuide.pressed("turn", k + "|role||")
+		eq.call(L_GameGuide.card().id, "g_next")
+		for w in L_GameGuide.ROLE_WORDS.values(): ok.call(L_UiView.trText(w) != w, w)
+		for g in L_GameGuide.GTIPS: if g.id in ["g_turns", "g_move", "g_next"]: ok.call(L_UiView.trText(g.t) != g.t, g.t)
 		var said := [c.m, L_GameGuide.card().m]
 		L_GameData.S.tips["g_signs"] = 1.0
 		for g in L_GameGuide.GTIPS: if g.id == "g_power": said.append(g.m.call())
@@ -467,6 +477,25 @@ static func _top() -> void:
 		T.on = false
 		L_GameData.S["tips"] = {"nv": 1.0}
 		eq.call(L_GameGuide.card().id, "battle"))
+	test.call("the switch is on for everybody but who turned it off by hand", func():
+		var M = load("res://scripts/hud.gd")
+		same.call([M.turns_wanted({}), M.turns_wanted({"lang": "tr"}), M.turns_wanted({"turns": true}), M.turns_wanted({"turns": false})], [true, true, true, false]))
+	test.call("the texts tell of the fight the player is in, and in Turkish", func():
+		J.fcall(J.g(h, "fresh"), [30.0])
+		var P = load("res://game/page_reader.gd")
+		var old := "Hasted for the first 2 turns of every fight: strikes again for 50% at the end of each turn."
+		eq.call(P.tx(old), old)
+		T.want = true
+		eq.call(P.tx(old), "Hasted for the first 2 turns of every fight: strikes again for 50% right after its own turn.")
+		var n := 0
+		for w in JSON.parse_string(FileAccess.get_file_as_string("res://data/turn_words.json")).WORDS:
+			var one: String = P.of_turns(str(w[0]).replace("#", "7"))
+			eq.call(one, str(w[1]).replace("#", "7"))
+			n += 1
+		ok.call(n > 25)
+		for s in L_GameFaithStory.CMDS.values() + L_GameArmy.ACTIVES.values() + L_GameSkillsMarket.TRAITS.values():
+			var said: String = P.of_turns(str(s.desc))
+			ok.call(said == str(s.desc) or L_UiView.trText(said) != said, said))
 	test.call("a night at every gate: turns, four at a time, two of light a round, and home with everyone", func():
 		for g in 7:
 			J.fcall(J.g(h, "fresh"), [5.0])

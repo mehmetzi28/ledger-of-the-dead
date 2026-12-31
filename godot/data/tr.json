@@ -26558,6 +26558,186 @@
   [
    "Win Vane Abbey by night",
    "Vane Abbey'i gece kazan"
+  ],
+  [
+   "You open each round, then your dead and the foes act one by one. Each of your dead strikes, makes its role move, or waits. A role move then rests a turn. Four fight at once, and the others step up when one falls",
+   "Her raundu sen açarsın, sonra ölülerin ve düşmanlar tek tek hamle yapar. Her ölün vurur, rol hamlesini yapar ya da bekler. Rol hamlesi sonra bir tur dinlenir. Aynı anda dördü dövüşür, biri düşünce ötekiler öne çıkar"
+  ],
+  [
+   "In a fight, the faces at the top show who acts next. A move that stops a great blow is marked on its tile",
+   "Dövüşte üstteki yüzler sıranın kimde olduğunu gösterir. Büyük bir darbeyi durduran hamle kutusunda işaretlenir"
+  ],
+  [
+   "Draws enemy blows. When a foe picks a target, each vanguard counts # and everyone else (you included) counts #, so vanguards draw most blows. Taunt draws every blow to the one that makes it, a Sundering Blow too",
+   "Düşman darbelerini çeker. Bir düşman hedef seçerken her öncü # sayılır, diğer herkes (sen dahil) #; bu yüzden darbelerin çoğunu öncüler çeker. Kışkırt her darbeyi onu yapana çeker, Parçalayan Darbe'yi de"
+  ],
+  [
+   "#% chance to crit for #x. This goes for your strikers and the enemy's. An enemy striker's crit also makes its target bleed. Focus is a sure crit",
+   "%# şansla x# kritik. Bu senin vurucuların ve düşmanınkiler için geçerlidir. Bir düşman vurucunun kritiği hedefini de kanatır. Odak kesin kritiktir"
+  ],
+  [
+   "Cleaves a second foe for half damage. Only your reapers cleave; enemy reapers strike one target. Every gate boss and Tower warden is a reaper, so a raised boss cleaves for you. Execute doubles a reaper's blow on a foe below #% HP",
+   "İkinci bir düşmanı yarım hasarla yarar. Yalnızca senin biçicilerin yarar; düşman biçiciler tek hedefe vurur. Her kapı bossu ve Kule muhafızı bir biçicidir, bu yüzden diriltilen bir boss senin için yarar. İnfaz, bir biçicinin canı %#'in altındaki düşmana darbesini ikiye katlar"
+  ],
+  [
+   "Taunt pulls every blow onto the vanguard that makes it, wherever it stands. Cleaves, blasts and other splash damage hit every row, and so do boss moves",
+   "Kışkırt, nerede durursa dursun her darbeyi onu yapan öncüye çeker. Yarmalar, patlamalar ve diğer sıçrayan hasarlar her sıraya vurur; boss hamleleri de öyle"
+  ],
+  [
+   "From Elder each minion has a great power for its role. It takes that minion's turn, once a room (twice from Eternal; Ancient makes it half again as strong)",
+   "Kadim'den itibaren her hizmetkârın rolüne göre büyük bir gücü vardır. O hizmetkârın sırasını harcar, odada bir kez (Ebedi'den itibaren iki kez; Ezeli onu yarı yarıya güçlendirir)"
+  ],
+  [
+   "Until its next turn every foe strikes it, and it takes #% less damage",
+   "Bir sonraki sırasına kadar her düşman ona vurur ve %# daha az hasar alır"
+  ],
+  [
+   "It strikes your target at once for #% of its attack; a kill gives it its turn back",
+   "Hedefine hemen saldırısının %#'i kadar vurur; öldürürse sırası ona geri gelir"
+  ],
+  [
+   "The kill gives it its turn back",
+   "Öldürdüğü için sırası ona geri geliyor"
+  ],
+  [
+   "+#% HP, and its Taunt lasts a turn longer",
+   "+%# can ve Kışkırtması bir tur daha uzun sürer"
+  ],
+  [
+   "#% HP, and its Taunt lasts a turn longer",
+   "%# can ve Kışkırtması bir tur daha uzun sürer"
+  ],
+  [
+   "strikes again for #% right after its own turn",
+   "kendi sırasının hemen ardından %# güçle yeniden vurur"
+  ],
+  [
+   "Hasted for the first # turns of every fight: strikes again for #% right after its own turn",
+   "Her dövüşün ilk # turunda hızlanmış: kendi sırasının hemen ardından %# ile yeniden vurur"
+  ],
+  [
+   "Hasted for the first # turns of a fight: strikes again for #% right after its own turn",
+   "Bir dövüşün ilk # turunda hızlanmış: kendi sırasının hemen ardından %# ile yeniden vurur"
+  ],
+  [
+   "They are also Hasted for # turns: each strikes again for #% right after its own turn",
+   "Ayrıca # tur Hızlanırlar: her biri kendi sırasının hemen ardından %# ile yeniden vurur"
+  ],
+  [
+   "Strikes again for #% damage right after its own turn",
+   "Kendi sırasının hemen ardından %# hasarla yeniden vurur"
+  ],
+  [
+   "While your skills are silenced, its adds are Hasted: each strikes again right after its own turn",
+   "Yeteneklerin susturulmuşken yardımcıları Hızlanır: her biri kendi sırasının hemen ardından yeniden vurur"
+  ],
+  [
+   "Once a fight, a role move needs no rest",
+   "Dövüşte bir kez, bir rol hamlesi dinlenme istemez"
+  ],
+  [
+   "Every evolution mark on your minions counts one step higher; once a fight, a role move needs no rest",
+   "Hizmetkârlarının her evrim işareti bir adım yüksek sayılır; dövüşte bir kez, bir rol hamlesi dinlenme istemez"
+  ],
+  [
+   "Your dead cannot use their role moves",
+   "Ölülerin rol hamlelerini kullanamaz"
+  ],
+  [
+   "# waves on the normal battle screen, with every skill, potion and ultimate. Between waves you heal as between rooms (#% HP, #% mana, your army #%); no doors, no events, no raising until the last wave falls. Downed minions never shatter. Curses, omens and difficulty do not apply",
+   "Olağan savaş ekranında # dalga; her yetenek, iksir ve nihai güçle. Dalgalar arasında odalar arasındaki gibi iyileşirsin (%# can, %# mana, ordun %#); son dalga düşene dek kapı yok, olay yok, diriltme yok. Yere düşen hizmetkârlar asla parçalanmaz. Lanetler, alametler ve zorluk geçerli değil"
+  ],
+  [
+   "Four rooms, no doors, no events, no raising. Potions and skills as usual. Score: turns taken plus # for each minion downed; lower is better. A fall scores nothing. The first completion each week pays gold and bone dust like one clear of the gate",
+   "Dört oda; kapı seçimi yok, olay yok, diriltme yok. İksirler ve yetenekler her zamanki gibi. Puan: harcanan turlar artı düşen her hizmetkâr için #; düşük olan iyidir. Düşmek puan getirmez. Her haftaki ilk tamamlama, kapının bir temizliği kadar altın ve kemik tozu öder"
+  ],
+  [
+   "One watch, at most once a day. Four rooms in a row: no doors, no events, no raising, no gear, gold or trophies. Potions, skills and ultimates as usual",
+   "Bir nöbet, günde en fazla bir kez. Art arda dört oda: kapı seçimi, olay, diriltme, teçhizat, altın ya da ganimet yok. İksirler, yetenekler ve nihai güçler her zamanki gibi"
+  ],
+  [
+   "Corpse Explosion, Reap, an Execute",
+   "Ceset Patlaması, Biç, bir İnfaz"
+  ],
+  [
+   "Corpse Explosion, Reap, an Execute (each)",
+   "Ceset Patlaması, Biç, bir İnfaz (her biri)"
+  ],
+  [
+   "Corpse Explosion, Reap, an Execute (each, at most +# a day)",
+   "Ceset Patlaması, Biç, bir İnfaz (her biri, günde en çok +#)"
+  ],
+  [
+   "Use # role moves (each role counts once a fight)",
+   "# rol hamlesi kullan (her rol dövüşte bir kez sayılır)"
+  ],
+  [
+   "The dead you raise wait on the Crypt page. The first four fight, and the others step up when one falls",
+   "Dirilttiğin ölüler Kripta sayfasında bekler. İlk dördü dövüşür, biri düşünce ötekiler öne çıkar"
+  ],
+  [
+   "From level #, when your army could empty a room in a turn or two, its dead are as strong as your army makes them, and its boss lasts longer too",
+   "#. seviyeden sonra ordun bir odayı bir iki turda boşaltabilecekse, oradaki ölüler ordunun gücüne göre güçlenir; boss da daha uzun dayanır"
+  ],
+  [
+   "Your turn",
+   "Sıra sende"
+  ],
+  [
+   "You open the round. Click a foe to aim at it, then press Strike (#)",
+   "Raundu sen açarsın. Nişan almak için bir düşmana tıkla, sonra Vuruş'a bas (#)"
+  ],
+  [
+   "The one in the light acts now. Click a foe and it strikes. Those in the dark are out of its reach",
+   "Şimdi ışıktaki hamle yapar. Bir düşmana tıkla, vursun. Karanlıkta kalanlara erişemez"
+  ],
+  [
+   "Its own move",
+   "Kendi hamlesi"
+  ],
+  [
+   "Press Taunt (#). Until its next turn every foe must strike it. The move then rests a turn",
+   "Kışkırt'a bas (#). Bir sonraki sırasına kadar her düşman ona vurmak zorunda. Hamle sonra bir tur dinlenir"
+  ],
+  [
+   "Press Focus (#), then click a foe: a sure crit. The move then rests a turn",
+   "Odak'a bas (#), sonra bir düşmana tıkla: kesin kritik. Hamle sonra bir tur dinlenir"
+  ],
+  [
+   "Press Bone Shield (#), then click who needs a ward. The move then rests a turn",
+   "Kemik Siper'e bas (#), sonra korunması gerekene tıkla. Hamle sonra bir tur dinlenir"
+  ],
+  [
+   "Press Execute (#), then click a foe: double damage if it is below #% HP. The move then rests a turn",
+   "İnfaz'a bas (#), sonra bir düşmana tıkla: canı %#'in altındaysa çift hasar. Hamle sonra bir tur dinlenir"
+  ],
+  [
+   "Press Curse (#), then click a foe: its whole row is cursed. The move then rests a turn",
+   "Lanet'e bas (#), sonra bir düşmana tıkla: bütün sırası lanetlenir. Hamle sonra bir tur dinlenir"
+  ],
+  [
+   "Who acts next",
+   "Sırada kim var"
+  ],
+  [
+   "The faces at the top show it. Wait (W) sends this one to the end of the round",
+   "Bunu üstteki yüzler gösterir. Bekle (W) bunu raundun sonuna gönderir"
+  ],
+  [
+   "This one is an Elder: its third tile is a great power",
+   "Bu bir Kadim: üçüncü kutusu büyük bir güçtür"
+  ],
+  [
+   "Your dead: Strike, role move, great power",
+   "Ölülerin: Vuruş, rol hamlesi, büyük güç"
+  ],
+  [
+   "Your dead: Wait",
+   "Ölülerin: Bekle"
+  ],
+  [
+   "Your dead: Strike, role move, great power, Wait",
+   "Ölülerin: Vuruş, rol hamlesi, büyük güç, Bekle"
   ]
  ]
 }

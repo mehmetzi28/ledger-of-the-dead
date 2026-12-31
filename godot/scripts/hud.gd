@@ -414,3 +414,8 @@ static func wx_sign(ci: CanvasItem, m: Vector2, k: String, r: float) -> void:
 				var d := Vector2.from_angle(TAU * i / 8.0)
 				ci.draw_line(m + d * r * 0.6, m + d * r * 0.95, Color("e8c870"), 1.6, true)
 			ci.draw_circle(m, r * 0.45, Color("f0d890"))
+
+
+## The switch "Every fighter has its turn" (R116), from user://settings.json. On for everybody, but for who has turned it off by hand: only then is it in the settings.
+static func turns_wanted(st: Dictionary) -> bool:
+	return bool(st.get("turns", true))
