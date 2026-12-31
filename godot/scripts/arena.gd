@@ -1793,7 +1793,7 @@ func _show_numbers(f: Figure, e: Dictionary) -> void:
 			c = c.lerp(NUM_TYPE[ty], 0.7)
 		if big and theirs:
 			c = Color("ffd05a")
-		_float_text(f.head_point() + Vector3(0, 0.2, 0), str(d) + (" weak" if e.get("w") == "weak" else ""), c, big, f.key)
+		_float_text(f.head_point() + Vector3(0, 0.2, 0), str(d) + (" " + word.call("weak") if e.get("w") == "weak" else ""), c, big, f.key)
 		if big:
 			shake(0.05)
 	var h := int(e.get("h", 0))
@@ -1895,6 +1895,7 @@ const ROLE_MOVE := {"vanguard": "taunt", "striker": "focus", "mender": "shield",
 const SEEN := ["strike", "spear", "siphon", "ult", "burst", "mhit", "hurt", "kit", "ward", "mend", "death", "boss", "phase", "charge"]
 const BLOW_SOUND := {"vanguard": "bash", "hexer": "hex", "mender": "hex"}   # how a blow of your dead sounds; the rest cut
 var on_turn := Callable()
+var word := func(s: String) -> String: return s   # main: in the player's language
 var hurry := 1.0
 var _turn_fight := false   # the fight on the field is one of those
 var _actor: Node3D   # the light and the ring on the one whose turn it is
