@@ -105,6 +105,25 @@ The numbers cannot widen that much; stronger role moves could.
 
 **A fight could be a draw**: a foe that shields itself outlasted a mender and a reaper for 296 rounds. From round 12 (`WEARY`) foes' shields and mending fade.
 
+**After the five moves and longer bosses** (2026-12-31, same seeds, 6 bots, 60 days). "Before" is the table above, measured again with great blows counted;
+"Coder's" is the first guess (`ROUNDS.boss` 5.6, `BOSS_BITE` .5-1, `BOSS_OLD` [7, .5]); "now" has `BOSS_BITE` .5-.9 and `BOSS_OLD` [8.5, .35].
+
+| Boss rooms by day | Before | Coder's | **Now** | Longer still | Goal |
+|---|---|---|---|---|---|
+| Rounds, presses | 4.5, 19 | 5.5, 24 | 5.5, 23 | 6.1, 26 | 5-6: met |
+| From day 40 | 3.4, 15 | 4.5, 20 | 4.6, 21 | 5.1, 23 | 5-6: **short by 0.4** |
+| Lowest health; from day 40 | 87%; 91% | 86%; 87% | 86%; 91% | 83%; 86% | as before: met within a point |
+| Great blows landed a fight; from day 40 | 0.05; 0.02 | 0.06; 0.01 | 0.02; 0.00 | 0.02; 0.00 | no more: met |
+| Campaign nights won, a try | 71% of 51 | 62% of 58 | 75% of 48 | 68% of 53 | 60-75%: met |
+| Runs cleared | 93% | 91% | 93% | 91% | |
+
+"Longer still" (`ROUNDS.boss` 6, `BOSS_BITE` .5-.85, `BOSS_OLD` [9, .35]) reaches 5 rounds from day 40 but costs 4 to 5 points of health, so it was left. The gap is the last gates that are not
+outgrown: a gate 5 boss lasts 3.9 rounds, while the first gate's already lasts 8.8 (6.9 before). One number for every gate cannot fix both; a number by gate could.
+
+Boss fights, fair against plain (`dev/turns_bot.gd`, 12 to 14 runs a gate): own health lost 2 | 31% (day 26, Ashen Barrow), 6 | 14% (day 26, Hollow Cathedral), 5 | 5% (day 101, Hollow Cathedral),
+4 | 12% (day 101, Throne of Ash): 11 points on average, goal 10: met. From "now" on the fair bot saves Focus for a boss's great blow; without that it was resting when the Ember Knight's came
+(0.57 landed a fight, 0.07 with it), so part of the gain over "Coder's" is the bot playing better.
+
 Not measured: days 61 to 100 and Vane Abbey, New Game+, the Purge, people's seconds. With the switch off two 30-day bots play the same game as before, to the byte.
 
 ### One opening a dawn (Godot, 2026-12-25, full bot, 30 days, nights "fair", 6 bots each on the same seeds)

@@ -6,7 +6,7 @@
 A room is one row: day, gate, level, difficulty, your actions, boss room, health left, bodies, which room,
 how many rounds of your damage it held (L_GameWake.round_of), whether a second rank came (L_GameWake), your lowest
 health in it, how many of the army were down at its end, whether an elite stood in it, and the presses it took where every
-fighter has its turn ("turns"; an action is a round there).
+fighter has its turn ("turns"; an action is a round there), and the great blows that landed and that were stopped.
 """
 import glob, json, sys
 from collections import defaultdict
@@ -22,7 +22,8 @@ def line(name, rs):
     n = len(t)
     print(f"{name:26} {n:5} rooms | {sum(t) / n:4.1f} actions, median {t[n // 2]}, a tenth over {t[int(n * .9)]} | within one {sum(x < 2 for x in t) / n:4.0%}, two {sum(x < 3 for x in t) / n:4.0%}"
           f" | health left {sum(r[6] for r in rs) / n:.0%} | {sum(r[14] if len(r) > 14 else 0 for r in rs) / n:.0f} presses | level {sum(r[2] for r in rs) / n:.0f}"
-          + (f" | lowest health {sum(r[11] for r in rs) / n:.0%}, under half {sum(r[11] < .5 for r in rs) / n:.0%} | a minion down in {sum(r[12] > 0 for r in rs) / n:.0%}" if all(len(r) > 12 for r in rs) else ""))
+          + (f" | lowest health {sum(r[11] for r in rs) / n:.0%}, under half {sum(r[11] < .5 for r in rs) / n:.0%} | a minion down in {sum(r[12] > 0 for r in rs) / n:.0%}" if all(len(r) > 12 for r in rs) else "")
+          + (f" | great blows landed {sum(r[15] for r in rs) / n:.2f}, stopped {sum(r[16] for r in rs) / n:.2f}" if all(len(r) > 16 for r in rs) else ""))
 
 
 by = defaultdict(list)

@@ -91,8 +91,8 @@ How to get there:
 - **Foe health is set in rounds of your side's damage**, the way `game_wake.gd` does it (`round_of`): ordinary 2.5*, elite
   3.5*, boss 5.5*, counting only the four who fight. Outgrown gates get that health at once, not an added rank; one or two* of
   the foes come up gathering, as their leaders do today.
-- **Bosses by day** (2026-12-31; not climbs, not nights): 5.6* rounds, pulled at most 1.0 to 1.25 times, their blows cut to no less than half; in an outgrown gate
-  7* rounds at half weight. Their first move comes a round later, two in an outgrown gate.
+- **Bosses by day** (2026-12-31; not climbs, not nights): 5.6* rounds, pulled at most 1.0 to 1.25 times, their blows at 50 to 90%; in an outgrown gate
+  8.5* rounds at 35% weight. Their first move comes a round later, two in an outgrown gate.
 - **Foe attack x1.3*** for fewer rounds. Goal: the same health left after a room as today, and the same win rates. Late
   fights get longer, not harder, until people have played.
 - **Animation**: a blow of yours 0.5 s, a foe's 0.6 s, at speed x1. The next press is taken while a foe is still moving.
