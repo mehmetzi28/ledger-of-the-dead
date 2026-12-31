@@ -402,6 +402,29 @@ static func _top() -> void:
 		ok.call(T.press(k[1], "role", L_GameData.S.run.enemies[0].id))
 		var rnd: Dictionary = J.json_clone(L_GameData.S).run.rnd
 		ok.call(rnd.rest.size() == 2 and rnd.rest.keys().all(func(x): return x is String), "who rests is kept"))
+	test.call("the field knows a role move from a strike, and gives each its own motion", func():
+		var A: Script = load("res://scripts/arena.gd")
+		var f = A.Figure.new()
+		var ev := []   # what the rules tell the screen, as inside.gd passes it on
+		var was := [L_Fx.spy, L_Scenes.sfx]
+		L_Fx.spy = func(kind = null, k = null, o = null): ev.append({"t": "fx", "kind": kind, "k": k, "o": o})
+		L_Scenes.sfx = func(k = null): ev.append({"t": "sfx", "k": k})
+		for role in T.ROLE:
+			for mv in ["role", "strike"]:
+				var k: Array = field.call([role], [foe.call(), foe.call()])
+				L_GameRuns.act("strike")
+				while T.up() == "p": L_GameRuns.act("strike")
+				var to: Array = T.reach(L_GameData.S.army[0], mv)
+				ev.clear()
+				ok.call(T.press(k[0], mv, to[0] if not to.is_empty() else null))
+				f.data = {"role": role}
+				f.key = k[0]
+				var at: int = ev.find_custom(func(e): return str(e.get("kind", "")) == "turn" and str(e.k) == k[0])
+				ok.call(at >= 0, role + " has its turn")
+				eq.call(A._move_in(ev, at, f), A.ROLE_MOVE[role] if mv == "role" else "", role + " " + mv)
+		L_Fx.spy = was[0]
+		L_Scenes.sfx = was[1]
+		f.free())
 	test.call("every word of it is in Turkish too", func():
 		var words: Array = T.STRIKE.values() + T.ROLE.values().map(func(x): return x[0]) + T.ROLE.values().map(func(x): return x[1])
 		for w in RegEx.create_from_string("return \"([A-Z][^\"]+)\"|\"([A-Z][^\"]+\\.)\"").search_all(FileAccess.get_file_as_string("res://game/game_turns.gd")):

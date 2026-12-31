@@ -1404,6 +1404,8 @@ func sync(state: Dictionary, animate_new := true) -> void:
 		figures[fk].visible = not place and fk != intro_key
 	in_battle = str(state.get("mode", "town")) == "battle"
 	_turn_fight = state.get("turns") is Dictionary
+	if not _turn_fight:
+		Model.pace = 1.0
 	if sc != _view:
 		_view = sc
 		match sc:
@@ -1465,7 +1467,7 @@ func sync(state: Dictionary, animate_new := true) -> void:
 			f.set_yard(home, _yard_look(k, pos[k]) if home else -pos[k])
 			if f.home != pos[k]:
 				f.home = pos[k]
-				create_tween().tween_property(f, "position", pos[k], 0.35)
+				f.go_home(0.35)
 	for k in figures.keys():
 		if not seen.has(k):
 			var f: Figure = figures[k]
@@ -1734,7 +1736,7 @@ func set_target(k: String) -> void:
 	var f: Figure = figures.get(k)
 	_ring.visible = f != null and not f.down
 	if _ring.visible:
-		_ring.position = f.home + Vector3(0, 0.07, 0)
+		_ring.position = f.spot() + Vector3(0, 0.07, 0)
 
 
 # ---------- what happened: played in order, a beat at a time
@@ -1827,6 +1829,7 @@ func punch(amount: float) -> void:
 func hitstop(t: float) -> void:
 	if not feel or not hitstop_on or t <= 0.0:
 		return
+	t /= Model.pace   # 1 but in a fight of turns, whose stops go as fast as the rest
 	_stops += 1
 	Engine.time_scale = 0.05
 	await get_tree().create_timer(t, true, false, true).timeout
@@ -1879,8 +1882,9 @@ func _hit_feel(from: Vector3, tgt: Figure, frac: float, boss_blow := false, mine
 
 ## R116: every fighter has its turn. on_turn hears each turn of a press begin; hurry: how much faster the rest is played once the
 ## next press is in.
-const BEAT := 0.43   # with the stop on a hit, half a second for a blow of yours
-const BEAT_FOE := 0.53   # and 0.6 for one of theirs
+const BEAT := 0.43   # a blow of yours and all it does, the stop on the hit included: with the frames its waits round up to, under half a second
+const BEAT_FOE := 0.53   # and one of theirs, under 0.6
+const ROLE_MOVE := {"vanguard": "taunt", "striker": "focus", "mender": "shield", "reaper": "execute", "hexer": "curse"}
 const SEEN := ["strike", "spear", "siphon", "ult", "burst", "mhit", "hurt", "kit", "ward", "mend", "death", "boss", "phase", "charge"]
 var on_turn := Callable()
 var hurry := 1.0
@@ -1892,6 +1896,8 @@ var _lit: Array[MeshInstance3D] = []   # rings under those of yours a move can g
 func set_actor(k: String) -> void:
 	_actor_key = k
 	var f: Figure = figures.get(k)
+	for fk in figures:   # it steps forward, and whoever stood out goes back
+		figures[fk].step_out(fk == k)
 	if _actor == null:
 		if f == null:
 			return
@@ -1910,7 +1916,7 @@ func set_actor(k: String) -> void:
 		_actor.add_child(l)
 	_actor.visible = f != null and not f.down
 	if _actor.visible:
-		_actor.position = f.home + Vector3(0, 0.05, 0)
+		_actor.position = f.spot() + Vector3(0, 0.05, 0)
 		_actor.get_child(0).scale = Vector3.ONE * (1.7 if f.data.get("boss", false) else 1.0)
 
 
@@ -1919,6 +1925,42 @@ static func _silent(events: Array, i: int) -> bool:   # nothing to see between t
 		if str(events[j].get("kind", "")) == "turn": return true
 		if SEEN.has(str(events[j].get("kind", ""))): return false
 	return true
+
+
+## How fast a fight of turns is played. Each wait rounds up to a frame, so that x4 came out barely faster than x2: the speed
+## counts for more than its number (x2 is 2.4 times as fast, x4 5.7).
+func _pace(speed: float) -> float:
+	return pow(speed, 1.25) * hurry
+
+
+## The role move made in the turn that begins at i, or "". The rules sound "skill" for each role move, and for nothing
+## else in a minion's turn (game_turns.gd _role).
+static func _move_in(events: Array, i: int, f: Figure) -> String:
+	if f == null or f.side == "foe" or f.key == "p":
+		return ""
+	for j in range(i + 1, events.size()):
+		if str(events[j].get("kind", "")) == "turn": return ""
+		if events[j].get("t") == "sfx" and str(events[j].get("k", "")) == "skill":
+			return ROLE_MOVE.get(str(f.data.get("role", "")), "")
+	return ""
+
+
+## How long to stand after event i, with `left` of the blow's time still to go: what follows from the same blow (a ward,
+## a fall) shares it. What a new blow or a new turn brings has its own.
+func _share(events: Array, i: int, left: float) -> float:
+	var n := 1
+	for j in range(i + 1, events.size()):
+		var kd := str(events[j].get("kind", ""))
+		var o = events[j].get("o")
+		if kd in ["turn", "phase", "strike", "spear", "siphon", "ult", "burst"] or (kd in ["mhit", "hurt", "kit"] and o is Dictionary and figures.has(str(o.get("by", "")))):
+			break
+		if kd in ["mhit", "hurt", "kit", "ward", "mend", "death", "boss", "charge"]: n += 1
+	return left / n
+
+
+## A wait of a fight of turns goes by the clock on the wall, so that the stop on a hit is a part of the blow.
+func _hold(t: float) -> void:
+	await get_tree().create_timer(t, true, false, _turn_fight).timeout
 
 
 func _ground_ring(c: Color, inner: float, outer: float, glow: float) -> MeshInstance3D:
@@ -1948,14 +1990,18 @@ func dim(out: Array, mine: Array = []) -> void:
 		add_child(_lit[-1])
 	for i in _lit.size():
 		_lit[i].visible = i < mine.size() and figures.has(mine[i])
-		if _lit[i].visible: _lit[i].position = figures[mine[i]].home + Vector3(0, 0.08, 0)
+		if _lit[i].visible: _lit[i].position = figures[mine[i]].spot() + Vector3(0, 0.08, 0)
 
 
 func play(events: Array, speed := 1.0, on_log: Callable = Callable()) -> void:
 	var foe_up := false
+	var mv := ""   # the role move of the one who is up
+	var left := 0.0   # what is left of the present blow's time
+	Model.pace = _pace(speed) if _turn_fight else 1.0
 	for i in events.size():
 		var ev: Dictionary = events[i]
-		var beat := (0.3 if not _turn_fight else (BEAT_FOE if foe_up else BEAT)) / speed / hurry
+		if _turn_fight: Model.pace = _pace(speed)
+		var beat := 0.3 / speed / hurry if not _turn_fight else (BEAT_FOE if foe_up else BEAT) / Model.pace
 		if ev.get("t") == "log":
 			if on_log.is_valid():
 				on_log.call(ev)
@@ -1975,11 +2021,15 @@ func play(events: Array, speed := 1.0, on_log: Callable = Callable()) -> void:
 				if on_turn.is_valid():
 					on_turn.call(k if ev.get("k") != null else "")
 				foe_up = tgt != null and tgt.side == "foe"
-				if tgt and not tgt.down and _turn_fight and _silent(events, i):   # a move without a blow (a taunt, a curse) is still seen
+				left = 0.0
+				mv = _move_in(events, i, tgt) if _turn_fight else ""
+				if mv in ["taunt", "curse"] and not tgt.down:
+					await _role_move(tgt, mv, beat)
+				elif tgt and not tgt.down and _turn_fight and _silent(events, i):   # a move without a blow (an elder's) is still seen
 					tgt.rim_flash()
 					tgt.cast()
 					_ring_pulse(tgt.global_position, Color("ffe2a6"), 1.2, 0.4)
-					await get_tree().create_timer(beat).timeout
+					await _hold(beat)
 			"strike", "spear", "siphon", "ult", "burst":
 				var hero: Figure = figures.get("p")
 				if hero and tgt:
@@ -1996,7 +2046,8 @@ func play(events: Array, speed := 1.0, on_log: Callable = Callable()) -> void:
 						_:
 							hero.cast()
 							_bolt(hero.head_point(), tgt.head_point(), Color("7dff9a") if kind != "ult" else Color("e8d27a"), beat)
-					await get_tree().create_timer(beat * 0.5).timeout
+					await _hold(beat * 0.5)
+					left = beat * 0.5
 					tgt.flash()
 					var fr := _frac(k, tgt)
 					_impact(k, tgt, kind == "ult")
@@ -2023,12 +2074,20 @@ func play(events: Array, speed := 1.0, on_log: Callable = Callable()) -> void:
 							_mat_burst(tgt, fr >= 0.25)
 						"siphon":
 							Vfx.play(self, "wisp", hit_at, 1.4, Color("b0ffd0"), 0.6, 0.5)
-					await get_tree().create_timer(beat * 0.5).timeout
+					var rest := _share(events, i, left) if _turn_fight else beat * 0.5
+					left -= rest
+					await _hold(rest)
 			"mhit", "hurt", "kit":
 				var src: Figure = figures.get(by)
 				if src and tgt:
 					src.rim_flash()
-					await _blow(src, tgt, beat)
+					var how := mv if src.key == _actor_key and mv in ["focus", "execute"] else ""
+					await _blow(src, tgt, beat, how)
+					left = beat * (0.5 if how == "" and str(src.data.get("role", "")) == "hexer" else 1.0 - Figure.land_of(how))
+					if how != "":
+						mv = ""   # a second blow in the same turn is a plain one
+				elif left <= 0.0:
+					left = beat
 				if tgt:
 					tgt.flash()
 					var e2 = _fx.get(k)
@@ -2042,9 +2101,18 @@ func play(events: Array, speed := 1.0, on_log: Callable = Callable()) -> void:
 					var fr2 := _frac(k, tgt)
 					_impact(k, tgt, boss_blow)
 					_hit_feel(src.global_position if src else tgt.global_position + Vector3(tgt.facing, 0, 0), tgt, fr2, boss_blow, by == "p")
-				await get_tree().create_timer(beat * 0.55).timeout
+				var rest2 := _share(events, i, left) if _turn_fight else beat * 0.55
+				left -= rest2
+				await _hold(rest2)
 			"ward", "mend":
 				if tgt:
+					if mv == "shield" and kind == "ward" and figures.has(_actor_key):
+						mv = ""
+						var m: Figure = figures[_actor_key]
+						m.rim_flash()
+						m.special("shield", tgt.spot(), beat)
+						await _hold(beat * Figure.land_of("shield"))
+						left = beat * (1.0 - Figure.land_of("shield"))
 					tgt.flash(Color("e8e0c8"))
 					if kind == "ward":
 						_shell(tgt, Color("b8d0ff"))
@@ -2054,7 +2122,9 @@ func play(events: Array, speed := 1.0, on_log: Callable = Callable()) -> void:
 						_ring_pulse(tgt.global_position, Color("9fe07a"), 0.5, 0.4)
 						Vfx.play(self, "charge", tgt.global_position + Vector3(0, tgt._height * 0.5, 0), 1.6, Color("f0e08a"), 0.6, 0.3)
 					_impact(k, tgt)
-					await get_tree().create_timer(beat * 0.6).timeout
+					var rest3 := _share(events, i, left if left > 0.0 else beat * 0.6) if _turn_fight else beat * 0.6
+					left = maxf(0.0, left - rest3)
+					await _hold(rest3)
 			"death":
 				if tgt and not tgt.down:
 					_impact(k, tgt)
@@ -2072,7 +2142,9 @@ func play(events: Array, speed := 1.0, on_log: Callable = Callable()) -> void:
 					elif tgt.side == "foe":
 						hitstop(0.05)
 					shake(0.14 if tgt.data.get("boss", false) else 0.05)
-					await get_tree().create_timer(beat * 0.6).timeout
+					var rest4 := _share(events, i, left if left > 0.0 else beat * 0.6) if _turn_fight and not tgt.data.get("boss", false) else beat * 0.6
+					left = maxf(0.0, left - rest4)
+					await _hold(rest4)
 			"boss", "phase", "charge":
 				if kind == "phase" and tgt and k == _lair_key:   # R111: the room turns with it
 					boss_phase(k)
@@ -2084,9 +2156,36 @@ func play(events: Array, speed := 1.0, on_log: Callable = Callable()) -> void:
 					else:
 						Vfx.play(self, "fire_ring", tgt.global_position + Vector3(0, 0.4, 0), 2.6 if kind != "charge" else 1.4, Color("ff5a3a"), 0.55)
 					shake(0.08)
-					await get_tree().create_timer(beat).timeout
+					var rest5 := _share(events, i, left if left > 0.0 else beat) if _turn_fight and kind != "phase" else beat
+					left = maxf(0.0, left - rest5)
+					await _hold(rest5)
 			_:
 				pass
+	Model.pace = _pace(speed) / hurry if _turn_fight else 1.0
+
+
+## R116: a role move without a blow. It lands at 45% of the beat: there the sound belongs.
+func _role_move(f: Figure, mv: String, beat: float) -> void:
+	var foes := figures.values().filter(func(e): return e.side == "foe" and not e.down)
+	var on: Array = foes if mv == "taunt" else foes.filter(func(e): return _fx.has(e.key))   # a curse: those it has touched
+	var mid := f.spot() + Vector3(f.facing, 0, 0)
+	if not on.is_empty():
+		mid = on.reduce(func(s, e): return s + e.home, Vector3.ZERO) / on.size()
+	f.rim_flash()
+	f.special(mv, mid, beat)
+	await _hold(beat * Figure.land_of(mv))
+	if mv == "taunt":
+		_ring_pulse(f.global_position, Color("ffe2a6"), 1.6, 0.4)
+		_sparks(f.global_position + Vector3(0, 0.1, 0), Color("6a6052"), 14, 1.0)   # dust off the floor
+		shake(0.08)
+		for e in on: e.look_at_one(f.spot(), beat)   # and every foe turns on it
+	else:
+		_ring_pulse(f.global_position, Color("c8ff6a"), 0.8, 0.35)
+		for e in on:
+			e.flash(Color("9fc04a"))
+			_ring_pulse(e.global_position, Color("c8ff6a"), 0.7, 0.45)
+			Vfx.play(self, "vortex", e.head_point() - Vector3(0, 0.25, 0), 1.3, Color("c8ff6a"), 0.45)
+	await _hold(beat * (1.0 - Figure.land_of(mv)))
 
 
 func numbers(fx: Dictionary) -> void:
@@ -2551,33 +2650,49 @@ func _soul(f: Figure) -> void:
 
 ## How one fighter strikes another, by its role: a blade's cut, a scythe's sweep, a shield's thud, a hex cast from
 ## where it stands, a lamp's flare. Waits until the blow lands.
-func _blow(src: Figure, tgt: Figure, beat: float) -> void:
+## how: a role move that is a blow (focus, execute).
+func _blow(src: Figure, tgt: Figure, beat: float, how := "") -> void:
 	var role := str(src.data.get("role", ""))
 	var foe := src.side == "foe"
+	if how != "":
+		src.special(how, tgt.spot(), beat)
+		var land := beat * Figure.land_of(how)
+		var fly := beat * 0.2 if src.is_ranged() else 0.0
+		await _hold(land - fly)
+		if fly > 0.0:
+			_missile(src.head_point() - Vector3(0, 0.35, 0), tgt.head_point() - Vector3(0, 0.3, 0), Color("ffe8c0"), fly, "arrow")
+			await _hold(fly)
+		if how == "execute":
+			_slash(tgt, Color("d04a3a"), true)
+			_sparks(tgt.global_position + Vector3(0, 0.1, 0), Color("6a6052"), 14, 1.0)
+		elif not src.is_ranged():
+			_slash(tgt, Color("fff4dc"))
+		Vfx.play(self, "hit", tgt.head_point() - Vector3(0, 0.25, 0), 1.7, Color("ff8a7a") if how == "execute" else Color("fff0d0"), 0.3)
+		return
 	match role:
 		"hexer":
 			src.cast()
 			_missile(src.head_point(), tgt.head_point() - Vector3(0, 0.2, 0), Color("c8ff6a") if not foe else Color("c070ff"), beat * 0.5)
-			await get_tree().create_timer(beat * 0.5).timeout
+			await _hold(beat * 0.5)
 			_ring_pulse(tgt.global_position, Color("c8ff6a") if not foe else Color("c070ff"), 0.6, 0.35)
 			Vfx.play(self, "vortex", tgt.head_point() - Vector3(0, 0.25, 0), 1.3, Color("c8ff6a") if not foe else Color("c070ff"), 0.45)
 		"mender":
 			src.cast()
 			_missile(src.head_point(), tgt.head_point() - Vector3(0, 0.2, 0), Color("e8d27a"), beat * 0.45)
-			await get_tree().create_timer(beat * 0.45).timeout
+			await _hold(beat * 0.45)
 			Vfx.play(self, "stars", tgt.head_point() - Vector3(0, 0.25, 0), 1.0, Color("f0e08a"), 0.5)
 		_:
 			if src.is_ranged():   # R110: a bow or a crossbow looses from where it stands
 				src.shoot(tgt.home, beat)
 				var from := src.head_point() - Vector3(0, 0.35, 0)
-				await get_tree().create_timer(beat * 0.12).timeout
+				await _hold(beat * 0.12)
 				_missile(from, tgt.head_point() - Vector3(0, 0.3, 0), Color("d9cfb8") if not foe else Color("e0a080"), beat * 0.33, "arrow")
-				await get_tree().create_timer(beat * 0.33).timeout
+				await _hold(beat * 0.33)
 				_sparks(tgt.head_point() - Vector3(0, 0.3, 0), Color("e8d8b0"), 6, 0.8)
 				Vfx.play(self, "hit", tgt.head_point() - Vector3(0, 0.3, 0), 1.0, Color("ffe8c0") if not foe else Color("ffa080"), 0.3)
 				return
 			src.lunge_to(tgt.home, beat)
-			await get_tree().create_timer(beat * 0.45).timeout
+			await _hold(beat * 0.45)
 			match role:
 				"reaper":
 					_slash(tgt, Color("d04a3a"), true)
