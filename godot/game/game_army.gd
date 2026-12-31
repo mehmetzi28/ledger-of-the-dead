@@ -16,6 +16,7 @@ const L_GamePurse = preload("res://game/game_purse.gd")
 const L_GameRuns = preload("res://game/game_runs.gd")
 const L_GameSkillsMarket = preload("res://game/game_skills_market.gd")
 const L_GameStory = preload("res://game/game_story.gd")
+const L_GameTurns = preload("res://game/game_turns.gd")
 const L_GameVillages = preload("res://game/game_villages.gd")
 const L_GameWorkshop = preload("res://game/game_workshop.gd")
 @warning_ignore_restore("shadowed_global_identifier")
@@ -232,6 +233,8 @@ static func mfDr(a = null, d = null):
 		d = J.m_max_v([1.0, J.m_round((J.n(d) * 0.9))])
 	if J.t(holdOn(a)):
 		d = J.m_max_v([1.0, J.m_round((J.n(d) * (1.0 - J.n(J.g(J.g(L_GameData.S.get("run"), "hold"), "k")))))])
+	elif L_GameTurns.taunting(a):
+		d = J.m_max_v([1.0, J.m_round(J.n(d) * (1.0 - L_GameTurns.TAUNT_LESS))])
 	return d
 
 static func mfHit(m = null, tg = null, d = null, mt = null):
@@ -641,11 +644,11 @@ static func useActive(uid = null):
 static func holdOn(a = null):
 	var h = (J.g(L_GameData.S.get("run"), "hold") if J.t(L_GameData.S.get("run")) else L_GameData.S.get("run"))
 	var _t1 = (J.eq((h.get("uid") if h is Dictionary else J.g(h, "uid")), (a.get("uid") if a is Dictionary else J.g(a, "uid"))) if J.t((not not (h is Array or h is Dictionary or (h and h == h)))) else (not not (h is Array or h is Dictionary or (h and h == h))))
-	return (J.eq((h.get("t") if h is Dictionary else J.g(h, "t")), J.g(L_GameData.S.get("run"), "turn")) if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else _t1)
+	return ((L_GameTurns.on or J.eq((h.get("t") if h is Dictionary else J.g(h, "t")), J.g(L_GameData.S.get("run"), "turn"))) if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else _t1)
 
 static func holdPool(alive = null):
 	var h = (J.g(L_GameData.S.get("run"), "hold") if J.t(L_GameData.S.get("run")) else L_GameData.S.get("run"))
-	if (not (h is Array or h is Dictionary or (h and h == h)) or (not J.eq((h.get("t") if h is Dictionary else J.g(h, "t")), J.g(L_GameData.S.get("run"), "turn")))):
+	if (not (h is Array or h is Dictionary or (h and h == h)) or (not L_GameTurns.on and not J.eq((h.get("t") if h is Dictionary else J.g(h, "t")), J.g(L_GameData.S.get("run"), "turn")))):   # there it ends with its next turn
 		return null
 	var _f1 = func(a = null):
 		return (J.gt((a.get("hp") if a is Dictionary else J.g(a, "hp")), 0.0) if J.t(J.eq((a.get("uid") if a is Dictionary else J.g(a, "uid")), (h.get("uid") if h is Dictionary else J.g(h, "uid")))) else J.eq((a.get("uid") if a is Dictionary else J.g(a, "uid")), (h.get("uid") if h is Dictionary else J.g(h, "uid"))))

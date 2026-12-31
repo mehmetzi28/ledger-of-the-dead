@@ -33,6 +33,7 @@ const L_GameSpirit = preload("res://game/game_spirit.gd")
 const L_GameStory = preload("res://game/game_story.gd")
 const L_GameTale = preload("res://game/game_tale.gd")
 const L_GameTown2 = preload("res://game/game_town2.gd")
+const L_GameTurns = preload("res://game/game_turns.gd")
 const L_GameValley = preload("res://game/game_valley.gd")
 const L_GameWorkshop = preload("res://game/game_workshop.gd")
 const L_Native = preload("res://game/native.gd")
@@ -398,6 +399,7 @@ static func siphonCost():
 	return (6.0 if J.t(hasMod("soulwell", "b")) else 8.0)
 
 static func canCommand(role = null):
+	if L_GameTurns.on: return false   # an order is a turn of its own there
 	var _t1 = ((not J.t(L_GameValley.silentNow())) if J.t(J.eq(L_GameData.S.get("mode"), "battle")) else J.eq(L_GameData.S.get("mode"), "battle"))
 	var _t4 = ((not not J.t(J.gi(CMDS, role))) if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else _t1)
 	var _t5 = _t4

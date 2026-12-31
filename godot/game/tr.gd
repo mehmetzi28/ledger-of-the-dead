@@ -509,6 +509,8 @@ static func _top():
 		var v_71 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 		return J.mc_set(TR_DICT, k_71, v_71)
 	J.mc_forEach(J.data("tr", "TR_DICT+#59"), _f75)
+	J.mcall(TR_RX, "unshift", [[_RE1086, "Kışkırt: $1 kükrüyor ve her düşman ona dönüyor."], [_RE1087, "Kemik Siper: $1 seni kalkanlıyor."],
+		[_RE1088, "Kemik Siper: $1 kendini kalkanlıyor."], [_RE1089, "Kemik Siper: $1, $2 adlı dostunu kalkanlıyor."], [_RE1090, "Lanet: $1 konuşuyor ve bütün sıra onu duyuyor."]])
 	J.mcall(TR_RX, "unshift", [[_RE333, "Eylem: {t1}"], [_RE334, "$1: {t2}$3"], [_RE335, "$1 hattı tutuyor: her düşman ona dönüyor."], [_RE336, "$1 son ayini okuyor: ordun $2 can iyileşiyor."], [_RE337, "$1, $2 için kıyamet okuyor: sonraki üç vuruş daha sert iniyor."], [_RE338, "$1, $2 bedenini topluyor."], [_RE339, "$1 emrinle $2 hedefine $3 vuruyor."]])
 	J.mcall(TR_RX, "unshift", [[_RE340, "{t1}, $2 $3 öç alıyor"], [_RE341, "{t1}, ayrıca $2 hedefini $3 kesiyor"], [_RE342, "{t1}, $2 kalkan sökülüyor"], [_RE343, "{t1}, $2 can emiyor"], [_RE344, "{t1}, diğerlerini $2 kavuruyor"], [_RE345, "{t1}, $2 hedefinden $3 emiyor"], [_RE346, "{t1}, ve yeniden $2"], [_RE347, "{t1}, $2 geri fırlatıldı"], [_RE348, "{t1}, işaretlendi"], [_RE349, "{t1}, ayrıca büyülendi"]])
 	var _f76 = func(_p0 = null):
@@ -2136,3 +2138,8 @@ static var _RE1082 = J.re("^([^:.]+?) came back with (.+) \\(and kept the trophi
 static var _RE1083 = J.re("^([^.]+) crawls out of the pit changed: ((?:(?! instead)[^.])+)$", "")
 static var _RE1084 = J.re("^([^.]+) counts, but no minion stands to be counted\\.?$", "")
 static var _RE1085 = J.re("^ and its plague jumps to (.+?)(?= and |, |$)", "")
+static var _RE1086 = J.re("^Taunt: (.+?) bellows, and every foe turns on it\\.?$", "")
+static var _RE1087 = J.re("^Bone Shield: (.+?) wards you\\.?$", "")
+static var _RE1088 = J.re("^Bone Shield: (.+?) wards itself\\.?$", "")
+static var _RE1089 = J.re("^Bone Shield: (.+?) wards ([^.]+?)\\.?$", "")
+static var _RE1090 = J.re("^Curse: (.+?) speaks, and the whole row hears it\\.?$", "")

@@ -109,6 +109,13 @@ waves of two ranks, and the Grand Inquisitor holds at 66% (Absolution) and 33% (
 court joins on turn 2. In the crypt the posts strike first in vaults, on stairs and where they outrank the band. A Pit
 bout can be fought turn by turn, an order each turn.
 
+**Every fighter has its turn** (`game_turns.gd`, behind `L_GameTurns.on`, off; spec: rounds/R116). You open the round, then your dead and the
+foes mix evenly, and the fight waits for a press at each of yours: Strike, the role's own move (it rests a turn), the Elder's power (that
+minion's turn, not yours) or Wait. Role moves: Taunt (until its next turn, 30% less), Focus (sure crit; breaks one great blow a fight), Bone
+Shield (on anyone), Execute (no cleave), Curse (the target's whole row). They replace the free orders. After every turn the fight may be won or lost,
+a boss may turn, and foes aim anew. Haste strikes right after its owner's turn; a freeze, a root or the Lock costs exactly one turn. Four foes stand
+at once; the rest fill the gaps. So far only the Crypt's trial night is weighed for it (`TRIAL`); every other fight still has today's numbers.
+
 **A gate you have outgrown wakes** (`game_wake.gd`, late runs only). From level 30 (`FROM`), in a gate whose level you have, a room with less
 health than `EASY` (1.5) rounds of your damage calls a second rank from below: as many again (three guards for a boss), there
 on your second turn, or at once when the first have fallen. Together they hold `LAST` (2.5) rounds of your damage, their blows are weighed

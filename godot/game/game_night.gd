@@ -14,6 +14,7 @@ const L_GamePlayer = preload("res://game/game_player.gd")
 const L_GamePlaylog = preload("res://game/game_playlog.gd")
 const L_GameRuns = preload("res://game/game_runs.gd")
 const L_GameTale = preload("res://game/game_tale.gd")
+const L_GameTurns = preload("res://game/game_turns.gd")
 const L_Inside = preload("res://game/inside.gd")
 const L_Scenes = preload("res://game/scenes.gd")
 const L_UiIcons = preload("res://game/ui_icons.gd")
@@ -142,7 +143,12 @@ static func fight(foes: Array, party: Array, boss = null) -> void:
 		"fx": {}, "kills": 0.0, "raised": 0.0, "cleared": false, "gained": 0.0, "ups": 0.0, "loot": [], "spoils": [], "lostLoot": [], "mod": null,
 		"heat": 0.0, "roomKind": "fight", "pre": {"fight": list}, "night": true}
 	S_["mode"] = "battle"
+	var late := []
+	if L_GameTurns.on and di == 1.0:
+		S_["army"] = S_.army.slice(0, 4)   # shortcut: a fifth stays out of the fight, until four stand in line everywhere (part 5)
+		late = L_GameTurns.weigh(list, boss, foes)   # with the run there: their armor is the gate's
 	L_GameRuns.spawnRoom()
+	if not late.is_empty(): S_.run["rank2"] = late
 
 
 static func _foe(f: Dictionary) -> Dictionary:

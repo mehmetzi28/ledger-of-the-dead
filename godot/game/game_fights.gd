@@ -14,6 +14,7 @@ const L_GamePlayer = preload("res://game/game_player.gd")
 const L_GameRift = preload("res://game/game_rift.gd")
 const L_GameRivalTrials = preload("res://game/game_rival_trials.gd")
 const L_GameRuns = preload("res://game/game_runs.gd")
+const L_GameTurns = preload("res://game/game_turns.gd")
 const L_GameWake = preload("res://game/game_wake.gd")
 const L_Scenes = preload("res://game/scenes.gd")
 const L_UiCodex = preload("res://game/ui_codex.gd")
@@ -147,9 +148,10 @@ static func rankSplit(r = null, list = null):
 	return a
 
 static func rankIn(r = null):
-	if (J.t((r.get("rank2") if r is Dictionary else J.g(r, "rank2"))) and J.t(J.length_((r.get("rank2") if r is Dictionary else J.g(r, "rank2"))))):
+	if (J.t((r.get("rank2") if r is Dictionary else J.g(r, "rank2"))) and J.t(J.length_((r.get("rank2") if r is Dictionary else J.g(r, "rank2"))))) and L_GameTurns.gap() > 0:
 		var L_ = (r.get("rank2") if r is Dictionary else J.g(r, "rank2"))
-		J.del(r, "rank2")
+		if L_GameTurns.on: L_ = L_GameTurns.fill(r)
+		else: J.del(r, "rank2")
 		J.mcall((r.get("enemies") if r is Dictionary else J.g(r, "enemies")), "push", J.concat_all([J.to_array(L_)]))
 		L_GamePlayer.tally("rank2")
 		var _f1 = func(e = null):

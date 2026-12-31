@@ -54,6 +54,7 @@ const L_GameSpirit = preload("res://game/game_spirit.gd")
 const L_GameSpokes = preload("res://game/game_spokes.gd")
 const L_GameStory = preload("res://game/game_story.gd")
 const L_GameTown2 = preload("res://game/game_town2.gd")
+const L_GameTurns = preload("res://game/game_turns.gd")
 const L_GameValley = preload("res://game/game_valley.gd")
 const L_GameVillages = preload("res://game/game_villages.gd")
 const L_GameWake = preload("res://game/game_wake.gd")
@@ -906,6 +907,8 @@ static func setTarget(id = null):
 static func act(kind = null):
 	if (not J.eq(L_GameData.S.get("mode"), "battle")):
 		return null
+	if L_GameTurns.on:
+		return L_GameTurns.act(kind)
 	L_GamePlaylog.plogAct(kind)
 	var r = L_GameData.S.get("run")
 	var P_ = L_GameData.S.get("player")
@@ -1077,12 +1080,13 @@ static func army_turns() -> bool:
 	return true
 
 ## One of your dead takes its turn. False when it finds nobody to strike, so no other would.
-static func minion_turn(m) -> bool:
+## heal, by (L_GameTurns only): whom a mender mends (false: nobody), and who strikes for the wearer of the Pale circlet.
+static func minion_turn(m, heal = null, by = null) -> bool:
 	var r = L_GameData.S.get("run")
 	if J.t(L_GameBossKits.lockedNow(m)):
 		return true
 	HITTER = m
-	if L_GameKeep.order(m):
+	if not (L_GameTurns.on and (J.t(r.get("focus")) or J.t(r.get("execute")))) and L_GameKeep.order(m, by):
 		return true
 	if (J.gt((r.get("cloud") if r is Dictionary else J.g(r, "cloud")), (r.get("turn") if r is Dictionary else J.g(r, "turn"))) and J.lt(J.m_random(), L_GameBossKits.BK_CLOUD)):
 		J.fcall(log_, [(J.s((m.get("nick") if m is Dictionary else J.g(m, "nick"))) + " swings blind in the Swarm Cloud.")])
@@ -1092,7 +1096,7 @@ static func minion_turn(m) -> bool:
 			return (J.lt((a.get("hp") if a is Dictionary else J.g(a, "hp")), (J.n((L_GamePlayer.pMax() if J.eq((a.get("id") if a is Dictionary else J.g(a, "id")), "p") else (a.get("maxHp") if a is Dictionary else J.g(a, "maxHp")))) * 0.85)) if J.t(J.gt((a.get("hp") if a is Dictionary else J.g(a, "hp")), 0.0)) else J.gt((a.get("hp") if a is Dictionary else J.g(a, "hp")), 0.0))
 		var _f7 = func(a_1 = null, b = null):
 			return (J.div(J.n((a_1.get("hp") if a_1 is Dictionary else J.g(a_1, "hp"))), J.n((L_GamePlayer.pMax() if J.eq((a_1.get("id") if a_1 is Dictionary else J.g(a_1, "id")), "p") else (a_1.get("maxHp") if a_1 is Dictionary else J.g(a_1, "maxHp"))))) - J.div(J.n((b.get("hp") if b is Dictionary else J.g(b, "hp"))), J.n((L_GamePlayer.pMax() if J.eq((b.get("id") if b is Dictionary else J.g(b, "id")), "p") else (b.get("maxHp") if b is Dictionary else J.g(b, "maxHp"))))))
-		var hurt = J.gi(J.mc_sort(J.mc_filter(allies(), _f6), _f7), 0.0)
+		var hurt = J.gi(J.mc_sort(J.mc_filter(allies(), _f6), _f7), 0.0) if heal == null else (heal if heal is Dictionary else null)
 		if (hurt is Array or hurt is Dictionary or (hurt and hurt == hurt)):
 			var h_1 = healAlly(hurt, J.m_round((((J.n((m.get("atk") if m is Dictionary else J.g(m, "atk"))) * 0.9) * J.n(L_GameData.rnd(0.9, 1.1))) * J.n(L_GameArmy.healK(m)))))
 			L_GameArmy.specHeal(m, hurt)
@@ -1119,10 +1123,10 @@ static func minion_turn(m) -> bool:
 	KILL = null
 	L_GameBuilds.runeLeech(m, d_2)
 	L_Fx.fxe("mhit", tg, {"by": fxKey(m)})
-	if ((((crit_1 is Array or crit_1 is Dictionary or (crit_1 and crit_1 == crit_1)) and J.t((r.get("focus") if r is Dictionary else J.g(r, "focus")))) and J.t((tg.get("charging") if tg is Dictionary else J.g(tg, "charging")))) and J.gt((tg.get("hp") if tg is Dictionary else J.g(tg, "hp")), 0.0)):
+	if ((((crit_1 is Array or crit_1 is Dictionary or (crit_1 and crit_1 == crit_1)) and J.t((r.get("focus") if r is Dictionary else J.g(r, "focus")))) and J.t((tg.get("charging") if tg is Dictionary else J.g(tg, "charging")))) and J.gt((tg.get("hp") if tg is Dictionary else J.g(tg, "hp")), 0.0)) and L_GameTurns.breaks(m):
 		L_GamePhasesTown.breakCharge(tg, (((J.s((m.get("nick") if m is Dictionary else J.g(m, "nick"))) + "'s focused strike breaks ") + J.s(L_GameSkillsMarket.theName((tg.get("name") if tg is Dictionary else J.g(tg, "name"))))) + "'s focus."))
 	var extra = (J.s(J.add(J.add(J.add(minionOnHit(m, tg), L_GameKits.echoHit(m, tg)), L_GameArmy.mfHit(m, tg, d_2, mt)), L_GameArmy.specHit(m, tg, d_2, mt))) + J.mc_replace(L_GameKits.kitReflect(tg, m, d_2), J.re("( and \\w+ it)(.*?)\\1", "g"), "$1$2"))
-	if (J.eq((m.get("role") if m is Dictionary else J.g(m, "role")), "reaper") and J.gt((m.get("hp") if m is Dictionary else J.g(m, "hp")), 0.0)):
+	if (J.eq((m.get("role") if m is Dictionary else J.g(m, "role")), "reaper") and J.gt((m.get("hp") if m is Dictionary else J.g(m, "hp")), 0.0)) and not (L_GameTurns.on and J.t(r.get("execute"))):
 		var _f11 = func(x_1 = null):
 			return (L_GameKits.reachable(x_1) if J.t((not J.eq(x_1, tg))) else (not J.eq(x_1, tg)))
 		var o_3 = J.mc_filter(liveFoes(), _f11)
@@ -1295,7 +1299,7 @@ static func round_end(hp_before) -> void:
 	var r = L_GameData.S.get("run")
 	var P_ = L_GameData.S.get("player")
 	L_GameBoard.inqHp(r)
-	L_GameGateRules.hasteStrikes()
+	if not L_GameTurns.on: L_GameGateRules.hasteStrikes()   # there, each right after its own turn
 	L_GameBuilds.requiemStrikes()
 	if (J.le((P_.get("hp") if P_ is Dictionary else J.g(P_, "hp")), 0.0) and J.t(L_GameGateRules.playerFalls())):
 		return
@@ -1408,6 +1412,8 @@ static func gateCleared(r = null):
 	return J.m_round((J.n(J.g(J.gi(L_GameData.RK, di), "clear")) * J.n(fk)))
 
 static func roomWon():
+	if L_GameTurns.on and J.t(L_GameFights.rankHeld(L_GameData.S.get("run"))):
+		return null
 	if L_GameNight.on:   # the trial night has its own ending to a fight
 		L_GameNight.over("won")
 		return null

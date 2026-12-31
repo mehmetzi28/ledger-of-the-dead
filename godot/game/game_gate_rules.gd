@@ -38,6 +38,7 @@ const L_GameSiege2 = preload("res://game/game_siege2.gd")
 const L_GameSkillsMarket = preload("res://game/game_skills_market.gd")
 const L_GameSpirit = preload("res://game/game_spirit.gd")
 const L_GameTown2 = preload("res://game/game_town2.gd")
+const L_GameTurns = preload("res://game/game_turns.gd")
 const L_GameValley = preload("res://game/game_valley.gd")
 const L_GameWake = preload("res://game/game_wake.gd")
 const L_GameWorkshop = preload("res://game/game_workshop.gd")
@@ -453,7 +454,7 @@ static func fireAbility(e = null, mv = null):
 							else:
 								if (mv is String and mv == "sunder"):
 									var _f8 = func(m = null):
-										return (J.gt((m.get("hp") if m is Dictionary else J.g(m, "hp")), 0.0) if J.t(J.eq((m.get("role") if m is Dictionary else J.g(m, "role")), "vanguard")) else J.eq((m.get("role") if m is Dictionary else J.g(m, "role")), "vanguard"))
+										return J.t((J.gt((m.get("hp") if m is Dictionary else J.g(m, "hp")), 0.0) if J.t(J.eq((m.get("role") if m is Dictionary else J.g(m, "role")), "vanguard")) else J.eq((m.get("role") if m is Dictionary else J.g(m, "role")), "vanguard"))) and L_GameTurns.takes(m)
 									var v = (J.mc_filter(L_GameData.S.get("army"), _f8) if J.gt((r.get("taunt") if r is Dictionary else J.g(r, "taunt")), 0.0) else [])
 									if J.t((float(v.size()) if v is Array else J.length_(v))):
 										var t = L_GameData.pick(v)
@@ -576,7 +577,7 @@ static func addSt(u = null, k = null, t = null) -> bool:   # puts condition k on
 	if not J.t(u) or not J.gt(u.get("hp"), 0.0) or not CONDS.has(k) or J.t(L_GameSkillsMarket.stImmune(u, k)): return false
 	if not J.t(u.get("st")): u["st"] = {}
 	var now = u["st"].get(k)
-	u["st"][k] = maxf(J.n(now) if J.t(now) else 0.0, J.n(t))
+	u["st"][k] = maxf(J.n(now) if J.t(now) else 0.0, J.n(L_GameTurns.lasting(u, k, t)))
 	return true
 
 static func hasSt(u = null, k = null) -> bool:   # does it carry condition k?
@@ -703,7 +704,7 @@ static func tauntPool(alive = null):
 		return hp
 	if J.gt(J.g(L_GameData.S.get("run"), "taunt"), 0.0):
 		var _f1 = func(a = null):
-			return ((not J.eq((a.get("id") if a is Dictionary else J.g(a, "id")), "p")) if J.t(J.eq((a.get("role") if a is Dictionary else J.g(a, "role")), "vanguard")) else J.eq((a.get("role") if a is Dictionary else J.g(a, "role")), "vanguard"))
+			return J.t(((not J.eq((a.get("id") if a is Dictionary else J.g(a, "id")), "p")) if J.t(J.eq((a.get("role") if a is Dictionary else J.g(a, "role")), "vanguard")) else J.eq((a.get("role") if a is Dictionary else J.g(a, "role")), "vanguard"))) and L_GameTurns.takes(a)
 		var v = J.mc_filter(alive, _f1)
 		if J.t((float(v.size()) if v is Array else J.length_(v))):
 			return v
@@ -941,7 +942,7 @@ static func sigBlow(e = null, mv = null):
 		return ({"army": d_1} if J.mc_some(L_GameData.S.get("army"), _f3) else {"you": afterWard(P_, L_GameRuns.blowOn(P_, d_1, "fire" if mv == "lance" else L_GameData.foeHitType(e)))})
 	if (mv is String and mv == "sunder"):
 		var _f5 = func(m_3 = null):
-			return (J.gt((m_3.get("hp") if m_3 is Dictionary else J.g(m_3, "hp")), 0.0) if J.t(J.eq((m_3.get("role") if m_3 is Dictionary else J.g(m_3, "role")), "vanguard")) else J.eq((m_3.get("role") if m_3 is Dictionary else J.g(m_3, "role")), "vanguard"))
+			return J.t((J.gt((m_3.get("hp") if m_3 is Dictionary else J.g(m_3, "hp")), 0.0) if J.t(J.eq((m_3.get("role") if m_3 is Dictionary else J.g(m_3, "role")), "vanguard")) else J.eq((m_3.get("role") if m_3 is Dictionary else J.g(m_3, "role")), "vanguard"))) and L_GameTurns.takes(m_3)
 		var v = (J.mc_find(L_GameData.S.get("army"), _f5) if J.t(J.gt(J.g(L_GameData.S.get("run"), "taunt"), 0.0)) else J.gt(J.g(L_GameData.S.get("run"), "taunt"), 0.0))
 		return ({"van": L_GameRuns.blowOn(v, J.m_round(((J.n((e.get("atk") if e is Dictionary else J.g(e, "atk"))) * 2.2) * J.n(k))))} if (v is Array or v is Dictionary or (v and v == v)) else {"you": afterWard(P_, L_GameRuns.blowOn(P_, J.m_round(((J.n(L_GamePlayer.pMax()) * 0.35) * J.n(k)))))})
 	return null
@@ -1063,52 +1064,66 @@ static func foeOnHit(e = null, tg = null):
 	return x
 
 static func hasteStrikes():
-	var r = L_GameData.S.get("run")
 	for m in J.iter(L_GameData.S.get("army")):
-		if (not J.gt((m.get("hp") if m is Dictionary else J.g(m, "hp")), 0.0) or not J.t(hasSt(m, "hasted"))):
-			continue
-		var tg = minionTarget(m)
-		if not (tg is Array or tg is Dictionary or (tg and tg == tg)):
+		if not haste_ally(m):
 			break
-		var d = J.fcall(L_GameRuns.hit, [((((((J.n((m.get("atk") if m is Dictionary else J.g(m, "atk"))) * J.n(L_GameData.dmgMul())) * J.n(((r.get("frenzyMul") if r is Dictionary else J.g(r, "frenzyMul")) if J.gt((r.get("frenzy") if r is Dictionary else J.g(r, "frenzy")), 0.0) else 1.0))) * J.n(HASTE_MUL)) * J.n(hexK(m))) * J.n(rowK(m))) * J.n(L_GameRuns.breakK(m, tg)))])
-		var cr = L_GameRuns.blurCrit(m)
-		if (cr is Array or cr is Dictionary or (cr and cr == cr)):
-			d = J.m_round((J.n(d) * 1.8))
-		L_GameRuns.hurtFoe(tg, d, L_GameData.minionType(m))
-		L_Fx.fxe("mhit", tg, {"by": L_GameRuns.fxKey(m)})
-		J.fcall(L_GameRuns.log_, [((((((J.s((m.get("nick") if m is Dictionary else J.g(m, "nick"))) + " is hasted and strikes ") + J.s((tg.get("name") if tg is Dictionary else J.g(tg, "name")))) + " again for ") + J.s(d)) + (" (crit)" if (cr is Array or cr is Dictionary or (cr and cr == cr)) else "")) + ".")])
-		var x = L_GameRuns.minionOnHit(m, tg)
-		var _f1 = func(v = null):
-			return J.gi({"poisons": "poisoned", "blights": "blighted", "sunders": "sundered", "hexes": "hexed", "chills": "chilled", "burns": "burning"}, J.gi(J.mc_split(J.mc_trim(v), " "), 0.0))
-		var xs = (J.mc_filter(J.mc_map(J.mc_split(x, " and "), _f1), J.builtin("Boolean")) if (x is Array or x is Dictionary or (x and x == x)) else [])
-		if J.t((float(xs.size()) if xs is Array else J.length_(xs))):
-			combo("swift", tg, (((("Swift Blow: " + J.s((tg.get("name") if tg is Dictionary else J.g(tg, "name")))) + " is ") + J.mc_join(xs, ", ")) + "."))
-		L_GameRuns.checkDeaths()
 	for e in J.iter(L_GameRuns.liveFoes()):
-		if (not J.t(hasSt(e, "hasted")) or J.eq((e.get("froze") if e is Dictionary else J.g(e, "froze")), (r.get("turn") if r is Dictionary else J.g(r, "turn")))):
-			continue
-		var _f2 = func(a = null):
-			return J.gt((a.get("hp") if a is Dictionary else J.g(a, "hp")), 0.0)
-		var alive = J.mc_filter(L_GameRuns.allies(), _f2)
-		if not J.t((float(alive.size()) if alive is Array else J.length_(alive))):
+		if not haste_foe(e):
 			break
-		alive = foeReach(e, alive)
-		var tg_1 = foeTarget(alive)
-		var d_1 = J.fcall(L_GameRuns.hit, [((((J.n((e.get("atk") if e is Dictionary else J.g(e, "atk"))) * J.n(HASTE_MUL)) * J.n(hexK(e))) * J.n(L_GameData.enrage(e))) * J.n(L_GameKits.kitAtk(e)))])
-		var gv = L_GameFaithStory.guardBlow(tg_1, d_1)
-		if (gv is Array or gv is Dictionary or (gv and gv == gv)):
-			tg_1 = gv
-			d_1 = J.m_round((J.n(d_1) * J.n(L_GameFaithStory.SB_TAKE)))
-		L_GameRuns.BLOW = {"n": (e.get("name") if e is Dictionary else J.g(e, "name")), "k": "haste"}
-		var felt_d1 = L_GameRuns.blowOn(tg_1, d_1, L_GameData.foeHitType(e))
-		L_GameRuns.hurtAlly(tg_1, d_1, L_GameData.foeHitType(e))
-		L_GameRuns.BLOW = null
-		L_Fx.fxe("hurt", tg_1, {"by": (e.get("id") if e is Dictionary else J.g(e, "id"))})
-		J.fcall(L_GameRuns.log_, [(((((J.s((e.get("name") if e is Dictionary else J.g(e, "name"))) + " is hasted and strikes ") + J.s(("you" if J.eq((tg_1.get("id") if tg_1 is Dictionary else J.g(tg_1, "id")), "p") else L_GameRuns.nameOf(tg_1)))) + " again for ") + J.s(felt_d1)) + "."), "bad"])
-		if (J.le((tg_1.get("hp") if tg_1 is Dictionary else J.g(tg_1, "hp")), 0.0) and (not J.eq((tg_1.get("id") if tg_1 is Dictionary else J.g(tg_1, "id")), "p"))):
-			J.fcall(L_GameRuns.log_, [(J.s((tg_1.get("nick") if tg_1 is Dictionary else J.g(tg_1, "nick"))) + " is down."), "bad"])
-		if J.le(J.g(L_GameData.S.get("player"), "hp"), 0.0):
-			return null
+
+## The half blow more of one of your dead that is hasted. False when there is nobody to strike.
+static func haste_ally(m) -> bool:
+	var r = L_GameData.S.get("run")
+	if (not J.gt((m.get("hp") if m is Dictionary else J.g(m, "hp")), 0.0) or not J.t(hasSt(m, "hasted"))):
+		return true
+	var tg = minionTarget(m)
+	if not (tg is Array or tg is Dictionary or (tg and tg == tg)):
+		return false
+	var d = J.fcall(L_GameRuns.hit, [((((((J.n((m.get("atk") if m is Dictionary else J.g(m, "atk"))) * J.n(L_GameData.dmgMul())) * J.n(((r.get("frenzyMul") if r is Dictionary else J.g(r, "frenzyMul")) if J.gt((r.get("frenzy") if r is Dictionary else J.g(r, "frenzy")), 0.0) else 1.0))) * J.n(HASTE_MUL)) * J.n(hexK(m))) * J.n(rowK(m))) * J.n(L_GameRuns.breakK(m, tg)))])
+	var cr = L_GameRuns.blurCrit(m)
+	if (cr is Array or cr is Dictionary or (cr and cr == cr)):
+		d = J.m_round((J.n(d) * 1.8))
+	L_GameRuns.hurtFoe(tg, d, L_GameData.minionType(m))
+	L_Fx.fxe("mhit", tg, {"by": L_GameRuns.fxKey(m)})
+	J.fcall(L_GameRuns.log_, [((((((J.s((m.get("nick") if m is Dictionary else J.g(m, "nick"))) + " is hasted and strikes ") + J.s((tg.get("name") if tg is Dictionary else J.g(tg, "name")))) + " again for ") + J.s(d)) + (" (crit)" if (cr is Array or cr is Dictionary or (cr and cr == cr)) else "")) + ".")])
+	var x = L_GameRuns.minionOnHit(m, tg)
+	var _f1 = func(v = null):
+		return J.gi({"poisons": "poisoned", "blights": "blighted", "sunders": "sundered", "hexes": "hexed", "chills": "chilled", "burns": "burning"}, J.gi(J.mc_split(J.mc_trim(v), " "), 0.0))
+	var xs = (J.mc_filter(J.mc_map(J.mc_split(x, " and "), _f1), J.builtin("Boolean")) if (x is Array or x is Dictionary or (x and x == x)) else [])
+	if J.t((float(xs.size()) if xs is Array else J.length_(xs))):
+		combo("swift", tg, (((("Swift Blow: " + J.s((tg.get("name") if tg is Dictionary else J.g(tg, "name")))) + " is ") + J.mc_join(xs, ", ")) + "."))
+	L_GameRuns.checkDeaths()
+	return true
+
+## The same for a foe; at: the key of the one it has just struck, if that is known. False when nobody, or not you, is left.
+static func haste_foe(e, at = null) -> bool:
+	var r = L_GameData.S.get("run")
+	if (not J.t(hasSt(e, "hasted")) or J.eq((e.get("froze") if e is Dictionary else J.g(e, "froze")), (r.get("turn") if r is Dictionary else J.g(r, "turn")))):
+		return true
+	var _f2 = func(a = null):
+		return J.gt((a.get("hp") if a is Dictionary else J.g(a, "hp")), 0.0)
+	var alive = J.mc_filter(L_GameRuns.allies(), _f2)
+	if not J.t((float(alive.size()) if alive is Array else J.length_(alive))):
+		return false
+	alive = foeReach(e, alive)
+	var same = alive.filter(func(a): return at != null and J.eq(L_GameRuns.fxKey(a), at))
+	var tg_1 = foeTarget(alive) if same.is_empty() else same[0]
+	var d_1 = J.fcall(L_GameRuns.hit, [((((J.n((e.get("atk") if e is Dictionary else J.g(e, "atk"))) * J.n(HASTE_MUL)) * J.n(hexK(e))) * J.n(L_GameData.enrage(e))) * J.n(L_GameKits.kitAtk(e)))])
+	var gv = L_GameFaithStory.guardBlow(tg_1, d_1)
+	if (gv is Array or gv is Dictionary or (gv and gv == gv)):
+		tg_1 = gv
+		d_1 = J.m_round((J.n(d_1) * J.n(L_GameFaithStory.SB_TAKE)))
+	L_GameRuns.BLOW = {"n": (e.get("name") if e is Dictionary else J.g(e, "name")), "k": "haste"}
+	var felt_d1 = L_GameRuns.blowOn(tg_1, d_1, L_GameData.foeHitType(e))
+	L_GameRuns.hurtAlly(tg_1, d_1, L_GameData.foeHitType(e))
+	L_GameRuns.BLOW = null
+	L_Fx.fxe("hurt", tg_1, {"by": (e.get("id") if e is Dictionary else J.g(e, "id"))})
+	J.fcall(L_GameRuns.log_, [(((((J.s((e.get("name") if e is Dictionary else J.g(e, "name"))) + " is hasted and strikes ") + J.s(("you" if J.eq((tg_1.get("id") if tg_1 is Dictionary else J.g(tg_1, "id")), "p") else L_GameRuns.nameOf(tg_1)))) + " again for ") + J.s(felt_d1)) + "."), "bad"])
+	if (J.le((tg_1.get("hp") if tg_1 is Dictionary else J.g(tg_1, "hp")), 0.0) and (not J.eq((tg_1.get("id") if tg_1 is Dictionary else J.g(tg_1, "id")), "p"))):
+		J.fcall(L_GameRuns.log_, [(J.s((tg_1.get("nick") if tg_1 is Dictionary else J.g(tg_1, "nick"))) + " is down."), "bad"])
+	if J.le(J.g(L_GameData.S.get("player"), "hp"), 0.0):
+		return false
+	return true
 
 static func tickDots():
 	if J.t(L_GameValley.stillAir()):
@@ -1433,7 +1448,7 @@ static func foeCrit():
 
 ## What one fight did to the run: none of it follows you into the next (its turns count from one again).
 const ONE_FIGHT := ["cloud", "dirge", "conf", "widen", "fold", "cnt", "iron", "lname", "requiem", "guard", "hold", "rally", "serm", "warded", "spSt", "spTh",
-	"lcU", "mirU", "mirS", "flU", "rsD", "rsD2", "maU", "pwU", "naveU", "stk", "gcR", "mst", "qr", "hvR", "hv", "csl"]
+	"rnd", "lcU", "mirU", "mirS", "flU", "rsD", "rsD2", "maU", "pwU", "naveU", "stk", "gcR", "mst", "qr", "hvR", "hv", "csl"]
 
 static func roomStart(list = null):
 	if L_GameData.S.get("run") is Dictionary:

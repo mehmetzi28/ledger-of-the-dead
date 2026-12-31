@@ -23,6 +23,7 @@ const L_GamePlaylog = preload("res://game/game_playlog.gd")
 const L_GameRoads = preload("res://game/game_roads.gd")
 const L_GameRuns = preload("res://game/game_runs.gd")
 const L_GameTale = preload("res://game/game_tale.gd")
+const L_GameTurns = preload("res://game/game_turns.gd")
 const L_GameWx = preload("res://game/game_wx.gd")
 const L_Living = preload("res://game/living.gd")
 const L_Native = preload("res://game/native.gd")
@@ -497,6 +498,7 @@ static func state():
 		else: J.sk(o, "foes", J.mc_map(((r.get("enemies") if r is Dictionary else J.g(r, "enemies")) if J.t((r.get("enemies") if r is Dictionary else J.g(r, "enemies"))) else []), J.fv(foeUnit)))
 		if o is Dictionary: o["target"] = (J.s((r.get("target") if r is Dictionary else J.g(r, "target"))) if ((r.get("target") if r is Dictionary else J.g(r, "target")) != null) else null)
 		else: J.sk(o, "target", (J.s((r.get("target") if r is Dictionary else J.g(r, "target"))) if ((r.get("target") if r is Dictionary else J.g(r, "target")) != null) else null))
+		o["turns"] = L_GameTurns.view()   # every fighter has its turn: null while that is off
 		if o is Dictionary: o["fx"] = {}
 		else: J.sk(o, "fx", {})
 		for k in J.keys(((r.get("fx") if r is Dictionary else J.g(r, "fx")) if J.t((r.get("fx") if r is Dictionary else J.g(r, "fx"))) else {})):

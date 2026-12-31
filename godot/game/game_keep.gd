@@ -243,11 +243,11 @@ static func again(m, tg) -> void:
 
 
 ## The Pale circlet: it gives its turn to the strongest of the others. False when there is nobody to give it to.
-static func order(m) -> bool:
+static func order(m, by = null) -> bool:   # by: the one you chose
 	if not has(m, "kp_crown"):
 		return false
-	var best = null
-	for o in L_GameData.S.army:
+	var best = by
+	for o in ([] if by != null else L_GameData.S.army):
 		if not is_same(o, m) and J.n(o.hp) > 0.0 and not J.t(L_GameBossKits.lockedNow(o)) and (best == null or J.n(o.atk) > J.n(best.atk)):
 			best = o
 	if best == null:

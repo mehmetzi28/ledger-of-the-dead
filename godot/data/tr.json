@@ -26428,6 +26428,102 @@
   [
    "A gate's level opens its night, once the keeper before it has fallen. Runs by day may go there once its own keeper has fallen by night; the Rat Warren is open from the start",
    "Önceki kapının bekçisi düştükten sonra, bir kapının seviyesi onun gecesini açar. Gündüz koşuları oraya ancak kendi bekçisi gece düşünce gidebilir; Rat Warren baştan açıktır"
+  ],
+  [
+   "Strikes a foe in the front row",
+   "Ön sıradaki bir düşmana vurur"
+  ],
+  [
+   "Strikes any foe",
+   "Herhangi bir düşmana vurur"
+  ],
+  [
+   "Strikes any foe, or mends the one of yours you choose",
+   "Herhangi bir düşmana vurur ya da seçtiğin dostunu iyileştirir"
+  ],
+  [
+   "Strikes a foe in the front row and cleaves a second",
+   "Ön sıradaki bir düşmana vurur, ikincisini de yarar"
+  ],
+  [
+   "Strikes any foe and leaves its condition on it",
+   "Herhangi bir düşmana vurur ve durumunu onda bırakır"
+  ],
+  [
+   "Until its next turn every foe must strike it, and it takes #% less. A Sundering Blow lands on it",
+   "Sıradaki hamlesine kadar her düşman ona vurmak zorunda ve %# daha az hasar alır. Parçalayan Darbe ona iner"
+  ],
+  [
+   "A sure crit. Once a fight, it breaks a great blow while it is gathered",
+   "Kesin kritik. Dövüşte bir kez, hazırlanan büyük bir darbeyi bozar"
+  ],
+  [
+   "Wards you or one of yours for #% of its attack",
+   "Seni ya da bir dostunu saldırısının %#'si kadar kalkanlar"
+  ],
+  [
+   "Double damage to a foe below #% HP. No cleave",
+   "Canı %#'ın altındaki düşmana iki kat hasar. Yarmaz"
+  ],
+  [
+   "Its condition on every foe in that row, without a blow",
+   "Vurmadan, durumunu o sıradaki her düşmana verir"
+  ],
+  [
+   "Wait",
+   "Bekle"
+  ],
+  [
+   "It acts at the end of the round",
+   "Raundun sonunda hamle yapar"
+  ],
+  [
+   "It has waited this round",
+   "Bu raunt zaten bekledi"
+  ],
+  [
+   "It is the last to act",
+   "Zaten en son o oynuyor"
+  ],
+  [
+   "It has none",
+   "Onda yok"
+  ],
+  [
+   "No order is heard here",
+   "Burada hiçbir emir duyulmaz"
+  ],
+  [
+   "It rests: ready again next turn",
+   "Dinleniyor: sıradaki hamlesinde hazır"
+  ],
+  [
+   "Another hexer holds the curse",
+   "Laneti başka bir lanetçi taşıyor"
+  ],
+  [
+   "Nobody it can reach",
+   "Erişebileceği kimse yok"
+  ],
+  [
+   "Only an Elder has one",
+   "Bu yalnızca Kadimlerde olur"
+  ],
+  [
+   "Used up in this fight",
+   "Bu dövüşte kullanıldı"
+  ],
+  [
+   "No foe is weak enough",
+   "Yeterince zayıf düşman yok"
+  ],
+  [
+   "Nobody needs it now",
+   "Şu an kimseye gerekmiyor"
+  ],
+  [
+   "Every fighter has its turn (trial)",
+   "Her savaşçının kendi sırası var (deneme)"
   ]
  ]
 }
