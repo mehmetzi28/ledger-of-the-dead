@@ -183,7 +183,8 @@ const SFX := {
 }
 
 
-func play(kind: String) -> void:
+## db and pitch: on top of the kind's own (a heavy blow is louder and lower).
+func play(kind: String, db := 0.0, pitch := 1.0) -> void:
 	if not sfx_on or not (_sfx.has(kind) or _samples.has(kind)):
 		return
 	var now := Time.get_ticks_msec()
@@ -199,8 +200,8 @@ func play(kind: String) -> void:
 			i = (i + 1) % vs.size()
 		_sample_last[kind] = i
 		p.stream = vs[i]
-		p.pitch_scale = randf_range(0.94, 1.06)
-		p.volume_db = float(SAMPLE_DB.get(kind, 0.0))
+		p.pitch_scale = randf_range(0.94, 1.06) * pitch
+		p.volume_db = float(SAMPLE_DB.get(kind, 0.0)) + db
 	else:
 		p.stream = _sfx[kind]
 		p.pitch_scale = 1.0

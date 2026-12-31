@@ -1886,6 +1886,7 @@ const BEAT := 0.43   # a blow of yours and all it does, the stop on the hit incl
 const BEAT_FOE := 0.53   # and one of theirs, under 0.6
 const ROLE_MOVE := {"vanguard": "taunt", "striker": "focus", "mender": "shield", "reaper": "execute", "hexer": "curse"}
 const SEEN := ["strike", "spear", "siphon", "ult", "burst", "mhit", "hurt", "kit", "ward", "mend", "death", "boss", "phase", "charge"]
+const BLOW_SOUND := {"vanguard": "bash", "hexer": "hex", "mender": "hex"}   # how a blow of your dead sounds; the rest cut
 var on_turn := Callable()
 var hurry := 1.0
 var _turn_fight := false   # the fight on the field is one of those
@@ -1997,6 +1998,7 @@ func play(events: Array, speed := 1.0, on_log: Callable = Callable()) -> void:
 	var foe_up := false
 	var mv := ""   # the role move of the one who is up
 	var left := 0.0   # what is left of the present blow's time
+	var voiced := false   # the role move of this turn has had its own sound
 	Model.pace = _pace(speed) if _turn_fight else 1.0
 	for i in events.size():
 		var ev: Dictionary = events[i]
@@ -2007,7 +2009,8 @@ func play(events: Array, speed := 1.0, on_log: Callable = Callable()) -> void:
 				on_log.call(ev)
 			continue
 		if ev.get("t") == "sfx":
-			Sound.play(str(ev.get("k", "")))
+			if not voiced or str(ev.get("k", "")) != "skill":   # the rules sound "skill" at the end of a role move
+				Sound.play(str(ev.get("k", "")))
 			continue
 		var kind := str(ev.get("kind", ""))
 		var k := str(ev.get("k", ""))
@@ -2023,7 +2026,8 @@ func play(events: Array, speed := 1.0, on_log: Callable = Callable()) -> void:
 				foe_up = tgt != null and tgt.side == "foe"
 				left = 0.0
 				mv = _move_in(events, i, tgt) if _turn_fight else ""
-				if mv in ["taunt", "curse"] and not tgt.down:
+				voiced = mv in ["taunt", "curse"] and not tgt.down
+				if voiced:
 					await _role_move(tgt, mv, beat)
 				elif tgt and not tgt.down and _turn_fight and _silent(events, i):   # a move without a blow (an elder's) is still seen
 					tgt.rim_flash()
@@ -2083,6 +2087,10 @@ func play(events: Array, speed := 1.0, on_log: Callable = Callable()) -> void:
 					src.rim_flash()
 					var how := mv if src.key == _actor_key and mv in ["focus", "execute"] else ""
 					await _blow(src, tgt, beat, how)
+					if _turn_fight and src.side != "foe" and by != "p":
+						var hard := _frac(k, tgt) >= 0.25
+						Sound.play(blow_sound(str(src.data.get("role", "")), src.is_ranged(), how), 1.0 if hard else 0.0, 0.9 if hard else 1.0)
+						voiced = voiced or how != ""
 					left = beat * (0.5 if how == "" and str(src.data.get("role", "")) == "hexer" else 1.0 - Figure.land_of(how))
 					if how != "":
 						mv = ""   # a second blow in the same turn is a plain one
@@ -2112,6 +2120,8 @@ func play(events: Array, speed := 1.0, on_log: Callable = Callable()) -> void:
 						m.rim_flash()
 						m.special("shield", tgt.spot(), beat)
 						await _hold(beat * Figure.land_of("shield"))
+						Sound.play("shield")
+						voiced = true
 						left = beat * (1.0 - Figure.land_of("shield"))
 					tgt.flash(Color("e8e0c8"))
 					if kind == "ward":
@@ -2164,6 +2174,11 @@ func play(events: Array, speed := 1.0, on_log: Callable = Callable()) -> void:
 	Model.pace = _pace(speed) / hurry if _turn_fight else 1.0
 
 
+## What a blow of your dead sounds like, in a fight of turns: its role move's own sound, or its weapon's.
+static func blow_sound(role: String, ranged: bool, how: String) -> String:
+	return how if how != "" else BLOW_SOUND.get(role, "arrow" if ranged else "blade")
+
+
 ## R116: a role move without a blow. It lands at 45% of the beat: there the sound belongs.
 func _role_move(f: Figure, mv: String, beat: float) -> void:
 	var foes := figures.values().filter(func(e): return e.side == "foe" and not e.down)
@@ -2174,6 +2189,7 @@ func _role_move(f: Figure, mv: String, beat: float) -> void:
 	f.rim_flash()
 	f.special(mv, mid, beat)
 	await _hold(beat * Figure.land_of(mv))
+	Sound.play(mv)
 	if mv == "taunt":
 		_ring_pulse(f.global_position, Color("ffe2a6"), 1.6, 0.4)
 		_sparks(f.global_position + Vector3(0, 0.1, 0), Color("6a6052"), 14, 1.0)   # dust off the floor

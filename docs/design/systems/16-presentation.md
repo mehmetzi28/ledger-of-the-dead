@@ -291,6 +291,11 @@ drips) faded by the scene and weather. A night's walk has no music, only its fig
 changes nothing). Flipbook effects (`vfx.gd`, CC0 sprite sheets in `godot/art/vfx`) play on hits,
 heavy blows, wards, mends, hexes, deaths, bosses and raises.
 
+**In a fight of turns (R116)** every blow of your dead sounds as it lands (`arena.blow_sound`: `blade`, `bash` for a
+vanguard, `arrow`, `hex` for a hexer or a mender; a heavy one 1 dB louder and lower), and each role move has its own
+sound (`taunt`, `focus`, `shield`, `execute`, `curse`) in place of the rules' `skill`. `wait` sounds at the press, and
+`turn`, the softest sound in the fight, as the bar of your next dead comes up. All lie under `strike` and `skill`.
+
 ## Numbers
 
 Numbers of four digits or more are grouped as they are drawn (`Gothic.thousands`): 11,397 in English, 11.397 in Turkish.
