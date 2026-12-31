@@ -6,7 +6,13 @@ rework; small fixes ride along inside one. A round names the gaps it closes (G-n
 [04-balance.md](04-balance.md)). The full text of every round from R0 to R99, with its "done when" line, is in
 [history/roadmap-r0-r99.md](history/roadmap-r0-r99.md); the design spec of R1-R46 is in [rounds/](rounds/).
 
-## Where the game is (2026-12-22)
+## Where the game is (2026-12-31)
+
+Phase 11 and the deeper gates are done: nights at all seven gates, the story, the trailer, the first hours and the
+credits. Fights are becoming fully turn based (R116, below); the .exe 2026.12.31.3 has the turns in day runs and nights.
+A first friend has played and sent five reports, all answered in #340. Never tried: a real weak PC, a real controller.
+
+### The road here, up to 2026-12-22
 
 Every system in [systems/](systems/) is built and connected (phases 1-6). The game is a Godot game written entirely in
 GDScript (phase 7), its busy screens are drawn by Godot from the rules' data (phase 8), the fights, places and HUD have
@@ -20,7 +26,7 @@ Game+ from NG+1 to NG+5: sieges and the rival no longer take the cycle's foe gro
 without a wall. R107 made the New Game+ rival 20% lighter, which brought it into its band. R108 made the rules faster with the same results. Two connection gaps are open (G10 partly,
 G50); the per-system "off" matrix still carries R41's JavaScript numbers.
 
-## Next: phase 11, the game we have, made well
+## Done: phase 11, the game we have, made well
 
 Mehmet, 2026-12-22: every asset in the game is remade by us in Blender with more detail; the rest of the roadmap is
 polish, quality of life, bug hunts and work like that. **Nothing here adds a feature, a system or content.** New ideas go
@@ -112,7 +118,7 @@ Mehmet named "Menus and text" the weakest part and chose to **redesign the layou
 **C1** (a lost save is the worst bug a game can have), **O2 with its trial body** (it settles the look of everything
 after it) and **B1** (the page every run starts from).
 
-## Now: deeper gates
+## Done: deeper gates
 
 Mehmet, 2026-12-23, asked for something bigger, with dungeons that matter as in Darkest Dungeon, and said yes to the
 plan: one long night replaces the three daily runs, the lantern is the one resource, a hunter walks each gate, minions
@@ -128,24 +134,41 @@ remembers: wings you hold, your fallen waiting below, safe doors, minions who ea
 Abbey (done). 7. A soul: the rival's race (done), voices (done), endings (the music stays as it is). 8. Whole game check: bots balance it (done, 4.2 of [04-balance](04-balance.md)), a bug hunt and polish (#269, #270).
 9. Ready to show, all kept private (done: weaker PCs, [07-godot](07-godot.md)).
 
-## Next: every fighter has its turn (R116)
+## Now: every fighter has its turn (R116)
 
 Decided by Mehmet, 2026-12-31: "make the game fully turn based", and from three choices "I command every fighter". Each of
 your dead gets its own turn, move and target, foes act in between, and rooms are weighed anew so that fights stay short.
-Spec: [R116](rounds/R116-every-fighter-has-its-turn.md), seven parts that merge one by one behind a switch.
+Spec: [R116](rounds/R116-every-fighter-has-its-turn.md), seven parts behind a switch in Options.
 
-- **Parts 1 to 3 are done** (#341): the round, its rules and its fight screen. Mehmet has said yes to it for every fight.
-- **Part 4, the motions are done**: a body's own move for each role move, a step forward for whoever is up, shorter blows. Its sounds are next.
-- **Part 5, step A is done**: with the switch in Options on, the gates by day, the roads and all seven nights have turns; four
-  of your dead fight and the others step up. Step B brings the Tower, Rift, Trials, sieges and village raids.
-- **Open, for Mehmet**: does a day run go from four rooms to three? Do you command each fighter in the Bone Pit too, as a later round?
+| Part | What | State |
+|---|---|---|
+| 1-3 | the round, its rules, the fight screen, a trial night | merged (#341) |
+| 4 | a motion for each move | merged (#342) |
+| 4 | a sound for each move | made; nobody has listened yet |
+| 5A | turns in day runs, on the roads and in all seven nights | merged (#342), in the .exe 2026.12.31.3 |
+| 5B | turns in the Tower, Rift, Trials, sieges and village raids | made |
+| 6 | the numbers for the whole game | made; two goals missed, see below |
+| 7 | on for everybody, the guide, texts and Turkish | made |
 
-## Proposed after it (2026-12-26, not decided)
+**Left to do, in this order** (all the work, then one test, then the fixes: Mehmet, 2026-12-31):
 
-From the ideas of all the roles. Mehmet has said "Start" to round 1, *Ready for friends* (last row of the table below); the
-rounds after it are a proposal, and what friends find comes first.
+1. Join the parts that are made.
+2. Missed goals: boss rooms last 4.5 rounds (goal 5 to 6; only 3.4 from day 40), and choosing well saves about 8 points
+   of health over plain strikes (goal 10 to 20). Game Designer looks at stronger role moves, with what Mehmet says of them.
+3. One test of everything, the fixes, and the final .exe.
 
-2. **The dead rise**: a real raising scene, separate bodies for the mender and the hexer, minions that show who they were, sounds for the army's blows.
+**Small things to take along**: a night's winning blow shows no number; raising by day hides the body behind a green
+pillar for a second; what does not fit a full bag is lost; some refusals still answer only in a notice.
+
+**Open, for Mehmet**: does a day run go from four rooms to three for the same pay? May the old fights go for good? Do you
+command each fighter in the Bone Pit too, as a later round?
+
+## Proposed after it (not decided)
+
+From the ideas of all the roles (2026-12-26). Round 1, *Ready for friends*, is done (#339). What Mehmet and friends find
+in play comes before any of these.
+
+2. **The dead rise**: a real raising scene, separate bodies for the mender and the hexer, minions that show who they were.
 3. **Simple pages**: the won-room page, the siege page, guide cards as pictures.
 4. **Days feed nights**: each gate, held room and god gives something for the night.
 5. **The valley**: mist at the edges, a landmark for each gate.
