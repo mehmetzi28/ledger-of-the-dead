@@ -1,0 +1,128 @@
+{
+ "WORDS": [
+  [
+   "Once per room, each kind of minion in your army can be given one order. Orders are free and do not use your turn.",
+   "You open each round, then your dead and the foes act one by one. Each of your dead strikes, makes its role move, or waits. A role move then rests a turn. Four fight at once, and the others step up when one falls."
+  ],
+  [
+   "For # turns, foes aim their attacks at your vanguards, and a vanguard takes any Sundering Blow (other boss moves still land where they land).",
+   "Until its next turn every foe must strike it, and it takes 30% less. A Sundering Blow lands on it."
+  ],
+  [
+   "This turn your strikers always crit, and a focused crit breaks a boss's charging move.",
+   "A sure crit. Once a fight, it breaks a great blow while it is gathered."
+  ],
+  [
+   "Each mender wards you for #% of its attack.",
+   "Wards you or one of yours for #% of its attack."
+  ],
+  [
+   "This turn your reapers deal double damage to foes below #% HP.",
+   "Double damage to a foe below #% HP. No cleave."
+  ],
+  [
+   "Orders always show what they would do now: Taunt how many planned blows it pulls, Bone Shield the ward it adds, Focus breaks this on a charging boss, and Execute on foes below #% HP.",
+   "In a fight, the faces at the top show who acts next. A move that stops a great blow is marked on its tile."
+  ],
+  [
+   "They take Taunt orders and stand in front of a Sundering Blow.",
+   "Taunt draws every blow to the one that makes it, a Sundering Blow too."
+  ],
+  [
+   "Focus makes your strikers crit every hit for a turn.",
+   "Focus is a sure crit."
+  ],
+  [
+   "Execute doubles your reapers' hits on foes below #% HP.",
+   "Execute doubles a reaper's blow on a foe below #% HP."
+  ],
+  [
+   "Taunt pulls every blow onto your vanguards, wherever they stand.",
+   "Taunt pulls every blow onto the vanguard that makes it, wherever it stands."
+  ],
+  [
+   "From Elder each minion has an active for its role, used from the battle bar as an order: it costs your action, once a room (twice from Eternal; Ancient makes it half again as strong).",
+   "From Elder each minion has a great power for its role. It takes that minion's turn, once a room (twice from Eternal; Ancient makes it half again as strong)."
+  ],
+  [
+   "This turn every foe strikes it, and it takes #% less damage.",
+   "Until its next turn every foe strikes it, and it takes #% less damage."
+  ],
+  [
+   "a kill gives your action back.",
+   "a kill gives it its turn back."
+  ],
+  [
+   "The kill gives you your action back",
+   "The kill gives it its turn back"
+  ],
+  [
+   "your Taunt lasts a turn longer while it stands",
+   "its Taunt lasts a turn longer"
+  ],
+  [
+   "strikes again for #% at the end of each turn",
+   "strikes again for #% right after its own turn"
+  ],
+  [
+   "strikes again for #% at the end of the turn",
+   "strikes again for #% right after its own turn"
+  ],
+  [
+   "Strikes again for #% damage at the end of each turn",
+   "Strikes again for #% damage right after its own turn"
+  ],
+  [
+   "each strikes again at the end of the turn",
+   "each strikes again right after its own turn"
+  ],
+  [
+   "Once this run, give an order a second time in the same room.",
+   "Once a fight, a role move needs no rest."
+  ],
+  [
+   "each order can be given twice in a room",
+   "once a fight, a role move needs no rest"
+  ],
+  [
+   "Each order can be given twice in a room",
+   "Once a fight, a role move needs no rest"
+  ],
+  [
+   "each order may be given twice a room (two extra orders in all)",
+   "once a fight, a role move needs no rest"
+  ],
+  [
+   "No free orders: Taunt, Focus, Bone Shield and Execute stay quiet.",
+   "Your dead cannot use their role moves."
+  ],
+  [
+   "with every skill, order, potion and ultimate",
+   "with every skill, potion and ultimate"
+  ],
+  [
+   "Potions, skills and orders as usual",
+   "Potions and skills as usual"
+  ],
+  [
+   "Potions, skills, orders and ultimates as usual",
+   "Potions, skills and ultimates as usual"
+  ],
+  [
+   "an Execute order",
+   "an Execute"
+  ],
+  [
+   "Give your army # orders",
+   "Use # role moves (each role counts once a fight)"
+  ],
+  [
+   "Those in the front row take the blows.",
+   "The first four fight, and the others step up when one falls."
+  ],
+  [
+   "more of its dead come up from below on your second turn, as strong as your army makes them,",
+   "its dead are as strong as your army makes them,"
+  ]
+ ]
+}

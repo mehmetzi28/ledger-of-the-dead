@@ -253,7 +253,7 @@ static func _fold_ledes(html: String) -> String:
 
 static func view(html = null) -> Array:   # a page's layout tree; the last 8 are kept
 	var src: String = J.s(html) if J.t(html) else ""
-	var key := J.s(J.g(L_Scenes.VIEW, "lang")) + "|" + src
+	var key := J.s(J.g(L_Scenes.VIEW, "lang")) + ("|t|" if L_PageReader.turns() else "|") + src
 	if VIEW_MEMO.has(key): return VIEW_MEMO[key]
 	# R103: a long lede folds away under "How it works"
 	src = _fold_ledes(src)

@@ -21,7 +21,7 @@ Foes favor vanguards 5:2.
 your max HP after your ward; the sturdiest front-row minion takes the rest. Damage over time is never tethered. This
 exists because ~97% of late deaths were one blow at full HP.
 
-**With the switch in Options on** (R116, `game_turns.gd`) every fighter has its own turn in every fight but
+**With the switch in Options on, as it is by default** (R116, `game_turns.gd`) every fighter has its own turn in every fight but
 the Bone Pit's. Four of your dead fight, the first of
 the army; the others wait and step up at the start of the next round where one fell (in a siege, those on the wall first). At most four foes stand at once. A
 gate you have outgrown has no second rank there: its foes have that health at once, and one or two come up gathering a
@@ -116,7 +116,7 @@ waves of two ranks, and the Grand Inquisitor holds at 66% (Absolution) and 33% (
 court joins on turn 2. In the crypt the posts strike first in vaults, on stairs and where they outrank the band. A Pit
 bout can be fought turn by turn, an order each turn.
 
-**Every fighter has its turn** (`game_turns.gd`, behind `L_GameTurns.on`; Options turns it on, from the next fight; spec: rounds/R116). You open the round, then your dead and the
+**Every fighter has its turn** (`game_turns.gd`, behind `L_GameTurns.on`; on by default, Options turns it off, from the next fight; spec: rounds/R116). You open the round, then your dead and the
 foes mix evenly, and the fight waits for a press at each of yours: Strike, the role's own move (it rests a turn), the Elder's power (that
 minion's turn, not yours) or Wait. Role moves: Taunt (until its next turn, 30% less), Focus (sure crit; breaks one great blow a fight), Bone
 Shield (on anyone), Execute (no cleave), Curse (the target's whole row). They replace the free orders. After every turn the fight may be won or lost,

@@ -41,7 +41,7 @@ extends Node
 ##   --sides=A,B,C    with --shot --at=night: these side rooms for certain (scripts/night_sides.gd)
 ##   --rival          with --shot --at=night --own=SAVE: a night on which the rival is in the gate too
 ##   --night=N        with --smoke: N trial nights through the buttons on the screen; --shot --at=night --steps=W1,C1: a picture of one
-##   --turns          with --smoke, --shot or --hunt, by day and by night: every fighter has its turn (the switch in Options)
+##   --turns          every fighter has its turn, whatever Options says; --turns=off: the old fights
 ##   --pad            with --smoke: the title, every page, a fight, the maps and nights played by controller events alone
 ##   --padbrand=ps    whose signs its buttons wear (xbox, ps, nin), whatever is plugged in
 ##   --padshot=B,B    with --shot: these controller buttons pressed first (A B X Y LB RB LT RT L R U D START BACK, WAIT)
@@ -817,7 +817,7 @@ func _show_options(again := false) -> void:
 		Arena.hitstop_on = v
 		_save_setting("hitstop", v)))
 	# R116: heard when the next fight begins (_want_turns), so never in the middle of one, nor halfway through a run
-	var turns := _opt_seg([[T("Off"), false], [T("On"), true]], bool(_settings().get("turns", false)), func(v):
+	var turns := _opt_seg([[T("Off"), false], [T("On"), true]], Hud.turns_wanted(_settings()), func(v):
 		_save_setting("turns", v)
 		if Bridge.ready_ok: _want_turns())
 	for b in turns.find_children("*", "Button", true, false):
@@ -917,12 +917,12 @@ func _show_options(again := false) -> void:
 	# --- Controls
 	# the keys as key caps, each with what it does
 	pages["Controls"].columns = 4   # B7: two keys to a line
-	for k in PAD_KEYS if _ctl_pad else []:
+	for k in PAD_KEYS + ([[["A", "X", "Y", "B"], "Your dead: Strike, role move, great power, Wait"]] if Hud.turns_wanted(_settings()) else []) if _ctl_pad else []:
 		var kl: Label = row.call("Controls", T(k[1]), PadS.sign_of(k[0]))
 		kl.custom_minimum_size.x = 250
 		kl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	for k in [] if _ctl_pad else [["1 – 3", "Strike, Soul Siphon, Bone Ward"], ["1 – 0", "In town: the ten pages"], ["4 – 9", "Skills"], ["Shift  1 – 9", "In town: the parts of a page"],
-			["A  S  D ...", "The other skills"], ["Enter", "The page's main button"], ["Q  W  E  T", "Potions"], ["Space", "Raise the dead"], ["Z  X  C  V", "Orders"],
+			["A  S  D ...", "The other skills"], ["Enter", "The page's main button"], ["Q  W  E  T", "Potions"], ["Space", "Raise the dead"]] + ([["1 – 3", "Your dead: Strike, role move, great power"], ["W", "Your dead: Wait"]] if Hud.turns_wanted(_settings()) else [["Z  X  C  V", "Orders"]]) + [
 			["R", "Ultimate"], ["G", "Guard"], ["T", "Signature"], ["Tab", "Next target"], ["L", "Fight log"], [T("Mouse wheel"), "Bring the field closer"],
 			[T("Right button"), "Drag: turn the view. Twice: turn it back"],
 			["F11", "Full screen"], ["Esc", "Options"]]:
@@ -1669,7 +1669,7 @@ func _night_end() -> void:
 
 ## The switch in Options, for the rules: with it each fighter has its own turn from the next fight on (L_GameTurns.begin).
 func _want_turns() -> void:
-	load("res://game/game_turns.gd").want = bool(_settings().get("turns", false)) or opts.has("turns")
+	load("res://game/game_turns.gd").want = str(opts.turns) != "off" if opts.has("turns") else Hud.turns_wanted(_settings())
 
 
 func _night_again() -> void:
@@ -3672,7 +3672,7 @@ func _auto() -> void:
 	if str(opts.get("save", "")) == "new" and opts.has("smoke"):   # R105: the first fight's card rings a tile of the bar
 		await get_tree().create_timer(0.3).timeout
 		var rung: String = _guide.ringed()
-		if not (_guide.shown in ["tip:battle", "tip:g_siphon"]) or rung != "act:siphon":
+		if [_guide.shown, rung] not in ([["tip:g_turns", "act:strike"]] if _turns.on() else [["tip:battle", "act:siphon"], ["tip:g_siphon", "act:siphon"]]):
 			fail.call("the first fight shows %s and rings %s" % [_guide.shown, rung])
 			return
 		print("guide: %s, ring on %s" % [_guide.shown, rung])
