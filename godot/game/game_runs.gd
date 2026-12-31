@@ -902,6 +902,7 @@ static func setTarget(id = null):
 	if ((e is Array or e is Dictionary or (e and e == e)) and J.t(L_GameKits.reachable(e))):
 		J.sk(L_GameData.S.get("run"), "target", id)
 
+## A press in a fight: your blow, then the army, then the foes, then the end of the round.
 static func act(kind = null):
 	if (not J.eq(L_GameData.S.get("mode"), "battle")):
 		return null
@@ -910,9 +911,21 @@ static func act(kind = null):
 	var P_ = L_GameData.S.get("player")
 	if r is Dictionary: r["fx"] = {}
 	else: J.sk(r, "fx", {})
+	if not your_turn(kind) or not army_turns():
+		return null
+	L_GamePhasesTown.checkPhase()
+	L_GameBossKits.bossRoomTurn()
+	var hpBefore = (P_.get("hp") if P_ is Dictionary else J.g(P_, "hp"))
+	if foes_turns():
+		round_end(hpBefore)
+
+## Your blow: whatever you press. False when it could not be done, or nobody is left to fight.
+static func your_turn(kind) -> bool:
+	var r = L_GameData.S.get("run")
+	var P_ = L_GameData.S.get("player")
 	var t = currentTarget()
 	if not (t is Array or t is Dictionary or (t and t == t)):
-		return null
+		return false
 	HITTER = P_
 	if (kind is String and kind == "strike"):
 		var d = J.fcall(hit, [((((J.n(L_GamePlayer.pAtk()) * J.n(L_GameData.pierceMul(L_GamePlayer.strPen()))) * (1.0 + (0.1 * J.n(L_GameData.sk("edge"))))) * J.n(L_GameGateRules.hexK(P_))) * J.n(L_GameCollection.inscHero()))])
@@ -960,7 +973,7 @@ static func act(kind = null):
 	else:
 		if (kind is String and kind == "siphon"):
 			if J.lt((P_.get("mana") if P_ is Dictionary else J.g(P_, "mana")), L_GameFaithStory.siphonCost()):
-				return null
+				return false
 			var _o2 = P_
 			var _t3 = (J.n((_o2.get("mana") if _o2 is Dictionary else J.g(_o2, "mana"))) - J.n(L_GameFaithStory.siphonCost()))
 			if _o2 is Dictionary: _o2["mana"] = _t3
@@ -990,7 +1003,7 @@ static func act(kind = null):
 		else:
 			if (kind is String and kind == "ward"):
 				if J.lt((P_.get("mana") if P_ is Dictionary else J.g(P_, "mana")), 6.0):
-					return null
+					return false
 				var _o4 = P_
 				var _t5 = (J.n((_o4.get("mana") if _o4 is Dictionary else J.g(_o4, "mana"))) - 6.0)
 				if _o4 is Dictionary: _o4["mana"] = _t5
@@ -1010,275 +1023,292 @@ static func act(kind = null):
 					var done = L_GameSkillsMarket.useSkill(J.mc_slice(kind, 3.0), t)
 					SKILLHIT = null
 					if not (done is Array or done is Dictionary or (done and done == done)):
-						return null
+						return false
 				else:
 					if (kind is String and kind == "ult"):
 						if not J.t(L_GamePhasesTown.useUlt(t)):
-							return null
+							return false
 					else:
 						if (kind is String and kind == "apo"):
 							if not J.t(L_GamePhyl.useApo()):
-								return null
+								return false
 						else:
 							if J.mc_startsWith(kind, "ma:"):
 								var res = L_GameArmy.useActive(J.n(J.mc_slice(kind, 3.0)))
 								if not (res is Array or res is Dictionary or (res and res == res)):
-									return null
+									return false
 								if (res is String and res == "free"):
 									if (J.eq(L_GameData.S.get("mode"), "battle") and not J.t(J.length_(liveFoes()))):
 										roomWon()
-									return null
+									return false
 							else:
 								if J.mc_startsWith(kind, "pot:"):
 									if not J.t(L_GameSkillsMarket.drink(J.mc_slice(kind, 4.0))):
-										return null
+										return false
 								else:
 									if (kind is String and kind == "guard"):
 										if not J.t(L_GameFaithStory.guard()):
-											return null
+											return false
 									else:
-										return null
+										return false
 	J.fcall(L_Scenes.sfx, [("strike" if (kind is String and kind == "strike") else ("guard" if (kind is String and kind == "guard") else ("heal" if J.mc_startsWith(kind, "pot:") else "skill")))])
 	L_GameAbbey.hungerAct()
 	checkDeaths()
 	if J.mc_startsWith(kind, "sk:"): L_GameKeep.cast()
-	if not J.t(J.length_(liveFoes())):
-		if r is Dictionary: r["tt"] = J.add(((r.get("tt") if r is Dictionary else J.g(r, "tt")) if J.t((r.get("tt") if r is Dictionary else J.g(r, "tt"))) else 0.0), 1.0)
-		else: J.sk(r, "tt", J.add(((r.get("tt") if r is Dictionary else J.g(r, "tt")) if J.t((r.get("tt") if r is Dictionary else J.g(r, "tt"))) else 0.0), 1.0))
-		roomWon()
-		return null
+	if _all_down(r): return false
+	return true
+
+## All of your dead, in the order of the army. False when nobody is left to fight.
+static func army_turns() -> bool:
+	var r = L_GameData.S.get("run")
 	for m in J.iter(L_GameData.S.get("army")):
 		if J.le((m.get("hp") if m is Dictionary else J.g(m, "hp")), 0.0):
 			continue
 		if not J.t(J.length_(liveFoes())):
 			break
-		if J.t(L_GameBossKits.lockedNow(m)):
-			continue
-		HITTER = m
-		if L_GameKeep.order(m):
-			continue
-		if (J.gt((r.get("cloud") if r is Dictionary else J.g(r, "cloud")), (r.get("turn") if r is Dictionary else J.g(r, "turn"))) and J.lt(J.m_random(), L_GameBossKits.BK_CLOUD)):
-			J.fcall(log_, [(J.s((m.get("nick") if m is Dictionary else J.g(m, "nick"))) + " swings blind in the Swarm Cloud.")])
-			continue
-		if J.eq((m.get("role") if m is Dictionary else J.g(m, "role")), "mender"):
-			var _f6 = func(a = null):
-				return (J.lt((a.get("hp") if a is Dictionary else J.g(a, "hp")), (J.n((L_GamePlayer.pMax() if J.eq((a.get("id") if a is Dictionary else J.g(a, "id")), "p") else (a.get("maxHp") if a is Dictionary else J.g(a, "maxHp")))) * 0.85)) if J.t(J.gt((a.get("hp") if a is Dictionary else J.g(a, "hp")), 0.0)) else J.gt((a.get("hp") if a is Dictionary else J.g(a, "hp")), 0.0))
-			var _f7 = func(a_1 = null, b = null):
-				return (J.div(J.n((a_1.get("hp") if a_1 is Dictionary else J.g(a_1, "hp"))), J.n((L_GamePlayer.pMax() if J.eq((a_1.get("id") if a_1 is Dictionary else J.g(a_1, "id")), "p") else (a_1.get("maxHp") if a_1 is Dictionary else J.g(a_1, "maxHp"))))) - J.div(J.n((b.get("hp") if b is Dictionary else J.g(b, "hp"))), J.n((L_GamePlayer.pMax() if J.eq((b.get("id") if b is Dictionary else J.g(b, "id")), "p") else (b.get("maxHp") if b is Dictionary else J.g(b, "maxHp"))))))
-			var hurt = J.gi(J.mc_sort(J.mc_filter(allies(), _f6), _f7), 0.0)
-			if (hurt is Array or hurt is Dictionary or (hurt and hurt == hurt)):
-				var h_1 = healAlly(hurt, J.m_round((((J.n((m.get("atk") if m is Dictionary else J.g(m, "atk"))) * 0.9) * J.n(L_GameData.rnd(0.9, 1.1))) * J.n(L_GameArmy.healK(m)))))
-				L_GameArmy.specHeal(m, hurt)
-				J.fcall(log_, [(((((J.s((m.get("nick") if m is Dictionary else J.g(m, "nick"))) + " mends ") + J.s(("you" if J.eq((hurt.get("id") if hurt is Dictionary else J.g(hurt, "id")), "p") else ("itself" if J.eq(hurt, m) else nameOf(hurt))))) + " for ") + J.s(h_1)) + "."), "ok"])
-				L_GameSkillsMarket.markHeal(m, hurt, h_1)
-				continue
-		var tg = L_GameGateRules.minionTarget(m)
-		if not (tg is Array or tg is Dictionary or (tg and tg == tg)):
+		if not minion_turn(m):
 			break
-		var _t8 = ((r.get("execute") if r is Dictionary else J.g(r, "execute")) if J.t(J.eq((m.get("role") if m is Dictionary else J.g(m, "role")), "reaper")) else J.eq((m.get("role") if m is Dictionary else J.g(m, "role")), "reaper"))
-		var _t9 = (L_GameGateRules.hasSt(tg, "sundered") if (_t8 is Array or _t8 is Dictionary or (_t8 and _t8 == _t8)) else _t8)
-		var breach = (J.gt(L_GameData.foeArmor(), 0.0) if (_t9 is Array or _t9 is Dictionary or (_t9 and _t9 == _t9)) else _t9)
-		var d_2 = J.fcall(hit, [(((((((((((J.n((m.get("atk") if m is Dictionary else J.g(m, "atk"))) * J.n(L_GameWx.wxSun(m))) * J.n((L_GameData.pierceMul(1.0) if (breach is Array or breach is Dictionary or (breach and breach == breach)) else L_GameData.dmgMul()))) * J.n(((r.get("frenzyMul") if r is Dictionary else J.g(r, "frenzyMul")) if J.gt((r.get("frenzy") if r is Dictionary else J.g(r, "frenzy")), 0.0) else 1.0))) * (2.0 if ((J.eq((m.get("role") if m is Dictionary else J.g(m, "role")), "reaper") and J.t((r.get("execute") if r is Dictionary else J.g(r, "execute")))) and J.lt((tg.get("hp") if tg is Dictionary else J.g(tg, "hp")), (J.n((tg.get("maxHp") if tg is Dictionary else J.g(tg, "maxHp"))) * J.n(L_GameArmy.execAt(m))))) else 1.0)) * (1.4 if (J.t(L_GameSkillsMarket.hasTrait(m, "wrathful")) and J.lt((m.get("hp") if m is Dictionary else J.g(m, "hp")), J.div(J.n((m.get("maxHp") if m is Dictionary else J.g(m, "maxHp"))), 2.0))) else 1.0)) * J.n(L_GameGateRules.hexK(m))) * J.n(L_GameGateRules.rowK(m))) * J.n((J.add(1.0, L_GameSkillsMarket.markV(m, "butcher")) if J.lt((tg.get("hp") if tg is Dictionary else J.g(tg, "hp")), (J.n((tg.get("maxHp") if tg is Dictionary else J.g(tg, "maxHp"))) * J.n(L_GameSkillsMarket.BUTCHER_LOW))) else 1.0))) * J.n(breakK(m, tg))) * J.n(L_GameKits.echoDmg(m, tg))) * J.n(L_GameArmy.mfDmg(m, tg)))])
-		var cc = J.add(mCritCh(m), L_GameArmy.duelK(m, tg))
-		var _t10 = ((r.get("focus") if r is Dictionary else J.g(r, "focus")) if J.t(J.eq((m.get("role") if m is Dictionary else J.g(m, "role")), "striker")) else J.eq((m.get("role") if m is Dictionary else J.g(m, "role")), "striker"))
-		var crit_1 = (_t10 if (_t10 is Array or _t10 is Dictionary or (_t10 and _t10 == _t10)) else (J.lt(J.m_random(), cc) if J.t(J.gt(cc, 0.0)) else J.gt(cc, 0.0)))
-		if (crit_1 is Array or crit_1 is Dictionary or (crit_1 and crit_1 == crit_1)):
-			d_2 = J.m_round((J.n(d_2) * 1.8))
-			L_GamePlayer.tally("crits")
-		d_2 = L_GameKeep.share(m, d_2)
-		var mt = L_GameData.minionType(m)
-		KILL = ("exec" if (J.eq((m.get("role") if m is Dictionary else J.g(m, "role")), "reaper") and J.t((r.get("execute") if r is Dictionary else J.g(r, "execute")))) else null)
-		hurtFoe(tg, d_2, mt)
-		KILL = null
-		L_GameBuilds.runeLeech(m, d_2)
-		L_Fx.fxe("mhit", tg, {"by": fxKey(m)})
-		if ((((crit_1 is Array or crit_1 is Dictionary or (crit_1 and crit_1 == crit_1)) and J.t((r.get("focus") if r is Dictionary else J.g(r, "focus")))) and J.t((tg.get("charging") if tg is Dictionary else J.g(tg, "charging")))) and J.gt((tg.get("hp") if tg is Dictionary else J.g(tg, "hp")), 0.0)):
-			L_GamePhasesTown.breakCharge(tg, (((J.s((m.get("nick") if m is Dictionary else J.g(m, "nick"))) + "'s focused strike breaks ") + J.s(L_GameSkillsMarket.theName((tg.get("name") if tg is Dictionary else J.g(tg, "name"))))) + "'s focus."))
-		var extra = (J.s(J.add(J.add(J.add(minionOnHit(m, tg), L_GameKits.echoHit(m, tg)), L_GameArmy.mfHit(m, tg, d_2, mt)), L_GameArmy.specHit(m, tg, d_2, mt))) + J.mc_replace(L_GameKits.kitReflect(tg, m, d_2), J.re("( and \\w+ it)(.*?)\\1", "g"), "$1$2"))
-		if (J.eq((m.get("role") if m is Dictionary else J.g(m, "role")), "reaper") and J.gt((m.get("hp") if m is Dictionary else J.g(m, "hp")), 0.0)):
-			var _f11 = func(x_1 = null):
-				return (L_GameKits.reachable(x_1) if J.t((not J.eq(x_1, tg))) else (not J.eq(x_1, tg)))
-			var o_3 = J.mc_filter(liveFoes(), _f11)
-			if J.t((float(o_3.size()) if o_3 is Array else J.length_(o_3))):
-				var o2 = L_GameData.pick(o_3)
-				var d2_1 = J.m_round((J.n(d_2) * 0.5))
-				hurtFoe(o2, d2_1, mt)
-				extra = (J.s(extra) + (((" and cleaves " + J.s((o2.get("name") if o2 is Dictionary else J.g(o2, "name")))) + " for ") + J.s(d2_1)))
-		if (((J.t(L_GameSkillsMarket.hasTrait(m, "frenzied")) and J.gt((tg.get("hp") if tg is Dictionary else J.g(tg, "hp")), 0.0)) and J.gt((m.get("hp") if m is Dictionary else J.g(m, "hp")), 0.0)) and (J.m_random() < 0.2)):
-			var d3 = J.fcall(hit, [((((J.n((m.get("atk") if m is Dictionary else J.g(m, "atk"))) * J.n(L_GameData.dmgMul())) * J.n(((r.get("frenzyMul") if r is Dictionary else J.g(r, "frenzyMul")) if J.gt((r.get("frenzy") if r is Dictionary else J.g(r, "frenzy")), 0.0) else 1.0))) * J.n(L_GameGateRules.rowK(m))) * J.n(breakK(m, tg)))])
-			var c3 = blurCrit(m)
-			if (c3 is Array or c3 is Dictionary or (c3 and c3 == c3)):
-				d3 = J.m_round((J.n(d3) * 1.8))
-			hurtFoe(tg, d3, mt)
-			d_2 = J.add(d_2, d3)
-			extra = (J.s(extra) + ((", then strikes again for " + J.s(d3)) + (" (crit)" if (c3 is Array or c3 is Dictionary or (c3 and c3 == c3)) else "")))
-			if J.t(L_GameSkillsMarket.hasTrait(m, "blur")):
-				extra = J.add(extra, minionOnHit(m, tg))
-		if J.t(L_GameSkillsMarket.hasTrait(m, "leech")):
-			var h_2 = healAlly(m, J.m_round((J.n(d_2) * ((0.5 * J.n(L_GamePhyl.formFiendK())) if (J.t(L_GameSkillsMarket.hasTrait(m, "bloodfiend")) and J.lt((m.get("hp") if m is Dictionary else J.g(m, "hp")), J.div(J.n((m.get("maxHp") if m is Dictionary else J.g(m, "maxHp"))), 2.0))) else 0.25))))
-			if (h_2 is Array or h_2 is Dictionary or (h_2 and h_2 == h_2)):
-				extra = (J.s(extra) + ((" and drinks " + J.s(h_2)) + " HP"))
-		J.fcall(log_, [(((((((J.s((m.get("nick") if m is Dictionary else J.g(m, "nick"))) + " hits ") + J.s((tg.get("name") if tg is Dictionary else J.g(tg, "name")))) + " for ") + J.s(d_2)) + (" (crit)" if (crit_1 is Array or crit_1 is Dictionary or (crit_1 and crit_1 == crit_1)) else "")) + J.s(extra)) + ".")])
-		if (breach is Array or breach is Dictionary or (breach and breach == breach)):
-			L_GameGateRules.combo("breach", tg, (("Breach: " + J.s((m.get("nick") if m is Dictionary else J.g(m, "nick")))) + " cuts through the cracked armor."))
-		L_GameSkillsMarket.markHit(m, tg, d_2)
-		L_GameKeep.landed(m, tg, d_2, mt)
-		checkDeaths()
-		L_GameKeep.again(m, tg)
 	if r is Dictionary: r["focus"] = false
 	else: J.sk(r, "focus", false)
 	if r is Dictionary: r["execute"] = false
 	else: J.sk(r, "execute", false)
 	HITTER = null
-	if not J.t(J.length_(liveFoes())):
-		if r is Dictionary: r["tt"] = J.add(((r.get("tt") if r is Dictionary else J.g(r, "tt")) if J.t((r.get("tt") if r is Dictionary else J.g(r, "tt"))) else 0.0), 1.0)
-		else: J.sk(r, "tt", J.add(((r.get("tt") if r is Dictionary else J.g(r, "tt")) if J.t((r.get("tt") if r is Dictionary else J.g(r, "tt"))) else 0.0), 1.0))
-		roomWon()
-		return null
-	L_GamePhasesTown.checkPhase()
-	L_GameBossKits.bossRoomTurn()
-	var hpBefore = (P_.get("hp") if P_ is Dictionary else J.g(P_, "hp"))
+	if _all_down(r): return false
+	return true
+
+## One of your dead takes its turn. False when it finds nobody to strike, so no other would.
+static func minion_turn(m) -> bool:
+	var r = L_GameData.S.get("run")
+	if J.t(L_GameBossKits.lockedNow(m)):
+		return true
+	HITTER = m
+	if L_GameKeep.order(m):
+		return true
+	if (J.gt((r.get("cloud") if r is Dictionary else J.g(r, "cloud")), (r.get("turn") if r is Dictionary else J.g(r, "turn"))) and J.lt(J.m_random(), L_GameBossKits.BK_CLOUD)):
+		J.fcall(log_, [(J.s((m.get("nick") if m is Dictionary else J.g(m, "nick"))) + " swings blind in the Swarm Cloud.")])
+		return true
+	if J.eq((m.get("role") if m is Dictionary else J.g(m, "role")), "mender"):
+		var _f6 = func(a = null):
+			return (J.lt((a.get("hp") if a is Dictionary else J.g(a, "hp")), (J.n((L_GamePlayer.pMax() if J.eq((a.get("id") if a is Dictionary else J.g(a, "id")), "p") else (a.get("maxHp") if a is Dictionary else J.g(a, "maxHp")))) * 0.85)) if J.t(J.gt((a.get("hp") if a is Dictionary else J.g(a, "hp")), 0.0)) else J.gt((a.get("hp") if a is Dictionary else J.g(a, "hp")), 0.0))
+		var _f7 = func(a_1 = null, b = null):
+			return (J.div(J.n((a_1.get("hp") if a_1 is Dictionary else J.g(a_1, "hp"))), J.n((L_GamePlayer.pMax() if J.eq((a_1.get("id") if a_1 is Dictionary else J.g(a_1, "id")), "p") else (a_1.get("maxHp") if a_1 is Dictionary else J.g(a_1, "maxHp"))))) - J.div(J.n((b.get("hp") if b is Dictionary else J.g(b, "hp"))), J.n((L_GamePlayer.pMax() if J.eq((b.get("id") if b is Dictionary else J.g(b, "id")), "p") else (b.get("maxHp") if b is Dictionary else J.g(b, "maxHp"))))))
+		var hurt = J.gi(J.mc_sort(J.mc_filter(allies(), _f6), _f7), 0.0)
+		if (hurt is Array or hurt is Dictionary or (hurt and hurt == hurt)):
+			var h_1 = healAlly(hurt, J.m_round((((J.n((m.get("atk") if m is Dictionary else J.g(m, "atk"))) * 0.9) * J.n(L_GameData.rnd(0.9, 1.1))) * J.n(L_GameArmy.healK(m)))))
+			L_GameArmy.specHeal(m, hurt)
+			J.fcall(log_, [(((((J.s((m.get("nick") if m is Dictionary else J.g(m, "nick"))) + " mends ") + J.s(("you" if J.eq((hurt.get("id") if hurt is Dictionary else J.g(hurt, "id")), "p") else ("itself" if J.eq(hurt, m) else nameOf(hurt))))) + " for ") + J.s(h_1)) + "."), "ok"])
+			L_GameSkillsMarket.markHeal(m, hurt, h_1)
+			return true
+	var tg = L_GameGateRules.minionTarget(m)
+	if not (tg is Array or tg is Dictionary or (tg and tg == tg)):
+		return false
+	var _t8 = ((r.get("execute") if r is Dictionary else J.g(r, "execute")) if J.t(J.eq((m.get("role") if m is Dictionary else J.g(m, "role")), "reaper")) else J.eq((m.get("role") if m is Dictionary else J.g(m, "role")), "reaper"))
+	var _t9 = (L_GameGateRules.hasSt(tg, "sundered") if (_t8 is Array or _t8 is Dictionary or (_t8 and _t8 == _t8)) else _t8)
+	var breach = (J.gt(L_GameData.foeArmor(), 0.0) if (_t9 is Array or _t9 is Dictionary or (_t9 and _t9 == _t9)) else _t9)
+	var d_2 = J.fcall(hit, [(((((((((((J.n((m.get("atk") if m is Dictionary else J.g(m, "atk"))) * J.n(L_GameWx.wxSun(m))) * J.n((L_GameData.pierceMul(1.0) if (breach is Array or breach is Dictionary or (breach and breach == breach)) else L_GameData.dmgMul()))) * J.n(((r.get("frenzyMul") if r is Dictionary else J.g(r, "frenzyMul")) if J.gt((r.get("frenzy") if r is Dictionary else J.g(r, "frenzy")), 0.0) else 1.0))) * (2.0 if ((J.eq((m.get("role") if m is Dictionary else J.g(m, "role")), "reaper") and J.t((r.get("execute") if r is Dictionary else J.g(r, "execute")))) and J.lt((tg.get("hp") if tg is Dictionary else J.g(tg, "hp")), (J.n((tg.get("maxHp") if tg is Dictionary else J.g(tg, "maxHp"))) * J.n(L_GameArmy.execAt(m))))) else 1.0)) * (1.4 if (J.t(L_GameSkillsMarket.hasTrait(m, "wrathful")) and J.lt((m.get("hp") if m is Dictionary else J.g(m, "hp")), J.div(J.n((m.get("maxHp") if m is Dictionary else J.g(m, "maxHp"))), 2.0))) else 1.0)) * J.n(L_GameGateRules.hexK(m))) * J.n(L_GameGateRules.rowK(m))) * J.n((J.add(1.0, L_GameSkillsMarket.markV(m, "butcher")) if J.lt((tg.get("hp") if tg is Dictionary else J.g(tg, "hp")), (J.n((tg.get("maxHp") if tg is Dictionary else J.g(tg, "maxHp"))) * J.n(L_GameSkillsMarket.BUTCHER_LOW))) else 1.0))) * J.n(breakK(m, tg))) * J.n(L_GameKits.echoDmg(m, tg))) * J.n(L_GameArmy.mfDmg(m, tg)))])
+	var cc = J.add(mCritCh(m), L_GameArmy.duelK(m, tg))
+	var _t10 = ((r.get("focus") if r is Dictionary else J.g(r, "focus")) if J.t(J.eq((m.get("role") if m is Dictionary else J.g(m, "role")), "striker")) else J.eq((m.get("role") if m is Dictionary else J.g(m, "role")), "striker"))
+	var crit_1 = (_t10 if (_t10 is Array or _t10 is Dictionary or (_t10 and _t10 == _t10)) else (J.lt(J.m_random(), cc) if J.t(J.gt(cc, 0.0)) else J.gt(cc, 0.0)))
+	if (crit_1 is Array or crit_1 is Dictionary or (crit_1 and crit_1 == crit_1)):
+		d_2 = J.m_round((J.n(d_2) * 1.8))
+		L_GamePlayer.tally("crits")
+	d_2 = L_GameKeep.share(m, d_2)
+	var mt = L_GameData.minionType(m)
+	KILL = ("exec" if (J.eq((m.get("role") if m is Dictionary else J.g(m, "role")), "reaper") and J.t((r.get("execute") if r is Dictionary else J.g(r, "execute")))) else null)
+	hurtFoe(tg, d_2, mt)
+	KILL = null
+	L_GameBuilds.runeLeech(m, d_2)
+	L_Fx.fxe("mhit", tg, {"by": fxKey(m)})
+	if ((((crit_1 is Array or crit_1 is Dictionary or (crit_1 and crit_1 == crit_1)) and J.t((r.get("focus") if r is Dictionary else J.g(r, "focus")))) and J.t((tg.get("charging") if tg is Dictionary else J.g(tg, "charging")))) and J.gt((tg.get("hp") if tg is Dictionary else J.g(tg, "hp")), 0.0)):
+		L_GamePhasesTown.breakCharge(tg, (((J.s((m.get("nick") if m is Dictionary else J.g(m, "nick"))) + "'s focused strike breaks ") + J.s(L_GameSkillsMarket.theName((tg.get("name") if tg is Dictionary else J.g(tg, "name"))))) + "'s focus."))
+	var extra = (J.s(J.add(J.add(J.add(minionOnHit(m, tg), L_GameKits.echoHit(m, tg)), L_GameArmy.mfHit(m, tg, d_2, mt)), L_GameArmy.specHit(m, tg, d_2, mt))) + J.mc_replace(L_GameKits.kitReflect(tg, m, d_2), J.re("( and \\w+ it)(.*?)\\1", "g"), "$1$2"))
+	if (J.eq((m.get("role") if m is Dictionary else J.g(m, "role")), "reaper") and J.gt((m.get("hp") if m is Dictionary else J.g(m, "hp")), 0.0)):
+		var _f11 = func(x_1 = null):
+			return (L_GameKits.reachable(x_1) if J.t((not J.eq(x_1, tg))) else (not J.eq(x_1, tg)))
+		var o_3 = J.mc_filter(liveFoes(), _f11)
+		if J.t((float(o_3.size()) if o_3 is Array else J.length_(o_3))):
+			var o2 = L_GameData.pick(o_3)
+			var d2_1 = J.m_round((J.n(d_2) * 0.5))
+			hurtFoe(o2, d2_1, mt)
+			extra = (J.s(extra) + (((" and cleaves " + J.s((o2.get("name") if o2 is Dictionary else J.g(o2, "name")))) + " for ") + J.s(d2_1)))
+	if (((J.t(L_GameSkillsMarket.hasTrait(m, "frenzied")) and J.gt((tg.get("hp") if tg is Dictionary else J.g(tg, "hp")), 0.0)) and J.gt((m.get("hp") if m is Dictionary else J.g(m, "hp")), 0.0)) and (J.m_random() < 0.2)):
+		var d3 = J.fcall(hit, [((((J.n((m.get("atk") if m is Dictionary else J.g(m, "atk"))) * J.n(L_GameData.dmgMul())) * J.n(((r.get("frenzyMul") if r is Dictionary else J.g(r, "frenzyMul")) if J.gt((r.get("frenzy") if r is Dictionary else J.g(r, "frenzy")), 0.0) else 1.0))) * J.n(L_GameGateRules.rowK(m))) * J.n(breakK(m, tg)))])
+		var c3 = blurCrit(m)
+		if (c3 is Array or c3 is Dictionary or (c3 and c3 == c3)):
+			d3 = J.m_round((J.n(d3) * 1.8))
+		hurtFoe(tg, d3, mt)
+		d_2 = J.add(d_2, d3)
+		extra = (J.s(extra) + ((", then strikes again for " + J.s(d3)) + (" (crit)" if (c3 is Array or c3 is Dictionary or (c3 and c3 == c3)) else "")))
+		if J.t(L_GameSkillsMarket.hasTrait(m, "blur")):
+			extra = J.add(extra, minionOnHit(m, tg))
+	if J.t(L_GameSkillsMarket.hasTrait(m, "leech")):
+		var h_2 = healAlly(m, J.m_round((J.n(d_2) * ((0.5 * J.n(L_GamePhyl.formFiendK())) if (J.t(L_GameSkillsMarket.hasTrait(m, "bloodfiend")) and J.lt((m.get("hp") if m is Dictionary else J.g(m, "hp")), J.div(J.n((m.get("maxHp") if m is Dictionary else J.g(m, "maxHp"))), 2.0))) else 0.25))))
+		if (h_2 is Array or h_2 is Dictionary or (h_2 and h_2 == h_2)):
+			extra = (J.s(extra) + ((" and drinks " + J.s(h_2)) + " HP"))
+	J.fcall(log_, [(((((((J.s((m.get("nick") if m is Dictionary else J.g(m, "nick"))) + " hits ") + J.s((tg.get("name") if tg is Dictionary else J.g(tg, "name")))) + " for ") + J.s(d_2)) + (" (crit)" if (crit_1 is Array or crit_1 is Dictionary or (crit_1 and crit_1 == crit_1)) else "")) + J.s(extra)) + ".")])
+	if (breach is Array or breach is Dictionary or (breach and breach == breach)):
+		L_GameGateRules.combo("breach", tg, (("Breach: " + J.s((m.get("nick") if m is Dictionary else J.g(m, "nick")))) + " cuts through the cracked armor."))
+	L_GameSkillsMarket.markHit(m, tg, d_2)
+	L_GameKeep.landed(m, tg, d_2, mt)
+	checkDeaths()
+	L_GameKeep.again(m, tg)
+	return true
+
+const NEXT := 0   # what foe_turn answers: the next one acts
+const STOP := 1   # there is nobody it could strike
+const OVER := 2   # you have fallen
+
+## All the foes, as they stand. False when you have fallen.
+static func foes_turns() -> bool:
 	for e in J.iter(liveFoes()):
 		if J.le((e.get("hp") if e is Dictionary else J.g(e, "hp")), 0.0):
 			continue
-		L_GameFights.pgLift(e)
-		var alive = J.mc_filter(allies(), J.fv(L_GameBossKits.hittable))
-		if not J.t((float(alive.size()) if alive is Array else J.length_(alive))):
-			break
-		if J.gt((e.get("stun") if e is Dictionary else J.g(e, "stun")), 0.0):
-			J.del(e, "it")
-			J.del(e, "burrow")
-			var _o12 = e
-			var _t13 = J.n((_o12.get("stun") if _o12 is Dictionary else J.g(_o12, "stun")))
-			if _o12 is Dictionary: _o12["stun"] = _t13 + -1.0
-			else: J.sk(_o12, "stun", _t13 + -1.0)
-			if e is Dictionary: e["froze"] = (r.get("turn") if r is Dictionary else J.g(r, "turn"))
-			else: J.sk(e, "froze", (r.get("turn") if r is Dictionary else J.g(r, "turn")))
-			if J.t((e.get("charging") if e is Dictionary else J.g(e, "charging"))):
-				L_GamePhasesTown.breakCharge(e, (J.s((e.get("name") if e is Dictionary else J.g(e, "name"))) + " is frozen. The frost breaks its focus and"))
-			else:
-				J.fcall(log_, [(J.s((e.get("name") if e is Dictionary else J.g(e, "name"))) + " is frozen and cannot act."), "ok"])
-			continue
-		if (J.t((e.get("abil") if e is Dictionary else J.g(e, "abil"))) and J.t(L_GameGateRules.bossTurn(e))):
-			if (J.le((P_.get("hp") if P_ is Dictionary else J.g(P_, "hp")), 0.0) and J.t(L_GameGateRules.playerFalls())):
-				return null
-			checkDeaths()
-			continue
-		if not J.t(L_GameGateRules.intentOk(e)):
-			L_GameGateRules.rollIntent(e)
-		var it = (e.get("it") if e is Dictionary else J.g(e, "it"))
+		var how := foe_turn(e)
+		if how == OVER: return false
+		if how == STOP: break
+	return true
+
+## One foe takes its turn.
+static func foe_turn(e) -> int:
+	var r = L_GameData.S.get("run")
+	var P_ = L_GameData.S.get("player")
+	HITTER = null
+	L_GameFights.pgLift(e)
+	var alive = J.mc_filter(allies(), J.fv(L_GameBossKits.hittable))
+	if not J.t((float(alive.size()) if alive is Array else J.length_(alive))):
+		return STOP
+	if J.gt((e.get("stun") if e is Dictionary else J.g(e, "stun")), 0.0):
 		J.del(e, "it")
-		if not (it is Array or it is Dictionary or (it and it == it)):
-			continue
-		if J.t(L_GameKits.kitAct(e, it)):
-			checkDeaths()
-			continue
-		if J.t((it.get("sf") if it is Dictionary else J.g(it, "sf"))):
-			J.del(e, "burrow")
-			J.fcall(log_, [(J.s((e.get("name") if e is Dictionary else J.g(e, "name"))) + " surfaces."), "bad"])
-		if J.t((it.get("amb") if it is Dictionary else J.g(it, "amb"))):
-			if e is Dictionary: e["ambU"] = 1.0
-			else: J.sk(e, "ambU", 1.0)
-		if J.eq((it.get("k") if it is Dictionary else J.g(it, "k")), "heal"):
-			var _f14 = func(x_2 = null):
-				return J.eq((x_2.get("id") if x_2 is Dictionary else J.g(x_2, "id")), (it.get("t") if it is Dictionary else J.g(it, "t")))
-			var hurt_1 = J.mc_find((r.get("enemies") if r is Dictionary else J.g(r, "enemies")), _f14)
-			if (hurt_1 is Array or hurt_1 is Dictionary or (hurt_1 and hurt_1 == hurt_1)):
-				var h_3 = J.m_min_v([J.m_round((((J.n((e.get("atk") if e is Dictionary else J.g(e, "atk"))) * 0.9) * (1.0 - J.n(L_GameData.foeArmor()))) * J.n(L_GameGateRules.blightK(hurt_1)))), (J.n((hurt_1.get("maxHp") if hurt_1 is Dictionary else J.g(hurt_1, "maxHp"))) - J.n((hurt_1.get("hp") if hurt_1 is Dictionary else J.g(hurt_1, "hp"))))])
-				var _o15 = hurt_1
-				var _t16 = J.add((_o15.get("hp") if _o15 is Dictionary else J.g(_o15, "hp")), h_3)
-				if _o15 is Dictionary: _o15["hp"] = _t16
-				else: J.sk(_o15, "hp", _t16)
-				if (J.t(L_GameProgression.pactOn("regen")) and (J.t((hurt_1.get("dots") if hurt_1 is Dictionary else J.g(hurt_1, "dots"))) or J.t((hurt_1.get("st") if hurt_1 is Dictionary else J.g(hurt_1, "st"))))):
-					J.del(hurt_1, "dots")
-					J.del(hurt_1, "st")
-					J.fcall(log_, [(((J.s((e.get("name") if e is Dictionary else J.g(e, "name"))) + " mends ") + J.s((hurt_1.get("name") if hurt_1 is Dictionary else J.g(hurt_1, "name")))) + " and knits its wounds shut.")])
-					continue
-				J.fcall(log_, [(((J.s((e.get("name") if e is Dictionary else J.g(e, "name"))) + " mends ") + J.s((hurt_1.get("name") if hurt_1 is Dictionary else J.g(hurt_1, "name")))) + ".")])
-				continue
-		var _f17 = func(a_2 = null):
-			return J.eq(fxKey(a_2), (it.get("t") if it is Dictionary else J.g(it, "t")))
-		var _t18 = J.mc_find(alive, _f17)
-		var tg_1 = (_t18 if (_t18 is Array or _t18 is Dictionary or (_t18 and _t18 == _t18)) else L_GameGateRules.foeTarget(L_GameGateRules.foeReach(e, alive)))
-		if (J.t((it.get("bw") if it is Dictionary else J.g(it, "bw"))) and J.eq(fxKey(tg_1), (it.get("t") if it is Dictionary else J.g(it, "t")))):
-			J.fcall(log_, [(((("Bulwark: " + J.s((tg_1.get("nick") if tg_1 is Dictionary else J.g(tg_1, "nick")))) + " intercepts ") + J.s((e.get("name") if e is Dictionary else J.g(e, "name")))) + "'s blow."), "ok"])
-		if (J.eq(L_GameGateRules.omen(), "eclipse") and J.lt(J.m_random(), L_GameGateRules.ECLIPSE_MISS)):
-			J.fcall(log_, [(((J.s((e.get("name") if e is Dictionary else J.g(e, "name"))) + " misses ") + J.s(("you" if J.eq((tg_1.get("id") if tg_1 is Dictionary else J.g(tg_1, "id")), "p") else nameOf(tg_1)))) + " in the dark."), "ok"])
-			continue
-		var d_3 = J.fcall(hit, [((((J.n((e.get("atk") if e is Dictionary else J.g(e, "atk"))) * J.n(L_GameData.enrage(e))) * (1.6 if (J.t(L_GamePhasesTown.hasAff(e, "enraged")) and J.lt((e.get("hp") if e is Dictionary else J.g(e, "hp")), J.div(J.n((e.get("maxHp") if e is Dictionary else J.g(e, "maxHp"))), 2.0))) else 1.0)) * J.n(L_GameGateRules.hexK(e))) * J.n(L_GameKits.kitAtk(e, it)))])
-		var crit_2 = (J.lt(J.m_random(), L_GameGateRules.foeCrit()) if J.t(J.eq((e.get("role") if e is Dictionary else J.g(e, "role")), "striker")) else J.eq((e.get("role") if e is Dictionary else J.g(e, "role")), "striker"))
-		if ((crit_2 is Array or crit_2 is Dictionary or (crit_2 and crit_2 == crit_2)) and J.t(L_GameGateRules.hasSt(e, "hexed"))):
-			crit_2 = false
-			L_GameGateRules.combo("fizzle", e, (("Fizzle: the hex spoils " + J.s((e.get("name") if e is Dictionary else J.g(e, "name")))) + "'s killing blow."))
-		if (((crit_2 is Array or crit_2 is Dictionary or (crit_2 and crit_2 == crit_2)) and J.eq((tg_1.get("id") if tg_1 is Dictionary else J.g(tg_1, "id")), "p")) and J.t(L_GameFaithStory.hasMod("calcify", "a"))):
-			crit_2 = false
-		if (crit_2 is Array or crit_2 is Dictionary or (crit_2 and crit_2 == crit_2)):
-			d_3 = J.m_round((J.n(d_3) * 1.8))
-		var gv = L_GameFaithStory.guardBlow(tg_1, d_3)
-		if (gv is Array or gv is Dictionary or (gv and gv == gv)):
-			tg_1 = gv
-			d_3 = J.m_round((J.n(d_3) * J.n(L_GameFaithStory.SB_TAKE)))
-		var kb := L_GameKeep.blow(e, tg_1, d_3)
-		tg_1 = kb[0]
-		d_3 = kb[1]
-		BLOW = {"n": (e.get("name") if e is Dictionary else J.g(e, "name")), "k": ("crit" if (crit_2 is Array or crit_2 is Dictionary or (crit_2 and crit_2 == crit_2)) else "hit")}
-		SAP = L_GameKits.hasKit(e, "sapper")
-		var felt = blowOn(tg_1, d_3, L_GameData.foeHitType(e))   # what the log says: the blow as it lands, before a ward
-		hurtAlly(tg_1, d_3, L_GameData.foeHitType(e))
-		SAP = false
-		BLOW = null
-		L_Fx.fxe("hurt", tg_1, {"crit": (1.0 if (crit_2 is Array or crit_2 is Dictionary or (crit_2 and crit_2 == crit_2)) else 0.0), "by": (e.get("id") if e is Dictionary else J.g(e, "id"))})
-		if (crit_2 is Array or crit_2 is Dictionary or (crit_2 and crit_2 == crit_2)):
-			L_GameGateRules.addDot(tg_1, "bleed", (J.n((e.get("atk") if e is Dictionary else J.g(e, "atk"))) * J.n((L_GameProgression.PACT_CLAW_BLEED if J.t(L_GameProgression.pactOn("claws")) else 0.3))), (L_GameProgression.PACT_CLAW_T if J.t(L_GameProgression.pactOn("claws")) else 2.0))
-		if J.t(L_GamePhasesTown.hasAff(e, "vampiric")):
-			var h_4 = J.m_min_v([(J.n((e.get("maxHp") if e is Dictionary else J.g(e, "maxHp"))) - J.n((e.get("hp") if e is Dictionary else J.g(e, "hp")))), J.m_round(((J.n(d_3) * 0.4) * J.n(L_GameGateRules.blightK(e))))])
-			if J.gt(h_4, 0.0):
-				var _o19 = e
-				var _t20 = J.add((_o19.get("hp") if _o19 is Dictionary else J.g(_o19, "hp")), h_4)
-				if _o19 is Dictionary: _o19["hp"] = _t20
-				else: J.sk(_o19, "hp", _t20)
-				mark(e, 0.0, h_4)
-		var ex = J.add(J.add(L_GameGateRules.foeOnHit(e, tg_1), L_GameKits.echoThorns(e, tg_1, d_3)), L_GameArmy.mfThorns(e, tg_1, d_3))
-		J.fcall(log_, [(((((((J.s((e.get("name") if e is Dictionary else J.g(e, "name"))) + " hits ") + J.s(("you" if J.eq((tg_1.get("id") if tg_1 is Dictionary else J.g(tg_1, "id")), "p") else nameOf(tg_1)))) + " for ") + J.s(felt)) + (((" (crit" + (", bleeding" if ((J.gt((tg_1.get("hp") if tg_1 is Dictionary else J.g(tg_1, "hp")), 0.0) and J.t((tg_1.get("dots") if tg_1 is Dictionary else J.g(tg_1, "dots")))) and J.t(J.g((tg_1.get("dots") if tg_1 is Dictionary else J.g(tg_1, "dots")), "bleed"))) else "")) + ")") if (crit_2 is Array or crit_2 is Dictionary or (crit_2 and crit_2 == crit_2)) else "")) + J.s(ex)) + "."), "bad"])
-		if ((J.eq((tg_1.get("id") if tg_1 is Dictionary else J.g(tg_1, "id")), "p") and J.t(L_GameData.hasFlag("thorns"))) and J.gt((e.get("hp") if e is Dictionary else J.g(e, "hp")), 0.0)):
-			hurtFoe(e, J.m_max_v([1.0, J.m_round(((J.n(d_3) * 0.2) * (1.0 - J.n(L_GameData.foeArmor()))))]))
-		if ((J.eq((tg_1.get("id") if tg_1 is Dictionary else J.g(tg_1, "id")), "p") and J.gt((e.get("hp") if e is Dictionary else J.g(e, "hp")), 0.0)) and J.gt(J.add(L_GameSpirit.soReflect(), L_GameScars.scarThorn()), 0.0)):
-			hurtFoe(e, J.m_max_v([1.0, J.m_round((J.n(d_3) * J.n(J.add(L_GameSpirit.soReflect(), L_GameScars.scarThorn()))))]))
-		if ((J.eq((tg_1.get("id") if tg_1 is Dictionary else J.g(tg_1, "id")), "p") and J.t(L_GameFaithStory.hasMod("calcify", "b"))) and J.gt((e.get("hp") if e is Dictionary else J.g(e, "hp")), 0.0)):
-			hurtFoe(e, J.m_max_v([1.0, J.m_round(((J.n(d_3) * J.n(L_GameFaithStory.BARBS)) * (1.0 - J.n(L_GameData.foeArmor()))))]))
-		if (((not J.eq((tg_1.get("id") if tg_1 is Dictionary else J.g(tg_1, "id")), "p")) and J.t(L_GameSkillsMarket.markV(tg_1, "spiked"))) and J.gt((e.get("hp") if e is Dictionary else J.g(e, "hp")), 0.0)):
-			hurtFoe(e, J.m_max_v([1.0, J.m_round(((J.n(d_3) * J.n(L_GameSkillsMarket.markV(tg_1, "spiked"))) * (1.0 - J.n(L_GameData.foeArmor()))))]))
-		L_GameMakes.thorns(e, tg_1, d_3)
-		L_GameKeep.back(e)
-		if (J.le((tg_1.get("hp") if tg_1 is Dictionary else J.g(tg_1, "hp")), 0.0) and (not J.eq((tg_1.get("id") if tg_1 is Dictionary else J.g(tg_1, "id")), "p"))):
-			J.fcall(log_, [(J.s((tg_1.get("nick") if tg_1 is Dictionary else J.g(tg_1, "nick"))) + " is down."), "bad"])
-			L_GameNemesis.nemDown(e, tg_1)
-			L_GameStory.stDown(e, tg_1)
+		J.del(e, "burrow")
+		var _o12 = e
+		var _t13 = J.n((_o12.get("stun") if _o12 is Dictionary else J.g(_o12, "stun")))
+		if _o12 is Dictionary: _o12["stun"] = _t13 + -1.0
+		else: J.sk(_o12, "stun", _t13 + -1.0)
+		if e is Dictionary: e["froze"] = (r.get("turn") if r is Dictionary else J.g(r, "turn"))
+		else: J.sk(e, "froze", (r.get("turn") if r is Dictionary else J.g(r, "turn")))
+		if J.t((e.get("charging") if e is Dictionary else J.g(e, "charging"))):
+			L_GamePhasesTown.breakCharge(e, (J.s((e.get("name") if e is Dictionary else J.g(e, "name"))) + " is frozen. The frost breaks its focus and"))
+		else:
+			J.fcall(log_, [(J.s((e.get("name") if e is Dictionary else J.g(e, "name"))) + " is frozen and cannot act."), "ok"])
+		return NEXT
+	if (J.t((e.get("abil") if e is Dictionary else J.g(e, "abil"))) and J.t(L_GameGateRules.bossTurn(e))):
 		if (J.le((P_.get("hp") if P_ is Dictionary else J.g(P_, "hp")), 0.0) and J.t(L_GameGateRules.playerFalls())):
-			return null
+			return OVER
+		checkDeaths()
+		return NEXT
+	if not J.t(L_GameGateRules.intentOk(e)):
+		L_GameGateRules.rollIntent(e)
+	var it = (e.get("it") if e is Dictionary else J.g(e, "it"))
+	J.del(e, "it")
+	if not (it is Array or it is Dictionary or (it and it == it)):
+		return NEXT
+	if J.t(L_GameKits.kitAct(e, it)):
+		checkDeaths()
+		return NEXT
+	if J.t((it.get("sf") if it is Dictionary else J.g(it, "sf"))):
+		J.del(e, "burrow")
+		J.fcall(log_, [(J.s((e.get("name") if e is Dictionary else J.g(e, "name"))) + " surfaces."), "bad"])
+	if J.t((it.get("amb") if it is Dictionary else J.g(it, "amb"))):
+		if e is Dictionary: e["ambU"] = 1.0
+		else: J.sk(e, "ambU", 1.0)
+	if J.eq((it.get("k") if it is Dictionary else J.g(it, "k")), "heal"):
+		var _f14 = func(x_2 = null):
+			return J.eq((x_2.get("id") if x_2 is Dictionary else J.g(x_2, "id")), (it.get("t") if it is Dictionary else J.g(it, "t")))
+		var hurt_1 = J.mc_find((r.get("enemies") if r is Dictionary else J.g(r, "enemies")), _f14)
+		if (hurt_1 is Array or hurt_1 is Dictionary or (hurt_1 and hurt_1 == hurt_1)):
+			var h_3 = J.m_min_v([J.m_round((((J.n((e.get("atk") if e is Dictionary else J.g(e, "atk"))) * 0.9) * (1.0 - J.n(L_GameData.foeArmor()))) * J.n(L_GameGateRules.blightK(hurt_1)))), (J.n((hurt_1.get("maxHp") if hurt_1 is Dictionary else J.g(hurt_1, "maxHp"))) - J.n((hurt_1.get("hp") if hurt_1 is Dictionary else J.g(hurt_1, "hp"))))])
+			var _o15 = hurt_1
+			var _t16 = J.add((_o15.get("hp") if _o15 is Dictionary else J.g(_o15, "hp")), h_3)
+			if _o15 is Dictionary: _o15["hp"] = _t16
+			else: J.sk(_o15, "hp", _t16)
+			if (J.t(L_GameProgression.pactOn("regen")) and (J.t((hurt_1.get("dots") if hurt_1 is Dictionary else J.g(hurt_1, "dots"))) or J.t((hurt_1.get("st") if hurt_1 is Dictionary else J.g(hurt_1, "st"))))):
+				J.del(hurt_1, "dots")
+				J.del(hurt_1, "st")
+				J.fcall(log_, [(((J.s((e.get("name") if e is Dictionary else J.g(e, "name"))) + " mends ") + J.s((hurt_1.get("name") if hurt_1 is Dictionary else J.g(hurt_1, "name")))) + " and knits its wounds shut.")])
+				return NEXT
+			J.fcall(log_, [(((J.s((e.get("name") if e is Dictionary else J.g(e, "name"))) + " mends ") + J.s((hurt_1.get("name") if hurt_1 is Dictionary else J.g(hurt_1, "name")))) + ".")])
+			return NEXT
+	var _f17 = func(a_2 = null):
+		return J.eq(fxKey(a_2), (it.get("t") if it is Dictionary else J.g(it, "t")))
+	var _t18 = J.mc_find(alive, _f17)
+	var tg_1 = (_t18 if (_t18 is Array or _t18 is Dictionary or (_t18 and _t18 == _t18)) else L_GameGateRules.foeTarget(L_GameGateRules.foeReach(e, alive)))
+	if (J.t((it.get("bw") if it is Dictionary else J.g(it, "bw"))) and J.eq(fxKey(tg_1), (it.get("t") if it is Dictionary else J.g(it, "t")))):
+		J.fcall(log_, [(((("Bulwark: " + J.s((tg_1.get("nick") if tg_1 is Dictionary else J.g(tg_1, "nick")))) + " intercepts ") + J.s((e.get("name") if e is Dictionary else J.g(e, "name")))) + "'s blow."), "ok"])
+	if (J.eq(L_GameGateRules.omen(), "eclipse") and J.lt(J.m_random(), L_GameGateRules.ECLIPSE_MISS)):
+		J.fcall(log_, [(((J.s((e.get("name") if e is Dictionary else J.g(e, "name"))) + " misses ") + J.s(("you" if J.eq((tg_1.get("id") if tg_1 is Dictionary else J.g(tg_1, "id")), "p") else nameOf(tg_1)))) + " in the dark."), "ok"])
+		return NEXT
+	var d_3 = J.fcall(hit, [((((J.n((e.get("atk") if e is Dictionary else J.g(e, "atk"))) * J.n(L_GameData.enrage(e))) * (1.6 if (J.t(L_GamePhasesTown.hasAff(e, "enraged")) and J.lt((e.get("hp") if e is Dictionary else J.g(e, "hp")), J.div(J.n((e.get("maxHp") if e is Dictionary else J.g(e, "maxHp"))), 2.0))) else 1.0)) * J.n(L_GameGateRules.hexK(e))) * J.n(L_GameKits.kitAtk(e, it)))])
+	var crit_2 = (J.lt(J.m_random(), L_GameGateRules.foeCrit()) if J.t(J.eq((e.get("role") if e is Dictionary else J.g(e, "role")), "striker")) else J.eq((e.get("role") if e is Dictionary else J.g(e, "role")), "striker"))
+	if ((crit_2 is Array or crit_2 is Dictionary or (crit_2 and crit_2 == crit_2)) and J.t(L_GameGateRules.hasSt(e, "hexed"))):
+		crit_2 = false
+		L_GameGateRules.combo("fizzle", e, (("Fizzle: the hex spoils " + J.s((e.get("name") if e is Dictionary else J.g(e, "name")))) + "'s killing blow."))
+	if (((crit_2 is Array or crit_2 is Dictionary or (crit_2 and crit_2 == crit_2)) and J.eq((tg_1.get("id") if tg_1 is Dictionary else J.g(tg_1, "id")), "p")) and J.t(L_GameFaithStory.hasMod("calcify", "a"))):
+		crit_2 = false
+	if (crit_2 is Array or crit_2 is Dictionary or (crit_2 and crit_2 == crit_2)):
+		d_3 = J.m_round((J.n(d_3) * 1.8))
+	var gv = L_GameFaithStory.guardBlow(tg_1, d_3)
+	if (gv is Array or gv is Dictionary or (gv and gv == gv)):
+		tg_1 = gv
+		d_3 = J.m_round((J.n(d_3) * J.n(L_GameFaithStory.SB_TAKE)))
+	var kb := L_GameKeep.blow(e, tg_1, d_3)
+	tg_1 = kb[0]
+	d_3 = kb[1]
+	BLOW = {"n": (e.get("name") if e is Dictionary else J.g(e, "name")), "k": ("crit" if (crit_2 is Array or crit_2 is Dictionary or (crit_2 and crit_2 == crit_2)) else "hit")}
+	SAP = L_GameKits.hasKit(e, "sapper")
+	var felt = blowOn(tg_1, d_3, L_GameData.foeHitType(e))   # what the log says: the blow as it lands, before a ward
+	hurtAlly(tg_1, d_3, L_GameData.foeHitType(e))
+	SAP = false
+	BLOW = null
+	L_Fx.fxe("hurt", tg_1, {"crit": (1.0 if (crit_2 is Array or crit_2 is Dictionary or (crit_2 and crit_2 == crit_2)) else 0.0), "by": (e.get("id") if e is Dictionary else J.g(e, "id"))})
+	if (crit_2 is Array or crit_2 is Dictionary or (crit_2 and crit_2 == crit_2)):
+		L_GameGateRules.addDot(tg_1, "bleed", (J.n((e.get("atk") if e is Dictionary else J.g(e, "atk"))) * J.n((L_GameProgression.PACT_CLAW_BLEED if J.t(L_GameProgression.pactOn("claws")) else 0.3))), (L_GameProgression.PACT_CLAW_T if J.t(L_GameProgression.pactOn("claws")) else 2.0))
+	if J.t(L_GamePhasesTown.hasAff(e, "vampiric")):
+		var h_4 = J.m_min_v([(J.n((e.get("maxHp") if e is Dictionary else J.g(e, "maxHp"))) - J.n((e.get("hp") if e is Dictionary else J.g(e, "hp")))), J.m_round(((J.n(d_3) * 0.4) * J.n(L_GameGateRules.blightK(e))))])
+		if J.gt(h_4, 0.0):
+			var _o19 = e
+			var _t20 = J.add((_o19.get("hp") if _o19 is Dictionary else J.g(_o19, "hp")), h_4)
+			if _o19 is Dictionary: _o19["hp"] = _t20
+			else: J.sk(_o19, "hp", _t20)
+			mark(e, 0.0, h_4)
+	var ex = J.add(J.add(L_GameGateRules.foeOnHit(e, tg_1), L_GameKits.echoThorns(e, tg_1, d_3)), L_GameArmy.mfThorns(e, tg_1, d_3))
+	J.fcall(log_, [(((((((J.s((e.get("name") if e is Dictionary else J.g(e, "name"))) + " hits ") + J.s(("you" if J.eq((tg_1.get("id") if tg_1 is Dictionary else J.g(tg_1, "id")), "p") else nameOf(tg_1)))) + " for ") + J.s(felt)) + (((" (crit" + (", bleeding" if ((J.gt((tg_1.get("hp") if tg_1 is Dictionary else J.g(tg_1, "hp")), 0.0) and J.t((tg_1.get("dots") if tg_1 is Dictionary else J.g(tg_1, "dots")))) and J.t(J.g((tg_1.get("dots") if tg_1 is Dictionary else J.g(tg_1, "dots")), "bleed"))) else "")) + ")") if (crit_2 is Array or crit_2 is Dictionary or (crit_2 and crit_2 == crit_2)) else "")) + J.s(ex)) + "."), "bad"])
+	if ((J.eq((tg_1.get("id") if tg_1 is Dictionary else J.g(tg_1, "id")), "p") and J.t(L_GameData.hasFlag("thorns"))) and J.gt((e.get("hp") if e is Dictionary else J.g(e, "hp")), 0.0)):
+		hurtFoe(e, J.m_max_v([1.0, J.m_round(((J.n(d_3) * 0.2) * (1.0 - J.n(L_GameData.foeArmor()))))]))
+	if ((J.eq((tg_1.get("id") if tg_1 is Dictionary else J.g(tg_1, "id")), "p") and J.gt((e.get("hp") if e is Dictionary else J.g(e, "hp")), 0.0)) and J.gt(J.add(L_GameSpirit.soReflect(), L_GameScars.scarThorn()), 0.0)):
+		hurtFoe(e, J.m_max_v([1.0, J.m_round((J.n(d_3) * J.n(J.add(L_GameSpirit.soReflect(), L_GameScars.scarThorn()))))]))
+	if ((J.eq((tg_1.get("id") if tg_1 is Dictionary else J.g(tg_1, "id")), "p") and J.t(L_GameFaithStory.hasMod("calcify", "b"))) and J.gt((e.get("hp") if e is Dictionary else J.g(e, "hp")), 0.0)):
+		hurtFoe(e, J.m_max_v([1.0, J.m_round(((J.n(d_3) * J.n(L_GameFaithStory.BARBS)) * (1.0 - J.n(L_GameData.foeArmor()))))]))
+	if (((not J.eq((tg_1.get("id") if tg_1 is Dictionary else J.g(tg_1, "id")), "p")) and J.t(L_GameSkillsMarket.markV(tg_1, "spiked"))) and J.gt((e.get("hp") if e is Dictionary else J.g(e, "hp")), 0.0)):
+		hurtFoe(e, J.m_max_v([1.0, J.m_round(((J.n(d_3) * J.n(L_GameSkillsMarket.markV(tg_1, "spiked"))) * (1.0 - J.n(L_GameData.foeArmor()))))]))
+	L_GameMakes.thorns(e, tg_1, d_3)
+	L_GameKeep.back(e)
+	if (J.le((tg_1.get("hp") if tg_1 is Dictionary else J.g(tg_1, "hp")), 0.0) and (not J.eq((tg_1.get("id") if tg_1 is Dictionary else J.g(tg_1, "id")), "p"))):
+		J.fcall(log_, [(J.s((tg_1.get("nick") if tg_1 is Dictionary else J.g(tg_1, "nick"))) + " is down."), "bad"])
+		L_GameNemesis.nemDown(e, tg_1)
+		L_GameStory.stDown(e, tg_1)
+	if (J.le((P_.get("hp") if P_ is Dictionary else J.g(P_, "hp")), 0.0) and J.t(L_GameGateRules.playerFalls())):
+		return OVER
+	return NEXT
+
+## The end of the round: the extra blows, poison and the like, mana, cooldowns, and what the foes mean to do next.
+static func round_end(hp_before) -> void:
+	var r = L_GameData.S.get("run")
+	var P_ = L_GameData.S.get("player")
 	L_GameBoard.inqHp(r)
 	L_GameGateRules.hasteStrikes()
 	L_GameBuilds.requiemStrikes()
 	if (J.le((P_.get("hp") if P_ is Dictionary else J.g(P_, "hp")), 0.0) and J.t(L_GameGateRules.playerFalls())):
-		return null
+		return
 	checkDeaths()
-	if not J.t(J.length_(liveFoes())):
-		if r is Dictionary: r["tt"] = J.add(((r.get("tt") if r is Dictionary else J.g(r, "tt")) if J.t((r.get("tt") if r is Dictionary else J.g(r, "tt"))) else 0.0), 1.0)
-		else: J.sk(r, "tt", J.add(((r.get("tt") if r is Dictionary else J.g(r, "tt")) if J.t((r.get("tt") if r is Dictionary else J.g(r, "tt"))) else 0.0), 1.0))
-		roomWon()
-		return null
+	if _all_down(r): return
 	L_GameGateRules.tickDots()
 	if (J.le((P_.get("hp") if P_ is Dictionary else J.g(P_, "hp")), 0.0) and J.t(L_GameGateRules.playerFalls())):
-		return null
+		return
 	L_GameBoard.inqHp(r)
-	if J.lt((P_.get("hp") if P_ is Dictionary else J.g(P_, "hp")), hpBefore):
+	if J.lt((P_.get("hp") if P_ is Dictionary else J.g(P_, "hp")), hp_before):
 		J.fcall(L_Scenes.sfx, ["hurt"])
 	checkDeaths()
-	if not J.t(J.length_(liveFoes())):
-		if r is Dictionary: r["tt"] = J.add(((r.get("tt") if r is Dictionary else J.g(r, "tt")) if J.t((r.get("tt") if r is Dictionary else J.g(r, "tt"))) else 0.0), 1.0)
-		else: J.sk(r, "tt", J.add(((r.get("tt") if r is Dictionary else J.g(r, "tt")) if J.t((r.get("tt") if r is Dictionary else J.g(r, "tt"))) else 0.0), 1.0))
-		roomWon()
-		return null
+	if _all_down(r): return
 	L_GameLost.tjTurn(r)
 	var _o21 = r
 	var _t22 = J.n((_o21.get("turn") if _o21 is Dictionary else J.g(_o21, "turn")))
@@ -1310,7 +1340,7 @@ static func act(kind = null):
 		checkDeaths()
 		if (J.eq(L_GameData.S.get("mode"), "battle") and not J.t(J.length_(liveFoes()))):
 			roomWon()
-			return null
+			return
 	if J.t(L_GameData.hasFlag("halo")):
 		var _f25 = func(a_3 = null):
 			if J.gt((a_3.get("hp") if a_3 is Dictionary else J.g(a_3, "hp")), 0.0):
@@ -1323,6 +1353,15 @@ static func act(kind = null):
 	if J.eq(r.get("turn"), L_GameNights.RAGE_AT + 1.0) and liveFoes().any(func(e): return e.has("never")):
 		J.fcall(log_, ["Every blow falls harder than the last. This is not a fight for strength alone.", "bad"])
 	L_GameGateRules.planFoes()
+
+## No foe is left standing: the room is won.
+static func _all_down(r) -> bool:
+	if J.t(J.length_(liveFoes())):
+		return false
+	if r is Dictionary: r["tt"] = J.add(((r.get("tt") if r is Dictionary else J.g(r, "tt")) if J.t((r.get("tt") if r is Dictionary else J.g(r, "tt"))) else 0.0), 1.0)
+	else: J.sk(r, "tt", J.add(((r.get("tt") if r is Dictionary else J.g(r, "tt")) if J.t((r.get("tt") if r is Dictionary else J.g(r, "tt"))) else 0.0), 1.0))
+	roomWon()
+	return true
 
 static func gateCleared(r = null):
 	var di = (r.get("di") if r is Dictionary else J.g(r, "di"))
