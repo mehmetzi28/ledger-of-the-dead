@@ -40,6 +40,7 @@ var _act_rate := 1.0   # how fast the rest of it plays once it has landed
 var _rate := 1.0       # its own idle pace, so a row of them do not breathe as one
 var _walk := ""
 var _walk_rate := 1.0
+static var pace := 1.0   # R116: how fast a fight in which every fighter has its turn is played; 1 everywhere else
 
 
 ## The body plan for a creature: a few names first, then its material.
@@ -156,6 +157,24 @@ func _process(dt: float) -> void:
 func swing(t := 0.28) -> void:
 	if _ap:
 		_act_play(_attack_anim(), t * 0.45)
+
+
+## R116: the body of a role move, landing land_in seconds from now: a vanguard's roar with its arms wide, a thrust taken
+## slowly, a reaper's heaviest cut, both arms to the sky for a ward, both brought down for a curse.
+func special(mv: String, land_in: float) -> void:
+	if _ap == null:
+		return
+	var a := ""
+	if not _qa.is_empty():
+		a = _qa.attack if mv == "focus" else _qa.attack2
+	else:
+		match mv:
+			"taunt": a = "taunt"
+			"shield": a = "cast_up"
+			"curse": a = "slam"
+			"execute": a = _moves[0]
+			"focus": a = _moves[0] if _ranged else ("stab_two" if "chop_two" in _moves else ("stab_dual" if "chop_dual" in _moves else "stab"))
+	_act_play(a, land_in)
 
 
 ## A spell. big: a long call (a boss rearing up), not a quick cast that lets go as the spell leaves.
@@ -443,7 +462,7 @@ func _on_bone(sk: Skeleton3D, bone: String) -> BoneAttachment3D:
 ## lands at 45%.
 const LAND := {"chop": 0.54, "slash": 0.45, "sweep": 0.42, "stab": 0.42, "chop_two": 0.56, "sweep_two": 0.48, "stab_two": 0.44, "chop_dual": 0.47,
 	"slash_dual": 0.38, "stab_dual": 0.4, "bash": 0.38, "punch": 0.4, "slam": 0.5, "kick": 0.4, "shoot_bow": 0.54, "shoot_crossbow": 0.45,
-	"cast": 0.44, "cast_up": 0.38, "hit": 0.1, "hit_low": 0.1, "hit_shield": 0.1}
+	"cast": 0.44, "cast_up": 0.38, "taunt": 0.25, "hit": 0.1, "hit_low": 0.1, "hit_shield": 0.1}
 ## How fast each walk's feet pass over the ground at the rig's own size (units a second: twice the step over the time a
 ## foot is down): a body walking at another speed plays it faster or slower, so its feet do not slide.
 const STEP := {"walk": 1.13, "walk_staff": 1.08, "walk_bones": 0.68, "run": 3.9}
@@ -527,14 +546,14 @@ func _act_play(a: String, land_in: float, cap := 2.4, blend := 0.07) -> void:
 		return
 	var length := _ap.get_animation(a).length
 	var land := length * float(LAND.get(a, 0.45))
-	var rate := clampf(land / land_in, 1.0, cap) if land_in > 0.0 else 1.4
+	var rate := clampf(land / land_in, 1.0, cap * pace) if land_in > 0.0 else 1.4 * pace
 	_ap.play(a, blend)
 	if land_in > 0.0:
 		_ap.seek(maxf(0.0, land - land_in * rate), true)
 	_ap.speed_scale = rate
 	_act = a
 	_act_land = land if land_in > 0.0 else 0.0
-	_act_rate = 1.25
+	_act_rate = 1.25 * pace
 
 
 ## Each frame: a one-off move slows to its own pace once it lands and fades back into the idle before it ends.
