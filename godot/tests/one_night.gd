@@ -634,6 +634,10 @@ static func _top() -> void:
 		L_GameRuns.gateCleared({"di": 6.0, "events": []})
 		L_GameAbbey.lastPageCheck()
 		J.fcall(ok, [L_GameNights.open(6.0) and not J.t(S_.get("lastPage")), "a run there does not end the story"])
+		for i in 6: S_.kept[J.s(float(i))] = 1.0
+		J.sk(S_.ti, "clr", {"0": 1.0, "1": 1.0, "2": 1.0, "3": 1.0, "4": 1.0, "5": 1.0})
+		J.fcall(eq, [L_UiPanels.nextObjective().t, "Win Vane Abbey by night."])
+		J.fcall(ok, [L_UiView.trText("Win Vane Abbey by night.") != "Win Vane Abbey by night."])
 		J.sk(S_.ti, "clr", {"5": 1.0})
 		J.fcall(ok, [J.t(L_GamePlayer.startNGP()), "New Game+"])
 		J.fcall(ok, [L_GameData.S.kept.is_empty(), "every keeper stands again"])

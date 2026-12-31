@@ -93,6 +93,7 @@ static func run_all():
 	LT_NightPack._top()
 	LT_Keepsakes._top()
 	LT_Wake._top()
+	LT_Turns._top()
 	LT_NightSides._top()
 	LT_NightBarrow._top()
 	LT_NightAbbey._top()

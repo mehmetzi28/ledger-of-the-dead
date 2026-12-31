@@ -768,6 +768,8 @@ static func nextObjective():
 			return J.fcall(o, [(J.s(pre) + "wear the better gear in your bag."), "Gear", "gear"])
 		return J.fcall(o, [(J.s(pre) + "clear the gates you know again."), "Gates", "gates|open"])
 	if (J.t(L_GameAbbey.abbeyOpen()) and not J.t(J.fcall(clr[0], [L_GameData.ABBEY]))):
+		if L_GameNights.leads() and L_GameNights.open(L_GameData.ABBEY):   # a run has been there
+			return J.fcall(o, ["Win Vane Abbey by night.", "Gates", "gates|open"])
 		return J.fcall(o, [(("Descend into Vane Abbey and face what waits under the book (recommended Lv " + J.s(L_GameData.tierRec(L_GameData.ABBEY, 0.0))) + ")."), "Gates", "gates|open"])
 	var top = (J.n(L_GameData.GATE_N) - 1.0)
 	var h = L_GameGateRules.heatMax(top)

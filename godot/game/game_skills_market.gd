@@ -39,6 +39,7 @@ const L_GameSiege2 = preload("res://game/game_siege2.gd")
 const L_GameSpirit = preload("res://game/game_spirit.gd")
 const L_GameStory = preload("res://game/game_story.gd")
 const L_GameTown2 = preload("res://game/game_town2.gd")
+const L_GameTurns = preload("res://game/game_turns.gd")
 const L_GameWx = preload("res://game/game_wx.gd")
 const L_Scenes = preload("res://game/scenes.gd")
 const L_UiIcons = preload("res://game/ui_icons.gd")
@@ -749,7 +750,7 @@ static func skillTick():
 		var _t7 = J.n((_o6.get("silence") if _o6 is Dictionary else J.g(_o6, "silence")))
 		if _o6 is Dictionary: _o6["silence"] = _t7 + -1.0
 		else: J.sk(_o6, "silence", _t7 + -1.0)
-	if J.gt((r.get("taunt") if r is Dictionary else J.g(r, "taunt")), 0.0):
+	if not L_GameTurns.on and J.gt((r.get("taunt") if r is Dictionary else J.g(r, "taunt")), 0.0):
 		var _o8 = r
 		var _t9 = J.n((_o8.get("taunt") if _o8 is Dictionary else J.g(_o8, "taunt")))
 		if _o8 is Dictionary: _o8["taunt"] = _t9 + -1.0

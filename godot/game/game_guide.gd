@@ -286,7 +286,8 @@ static func _step() -> Dictionary:
 	if first >= STEP_GATES:
 		var g := _next_gate()
 		var day := _day_gate()
-		if not L_GameNights.leads():
+		var low := g > 0 and J.n(_P().get("lvl", 1)) < _need(g)
+		if not L_GameNights.leads() and not low:
 			point = ["enter:%d" % g, "gpick:%d" % g] + point
 		elif L_GameNights.can(float(g)):
 			point = ["nightpick:%d" % g, "gpick:%d" % g] + point
@@ -297,8 +298,8 @@ static func _step() -> Dictionary:
 	if first in [1, 2, 5, 6, 7, 8] and J.n(_S().get("watches", 0)) <= 0.0:   # no watch left: end the day first
 		point = ["rest:*"] + point
 	var words := str(steps[first][2])
-	if first >= STEP_GATES and L_GameNights.leads():   # the next gate is still sealed: what to do till then
-		var g := L_GameNights.next_gate()
+	if first >= STEP_GATES:   # the next gate is still sealed: what to do till then
+		var g := _next_gate()
 		var need := _need(g) if g > 0 else 0.0
 		if J.n(_P().get("lvl", 1)) < need:
 			words = "The next gate asks for level %d. Until then, runs in the gates you have won bring levels, gold and bodies." % int(need)

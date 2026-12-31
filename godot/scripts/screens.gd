@@ -2590,7 +2590,7 @@ func _cb_tile(t: Dictionary, px := 64.0, named := false) -> Button:
 	b.mouse_entered.connect(func(): main._act_card(t, b, true))
 	b.mouse_exited.connect(func(): main._act_card(t, b, false))
 	main.tag_ak(b, t.a, t.get("k"))
-	b.pressed.connect(func(): main._press(str(t.a), t.get("k")))   # R64: the hunt found the tiles never pressed anything
+	b.pressed.connect(func(): main._tile_press(str(t.a), t.get("k")))   # R64: the hunt found the tiles never pressed anything
 	var g := str(t.get("g", "dot"))
 	var col: Color = CB_COL.get(g, Gothic.BONE)
 	var c := Vector2(px * 0.5, 24.0 if named else px * 0.47)
@@ -2689,6 +2689,12 @@ func _cb_glyph(ci: CanvasItem, g: String, c: Vector2, r: float, col: Color) -> v
 			ci.draw_line(c + Vector2(-0.4, 0) * r, c + Vector2(0.4, 0) * r, col, w)
 		elif g == "cmd_vanguard":
 			ci.draw_line(c + Vector2(-0.5, -0.3) * r, c + Vector2(0.5, -0.3) * r, col, w)
+	elif g == "wait":   # an hourglass
+		for s in [-1.0, 1.0]:
+			ci.draw_colored_polygon(P.call([Vector2(0, 0), Vector2(-0.6, 0.85 * s), Vector2(0.6, 0.85 * s)]), col.darkened(0.45 if s < 0 else 0.1))
+			ci.draw_line(c + Vector2(-0.75, 0.95 * s) * r, c + Vector2(0.75, 0.95 * s) * r, col, w)
+	elif g == "elder":   # a crowned skull's power: a crown
+		ci.draw_colored_polygon(P.call([Vector2(-0.8, 0.6), Vector2(-0.95, -0.5), Vector2(-0.4, 0.0), Vector2(0, -0.8), Vector2(0.4, 0.0), Vector2(0.95, -0.5), Vector2(0.8, 0.6)]), col)
 	elif g == "ult":   # a burst of souls
 		for i in 12:
 			var a := i * TAU / 12

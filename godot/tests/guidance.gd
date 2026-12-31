@@ -2283,6 +2283,19 @@ static func _top():
 		for i in [6, 7]:
 			J.fcall(A.gstep, [str(i)])
 		G.eq(L_GameGuide.card().get("id"), "s:8", "down to the last gate")
+		var kept = L_GameData.S.get("kept")
+		var ti = L_GameData.S.get("ti")
+		L_GameData.S.erase("kept")   # Ironman has no nights
+		L_GameData.S["ti"] = {"clr": {"0": 1.0}}
+		L_GameData.S.player.lvl = 3.0
+		G.eq(L_GameGuide._step().point[0], "enter:0", "Ironman: not at a gate above your level")
+		G.ok(str(L_GameGuide._step().m).contains("asks for level"), "and it says what the gate asks")
+		L_GameData.S.player.lvl = 30.0
+		G.eq(L_GameGuide._step().point[0], "enter:1")
+		L_GameData.S.player.lvl = 1.0
+		if ti != null: L_GameData.S["ti"] = ti
+		else: L_GameData.S.erase("ti")
+		if kept != null: L_GameData.S["kept"] = kept
 		# every moment tip reads and checks in town, in a fight and on the raise screen without breaking
 		for g in L_GameGuide.GTIPS:
 			G.ok(str(g.m.call() if g.m is Callable else g.m).length() > 20 and not str(g.m.call() if g.m is Callable else g.m).contains(": "), g.id + " has words (and no colon a translation would split on)")

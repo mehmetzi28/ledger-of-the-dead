@@ -804,6 +804,38 @@ func knock(from: Vector3, amount := 0.18) -> void:
 
 
 ## R101: the fighter whose turn it is: its rim flares for a moment, so the eye finds who acts.
+## R116: out of reach of the move being chosen.
+static var _shade: StandardMaterial3D
+
+func set_dim(on: bool) -> void:
+	if _dim == on:
+		return
+	_dim = on
+	if _shade == null:
+		_shade = StandardMaterial3D.new()
+		_shade.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_shade.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_shade.albedo_color = Color(0.02, 0.02, 0.03, 0.66)
+	if _sprite:
+		_sprite.modulate = Color(0.35, 0.33, 0.3) if on else Color(0.92, 0.88, 0.82)
+	for m in find_children("*", "MeshInstance3D", true, false):
+		if not _bar_root.is_ancestor_of(m): m.material_overlay = _shade if on else null
+
+var _dim := false
+
+
+## R116: its bar after one of several turns; refresh() sets it right at the end.
+func bar_by(d: int) -> void:
+	var u := data.duplicate()
+	u["hp"] = clampf(float(data.get("hp", 0)) + d, 0.0, float(data.get("max", 1)))
+	var it := [_intent_lbl.text, _intent_ico.visible, _blow_lbl.visible] if _intent_lbl else []
+	refresh(u)
+	if not it.is_empty():
+		_intent_lbl.text = it[0]
+		_intent_ico.visible = it[1]
+		_blow_lbl.visible = it[2]
+
+
 func rim_flash(c := Color(0, 0, 0, 0)) -> void:
 	if _rim_mat == null:
 		return

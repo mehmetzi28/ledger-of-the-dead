@@ -15,6 +15,7 @@ const L_GameRift = preload("res://game/game_rift.gd")
 const L_GameRuns = preload("res://game/game_runs.gd")
 const L_GameSiege2 = preload("res://game/game_siege2.gd")
 const L_GameSkillsMarket = preload("res://game/game_skills_market.gd")
+const L_GameTurns = preload("res://game/game_turns.gd")
 const L_Scenes = preload("res://game/scenes.gd")
 @warning_ignore_restore("shadowed_global_identifier")
 
@@ -429,7 +430,7 @@ static func edictLands(e = null):
 	var g = (L_GameFaithStory.guardFront() if J.t(J.eq((r.get("guard") if r is Dictionary else J.g(r, "guard")), (r.get("turn") if r is Dictionary else J.g(r, "turn")))) else J.eq((r.get("guard") if r is Dictionary else J.g(r, "guard")), (r.get("turn") if r is Dictionary else J.g(r, "turn"))))
 	var _f3 = func(x_1 = null):
 		var _t4 = (J.eq((x_1.get("role") if x_1 is Dictionary else J.g(x_1, "role")), "vanguard") if J.t((not J.eq(x_1, m))) else (not J.eq(x_1, m)))
-		return (hittable(x_1) if (_t4 is Array or _t4 is Dictionary or (_t4 and _t4 == _t4)) else _t4)
+		return J.t((hittable(x_1) if (_t4 is Array or _t4 is Dictionary or (_t4 and _t4 == _t4)) else _t4)) and L_GameTurns.takes(x_1)
 	var v = (J.mc_filter(L_GameData.S.get("army"), _f3) if J.t(J.gt((r.get("taunt") if r is Dictionary else J.g(r, "taunt")), 0.0)) else J.gt((r.get("taunt") if r is Dictionary else J.g(r, "taunt")), 0.0))
 	var sub = (g if ((g is Array or g is Dictionary or (g and g == g)) and (not J.eq(g, m))) else (L_GameData.pick(v) if ((v is Array or v is Dictionary or (v and v == v)) and J.t((float(v.size()) if v is Array else J.length_(v)))) else null))
 	if (sub is Array or sub is Dictionary or (sub and sub == sub)):

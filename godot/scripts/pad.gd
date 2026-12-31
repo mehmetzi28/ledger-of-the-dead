@@ -405,6 +405,17 @@ func fresh_start() -> void:   # another page was asked for: begin at its own pla
 	_lost = 0
 
 
+## R116: one of your dead is up: its target is what is chosen; you are: the bar again.
+func turn_of(k: String) -> void:
+	if not on:
+		return
+	var f = main.arena.figures.get(main._turns.target_of(main._turns.shown_move()))
+	if k == "p" or f == null:
+		fresh_start()
+	else:
+		choose(f, false)
+
+
 func _keep() -> void:
 	var top := scope()
 	if top != _scope:   # something opened over the page, or closed again
@@ -532,6 +543,13 @@ func go(way: Vector2) -> void:
 		return
 	if not _good(sel):
 		return
+	if main._turns.mine():   # among those the move can reach
+		var can: Array = main._turns.shown_move().get("reach", [])
+		var there = next(sel, way, _field().filter(func(c): return can.has(c[0].key)))
+		if there != null:
+			main._turns.aim_at(there.key)
+			choose(there)
+		return
 	if sel is Slider and absf(way.x) > absf(way.y):
 		sel.value += sel.step * signf(way.x)
 		return
@@ -626,6 +644,9 @@ func _move(p: Vector2) -> void:
 func _choose() -> void:
 	if _walking():
 		return
+	if main._turns.mine():
+		main._turns.tile("strike")
+		return
 	if not _good(sel) or (sel is Control and not scope().is_ancestor_of(sel)):
 		return
 	press_on(sel)
@@ -681,6 +702,9 @@ func _back() -> void:
 		return
 	elif main._tray_open != "":
 		main._open_tray("")
+	elif main._turns.mine():
+		if not main._turns.cancel():
+			main._turns.tile("wait")
 	elif main.state.get("mode") == "night" and main._night != null:
 		main._night.hud.close_card()
 	elif main.state.get("screens") is Dictionary and (main.state.screens.has("board") or main.state.screens.has("dnboard")):
@@ -710,6 +734,8 @@ func _main() -> void:
 		return
 	if keyboard:
 		_type_key("back")
+	elif main._turns.mine():
+		main._turns.tile("role")
 	elif _opts() or main._guide.covering() or main.busy:
 		return
 	elif _pick():
@@ -732,6 +758,8 @@ func _other() -> void:
 		return
 	if keyboard:
 		_type_key(" ")
+	elif main._turns.mine():
+		main._turns.tile("elder")
 	elif _over_all() or main.busy or main._ending != null:
 		return
 	elif main.state.get("mode") == "night":
@@ -766,7 +794,11 @@ func _shoulder(by: int, trigger: bool) -> void:
 	if mode in ["battle", "night"] and trigger:
 		_zoom(by)
 	elif mode == "battle" and not main.busy:
-		main.next_target(by)
+		if main._turns.mine():
+			main._turns.next(by)
+			turn_of(main._turns.up)
+		else:
+			main.next_target(by)
 	elif mode == "town" and not main.busy:
 		var scr = main.state.get("screens")
 		var tabs: Array = main.page_tabs("hsubs" if trigger else "homes") if scr is Dictionary else []
@@ -931,6 +963,10 @@ func _draw() -> void:
 		return
 	match str(main.state.get("mode", "")):
 		"battle":
+			if main._turns.mine():
+				for b in main._all_acts():
+					if not b.disabled: _on(b, {"strike": "A", "role": "X", "elder": "Y", "wait": "B"}[str(b.get_meta("ak")).get_slice(":", 1)])
+				return
 			if main.busy:
 				return
 			for h in [["1", "X"], ["2", "Y"]]:

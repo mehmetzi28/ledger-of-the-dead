@@ -47,6 +47,20 @@ A new gate now opens for runs at once, one cleared run opens its night, and only
 
 Runs now go into gates whose keeper still stands, so more of them fail. To watch in the next balance pass: the early runs, and gates 5 to 7.
 
+### Every fighter has its turn, the Crypt's trial (Godot, 2026-12-31, 40 fights each, seed 1, `dev/turns_bot.gd`)
+
+Plain strikes on the weakest foe in reach; four of yours. First numbers (`L_GameTurns.TRIAL`), for the first look at the screen.
+
+| Fight | Rounds | Presses | Won | Today's round: rounds, won | Target |
+|---|---|---|---|---|---|
+| Guard post, 2 foes | 2.2 | 9.3 | 100% | 2.8, 100% | 2 to 3 rounds, 10 to 14 presses |
+| Silver vault, 3 foes | 2.9 | 11.9 | 100% | 5.5, 100% | the same |
+| Supper table, 4 foes | 3.0 | 11.9 | 95% | 5.1, 95% | the same |
+| The Warden | 4.7 | 14.6 | 2% | 12.6, 0% | not to be won by strength |
+| The Warden, shaken | 3.3 | 15.1 | 100% | 4.2, 100% | 3 to 4 rounds, 14 to 18 presses |
+
+`round_of` counts the better of your Strike and Siphon at full; a boss with 5.5 of its rounds took 8.2 in play.
+
 ### One opening a dawn (Godot, 2026-12-25, full bot, 30 days, nights "fair", 6 bots each on the same seeds)
 
 `"rush":1` plays as before (everything opens as it is earned); without it the bot plays a first game
