@@ -173,6 +173,34 @@ in play comes before any of these.
 4. **Days feed nights**: each gate, held room and god gives something for the night.
 5. **The valley**: mist at the edges, a landmark for each gate.
 
+## Ideas from all 18 roles (2026-12-26)
+
+Added at Mehmet's word, 2026-12-31. Three from each role, best first; S small, M medium, L large. **(2)** to **(5)** is the
+proposed round above that takes the idea in; an idea without a number has no round yet. Nothing here is decided until its
+round is. What most roles agreed on: nights and bosses are the best of the game, your own army and the pages between
+fights the weakest.
+
+| Role | First | Second | Third |
+|---|---|---|---|
+| Game Designer | old companions do more at night: evolving deepens a night gift (M) | a wish belongs to one minion, lasts, and leaves a mark when kept (M) | daytime buttons show what they bring tonight (S) **(4)** |
+| Level Designer | a night fight stays in the room you stand in, by lantern light (L) | one room per gate that breaks the form, played by clicking things in it (M) | each gate has its own landmark, changed once its keeper falls (S-M) **(5)** |
+| Balance Designer | each gate's day run brings its own night supply (M) **(4)** | a held room helps your next night there (S-M) **(4)** | stopping a great blow earns a better body to raise (S); would also make choosing well count for more in R116 |
+| Dialogue Writer | Linnet comes home: each memory leaves one more trace of her in town (M) | the last word of a night fits that night (S) | one rule for keepers' names in Turkish (S); Mehmet's rule: title names stay English |
+| Animator | the dead claw, gather their bones and stand (M) **(2)** | heavy blows look heavy (M) | each gate boss gets its own stance and great move (L) |
+| Sound Designer | nights get their own sound: silence is **done** (#339), a swell is open (M) | the music dips under victory and defeat (S) | every gate keeps its own air in fights (S) |
+| Art Director | light the fighters, not the floor; try the Cathedral first (M) | a lower, closer fight camera, two angles for Mehmet to choose from (M) | a valley that looks like a cursed land, not a board (L; the mist alone S) **(5)** |
+| Integrator | "Report a problem" in Options: **done** (#339) | a version on the title: **done** (#339); one command that builds (S) | ask once whether to keep a play log: **done** (#339) |
+| Technical Artist | contact shadows on Low (S-M) | set the graphics at first start (M) | rest the 3D behind pages (M) |
+| UI/UX Designer | walk the town, not the tabs: click the Forge and its page opens (L) | a fight told by signs (M); foes' names are gone from it: **done** (#339) | guide cards become pictures (M) **(3)** |
+| Originality Reviewer | the Ledger as a real book, starting with the Memorial (L) | our own words for the necromancer's skills (S) | truth can beat Tower wardens too (M) |
+| 3D Modeller | your dead keep a sign of who they were (M) **(2)** | a mender who is not the hexer (S-M) **(2)** | worn armour and relics show (M-L) |
+| QA Lead | after a won room, the way on and the bodies come first (M) **(3)** | the siege page becomes a picture of your walls (M) **(3)** | an automatic check for things left behind between scenes (S) |
+| VFX Artist | raising the dead in a night becomes a moment (M) **(2)** | every spell looks like itself (M) | five ultimates, five spectacles (M) |
+| Coder | closing the game keeps your day run (L) | a "something went wrong" button: **done** (#339) | your god goes down with you: faith gives one thing for a night (M) **(4)** |
+| SFX Designer | every blow is heard when it lands (M); made for fights of turns, merges with R116 | your own dead are heard walking behind you at night (S-M) | a rare find has its own sound (S) |
+| Character Designer | your dead show who they were and how far they have come (L) **(2)** | the hero is the ferryman, not a stock lich (M) | mender and hexer get separate bodies (S-M) **(2)** |
+| Vault Keeper | the game remembers your nights in the play log: **done** (#339) | the valley's sky changes tonight by one small rule (M) | an ordinary run supplies the night (S-M) **(4)** |
+
 ## Phases
 
 Phase 11 rounds join this table as they merge.
