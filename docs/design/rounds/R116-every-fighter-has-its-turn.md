@@ -49,7 +49,8 @@ turn, not yours.
 | Hexer | a blow that leaves its condition | **Curse**: its condition on every foe in the target's row, a turn longer than a strike's, no damage | Doom |
 
 **Stopping a great blow opens the foe** (added 2026-12-31, not tested yet). When a gathered blow that would cost you health (`L_GameTurns.BLOWS`) is stopped,
-the foe is sundered for 2 rounds (+25% damage taken; the round it happens in counts), and if it falls in that time its body is Clean (+8 to the raise).
+the foe is sundered for 2 rounds (+25% damage taken; the round it happens in counts), and if it falls in that time its body is Clean (+8 to the raise),
+unless it died in a way that raises better (Undone, Preserved).
 A blow counts as stopped when Focus breaks it, when a taunting vanguard takes it (Sundering Blow, or an Edict meant for another), or when it costs your side no
 health: a ward took it whole, or a freeze broke it.
 

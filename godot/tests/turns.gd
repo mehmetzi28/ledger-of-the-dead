@@ -197,8 +197,13 @@ static func _top() -> void:
 			ok.call(T.press(k[0], x[2]))
 			ok.call(not b.charging)
 			same_.call([T.opened(b), L_GameGateRules.hasSt(b, "sundered")], [x[4], x[4]], str(x))
+			b["lt"] = null
 			eq.call(L_GameGateRules.deathCond(b, 1.0) == "clean", x[4], str(x))
 			if x[4]:
+				b.merge({"lt": "fire", "res": {"fire": -0.9}}, true)
+				eq.call(L_GameGateRules.deathCond(b, 1.0), "undone", "it raises better than a clean one")
+				b["dots"] = {"blight": {"d": 1.0, "t": 2.0}}
+				eq.call(L_GameGateRules.deathCond(b, 1.0), "clean", "and a rotten one worse")
 				L_GameData.S.run.turn += 2.0
 				ok.call(not T.opened(b), "a later sundering is another"))
 	test.call("an Edict on the vanguard who taunts is not stopped by it; on another it is", func():
