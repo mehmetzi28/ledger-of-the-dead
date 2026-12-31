@@ -11,6 +11,7 @@ const L_GameGateRules = preload("res://game/game_gate_rules.gd")
 const L_GameKits = preload("res://game/game_kits.gd")
 const L_GamePlayer = preload("res://game/game_player.gd")
 const L_GameRuns = preload("res://game/game_runs.gd")
+const L_GameTurns = preload("res://game/game_turns.gd")
 @warning_ignore_restore("shadowed_global_identifier")
 ## Keepsakes (docs/design/systems/04-army.md, "Keepsakes"): what one of yours can wear for good, and what it does in a
 ## fight because of it. Each is one of a kind and comes from one place only: the hunter of a gate, beaten or settled by
@@ -171,7 +172,7 @@ static func has(m, k: String) -> bool:
 
 ## Who wears k in this fight and still stands, or null.
 static func who(k: String, but = null):
-	for m in L_GameData.S.army:
+	for m in L_GameTurns.field():
 		if has(m, k) and J.n(m.hp) > 0.0 and not is_same(m, but):
 			return m
 	return null
@@ -247,7 +248,7 @@ static func order(m, by = null) -> bool:   # by: the one you chose
 	if not has(m, "kp_crown"):
 		return false
 	var best = by
-	for o in ([] if by != null else L_GameData.S.army):
+	for o in ([] if by != null else L_GameTurns.field()):
 		if not is_same(o, m) and J.n(o.hp) > 0.0 and not J.t(L_GameBossKits.lockedNow(o)) and (best == null or J.n(o.atk) > J.n(best.atk)):
 			best = o
 	if best == null:

@@ -28,6 +28,7 @@ var _pick := ""             # the target chosen in this turn, by key or stick
 var _view := {}
 var _drawn := {}            # the state the bar was drawn for
 var _beats := []
+var _idle := false          # the press played no turn (a target chosen): no new blows, and the same bar stays
 var _by := ""               # who made the press being played
 var _base := []             # this round's order while it is played
 var _row: Control
@@ -51,12 +52,13 @@ func _ready() -> void:
 
 # ------------------------------------------------------------------ what the fight tells it
 ## A new state is about to be played (null in it: the old round, or no fight).
-func begin(state: Dictionary) -> void:
+func begin(state: Dictionary, events := []) -> void:
 	var v = state.get("turns")
 	var was := _view
 	_view = v if v is Dictionary else {}
 	_beats = _view.get("beats", []) if not was.is_empty() else []
 	_base = was.get("order", []).filter(func(o): return not o.done or o.k == was.up)
+	_idle = not was.is_empty() and on() and not events.any(func(e): return str(e.get("kind", "")) == "turn")
 	_by = up if up != "" else str(was.get("up", ""))
 	early = false
 	if was.is_empty() or _view.is_empty():
@@ -68,13 +70,25 @@ func on() -> bool:
 	return not _view.is_empty()
 
 
+func fx(state: Dictionary) -> Dictionary:   # a press without a turn still carries the last blow's numbers: not again
+	return {} if _idle else state.get("fx", {})
+
+
+func under() -> float:   # the first free height below the faces and their mark
+	return _top() + BIG + 16.0
+
+
+func _top() -> float:
+	return 14.0 if main._night != null else 50.0
+
+
 ## One of the turns of the press begins on the field (k "": the end of the round). Those before it are over.
 func _turn(k: String) -> void:
 	var a = main.arena
-	a.numbers(a._fx)
+	if _beats.any(func(b): return b.has("seen")): a.numbers(a._fx)   # the turn before; at the first one the field still holds the whole press's
 	var i := 0
 	while i < _beats.size() and (_beats[i].has("seen") or str(_beats[i].k) != k): i += 1
-	a.set_fx(_beats[i].fx if i < _beats.size() else {})
+	if not _beats.is_empty(): a.set_fx(_beats[i].fx if i < _beats.size() else {})   # (none once the fight is over: the state has the last blow)
 	if i < _beats.size(): _beats[i]["seen"] = true
 	if _view.is_empty():
 		return
@@ -116,7 +130,7 @@ func _open() -> void:
 	armed = ""
 	look = ""
 	_pick = ""
-	_since = Time.get_ticks_msec()
+	if not _idle or up != _by: _since = Time.get_ticks_msec()   # a Wait plays no turn either, but the next one is up
 	_drawn = {}
 	main._draw_actions()
 	main._set_acts_enabled(true)
@@ -384,7 +398,7 @@ func _process(dt: float) -> void:
 func _draw_row() -> void:
 	var total: int = maxi(_view.get("order", []).size(), 1)
 	var x0 := (size.x - BIG - (total - 1) * (SMALL + GAP)) / 2.0
-	var y := 14.0 if main._night != null else 50.0
+	var y := _top()
 	var keys := _faces.keys()
 	keys.sort_custom(func(a, b): return _faces[a].at > _faces[b].at)
 	for k in keys:
@@ -402,11 +416,16 @@ func _draw_row() -> void:
 		if f.u.get("charging", false):   # it gathers a great blow
 			main._page.screens._cb_glyph(_row, "frenzy", Vector2(r.end.x - 7, r.position.y + 5), 11.0, Color(Color("ff6a3a"), f.a))
 	var behind := int(main.state.get("run", {}).get("late", 0)) if main.state.get("run") is Dictionary else 0
-	if behind > 0:   # they wait behind the others: as many dark heads
-		var bx := x0 + BIG + total * (SMALL + GAP) + 8.0
-		for i in mini(behind, 4):
-			_row.draw_circle(Vector2(bx + i * 17.0, y + BIG / 2.0 - 5.0), 6.0, Color(THEIRS, 0.55))
-			_row.draw_circle(Vector2(bx + i * 17.0, y + BIG / 2.0 + 8.0), 8.0, Color(THEIRS.darkened(0.3), 0.55))
+	_heads(behind, x0 + BIG + total * (SMALL + GAP) + 8.0, 1.0, THEIRS)
+	_heads(main.state.get("behind", []).size(), x0 - 18.0, -1.0, YOURS)
+
+
+## Those who wait behind the others: as many dark heads, theirs after the row and yours before it.
+func _heads(n: int, x: float, way: float, c: Color) -> void:
+	var y := _top() + BIG / 2.0
+	for i in mini(n, 6):
+		_row.draw_circle(Vector2(x + i * 17.0 * way, y - 5.0), 6.0, Color(c, 0.55))
+		_row.draw_circle(Vector2(x + i * 17.0 * way, y + 8.0), 8.0, Color(c.darkened(0.3), 0.55))
 
 
 func _face(ci: CanvasItem, r: Rect2, tex: Texture2D, edge: Color, lost: bool, tint := Color.WHITE) -> void:

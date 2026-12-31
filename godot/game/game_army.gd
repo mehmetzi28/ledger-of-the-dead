@@ -317,7 +317,7 @@ static func mfRoom():
 			else: J.sk(m, "mw", J.m_max_v([((m.get("mw") if m is Dictionary else J.g(m, "mw")) if J.t((m.get("mw") if m is Dictionary else J.g(m, "mw"))) else 0.0), J.m_round((J.n((m.get("maxHp") if m is Dictionary else J.g(m, "maxHp"))) * 0.1))]))
 
 static func mfTurn():
-	for m in J.iter(L_GameData.S.get("army")):
+	for m in J.iter(L_GameTurns.field()):
 		if (J.gt((m.get("hp") if m is Dictionary else J.g(m, "hp")), 0.0) and J.t(mfHas(m, "halo"))):
 			L_GameRuns.healAlly(m, J.m_max_v([1.0, J.m_round((J.n((m.get("maxHp") if m is Dictionary else J.g(m, "maxHp"))) * 0.016))]))
 
@@ -420,7 +420,7 @@ static func hexCap():
 static func hexOn(m = null):
 	var _f1 = func(x = null):
 		return J.eq((x.get("role") if x is Dictionary else J.g(x, "role")), "hexer")
-	return (J.lt(J.mc_indexOf(J.mc_filter(L_GameData.S.get("army"), _f1), m), hexCap()) if J.t((J.eq((m.get("role") if m is Dictionary else J.g(m, "role")), "hexer") if (m is Array or m is Dictionary or (m and m == m)) else m)) else (J.eq((m.get("role") if m is Dictionary else J.g(m, "role")), "hexer") if (m is Array or m is Dictionary or (m and m == m)) else m))
+	return (J.lt(J.mc_indexOf(J.mc_filter(L_GameTurns.field(), _f1), m), hexCap()) if J.t((J.eq((m.get("role") if m is Dictionary else J.g(m, "role")), "hexer") if (m is Array or m is Dictionary or (m and m == m)) else m)) else (J.eq((m.get("role") if m is Dictionary else J.g(m, "role")), "hexer") if (m is Array or m is Dictionary or (m and m == m)) else m))
 
 static func hexHit(m = null, tg = null):
 	if (not J.t(hexOn(m)) or not J.gt((tg.get("hp") if tg is Dictionary else J.g(tg, "hp")), 0.0)):
@@ -572,7 +572,7 @@ static func canActive(m = null):
 	if J.eq((m.get("role") if m is Dictionary else J.g(m, "role")), "mender"):
 		var _f1 = func(a = null):
 			return (J.lt((a.get("hp") if a is Dictionary else J.g(a, "hp")), (a.get("maxHp") if a is Dictionary else J.g(a, "maxHp"))) if J.t(J.gt((a.get("hp") if a is Dictionary else J.g(a, "hp")), 0.0)) else J.gt((a.get("hp") if a is Dictionary else J.g(a, "hp")), 0.0))
-		return J.mc_some(L_GameData.S.get("army"), _f1)
+		return J.mc_some(L_GameTurns.field(), _f1)
 	if (J.eq((m.get("role") if m is Dictionary else J.g(m, "role")), "hexer") or J.eq((m.get("role") if m is Dictionary else J.g(m, "role")), "striker")):
 		return (not not J.t(L_GameRuns.currentTarget()))
 	return true
@@ -580,7 +580,7 @@ static func canActive(m = null):
 static func useActive(uid = null):
 	var _f1 = func(x = null):
 		return J.eq((x.get("uid") if x is Dictionary else J.g(x, "uid")), uid)
-	var m = J.mc_find(L_GameData.S.get("army"), _f1)
+	var m = J.mc_find(L_GameTurns.field(), _f1)
 	if not J.t(canActive(m)):
 		return false
 	var r = L_GameData.S.get("run")
@@ -597,7 +597,7 @@ static func useActive(uid = null):
 		return true
 	if J.eq((m.get("role") if m is Dictionary else J.g(m, "role")), "mender"):
 		var tot = 0.0
-		for a in J.iter(L_GameData.S.get("army")):
+		for a in J.iter(L_GameTurns.field()):
 			if J.gt((a.get("hp") if a is Dictionary else J.g(a, "hp")), 0.0):
 				tot = J.add(tot, L_GameRuns.healAlly(a, J.m_round(((J.n((a.get("maxHp") if a is Dictionary else J.g(a, "maxHp"))) * J.n(MA_RITES)) * J.n(k)))))
 		J.fcall(L_GameRuns.log_, [(((J.s((m.get("nick") if m is Dictionary else J.g(m, "nick"))) + " speaks the last rites: your army mends ") + J.s(tot)) + " HP."), "ok"])

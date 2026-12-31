@@ -19,6 +19,7 @@ const L_GamePlayer = preload("res://game/game_player.gd")
 const L_GameRuns = preload("res://game/game_runs.gd")
 const L_GameSkillsMarket = preload("res://game/game_skills_market.gd")
 const L_GameTown2 = preload("res://game/game_town2.gd")
+const L_GameTurns = preload("res://game/game_turns.gd")
 const L_GameWx = preload("res://game/game_wx.gd")
 const L_Scenes = preload("res://game/scenes.gd")
 const L_UiCodex = preload("res://game/ui_codex.gd")
@@ -421,7 +422,7 @@ static func faithHarvest(r = null):
 static func faithSiph():
 	var _f1 = func(m = null):
 		return J.gt((m.get("hp") if m is Dictionary else J.g(m, "hp")), 0.0)
-	return ((1.0 + J.m_min_v([CHOIR_SIPH_MAX, (J.n(CHOIR_SIPH) * J.length_(J.mc_filter(L_GameData.S.get("army"), _f1)))])) if J.ge(faithRank("choir"), 1.0) else 1.0)
+	return ((1.0 + J.m_min_v([CHOIR_SIPH_MAX, (J.n(CHOIR_SIPH) * J.length_(J.mc_filter(L_GameTurns.field(), _f1)))])) if J.ge(faithRank("choir"), 1.0) else 1.0)
 
 static func silenceT(t = null):
 	return J.m_max_v([1.0, (J.n(t) - (1.0 if J.ge(faithRank("choir"), 2.0) else 0.0))])

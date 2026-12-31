@@ -22,6 +22,7 @@ const L_GameScars = preload("res://game/game_scars.gd")
 const L_GameSkillsMarket = preload("res://game/game_skills_market.gd")
 const L_GameSpirit = preload("res://game/game_spirit.gd")
 const L_GameTown2 = preload("res://game/game_town2.gd")
+const L_GameTurns = preload("res://game/game_turns.gd")
 const L_GameVillages = preload("res://game/game_villages.gd")
 const L_GameWorkshop = preload("res://game/game_workshop.gd")
 const L_UiCodex = preload("res://game/ui_codex.gd")
@@ -357,7 +358,7 @@ static func wxStorm(r = null):
 		return null
 	var _f1 = func(m = null):
 		return J.gt((m.get("hp") if m is Dictionary else J.g(m, "hp")), 0.0)
-	var L_ = J.mc_concat(L_GameRuns.liveFoes(), J.mc_filter(L_GameData.S.get("army"), _f1))
+	var L_ = J.mc_concat(L_GameRuns.liveFoes(), J.mc_filter(L_GameTurns.field(), _f1))
 	if not J.t((float(L_.size()) if L_ is Array else J.length_(L_))):
 		return null
 	var u = J.gi(L_, J.m_floor((J.m_random() * (float(L_.size()) if L_ is Array else J.length_(L_)))))

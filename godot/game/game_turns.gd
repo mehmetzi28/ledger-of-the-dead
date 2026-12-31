@@ -42,12 +42,24 @@ const L_Scenes = preload("res://game/scenes.gd")
 ##     when another is up, nothing happens. For you, move is what act() takes ("strike", "sk:spear"...). Without a
 ##     target it does what the fighter would by itself. From the client: press "turn", "who|move|target|by".
 
-static var on := false
+static var want := false    # the switch in Options: heard when the next fight begins, never in the middle of one
+static var on := false      # is this fight one with turns? (begin)
 
-const FIELD := 4            # foes that stand at once; the rest wait and fill the gaps at the start of a round
+const FIELD := 4            # those who stand at once, of yours and of theirs; the rest wait and fill the gaps at the start of a round
+const BURN := 2.0           # a round of a night takes this much light, and counts so often for the rival who walks below
+const RAGE_AT := 5.0        # from the round after this one the hunter who has never lost hits harder (L_GameNights.rage)
+const NOT_YET := ["tw", "rift", "wk", "trial", "siege"]   # runs that keep the old fight; a raid on a village does, too
 const TAUNT_LESS := 0.3     # what a taunting vanguard does not take
 const SHIELD := 1.5         # Bone Shield, of the mender's attack
-## The trial fight in the Sunken Crypt, for Balance Designer: [a room's health in rounds of your side's damage
+## By day, for Balance Designer. ROUNDS: how long a fight should last, in rounds of your side's damage (L_GameWake.round_of).
+## Today's fight pulls on it: one that would have been long or short stays a little longer or shorter (PULL, within SPAN),
+## so better gear is still faster. Then the foes strike harder or softer, so that a fight costs about the health it did
+## (within BITE).
+static var ROUNDS := {"room": 1.9, "elite": 2.6, "boss": 3.9, "weak": 2.7}
+static var PULL := 0.4
+static var SPAN := [0.8, 1.6]
+static var BITE := [0.6, 1.1]
+## The trial in the Crypt, whose foes are weighed against each other alone, and the hunter who has never lost in any gate: [a room's health in rounds of your side's damage
 ## (L_GameWake.round_of), times what the night gives each of its foes; how much harder they strike]. boss: the Warden, whom
 ## nobody beats by strength; weak: the same one, shaken. dev/turns_bot.gd tries others with "trial".
 static var TRIAL := {"room": [2.5, 1.3], "elite": [3.5, 1.3], "boss": [5.5, 2.6], "weak": [2.7, 1.3]}
@@ -153,7 +165,7 @@ static func act_round(kind) -> void:
 ## The turns after yours, spread evenly: fighter i of n sits at (i - 0.5) / n, yours first on a tie, a boss before its own.
 static func line_up() -> Array:
 	var a := []
-	for m in L_GameData.S.army:
+	for m in L_GameTurns.field():
 		if J.n(m.hp) > 0.0: a.append(_turn(m, "you"))
 	var f := []
 	for b in [true, false]:
@@ -226,7 +238,7 @@ static func reach(m: Dictionary, move: String, by = null) -> Array:
 static func lenders(m: Dictionary) -> Array:
 	if not L_GameKeep.has(m, "kp_crown"):
 		return []
-	var L_: Array = L_GameData.S.army.filter(func(o): return not is_same(o, m) and J.n(o.hp) > 0.0 and not J.t(L_GameBossKits.lockedNow(o)))
+	var L_: Array = L_GameTurns.field().filter(func(o): return not is_same(o, m) and J.n(o.hp) > 0.0 and not J.t(L_GameBossKits.lockedNow(o)))
 	L_.sort_custom(func(a, b): return J.n(a.atk) > J.n(b.atk))
 	return L_.map(func(o): return L_GameRuns.fxKey(o))
 
@@ -254,6 +266,46 @@ static func view():
 			moves.append({"id": q[0], "name": L_Inside.tx(q[1]), "desc": L_Inside.tx(q[2]), "can": no == "", "why": L_Inside.tx(no) if no else "",
 				"rests": q[0] == "role" and d.rest.has(J.key(m.uid)), "answers": no == "" and q[0] == "role" and _answers(d, m), "reach": reach(m, q[0])})
 	return {"up": now, "round": J.n(r.turn), "order": order, "moves": moves, "by": lenders(m) if m is Dictionary else [], "beats": d.beats}
+
+
+# ------------------------------------------------------------------ who fights
+## A fight begins: is it one with turns? (roomStart, and spawnRoom before it weighs the foes.)
+static func begin(r) -> void:
+	on = want and r is Dictionary and not NOT_YET.any(func(k): return J.t(r.get(k))) and not J.eq(r.get("sv"), "raid")
+	if on: r.erase("rnd")
+
+
+## Your dead who stand in this fight, the fallen among them. The first four of the army who can; the others wait behind and
+## step up, and are never taken out of S.army: only a mark in the run says who stands. Guests of a fight stand beside the
+## four. Outside a fight with turns it is the whole army.
+static func field() -> Array:
+	var army: Array = _or_list(L_GameData.S.get("army"))
+	var r = L_GameData.S.get("run")
+	if not on or not r is Dictionary or not J.eq(L_GameData.S.get("mode"), "battle"):
+		return army
+	var here: Dictionary = _rnd(r).here
+	return army.filter(func(m): return J.t(m.get("thrall")) or here.has(J.key(m.uid)))
+
+
+## Those who wait, in the order in which they will come.
+static func behind() -> Array:
+	var f := field()
+	return L_GameData.S.army.filter(func(m): return J.n(m.hp) > 0.0 and not f.any(func(x): return is_same(x, m)))
+
+
+## A round begins: who waits takes the place of one who fell.
+static func _step_up(r: Dictionary) -> void:
+	var here: Dictionary = _rnd(r).here
+	var wait := behind()
+	var mine := field().filter(func(m): return not J.t(m.get("thrall")))
+	var free := FIELD - mine.size()
+	for m in mine:
+		if J.n(m.hp) <= 0.0 and wait.size() > maxi(free, 0):
+			here.erase(J.key(m.uid))
+			free += 1
+	for m in wait.slice(0, maxi(free, 0)):
+		here[J.key(m.uid)] = true
+		J.fcall(L_GameRuns.log_, [J.s(m.nick) + " steps up.", "ok"])
 
 
 # What the rest of the rules ask. With `on` off, each answers as if this file were not there.
@@ -299,21 +351,41 @@ static func fill(r: Dictionary) -> Array:
 	return late.slice(0, n)
 
 
-## The trial in the Crypt: its foes weighed for this round. Those past FIELD are taken off the list and given back.
-static func weigh(list: Array, boss, foes: Array) -> Array:
-	var w: Array = TRIAL.room
-	if boss is Dictionary: w = TRIAL.weak if str(boss.get("id")) == "weak" else TRIAL.boss
-	elif foes.any(func(f): return f.get("elite", false)): w = TRIAL.elite
-	var rounds: float = w[0]
-	if not foes.is_empty():   # a rat has less than a guard, and powder takes half of it, as they do today
-		rounds *= foes.reduce(func(n, f): return n + float(f.get("hp", 1.0)), 0.0) / foes.size()
+## The foes of a room weighed for rounds instead of presses, before it begins. Those past FIELD wait (rank2). r.weigh: [the
+## kind of fight] at night, with how much its foes have in the Crypt's trial (L_GameNight.fight).
+static func weigh(r: Dictionary, list: Array) -> void:
+	var w = r.get("weigh")
+	r.erase("weigh")
+	r.erase("rank2")
+	if list.is_empty(): return
 	var all := 0.0
 	for e in list: all += J.n(e.maxHp)
-	var k := rounds * L_GameWake.round_of(mini(list.size(), FIELD)) * maxf(1.0, float(list.size()) / FIELD) / maxf(1.0, all)
-	for e in list: L_GameNight._scale(e, k, w[1])
-	var late := list.slice(FIELD)
-	if list.size() > FIELD: list.resize(FIELD)
-	return late
+	var was: float = all / maxf(1.0, L_GameWake.round_of(1, L_GameData.S.army))   # the whole army's rounds: the old fight
+	var easy: bool = not w is Array and all < L_GameWake.EASY * L_GameWake.round_of(list.size(), L_GameData.S.army) and L_GameWake.can(r)
+	var rounds: float
+	var bite: float
+	if w is Array and w.size() > 1:
+		rounds = TRIAL[w[0]][0] * w[1]
+		bite = TRIAL[w[0]][1]
+	elif w is Array and w[0] == "boss":   # the one who has never lost is not cut down to a fair fight
+		rounds = maxf(TRIAL.boss[0], all / maxf(1.0, L_GameWake.round_of(1)))
+		bite = TRIAL.boss[1] if rounds == TRIAL.boss[0] else TRIAL.room[1]
+	else:
+		var lord := func(e): return J.t(e.get("boss")) or J.t(e.get("rival")) or J.t(e.get("secret"))
+		var want_: float = ROUNDS[w[0] if w is Array else ("boss" if list.any(lord) else ("elite" if list.any(func(e): return J.t(e.get("elite"))) else "room"))]
+		rounds = want_ if easy else want_ * clampf(pow(was / want_, PULL), SPAN[0], SPAN[1])
+		bite = 1.0 if easy else clampf(was / rounds, BITE[0], BITE[1])
+		bite *= (1.0 + field().size()) / (1.0 + L_GameData.S.army.size())   # those behind take none of the blows, so more of them find you
+	var k := rounds * L_GameWake.round_of(1) * maxf(1.0, float(list.size()) / FIELD) / maxf(1.0, all)
+	for e in list:
+		var part := J.n(e.hp) / maxf(1.0, J.n(e.maxHp))   # one that comes in wounded stays so
+		L_GameNight._scale(e, k, bite)
+		if part < 1.0: e["hp"] = maxf(1.0, J.m_round(J.n(e.maxHp) * part))
+	L_GameWake.seen = [snappedf(was, 0.01), int(easy)]
+	if easy: L_GameWake.rouse(r, list, bite)
+	if list.size() > FIELD:
+		r["rank2"] = list.slice(FIELD)
+		list.resize(FIELD)
 
 
 ## A fighter by its key, or null.
@@ -324,10 +396,11 @@ static func fighter(k):
 
 
 # What a fight remembers, cleared with ONE_FIGHT: who is up, the turns, who rests, who taunts and for how many more of its
-# turns, whose Focus has broken a blow, which extra orders are spent, and the turns the last press played.
+# turns, whose Focus has broken a blow, which extra orders are spent, the turns the last press played, and who of yours stands (field).
 static func _rnd(r: Dictionary) -> Dictionary:
 	if not r.get("rnd") is Dictionary:
-		r["rnd"] = {"now": "p", "ord": [], "rest": {}, "taunt": {}, "broke": {}, "extra": {}, "beats": []}
+		r["rnd"] = {"now": "p", "ord": [], "rest": {}, "taunt": {}, "broke": {}, "extra": {}, "beats": [], "here": {}}
+		for m in L_GameData.S.army.filter(func(x): return J.n(x.hp) > 0.0 and not J.t(x.get("thrall"))).slice(0, FIELD): r.rnd.here[J.key(m.uid)] = true
 	return r.rnd
 
 
@@ -405,7 +478,7 @@ static func _go(r: Dictionary) -> void:
 	d.now = "p"
 	_beat(r, "")
 	L_GameRuns.round_end(L_GameData.S.player.hp)
-	_goes_on(r)
+	if _goes_on(r): _step_up(r)
 
 
 ## One of yours is up: what it did until its next turn is over.

@@ -22,6 +22,7 @@ const L_GameRuns = preload("res://game/game_runs.gd")
 const L_GameSiege2 = preload("res://game/game_siege2.gd")
 const L_GameSkillsMarket = preload("res://game/game_skills_market.gd")
 const L_GameSpirit = preload("res://game/game_spirit.gd")
+const L_GameTurns = preload("res://game/game_turns.gd")
 const L_GameWorkshop = preload("res://game/game_workshop.gd")
 const L_GameWx = preload("res://game/game_wx.gd")
 @warning_ignore_restore("shadowed_global_identifier")
@@ -290,7 +291,7 @@ static func bomb(e = null) -> void:
 	if J.t(_run().get("sweep")): return
 	var d := maxf(1.0, J.m_round(J.n(e.get("atk")) * KIT_BOMB * J.n(L_GameSpirit.soBomb())))
 	var hit := false
-	for a: Dictionary in L_GameData.S["army"]:
+	for a: Dictionary in L_GameTurns.field():
 		if not _alive(a) or not J.eq(L_GameGateRules.rowOf(a), "f"): continue
 		L_GameRuns.hurtAlly(a, d, "fire")
 		L_Fx.fxe("hurt", a, {"fire": 1.0})
@@ -367,7 +368,7 @@ static func echoV(m = null, k = null) -> float:   # how strongly m echoes kit k 
 
 static func _best_echo(k: String, but) -> float:   # the strongest echo of kit k among your standing dead, `but` left out
 	var v := 0.0
-	for o: Dictionary in L_GameData.S["army"]:
+	for o: Dictionary in L_GameTurns.field():
 		if _alive(o) and not is_same(o, but): v = maxf(v, echoV(o, k))
 	return v
 
@@ -391,7 +392,7 @@ static func echoDmg(m = null, tg = null) -> float:   # what the echoes make of a
 	var v := echoV(m, "pack")
 	if v != 0.0:
 		var n := 0.0
-		for o: Dictionary in S["army"]:
+		for o: Dictionary in L_GameTurns.field():
 			if _alive(o) and not is_same(o, m) and J.eq(o.get("rankI"), m.get("rankI")): n += 1.0
 		k *= 1.0 + ECHO["pack"] * v * minf(ECHO_PACK_MAX, n)
 	v = echoV(m, "frenzy")
@@ -475,7 +476,7 @@ static func echoBomb(a = null) -> void:
 	_say(J.s(a.get("nick")) + " bursts as it falls: " + J.s(d) + " fire on every foe.", "ok")
 
 static func echoTurn() -> void:   # at the end of a turn
-	var army: Array = L_GameData.S["army"]
+	var army: Array = L_GameTurns.field()
 	for m: Dictionary in army:
 		if not _alive(m) or not J.t(m.get("st")) or echoV(m, "purify") == 0.0: continue
 		for k in m["st"]:

@@ -23,6 +23,7 @@ const L_GameRuns = preload("res://game/game_runs.gd")
 const L_GameSkillsMarket = preload("res://game/game_skills_market.gd")
 const L_GameStory = preload("res://game/game_story.gd")
 const L_GameTale = preload("res://game/game_tale.gd")
+const L_GameTurns = preload("res://game/game_turns.gd")
 const L_GameVillages = preload("res://game/game_villages.gd")
 const L_GameWx = preload("res://game/game_wx.gd")
 @warning_ignore_restore("shadowed_global_identifier")
@@ -413,9 +414,13 @@ static func grown(e: Dictionary, above := 0.0, what := "few") -> void:
 	L_GameNight._scale(e, more, 1.0)
 
 
+static func rage_at() -> float:
+	return RAGE_AT if not L_GameTurns.on else L_GameTurns.RAGE_AT
+
+
 ## How much harder the one who has never lost hits by now (L_GameData.enrage).
 static func rage() -> float:
-	return pow(RAGE, maxf(0.0, J.n(L_GameData.S.run.turn) - RAGE_AT))
+	return pow(RAGE, maxf(0.0, J.n(L_GameData.S.run.turn) - rage_at()))
 
 
 ## The blows of those who walk, your health, and theirs.

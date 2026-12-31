@@ -318,7 +318,7 @@ static func _top():
 	var _f70 = func():
 		var _f71 = func(m_3 = null):
 			return J.gt((m_3.get("hp") if m_3 is Dictionary else J.g(m_3, "hp")), 0.0)
-		return (J.mc_some(L_GameData.S.get("army"), _f71) if J.t(J.eq(L_GameData.S.get("mode"), "battle")) else J.eq(L_GameData.S.get("mode"), "battle"))
+		return (J.mc_some(L_GameTurns.field(), _f71) if J.t(J.eq(L_GameData.S.get("mode"), "battle")) else J.eq(L_GameData.S.get("mode"), "battle"))
 	var _f72 = func():
 		var _f73 = func(x_11 = null):
 			var _t74 = J.ge(L_GameData.sk((x_11.get("id") if x_11 is Dictionary else J.g(x_11, "id"))), SK_MAX)
@@ -459,7 +459,7 @@ static func canUse(id = null):
 		return (a.get("dots") if a is Dictionary else J.g(a, "dots"))
 	var _f3 = func(m_1 = null):
 		return J.le((m_1.get("hp") if m_1 is Dictionary else J.g(m_1, "hp")), 0.0)
-	if ((((id is String and id == "mend") and not J.mc_some(L_GameData.S.get("army"), _f1)) and not J.mc_some(L_GameRuns.allies(), _f2)) and not (J.t(L_GameFaithStory.hasMod("mend", "a")) and J.mc_some(L_GameData.S.get("army"), _f3))):
+	if ((((id is String and id == "mend") and not J.mc_some(L_GameTurns.field(), _f1)) and not J.mc_some(L_GameRuns.allies(), _f2)) and not (J.t(L_GameFaithStory.hasMod("mend", "a")) and J.mc_some(L_GameData.S.get("army"), _f3))):
 		return false
 	return true
 
@@ -595,7 +595,7 @@ static func useSkill(id = null, t = null):
 						else: J.sk(up, "hp", J.m_max_v([1.0, J.m_round((J.n((up.get("maxHp") if up is Dictionary else J.g(up, "maxHp"))) * J.n(L_GameFaithStory.MEND_REVIVE)))]))
 						L_GameRuns.mark(up, 0.0, (up.get("hp") if up is Dictionary else J.g(up, "hp")))
 						J.fcall(L_GameRuns.log_, [(((("Deep Mending pulls " + J.s((up.get("nick") if up is Dictionary else J.g(up, "nick")))) + " back up at ") + J.s((up.get("hp") if up is Dictionary else J.g(up, "hp")))) + " HP."), "ok"])
-				for m_1 in J.iter(L_GameData.S.get("army")):
+				for m_1 in J.iter(L_GameTurns.field()):
 					if (J.gt((m_1.get("hp") if m_1 is Dictionary else J.g(m_1, "hp")), 0.0) and (not J.eq(m_1, up))):
 						var hv = J.m_round((J.n((m_1.get("maxHp") if m_1 is Dictionary else J.g(m_1, "maxHp"))) * (0.15 + (0.08 * J.n(rk)))))
 						var over = (J.n(hv) - (J.n((m_1.get("maxHp") if m_1 is Dictionary else J.g(m_1, "maxHp"))) - J.n((m_1.get("hp") if m_1 is Dictionary else J.g(m_1, "hp")))))
@@ -683,11 +683,11 @@ static func useSkill(id = null, t = null):
 								if P_ is Dictionary: P_["hp"] = J.m_max_v([1.0, (J.n((P_.get("hp") if P_ is Dictionary else J.g(P_, "hp"))) - J.m_round((J.n((P_.get("hp") if P_ is Dictionary else J.g(P_, "hp"))) * 0.1)))])
 								else: J.sk(P_, "hp", J.m_max_v([1.0, (J.n((P_.get("hp") if P_ is Dictionary else J.g(P_, "hp"))) - J.m_round((J.n((P_.get("hp") if P_ is Dictionary else J.g(P_, "hp"))) * 0.1)))]))
 							if J.t(L_GameFaithStory.hasMod("frenzy", "b")):
-								for m_2 in J.iter(L_GameData.S.get("army")):
+								for m_2 in J.iter(L_GameTurns.field()):
 									if J.gt((m_2.get("hp") if m_2 is Dictionary else J.g(m_2, "hp")), 0.0):
 										L_GameRuns.healAlly(m_2, J.m_round((J.n((m_2.get("maxHp") if m_2 is Dictionary else J.g(m_2, "maxHp"))) * 0.15)))
 							if J.ge(rk, 3.0):
-								for m_3 in J.iter(L_GameData.S.get("army")):
+								for m_3 in J.iter(L_GameTurns.field()):
 									if J.gt((m_3.get("hp") if m_3 is Dictionary else J.g(m_3, "hp")), 0.0):
 										L_GameGateRules.addSt(m_3, "hasted", 2.0)
 							J.fcall(L_GameRuns.log_, [(("Unholy Frenzy: your army surges with " + J.s(J.m_round(((J.n((r.get("frenzyMul") if r is Dictionary else J.g(r, "frenzyMul"))) - 1.0) * 100.0)))) + "% more damage."), "ok"])
@@ -890,7 +890,7 @@ static func drink(k = null):
 			var _f3 = func(m = null):
 				if J.gt((m.get("hp") if m is Dictionary else J.g(m, "hp")), 0.0):
 					L_GameRuns.healAlly(m, J.m_round((J.n((m.get("maxHp") if m is Dictionary else J.g(m, "maxHp"))) * 0.15)))
-			J.mc_forEach(L_GameData.S.get("army"), _f3)
+			J.mc_forEach(L_GameTurns.field(), _f3)
 		L_GamePlayer.tally("drank")
 		if (cured is Array or cured is Dictionary or (cured and cured == cured)):
 			L_GamePlayer.tally("cures")

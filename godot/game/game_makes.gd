@@ -10,6 +10,7 @@ const L_GameData = preload("res://game/game_data.gd")
 const L_GameGateRules = preload("res://game/game_gate_rules.gd")
 const L_GamePlayer = preload("res://game/game_player.gd")
 const L_GameRuns = preload("res://game/game_runs.gd")
+const L_GameTurns = preload("res://game/game_turns.gd")
 @warning_ignore_restore("shadowed_global_identifier")
 
 static var MAKES = null       # kind -> {name, desc}; "#" in desc is the rule's number for that piece
@@ -112,7 +113,7 @@ static func foe(s, k):   # a foe's HP and attack
 # ------------------------------------------------------------------ your minions' blows
 static func _strongest():
 	var best = null
-	for m in L_GameData.S.army:
+	for m in L_GameTurns.field():
 		if J.n(m.hp) > 0.0 and (best == null or J.n(m.atk) > J.n(best.atk)): best = m
 	return best
 
@@ -134,7 +135,7 @@ static func hit_k(m, tg) -> float:   # every blow a minion lands goes through th
 	if v > 0.0: k += v / 100.0 * mini(WAKE_MAX, _bodies(r))
 	v = worn("tc")
 	if v > 0.0 and is_same(m, _strongest()): k += v / 100.0
-	if set_on(0): k += SWARM_K * L_GameData.S.army.filter(func(x): return J.n(x.hp) > 0.0).size()
+	if set_on(0): k += SWARM_K * L_GameTurns.field().filter(func(x): return J.n(x.hp) > 0.0).size()
 	if J.t(L_GameData.hasFlag("execute")) and J.n(tg.hp) < J.n(tg.maxHp) * 0.35: k *= HEADSMAN
 	var w := J.n(L_GameData.sk("soulwell"))
 	if w > 0.0 and (J.n(tg.get("stun", 0.0)) > 0.0 or J.t(L_GameGateRules.hasSt(tg, "chilled"))): k *= 1.0 + WELL_K * w
@@ -166,7 +167,7 @@ static func struck(t, main := false) -> void:   # after your Strike lands on t (
 		L_GameGateRules.addDot(t, "poison", (J.n(L_GamePlayer.pAtk()) * 0.1 + J.n(L_GamePlayer.cmd().a) * EDGE_K) * e_ * J.n(L_GameData.pierceMul(1.0)), 3.0)
 
 static func echo(t) -> void:   # the Key-Blade: your three strongest minions strike with you, Strike or Siphon
-	var up: Array = L_GameData.S.army.filter(func(m): return J.n(m.hp) > 0.0)
+	var up: Array = L_GameTurns.field().filter(func(m): return J.n(m.hp) > 0.0)
 	up.sort_custom(func(x, y): return J.n(x.atk) > J.n(y.atk))
 	for m in up.slice(0, ECHO_N):
 		if J.n(t.hp) <= 0.0:   # the foe is down: the rest go on to the next one
@@ -182,7 +183,7 @@ static func cast() -> void:   # after you cast any skill
 	if not ON: return
 	if worn("wb") > 0.0: L_GameData.S.run["rouse"] = L_GameData.S.run.get("turn", 0.0)
 	if set_on(3):
-		for m in L_GameData.S.army:
+		for m in L_GameTurns.field():
 			if J.n(m.hp) > 0.0: L_GameRuns.healAlly(m, J.m_round(J.n(m.maxHp) * CHOIR_HEAL))
 
 static func cooldown(cd, cost):   # the Talisman: the first skill of a room costs nothing and is ready again at once
@@ -196,7 +197,7 @@ static func cooldown(cd, cost):   # the Talisman: the first skill of a room cost
 
 static func ward(k: float, cap: float) -> void:
 	if k <= 0.0: return
-	for m in L_GameData.S.army:
+	for m in L_GameTurns.field():
 		if J.n(m.hp) > 0.0:
 			m["mw"] = maxf(J.n(m.get("mw", 0.0)), minf(J.m_round(J.n(m.maxHp) * cap), J.n(m.get("mw", 0.0)) + J.m_round(J.n(m.maxHp) * k)))
 

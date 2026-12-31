@@ -9,6 +9,7 @@ const L_GameGateRules = preload("res://game/game_gate_rules.gd")
 const L_GameMakes = preload("res://game/game_makes.gd")
 const L_GamePlayer = preload("res://game/game_player.gd")
 const L_GameRuns = preload("res://game/game_runs.gd")
+const L_GameTurns = preload("res://game/game_turns.gd")
 @warning_ignore_restore("shadowed_global_identifier")
 
 static var CAP_LV1 = null
@@ -152,7 +153,7 @@ static func capOverheal(over = null):
 		return (J.lt((x.get("hp") if x is Dictionary else J.g(x, "hp")), (x.get("maxHp") if x is Dictionary else J.g(x, "maxHp"))) if J.t(J.gt((x.get("hp") if x is Dictionary else J.g(x, "hp")), 0.0)) else J.gt((x.get("hp") if x is Dictionary else J.g(x, "hp")), 0.0))
 	var _f2 = func(a = null, b = null):
 		return (J.div(J.n((a.get("hp") if a is Dictionary else J.g(a, "hp"))), J.n((a.get("maxHp") if a is Dictionary else J.g(a, "maxHp")))) - J.div(J.n((b.get("hp") if b is Dictionary else J.g(b, "hp"))), J.n((b.get("maxHp") if b is Dictionary else J.g(b, "maxHp")))))
-	var m = J.gi(J.mc_sort(J.mc_filter(L_GameData.S.get("army"), _f1), _f2), 0.0)
+	var m = J.gi(J.mc_sort(J.mc_filter(L_GameTurns.field(), _f1), _f2), 0.0)
 	if (m is Array or m is Dictionary or (m and m == m)):
 		L_GameRuns.healAlly(m, J.m_round((J.n(over) * J.n(CAP_FEED))))
 

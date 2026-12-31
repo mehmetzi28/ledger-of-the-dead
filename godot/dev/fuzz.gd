@@ -1,7 +1,7 @@
 extends SceneTree
 # Random presses straight on the rules (no client): every button and choice the page, the rail and the fight bar
 # offer, from a save, checking each answer. Much faster than --hunt, so it reaches far more states.
-#   godot --headless --path godot -s res://dev/fuzz.gd -- --save=res://tests/fixtures/saves/day101.json --n=3000 --seed=1 [--lang=tr] [--rt=25]
+#   godot --headless --path godot -s res://dev/fuzz.gd -- --save=res://tests/fixtures/saves/day101.json --n=3000 --seed=1 [--lang=tr] [--rt=25] [--turns]
 # Fails (exit 1) and prints "FUZZ BAD" on: a press the rules threw on, broken words in what is shown (undefined, NaN,
 # [object...), a number in the save that is not finite, a broken invariant of the tests (game_tests.gd invariants), and a save that changes when it is written
 # out and read back in (every --rt presses in town: the file and the save code). --ngp=K starts New Game+ every K
@@ -112,6 +112,7 @@ func _init() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = int(o.get("seed", "1"))
 	L_Order.run_all()
+	L_GameTurns.want = o.has("turns")   # --turns: every fighter has its turn
 	br = J.get_global("__bridge")
 	J.mcall(br, "handle", [{"cmd": "seed", "n": float(o.get("seed", "1"))}])
 	for k in J.to_array(J.call_static("Object", "keys", [L_UiInput.ACTIONS])): acts_ok[J.s(k)] = true
@@ -144,10 +145,16 @@ func _init() -> void:
 		var pool := []
 		for k in st:
 			if k != "music": walk(st[k], pool)
+		if st.get("turns") is Dictionary and st.turns.up != "p":   # --turns: the bar is that of one of yours
+			pool = pool.filter(func(p): return p[0] != "act")
+			for mv in st.turns.moves:
+				if mv.can:
+					for t in [""] + mv.reach: pool.append(["turn", "%s|%s|%s|" % [st.turns.up, mv.id, t]])
 		if stuck > 300:   # far too long away from town: a stuck state
 			report(i, last, "%d presses in %s without getting home" % [stuck, mode])
 			pool = [["town", null], ["flee", null], ["retry", null]]
 			stuck = 0
+		if o.has("turns") and mode == "battle" and rng.randf() < 0.98: pool = pool.filter(func(p): return p[0] != "flee")   # it stays to fight
 		if pool.is_empty():
 			report(i, last, "nothing to press in %s" % mode)
 			pool = [["town", null], ["tab", "h-valley"]]

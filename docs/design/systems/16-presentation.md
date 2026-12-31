@@ -27,7 +27,7 @@ front in a fight) and drawn panels on the right. The look is set in
   the field shuts it). The tiles shrink before the bar would leave the window (`screens.cb_size`).
 - **The fight in which every fighter has its turn** (R116, `turns_hud.gd`, behind its switch): the round's faces in a row at the
   top, whoever is up first and large, a lost turn crossed out, a flame on a foe that gathers a blow, small dark heads for those
-  who wait behind. The one who is up stands in a light, and its bar has its face, three tiles and Wait; yours is the usual
+  who wait behind (yours before the row, theirs after it). The one who is up stands in a light, a step in front of its place, and each role move has a motion of its own; its bar has its face, three tiles and Wait; yours is the usual
   bar. Whom a move cannot reach goes dark; your own whom it can reach get a green ring. A click on a foe strikes it; other
   moves take a tile and then a target. The last target stays. The next press is taken while the foes still move, and hurries them;
   one within 0.2 s of a new bar was meant for the fighter before, and is dropped. About 0.5 s for your blow, 0.6 s for a foe's.

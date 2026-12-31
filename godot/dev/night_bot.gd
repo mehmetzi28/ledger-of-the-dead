@@ -3,13 +3,14 @@ extends SceneTree
 ##   godot --headless --path godot -s res://dev/night_bot.gd -- '{"n":20,"plans":["story","brute"],"gate":1,"nights":1,"seed":1}'
 ## With "save":"day26" the nights are walked in that saved game (tests/fixtures/saves), and it prints what they bring home;
 ## "pack":["coal","rope"] go down too (game/game_pack.gd). "sides":1 opens the side rooms (scripts/night_sides.gd), and they are visited while the lantern is over 60.
+## "turns":1: every fighter has its turn (game/game_turns.gd); your dead do what they would by themselves.
 ## Plans: story (does what your dead ask for), two (learns two things), brute (fights everything, never talks), thief
 ## (loot and out), peek (two rooms and home), wander (any choice at all). Prints how the nights end and what fights cost.
 const Rules := preload("res://scripts/night_rules.gd")
 const GATES := {0: preload("res://scripts/night_rules_warren.gd"), 1: preload("res://scripts/night_rules_crypt.gd"), 2: preload("res://scripts/night_rules_barrow.gd"), 3: preload("res://scripts/night_rules_cathedral.gd"), 4: preload("res://scripts/night_rules_orchard.gd"), 5: preload("res://scripts/night_rules_throne.gd"), 6: preload("res://scripts/night_rules_abbey.gd")}
 const Bridge := preload("res://scripts/bridge.gd")
 
-var N; var G; var D; var R; var SK; var PL; var K
+var N; var G; var D; var R; var SK; var PL; var K; var T
 var rnd := RandomNumberGenerator.new()
 var turns := {}
 var B: Node
@@ -24,9 +25,10 @@ func go() -> void:
 	root.add_child(B)
 	B.start()
 	N = load("res://game/game_nights.gd"); G = load("res://game/game_night.gd"); D = load("res://game/game_data.gd"); R = load("res://game/game_runs.gd")
-	SK = load("res://game/game_skills_market.gd"); PL = load("res://game/game_player.gd"); K = load("res://game/game_kits.gd")
+	SK = load("res://game/game_skills_market.gd"); PL = load("res://game/game_player.gd"); K = load("res://game/game_kits.gd"); T = load("res://game/game_turns.gd")
 	var a: Dictionary = JSON.parse_string(OS.get_cmdline_user_args()[0]) if OS.get_cmdline_user_args().size() else {}
 	var n := int(a.get("n", 20))
+	T.want = a.get("turns", 0) != 0
 	for plan in a.get("plans", ["story", "two", "brute", "thief", "peek", "wander"]):
 		var ends := {}
 		var loot := 0.0
@@ -113,7 +115,7 @@ func night(s: Rules, plan: String) -> float:
 			var v: Array = turns.get_or_add(f.what, [0, 0, 0.0, 0.0, 0.0])
 			v[0] += 1
 			v[1] += 1 if G.out.how == "won" else 0
-			v[2] += G.out.turns
+			v[2] += G.out.turns / (T.BURN if T.on else 1.0)
 			v[3] += hp.values().filter(func(x): return x <= 0).size()
 			v[4] += maxf(0.0, D.S.player.hp) / PL.pMax()
 			s.fought({"how": G.out.how, "turns": G.out.turns, "hp": hp})
@@ -223,12 +225,12 @@ func battle(f: Dictionary, _plan: String) -> void:
 		if S.player.hp < PL.pMax() * .35 and S.belt.hp > 0:
 			SK.drink("hp")
 		elif S.army.size() and hurt / S.army.size() > .3 and SK.canUse("mend"):
-			R.act("sk:mend")
+			T.act_round("sk:mend")
 		elif SK.canUse("curse") and t == 1:
-			R.act("sk:curse")
+			T.act_round("sk:curse")
 		elif SK.canUse("spear"):
-			R.act("sk:spear")
+			T.act_round("sk:spear")
 		else:
-			R.act("strike")
+			T.act_round("strike")
 	if S.mode == "battle":
 		G.over("fled")

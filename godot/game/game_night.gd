@@ -132,8 +132,14 @@ static func fight(foes: Array, party: Array, boss = null) -> void:
 		list.append(b)
 	for f in foes:
 		list.append(_foe(f))
+	var kind := ["room"]   # for L_GameTurns.weigh
+	if boss is Dictionary: kind[0] = "weak" if str(boss.get("id")) == "weak" else "boss"
+	elif foes.any(func(f): return f.get("elite", false)): kind[0] = "elite"
+	if not real and di == 1.0:   # and how much its foes have: a rat less than a guard, and powder takes half of it
+		kind.append(foes.reduce(func(n, f): return n + float(f.get("hp", 1.0)), 0.0) / foes.size() if not foes.is_empty() else 1.0)
 	if real:
 		r_.pre["fight"] = list
+		r_["weigh"] = kind
 		S_["run"] = r_
 		S_["mode"] = "battle"
 		L_GameRuns.spawnRoom()
@@ -143,12 +149,8 @@ static func fight(foes: Array, party: Array, boss = null) -> void:
 		"fx": {}, "kills": 0.0, "raised": 0.0, "cleared": false, "gained": 0.0, "ups": 0.0, "loot": [], "spoils": [], "lostLoot": [], "mod": null,
 		"heat": 0.0, "roomKind": "fight", "pre": {"fight": list}, "night": true}
 	S_["mode"] = "battle"
-	var late := []
-	if L_GameTurns.on and di == 1.0:
-		S_["army"] = S_.army.slice(0, 4)   # shortcut: a fifth stays out of the fight, until four stand in line everywhere (part 5)
-		late = L_GameTurns.weigh(list, boss, foes)   # with the run there: their armor is the gate's
+	S_.run["weigh"] = kind
 	L_GameRuns.spawnRoom()
-	if not late.is_empty(): S_.run["rank2"] = late
 
 
 static func _foe(f: Dictionary) -> Dictionary:
@@ -196,12 +198,13 @@ static func _scale(e: Dictionary, hp: float, atk: float) -> void:
 static func over(how: String) -> void:
 	var S_: Dictionary = L_GameData.S
 	var r = S_.get("run")
-	out = {"how": how, "turns": J.n(r.turn) if r is Dictionary else 0.0}
+	var turns := J.n(r.turn) if r is Dictionary else 0.0
+	out = {"how": how, "turns": turns * (L_GameTurns.BURN if L_GameTurns.on else 1.0)}
 	var rec = L_GamePlaylog.plogNight() if real else _log.get("night")
 	if rec is Dictionary and not _fight.is_empty():
-		L_GamePlaylog.night_fight(rec, how, out.turns, roundf((Time.get_ticks_msec() - _fight.t0) / 1000.0), _fight.foes, _fight.boss, r.get("blow") if r is Dictionary else null)
+		L_GamePlaylog.night_fight(rec, how, turns, roundf((Time.get_ticks_msec() - _fight.t0) / 1000.0), _fight.foes, _fight.boss, r.get("blow") if r is Dictionary else null)
 	_fight = {}
-	for a in L_GameRuns.allies(): L_GameGateRules.clearAll(a)   # as between any two rooms: wounds stay, what was cast is over
+	for a in [S_.player] + S_.army: L_GameGateRules.clearAll(a)   # as between any two rooms: wounds stay, what was cast is over
 	S_.player["shield"] = 0.0
 	if r is Dictionary: r.merge({"cd": {}, "frenzy": 0.0, "silence": 0.0}, true)
 	if real:

@@ -22,6 +22,7 @@ const L_GameResearch = preload("res://game/game_research.gd")
 const L_GameRuns = preload("res://game/game_runs.gd")
 const L_GameSkillsMarket = preload("res://game/game_skills_market.gd")
 const L_GameSpokes = preload("res://game/game_spokes.gd")
+const L_GameTurns = preload("res://game/game_turns.gd")
 const L_GameWx = preload("res://game/game_wx.gd")
 const L_Scenes = preload("res://game/scenes.gd")
 @warning_ignore_restore("shadowed_global_identifier")
@@ -356,7 +357,7 @@ static func fireKitMove4(e = null, mv = null):
 			var _f1 = func(x = null):
 				var _t2 = L_GameBossKits.hittable(x)
 				return (J.gt((x.get("wmk") if x is Dictionary else J.g(x, "wmk")), (r.get("turn") if r is Dictionary else J.g(r, "turn"))) if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else _t2)
-			var _t3 = J.mc_find(L_GameData.S.get("army"), _f1)
+			var _t3 = J.mc_find(L_GameTurns.field(), _f1)
 			var m_1 = (_t3 if (_t3 is Array or _t3 is Dictionary or (_t3 and _t3 == _t3)) else L_GameBossKits.strongestMinion())
 			if not (m_1 is Array or m_1 is Dictionary or (m_1 and m_1 == m_1)):
 				J.fcall(L_GameRuns.log_, [(J.s((e.get("name") if e is Dictionary else J.g(e, "name"))) + "'s pyre finds no one to burn."), "ok"])
@@ -372,14 +373,14 @@ static func fireKitMove4(e = null, mv = null):
 					return (J.eq(L_GameGateRules.rowOf(a), "f") if (_t5 is Array or _t5 is Dictionary or (_t5 and _t5 == _t5)) else _t5)
 				var _f6 = func(a_1 = null, b = null):
 					return (J.n((b.get("maxHp") if b is Dictionary else J.g(b, "maxHp"))) - J.n((a_1.get("maxHp") if a_1 is Dictionary else J.g(a_1, "maxHp"))))
-				var _t7 = J.gi(J.mc_sort(J.mc_filter(L_GameData.S.get("army"), _f4), _f6), 0.0)
+				var _t7 = J.gi(J.mc_sort(J.mc_filter(L_GameTurns.field(), _f4), _f6), 0.0)
 				var f = (_t7 if (_t7 is Array or _t7 is Dictionary or (_t7 and _t7 == _t7)) else L_GameData.S.get("player"))
 				var _f8 = func(a_2 = null):
 					var _t9 = L_GameBossKits.hittable(a_2)
 					return (J.eq(L_GameGateRules.rowOf(a_2), "b") if (_t9 is Array or _t9 is Dictionary or (_t9 and _t9 == _t9)) else _t9)
 				var _f10 = func(a_3 = null, b_1 = null):
 					return (J.n((b_1.get("maxHp") if b_1 is Dictionary else J.g(b_1, "maxHp"))) - J.n((a_3.get("maxHp") if a_3 is Dictionary else J.g(a_3, "maxHp"))))
-				var _t11 = J.gi(J.mc_sort(J.mc_filter(L_GameData.S.get("army"), _f8), _f10), 0.0)
+				var _t11 = J.gi(J.mc_sort(J.mc_filter(L_GameTurns.field(), _f8), _f10), 0.0)
 				var b_2 = (_t11 if (_t11 is Array or _t11 is Dictionary or (_t11 and _t11 == _t11)) else L_GameData.S.get("player"))
 				tot = J.add(tot, L_GameBossKits.bossHit(e, f, 1.3, "fire", mv))
 				if (not J.eq(b_2, f)):

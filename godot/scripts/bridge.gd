@@ -9,6 +9,7 @@ extends Node
 const Saves = preload("res://scripts/saves.gd")
 
 signal failed(message: String)
+signal rules_ready   # they are compiled and set up
 
 var _next_id := 1
 var last_error := ""
@@ -75,6 +76,7 @@ func start() -> bool:
 		return _fail("The rules did not set up their bridge.")
 	engine = "gdscript"
 	ready_ok = true
+	rules_ready.emit()
 	preload("res://scripts/gothic.gd").tr_table = load("res://game/tr.gd")
 	return true
 

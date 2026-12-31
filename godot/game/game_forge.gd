@@ -16,6 +16,7 @@ const L_GameRuns = preload("res://game/game_runs.gd")
 const L_GameSiege2 = preload("res://game/game_siege2.gd")
 const L_GameSkillsMarket = preload("res://game/game_skills_market.gd")
 const L_GameTown2 = preload("res://game/game_town2.gd")
+const L_GameTurns = preload("res://game/game_turns.gd")
 const L_GameVillages = preload("res://game/game_villages.gd")
 const L_Scenes = preload("res://game/scenes.gd")
 @warning_ignore_restore("shadowed_global_identifier")
@@ -270,7 +271,7 @@ static func hfTurn():
 		var _f1 = func(m = null):
 			if J.gt((m.get("hp") if m is Dictionary else J.g(m, "hp")), 0.0):
 				L_GameRuns.healAlly(m, J.m_round((J.n((m.get("maxHp") if m is Dictionary else J.g(m, "maxHp"))) * 0.02)))
-		J.mc_forEach(L_GameData.S.get("army"), _f1)
+		J.mc_forEach(L_GameTurns.field(), _f1)
 
 static func hfPoison(u = null, k = null, d = null):
 	return ((J.n(d) * 1.25) if ((((((k is String and k == "poison") and (u is Array or u is Dictionary or (u and u == u))) and ((u.get("id") if u is Dictionary else J.g(u, "id")) != null)) and (not J.eq((u.get("id") if u is Dictionary else J.g(u, "id")), "p"))) and ((u.get("uid") if u is Dictionary else J.g(u, "uid")) == null)) and J.t(hfPow("brood"))) else d)
