@@ -6,7 +6,7 @@ config_version=5
 [application]
 
 config/name="Ledger of the Dead"
-config/version="2026.12.31.3"
+config/version="2027.1.1"
 config/description="The Godot client of Ledger of the Dead: the web game's rules, drawn on an isometric field."
 run/main_scene="res://main.tscn"
 run/flush_stdout_on_print=true
