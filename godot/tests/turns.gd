@@ -294,6 +294,13 @@ static func _top() -> void:
 		L_Fx.spy = was[0]
 		L_Scenes.sfx = was[1]
 		f.free())
+	test.call("every move and every blow of your dead has a recorded sound", func():
+		var A: Script = load("res://scripts/arena.gd")
+		var kinds: Array = ["turn", "wait"] + A.ROLE_MOVE.values()
+		for role in A.ROLE_MOVE:
+			kinds += [A.blow_sound(role, false, ""), A.blow_sound(role, true, "")]
+			eq.call(A.blow_sound(role, false, "focus"), "focus", "a role move sounds like itself")
+		for k in kinds: ok.call(ResourceLoader.exists("res://audio/sfx/%s_1.ogg" % k), "no sound for " + k))
 	test.call("every word of it is in Turkish too", func():
 		var words: Array = T.STRIKE.values() + T.ROLE.values().map(func(x): return x[0]) + T.ROLE.values().map(func(x): return x[1])
 		for w in RegEx.create_from_string("return \"([A-Z][^\"]+)\"|\"([A-Z][^\"]+\\.)\"").search_all(FileAccess.get_file_as_string("res://game/game_turns.gd")):

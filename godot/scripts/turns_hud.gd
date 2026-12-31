@@ -123,6 +123,8 @@ func _open() -> void:
 	_drawn = main.state
 	_aim()
 	main._pad.turn_of(up)
+	if up != "p" and late.is_empty():   # one of your dead is up (not when its press is already in)
+		Sound.play("turn")
 
 
 func _close() -> void:
@@ -235,6 +237,7 @@ func tile(id: String) -> void:
 
 func _do(id: String, to: String) -> void:
 	if _foe(to) and to in [hover, _pick]: _want = to
+	if id == "wait": Sound.play("wait")
 	main._press("turn", "%s|%s|%s" % [up, id, to])
 
 
