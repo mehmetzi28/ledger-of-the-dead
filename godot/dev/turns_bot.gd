@@ -103,7 +103,7 @@ func days(B, D, T, R, P, a: Dictionary, n: int) -> void:
 			var kind := "room"
 			if foes.any(func(e): return e.get("boss") or e.get("rival") or e.get("secret")): kind = "boss"
 			elif foes.any(func(e): return e.get("elite")): kind = "elite"
-			var s: Dictionary = sums.get_or_add(kind, {"n": 0, "won": 0, "rounds": 0.0, "presses": 0, "you": 0.0, "army": 0.0, "foes": 0.0})
+			var s: Dictionary = sums.get_or_add(kind, {"n": 0, "won": 0, "rounds": 0.0, "presses": 0, "you": 0.0, "army": 0.0, "foes": 0.0, "landed": 0, "stopped": 0})
 			var hp0: float = S.player.hp / P.pMax()
 			var army0 := _health(S.army)
 			var guard := 0
@@ -111,11 +111,15 @@ func days(B, D, T, R, P, a: Dictionary, n: int) -> void:
 			var r: Dictionary = S.run
 			s.foes += foes.size() + (r.rank2.size() if r.get("rank2") is Array else 0)
 			var wave = r.room
+			Brain.landed = 0
+			Brain.stopped = 0
 			while S.mode == "battle" and r.room == wave and guard < 900:
 				guard += 1
 				rounds = r.turn
+				var gathers := Brain.gathering()
 				if T.on and T.up() != "p": Brain.minion(str(a.get("style", "fair")))
 				else: yours(S, R, P, T)
+				Brain.came(gathers)
 			if guard >= 900:
 				printerr("a fight that does not end: ", kind, ", round ", rounds, ", up ", T.up(), ", you ", S.player.hp, " of ", P.pMax(), "\n  foes ",
 					S.run.enemies.map(func(e): return [e.name, e.role, e.hp, e.maxHp, e.get("shield"), e.get("kit"), e.get("st")]), "\n  yours ", T.field().map(func(m): return [m.role, m.hp, m.maxHp, m.atk]),
@@ -125,6 +129,8 @@ func days(B, D, T, R, P, a: Dictionary, n: int) -> void:
 			s.won += 1 if S.mode != "defeat" else 0
 			s.rounds += rounds
 			s.presses += guard
+			s.landed += Brain.landed
+			s.stopped += Brain.stopped
 			s.you += hp0 - maxf(0.0, S.player.hp) / P.pMax()
 			s.army += army0 - _health(S.army)
 			room += 1
@@ -145,7 +151,7 @@ func days(B, D, T, R, P, a: Dictionary, n: int) -> void:
 	for k in sums:
 		var s: Dictionary = sums[k]
 		var c := float(s.n)
-		print("%-6s %3d fights  won %3d%%  %.1f foes  %.1f rounds  %.1f presses  you lose %d%%, your dead %.2f bodies" % [k, s.n, 100 * s.won / c, s.foes / c, s.rounds / c, s.presses / c, 100 * s.you / c, s.army / c])
+		print("%-6s %3d fights  won %3d%%  %.1f foes  %.1f rounds  %.1f presses  you lose %d%%, your dead %.2f bodies  great blows landed %.2f, stopped %.2f" % [k, s.n, 100 * s.won / c, s.foes / c, s.rounds / c, s.presses / c, 100 * s.you / c, s.army / c, s.landed / c, s.stopped / c])
 	print("runs: %s of %d%s" % [ends, n, "   %.1f floors or rooms won before the fall" % (deep / float(n)) if a.has("place") else ""])
 
 

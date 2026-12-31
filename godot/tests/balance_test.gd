@@ -1239,12 +1239,16 @@ static func play(B) -> void:
 	if not L_GameTurns.on:
 		L_GameRuns.act(decide(B))
 		return
+	var gathers := TurnsBrain.gathering()
 	if L_GameTurns.up() == "p":
 		var k = decide(B)
 		_presses += 1
 		if L_GameTurns.up() == "p" and not L_GameRuns.act(k) and L_GameTurns.up() == "p": L_GameRuns.act("strike")
+	TurnsBrain.came(gathers)
 	while L_GameTurns.on and L_GameTurns.up() not in ["", "p"]:
+		gathers = TurnsBrain.gathering()
 		TurnsBrain.minion(str(B.turns))
+		TurnsBrain.came(gathers)
 		_presses += 1
 
 
@@ -2519,6 +2523,8 @@ static func playRun(B = null, rec = null):
 			if _acts == 0:
 				_elite = 1 if J.iter(L_GameData.S.run.enemies).any(func(e): return J.t(e.get("elite"))) else 0
 				_at = _presses
+				TurnsBrain.landed = 0
+				TurnsBrain.stopped = 0
 			play(B)
 			var _o16 = run_
 			_acts += 1
@@ -2536,7 +2542,7 @@ static func playRun(B = null, rec = null):
 			if J.t(B.get("nights")) and not NLOG.is_empty():   # how long every room lasted: day, gate, level, difficulty, your actions, was it the boss's, health left, how many fell
 				var R_: Dictionary = L_GameData.S.run
 				NLOG.back().rooms.append([L_GameData.S.day, gi, lvl, J.n(run_.get("heat")), _acts, 1 if J.t(R_.get("cleared")) else 0,
-					snappedf(J.n(L_GameData.S.player.hp) / J.n(L_GamePlayer.pMax()), 0.01), J.iter(R_.get("corpses")).size(), J.n(R_.get("room"))] + L_GameWake.seen + low_ + [_elite, _presses - _at])
+					snappedf(J.n(L_GameData.S.player.hp) / J.n(L_GamePlayer.pMax()), 0.01), J.iter(R_.get("corpses")).size(), J.n(R_.get("room"))] + L_GameWake.seen + low_ + [_elite, _presses - _at, TurnsBrain.landed, TurnsBrain.stopped])
 			_acts = 0
 			low_ = [1.0, 0]
 			J.mc_push((run_.get("hpEnd") if run_ is Dictionary else J.g(run_, "hpEnd")), J.div(J.n(J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "hp")), J.n(L_GamePlayer.pMax())))

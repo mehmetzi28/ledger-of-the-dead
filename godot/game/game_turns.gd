@@ -66,8 +66,8 @@ static var BITE := [0.6, 1.0]
 static var EASE := 0.8     # and in a gate you have outgrown, whose foes L_GameWake weighs on your side's bodies
 ## A boss by day: long enough for its great blows to matter, so each of its other blows is lighter.
 static var BOSS_SPAN := [1.0, 1.25]
-static var BOSS_BITE := [0.5, 1.0]
-static var BOSS_OLD := [7.0, 0.5]   # in a gate you have outgrown: rounds, and in place of EASE
+static var BOSS_BITE := [0.5, 0.9]
+static var BOSS_OLD := [8.5, 0.35]   # in a gate you have outgrown: rounds, and in place of EASE
 static var BOSS_LATE := [1.0, 2.0]  # its first move comes so many rounds later; the second for an outgrown gate
 ## Where a player goes as deep as they can (CLIMBS), the wall has to stand where it stood: more of what a foe was stays.
 const CLIMBS := ["tw", "rift", "trial", "siege"]
