@@ -1894,6 +1894,7 @@ const BEAT_FOE := 0.53   # and one of theirs, under 0.6
 const ROLE_MOVE := {"vanguard": "taunt", "striker": "focus", "mender": "shield", "reaper": "execute", "hexer": "curse"}
 const SEEN := ["strike", "spear", "siphon", "ult", "burst", "mhit", "hurt", "kit", "ward", "mend", "death", "boss", "phase", "charge"]
 const BLOW_SOUND := {"vanguard": "bash", "hexer": "hex", "mender": "hex"}   # how a blow of your dead sounds; the rest cut
+const ELDER_PITCH := {"vanguard": 0.88, "reaper": 0.93, "hexer": 1.06, "mender": 1.14}   # one sound for the Elders' powers, a little different for each role
 var on_turn := Callable()
 var hurry := 1.0
 var _turn_fight := false   # the fight on the field is one of those
@@ -1946,11 +1947,15 @@ func _pace(speed: float) -> float:
 static func _move_in(events: Array, i: int, f: Figure) -> String:
 	if f == null or f.side == "foe" or f.key == "p":
 		return ""
+	return ROLE_MOVE.get(str(f.data.get("role", "")), "") if _sounds(events, i, "skill") else ""
+
+
+## Whether the rules sound this in the turn that begins at i.
+static func _sounds(events: Array, i: int, what: String) -> bool:
 	for j in range(i + 1, events.size()):
-		if str(events[j].get("kind", "")) == "turn": return ""
-		if events[j].get("t") == "sfx" and str(events[j].get("k", "")) == "skill":
-			return ROLE_MOVE.get(str(f.data.get("role", "")), "")
-	return ""
+		if str(events[j].get("kind", "")) == "turn": return false
+		if events[j].get("t") == "sfx" and str(events[j].get("k", "")) == what: return true
+	return false
 
 
 ## How long to stand after event i, with `left` of the blow's time still to go: what follows from the same blow (a ward,
@@ -2016,7 +2021,7 @@ func play(events: Array, speed := 1.0, on_log: Callable = Callable()) -> void:
 				on_log.call(ev)
 			continue
 		if ev.get("t") == "sfx":
-			if not voiced or str(ev.get("k", "")) != "skill":   # the rules sound "skill" at the end of a role move
+			if str(ev.get("k", "")) != "elder" and (not voiced or str(ev.get("k", "")) != "skill"):   # an Elder's is played as its turn begins; the rules sound "skill" at the end of a role move
 				Sound.play(str(ev.get("k", "")))
 			continue
 		var kind := str(ev.get("kind", ""))
@@ -2034,6 +2039,8 @@ func play(events: Array, speed := 1.0, on_log: Callable = Callable()) -> void:
 				left = 0.0
 				mv = _move_in(events, i, tgt) if _turn_fight else ""
 				voiced = mv in ["taunt", "curse"] and not tgt.down
+				if tgt and _sounds(events, i, "elder"):
+					Sound.play("elder", 0.0, ELDER_PITCH.get(str(tgt.data.get("role", "")), 1.0))
 				if voiced:
 					await _role_move(tgt, mv, beat)
 				elif tgt and not tgt.down and _turn_fight and _silent(events, i):   # a move without a blow (an elder's) is still seen
