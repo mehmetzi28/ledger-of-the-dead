@@ -274,7 +274,7 @@ static func _top():
 		var _t45 = (J.gt(J.g(L_GameData.S.get("player"), "pts"), 0.0) if J.t(J.eq(L_GameData.S.get("mode"), "town")) else J.eq(L_GameData.S.get("mode"), "town"))
 		return (J.eq(J.g(L_GameData.S.get("player"), "lvl"), 1.0) if (_t45 is Array or _t45 is Dictionary or (_t45 and _t45 == _t45)) else _t45)
 	var _f46 = func():
-		return J.eq(L_GameData.S.get("mode"), "battle")
+		return J.eq(L_GameData.S.get("mode"), "battle") and not L_GameTurns.on   # the guide has its own card for turns (g_turns)
 	var _f47 = func():
 		var _t48 = (L_GameData.S.get("run") if J.t(J.eq(L_GameData.S.get("mode"), "raise")) else J.eq(L_GameData.S.get("mode"), "raise"))
 		return ((J.length_(J.g(L_GameData.S.get("run"), "corpses")) > 0.0) if (_t48 is Array or _t48 is Dictionary or (_t48 and _t48 == _t48)) else _t48)
@@ -318,7 +318,7 @@ static func _top():
 	var _f70 = func():
 		var _f71 = func(m_3 = null):
 			return J.gt((m_3.get("hp") if m_3 is Dictionary else J.g(m_3, "hp")), 0.0)
-		return (J.mc_some(L_GameTurns.field(), _f71) if J.t(J.eq(L_GameData.S.get("mode"), "battle")) else J.eq(L_GameData.S.get("mode"), "battle"))
+		return not L_GameTurns.on and (J.mc_some(L_GameTurns.field(), _f71) if J.t(J.eq(L_GameData.S.get("mode"), "battle")) else J.eq(L_GameData.S.get("mode"), "battle"))
 	var _f72 = func():
 		var _f73 = func(x_11 = null):
 			var _t74 = J.ge(L_GameData.sk((x_11.get("id") if x_11 is Dictionary else J.g(x_11, "id"))), SK_MAX)

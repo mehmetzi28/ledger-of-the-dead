@@ -823,7 +823,7 @@ func _show_options(again := false) -> void:
 	for b in turns.find_children("*", "Button", true, false):
 		b.disabled = in_game and state.get("mode") != "town"
 	row.call("Game", T("Every fighter has its turn"), turns)
-	var where := _para(T("At the gates, on the roads and at night, from the next fight on. Elsewhere the old fight stays."))
+	var where := _para(T("From the next fight on, everywhere but in the Bone Pit."))
 	where.add_theme_font_size_override("font_size", 14)
 	pages["Game"].add_child(Control.new())
 	pages["Game"].add_child(where)

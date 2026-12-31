@@ -20,6 +20,7 @@ const L_GameRivalArc = preload("res://game/game_rival_arc.gd")
 const L_GameRuns = preload("res://game/game_runs.gd")
 const L_GameSkillsMarket = preload("res://game/game_skills_market.gd")
 const L_GameTown2 = preload("res://game/game_town2.gd")
+const L_GameTurns = preload("res://game/game_turns.gd")
 const L_Native = preload("res://game/native.gd")
 @warning_ignore_restore("shadowed_global_identifier")
 
@@ -747,6 +748,10 @@ static func trialPow(list = null, di = null):
 static func trialScore(r = null):
 	return J.add(((r.get("tt") if r is Dictionary else J.g(r, "tt")) if J.t((r.get("tt") if r is Dictionary else J.g(r, "tt"))) else 0.0), (J.n(TRIAL_DOWN) * J.n(((r.get("downs") if r is Dictionary else J.g(r, "downs")) if J.t((r.get("downs") if r is Dictionary else J.g(r, "downs"))) else 0.0))))
 
+## The score that pays the week's hearts. A turn is a round where every fighter has its own.
+static func par() -> float:
+	return L_GameTurns.PAR if L_GameTurns.want else TRIAL_PAR
+
 static func trialCleared(r = null):
 	var T_ = tri()
 	var _p = (T_.get("cur") if T_ is Dictionary else J.g(T_, "cur"))
@@ -765,18 +770,16 @@ static func trialCleared(r = null):
 		J.mc_unshift((T_.get("log") if T_ is Dictionary else J.g(T_, "log")), e)
 		if T_ is Dictionary: T_["log"] = J.mc_slice((T_.get("log") if T_ is Dictionary else J.g(T_, "log")), 0.0, TRIAL_LOG)
 		else: J.sk(T_, "log", J.mc_slice((T_.get("log") if T_ is Dictionary else J.g(T_, "log")), 0.0, TRIAL_LOG))
+		if L_GameTurns.on: e["n"] = 1.0
 	else:
-		if J.lt(s, (e.get("s") if e is Dictionary else J.g(e, "s"))):
-			if e is Dictionary: e["s"] = s
-			else: J.sk(e, "s", s)
-			if e is Dictionary: e["day"] = L_GameData.S.get("day")
-			else: J.sk(e, "day", L_GameData.S.get("day"))
-			J.sk((r.get("trialRes") if r is Dictionary else J.g(r, "trialRes")), "better", true)
-	if (not J.t((T_.get("best") if T_ is Dictionary else J.g(T_, "best"))) or J.lt(s, J.g((T_.get("best") if T_ is Dictionary else J.g(T_, "best")), "s"))):
-		if J.t((T_.get("best") if T_ is Dictionary else J.g(T_, "best"))):
-			J.sk((r.get("trialRes") if r is Dictionary else J.g(r, "trialRes")), "record", true)
-		if T_ is Dictionary: T_["best"] = {"s": s, "day": L_GameData.S.get("day"), "w": (r.get("trial") if r is Dictionary else J.g(r, "trial")), "di": (r.get("di") if r is Dictionary else J.g(r, "di")), "t": ((r.get("heat") if r is Dictionary else J.g(r, "heat")) if J.t((r.get("heat") if r is Dictionary else J.g(r, "heat"))) else 0.0)}
-		else: J.sk(T_, "best", {"s": s, "day": L_GameData.S.get("day"), "w": (r.get("trial") if r is Dictionary else J.g(r, "trial")), "di": (r.get("di") if r is Dictionary else J.g(r, "di")), "t": ((r.get("heat") if r is Dictionary else J.g(r, "heat")) if J.t((r.get("heat") if r is Dictionary else J.g(r, "heat"))) else 0.0)})
+		var got = L_GameTurns.rec(e, "s", {"s": s, "day": L_GameData.S.get("day")})
+		if got != null:
+			e.merge(got[0], true)
+			r.trialRes["better"] = got[1]
+	var ever = L_GameTurns.rec(T_.get("best"), "s", {"s": s, "day": L_GameData.S.get("day"), "w": r.get("trial"), "di": r.get("di"), "t": r.get("heat") if J.t(r.get("heat")) else 0.0})
+	if ever != null:
+		if ever[1]: r.trialRes["record"] = true
+		T_["best"] = ever[0]
 	if not J.t((e.get("paid") if e is Dictionary else J.g(e, "paid"))):
 		if e is Dictionary: e["paid"] = 1.0
 		else: J.sk(e, "paid", 1.0)
@@ -790,7 +793,7 @@ static func trialCleared(r = null):
 		else: J.sk(r, "goldTot", J.add(((r.get("goldTot") if r is Dictionary else J.g(r, "goldTot")) if J.t((r.get("goldTot") if r is Dictionary else J.g(r, "goldTot"))) else 0.0), g))
 		J.sk((r.get("trialRes") if r is Dictionary else J.g(r, "trialRes")), "g", g)
 		J.sk((r.get("trialRes") if r is Dictionary else J.g(r, "trialRes")), "d", d)
-	if (J.le(s, TRIAL_PAR) and not J.t((e.get("hp") if e is Dictionary else J.g(e, "hp")))):
+	if (J.le(s, par()) and not J.t((e.get("hp") if e is Dictionary else J.g(e, "hp")))):
 		if e is Dictionary: e["hp"] = 1.0
 		else: J.sk(e, "hp", 1.0)
 		var k = trialHeartKey((r.get("di") if r is Dictionary else J.g(r, "di")))
@@ -802,7 +805,7 @@ static func trialCleared(r = null):
 		L_GameDeep.dpParVil(r)
 	J.mc_push((r.get("events") if r is Dictionary else J.g(r, "events")), {"m": ((((((((("Trial complete: " + J.s(((r.get("tt") if r is Dictionary else J.g(r, "tt")) if J.t((r.get("tt") if r is Dictionary else J.g(r, "tt"))) else 0.0))) + " turns, ") + J.s(((r.get("downs") if r is Dictionary else J.g(r, "downs")) if J.t((r.get("downs") if r is Dictionary else J.g(r, "downs"))) else 0.0))) + " minion") + ("" if J.eq(((r.get("downs") if r is Dictionary else J.g(r, "downs")) if J.t((r.get("downs") if r is Dictionary else J.g(r, "downs"))) else 0.0), 1.0) else "s")) + " downed. Score ") + J.s(s)) + (((((". First completion this week: +" + J.s(J.g((r.get("trialRes") if r is Dictionary else J.g(r, "trialRes")), "g"))) + " gold, +") + J.s(J.g((r.get("trialRes") if r is Dictionary else J.g(r, "trialRes")), "d"))) + " bone dust") if J.t(J.g((r.get("trialRes") if r is Dictionary else J.g(r, "trialRes")), "g")) else "")) + "."), "c": "ok"})
 	if J.t(J.g((r.get("trialRes") if r is Dictionary else J.g(r, "trialRes")), "h")):
-		J.mc_push((r.get("events") if r is Dictionary else J.g(r, "events")), {"m": (((((((("Par " + J.s(TRIAL_PAR)) + " beaten: +") + J.s(J.g((r.get("trialRes") if r is Dictionary else J.g(r, "trialRes")), "h"))) + " Heart") + ("" if J.eq(J.g((r.get("trialRes") if r is Dictionary else J.g(r, "trialRes")), "h"), 1.0) else "s")) + " of ") + J.s(J.gi(J.g(J.gi(L_GameData.DUNGEONS, (r.get("di") if r is Dictionary else J.g(r, "di"))), "boss"), 0.0))) + "."), "c": "ok"})
+		J.mc_push((r.get("events") if r is Dictionary else J.g(r, "events")), {"m": (((((((("Par " + J.s(par())) + " beaten: +") + J.s(J.g((r.get("trialRes") if r is Dictionary else J.g(r, "trialRes")), "h"))) + " Heart") + ("" if J.eq(J.g((r.get("trialRes") if r is Dictionary else J.g(r, "trialRes")), "h"), 1.0) else "s")) + " of ") + J.s(J.gi(J.g(J.gi(L_GameData.DUNGEONS, (r.get("di") if r is Dictionary else J.g(r, "di"))), "boss"), 0.0))) + "."), "c": "ok"})
 	L_GamePlayer.moment((("Trial complete: score " + J.s(s)) if (first is Array or first is Dictionary or (first and first == first)) else (("Trial: new best this week, " + J.s(s)) if J.t(J.g((r.get("trialRes") if r is Dictionary else J.g(r, "trialRes")), "better")) else ("Trial: score " + J.s(s)))), "gold")
 	return 0.0
 
@@ -816,6 +819,13 @@ static func thisCycle(g) -> void:
 	if W is Dictionary and J.n(W.get("day")) > J.n(g.get("day", 1.0)):
 		W.merge({"b": 0.0, "day": 0.0}, true)
 		W.erase("x")
+
+## The marks of L_GameTurns.rec, kept when a score is read back.
+static func _rules(from, to: Dictionary) -> Dictionary:
+	if J.t(from.get("n")): to["n"] = 1.0
+	var w = from.get("was")
+	if w is Dictionary and (w.get("s") is float or w.get("s") is int): to["was"] = {"s": J.m_floor(w.s), "day": J.m_floor(J.n(w.get("day")))}
+	return to
 
 static func trialsFix(g = null):
 	var o = ((g.get("trials") if g is Dictionary else J.g(g, "trials")) if ((J.t((g.get("trials") if g is Dictionary else J.g(g, "trials"))) and J.eq(J.typeof_((g.get("trials") if g is Dictionary else J.g(g, "trials"))), "object")) and not J.call_static("Array", "isArray", [(g.get("trials") if g is Dictionary else J.g(g, "trials"))])) else {})
@@ -848,8 +858,8 @@ static func trialsFix(g = null):
 	var _f12 = func(x_1 = null):
 		var kept := {"w": J.m_floor((x_1.get("w") if x_1 is Dictionary else J.g(x_1, "w"))), "di": (x_1.get("di") if x_1 is Dictionary else J.g(x_1, "di")), "t": J.m_floor((x_1.get("t") if x_1 is Dictionary else J.g(x_1, "t"))), "s": J.m_floor((x_1.get("s") if x_1 is Dictionary else J.g(x_1, "s"))), "day": J.m_floor((x_1.get("day") if x_1 is Dictionary else J.g(x_1, "day"))), "paid": (1.0 if J.t((x_1.get("paid") if x_1 is Dictionary else J.g(x_1, "paid"))) else 0.0), "hp": (1.0 if J.t((x_1.get("hp") if x_1 is Dictionary else J.g(x_1, "hp"))) else 0.0)}
 		if J.t(x_1.get("old")): kept["old"] = 1.0
-		return kept
+		return _rules(x_1, kept)
 	var log_ = (J.mc_map(J.mc_slice(J.mc_filter((o.get("log") if o is Dictionary else J.g(o, "log")), okE), 0.0, TRIAL_LOG), _f12) if J.call_static("Array", "isArray", [(o.get("log") if o is Dictionary else J.g(o, "log"))]) else [])
-	if g is Dictionary: g["trials"] = {"cur": cur, "day": (J.m_floor((o.get("day") if o is Dictionary else J.g(o, "day"))) if J.t(J.fcall(n, [(o.get("day") if o is Dictionary else J.g(o, "day"))])) else 0.0), "log": log_, "best": ({"s": J.m_floor(J.g((o.get("best") if o is Dictionary else J.g(o, "best")), "s")), "day": J.m_floor(J.g((o.get("best") if o is Dictionary else J.g(o, "best")), "day")), "w": J.m_floor(J.g((o.get("best") if o is Dictionary else J.g(o, "best")), "w")), "di": J.g((o.get("best") if o is Dictionary else J.g(o, "best")), "di"), "t": J.m_floor(J.g((o.get("best") if o is Dictionary else J.g(o, "best")), "t"))} if J.t(J.fcall(okE, [(o.get("best") if o is Dictionary else J.g(o, "best"))])) else null)}
-	else: J.sk(g, "trials", {"cur": cur, "day": (J.m_floor((o.get("day") if o is Dictionary else J.g(o, "day"))) if J.t(J.fcall(n, [(o.get("day") if o is Dictionary else J.g(o, "day"))])) else 0.0), "log": log_, "best": ({"s": J.m_floor(J.g((o.get("best") if o is Dictionary else J.g(o, "best")), "s")), "day": J.m_floor(J.g((o.get("best") if o is Dictionary else J.g(o, "best")), "day")), "w": J.m_floor(J.g((o.get("best") if o is Dictionary else J.g(o, "best")), "w")), "di": J.g((o.get("best") if o is Dictionary else J.g(o, "best")), "di"), "t": J.m_floor(J.g((o.get("best") if o is Dictionary else J.g(o, "best")), "t"))} if J.t(J.fcall(okE, [(o.get("best") if o is Dictionary else J.g(o, "best"))])) else null)})
+	if g is Dictionary: g["trials"] = {"cur": cur, "day": (J.m_floor((o.get("day") if o is Dictionary else J.g(o, "day"))) if J.t(J.fcall(n, [(o.get("day") if o is Dictionary else J.g(o, "day"))])) else 0.0), "log": log_, "best": (_rules(o.get("best"), {"s": J.m_floor(J.g((o.get("best") if o is Dictionary else J.g(o, "best")), "s")), "day": J.m_floor(J.g((o.get("best") if o is Dictionary else J.g(o, "best")), "day")), "w": J.m_floor(J.g((o.get("best") if o is Dictionary else J.g(o, "best")), "w")), "di": J.g((o.get("best") if o is Dictionary else J.g(o, "best")), "di"), "t": J.m_floor(J.g((o.get("best") if o is Dictionary else J.g(o, "best")), "t"))}) if J.t(J.fcall(okE, [(o.get("best") if o is Dictionary else J.g(o, "best"))])) else null)}
+	else: J.sk(g, "trials", {"cur": cur, "day": (J.m_floor((o.get("day") if o is Dictionary else J.g(o, "day"))) if J.t(J.fcall(n, [(o.get("day") if o is Dictionary else J.g(o, "day"))])) else 0.0), "log": log_, "best": (_rules(o.get("best"), {"s": J.m_floor(J.g((o.get("best") if o is Dictionary else J.g(o, "best")), "s")), "day": J.m_floor(J.g((o.get("best") if o is Dictionary else J.g(o, "best")), "day")), "w": J.m_floor(J.g((o.get("best") if o is Dictionary else J.g(o, "best")), "w")), "di": J.g((o.get("best") if o is Dictionary else J.g(o, "best")), "di"), "t": J.m_floor(J.g((o.get("best") if o is Dictionary else J.g(o, "best")), "t"))}) if J.t(J.fcall(okE, [(o.get("best") if o is Dictionary else J.g(o, "best"))])) else null)})
 	thisCycle(g)

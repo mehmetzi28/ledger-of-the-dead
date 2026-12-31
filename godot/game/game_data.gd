@@ -29,6 +29,7 @@ const L_GameScars = preload("res://game/game_scars.gd")
 const L_GameSiege2 = preload("res://game/game_siege2.gd")
 const L_GameSkillsMarket = preload("res://game/game_skills_market.gd")
 const L_GameSpirit = preload("res://game/game_spirit.gd")
+const L_GameTurns = preload("res://game/game_turns.gd")
 const L_GameWorkshop = preload("res://game/game_workshop.gd")
 const L_GameWx = preload("res://game/game_wx.gd")
 @warning_ignore_restore("shadowed_global_identifier")
@@ -813,6 +814,8 @@ static func spawnFloor():
 			i_1 += 1.0
 	foeScale(list, (TW.get("foeAtk") if TW is Dictionary else J.g(TW, "foeAtk")))
 	L_GamePhasesTown.affixAll(list)
+	L_GameTurns.begin(r)
+	if L_GameTurns.on: L_GameTurns.weigh(r, list)
 	if r is Dictionary: r["enemies"] = list
 	else: J.sk(r, "enemies", list)
 	if r is Dictionary: r["corpses"] = []

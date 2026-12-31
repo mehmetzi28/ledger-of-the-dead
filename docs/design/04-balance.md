@@ -76,6 +76,20 @@ Nights (`dev/night_bot.gd` with `"turns":1`, 8 of each): a careful night is won 
 hunter still falls to nobody who fights him by strength (the Throne's trial: 17%, today 11%). To watch: the boss takes more of
 your own health than today.
 
+The other places (the same bot; with turns, then today's round). Climbs: 4 each, until you fall. The wall stands where it stood.
+
+| Place, save | Won before the fall | A room: rounds, presses | Boss or warden: rounds, presses |
+|---|---|---|---|
+| Tower from floor 1, day 26 | 30.5 floors (28.3) | 3.1, 13 (4.6) | 5.5, 25 (7.8) |
+| Tower from floor 61, day 101 | 23.0 floors (22.5) | 3.8, 17 (11.6) | 6.8, 32 (31.1) |
+| Rift from depth 20, day 101 | 19.8 rooms and depths (22.5) | 3.0, 13 (4.4) | 4.4, 21 (14.4) |
+| Siege, day 26 | 6 of 6 held (6 of 6) | 2.3, 11 (3.7) | 4.3, 32 (5.5) |
+| Siege, day 101 | 6 of 6 held (6 of 6) | 3.5, 15 (4.6) | 5.8, 45 (5.5) |
+| Weekly Trial, day 101 | 8 of 8 (8 of 8), score 12 (6 to 7) | 2.5, 10 (1.5) | 4.1, 17 (2.0) |
+| Village raid, day 101 | 6 of 6 (6 of 6) | 3.3, 16 (1.2) | |
+
+The Trial's par is 8 today and 14 with turns. To watch: a siege's last wave, with up to 45 presses, is the longest fight of all.
+
 ### One opening a dawn (Godot, 2026-12-25, full bot, 30 days, nights "fair", 6 bots each on the same seeds)
 
 `"rush":1` plays as before (everything opens as it is earned); without it the bot plays a first game

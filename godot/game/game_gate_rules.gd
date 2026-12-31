@@ -1824,10 +1824,10 @@ static func recLow(k = null, v = null):
 	if (not (L_GameData.S is Array or L_GameData.S is Dictionary or (L_GameData.S and L_GameData.S == L_GameData.S)) or not J.gt(v, 0.0)):
 		return null
 	L_GameData.S["rec"] = (L_GameData.S.get("rec") if J.t(L_GameData.S.get("rec")) else {})
-	var o = J.gi(L_GameData.S.get("rec"), k)
-	if (not (o is Array or o is Dictionary or (o and o == o)) or J.lt(v, (o.get("v") if o is Dictionary else J.g(o, "v")))):
-		J.si(L_GameData.S.get("rec"), k, {"v": J.m_round(v), "day": L_GameData.S.get("day")})
-		if (o is Array or o is Dictionary or (o and o == o)):
+	var got = L_GameTurns.rec(J.gi(L_GameData.S.get("rec"), k), "v", {"v": J.m_round(v), "day": L_GameData.S.get("day")})
+	if got != null:
+		J.si(L_GameData.S.get("rec"), k, got[0])
+		if got[1]:
 			recFlash(k, (((J.s(J.gi(REC_NAME, k)) + ", ") + J.mc_toLocaleString(J.m_round(v))) + (" turn" if J.eq(J.m_round(v), 1.0) else " turns")))
 
 static func recV(k = null):
@@ -1850,10 +1850,10 @@ static func riftFast(r = null):
 	var _t1 = (J.g(L_GameData.S.get("rec"), "riftF") if J.t(J.g(L_GameData.S.get("rec"), "riftF")) else {})
 	J.sk(L_GameData.S.get("rec"), "riftF", _t1)
 	var F = _t1
-	var o = J.gi(F, m)
-	if (not (o is Array or o is Dictionary or (o and o == o)) or J.lt((r.get("tt") if r is Dictionary else J.g(r, "tt")), (o.get("t") if o is Dictionary else J.g(o, "t")))):
-		J.si(F, m, {"t": (r.get("tt") if r is Dictionary else J.g(r, "tt")), "day": L_GameData.S.get("day"), "d": (r.get("rift") if r is Dictionary else J.g(r, "rift"))})
-		if (o is Array or o is Dictionary or (o and o == o)):
+	var got = L_GameTurns.rec(J.gi(F, m), "t", {"t": r.get("tt"), "day": L_GameData.S.get("day"), "d": r.get("rift")})
+	if got != null:
+		J.si(F, m, got[0])
+		if got[1]:
 			L_GamePlayer.moment((((("New record: Rift depth " + J.s(m)) + "+ in ") + J.s((r.get("tt") if r is Dictionary else J.g(r, "tt")))) + " turns"), "gold")
 
 static func riftFastBest(min_ = null):
@@ -1898,10 +1898,10 @@ static func recRun(r = null, res = null):
 		var _t2 = (J.g(L_GameData.S.get("rec"), "fast") if J.t(J.g(L_GameData.S.get("rec"), "fast")) else {})
 		J.sk(L_GameData.S.get("rec"), "fast", _t2)
 		var f = _t2
-		var o = J.gi(f, (r.get("di") if r is Dictionary else J.g(r, "di")))
-		if (not (o is Array or o is Dictionary or (o and o == o)) or J.lt((r.get("tt") if r is Dictionary else J.g(r, "tt")), (o.get("t") if o is Dictionary else J.g(o, "t")))):
-			J.si(f, (r.get("di") if r is Dictionary else J.g(r, "di")), {"t": (r.get("tt") if r is Dictionary else J.g(r, "tt")), "day": L_GameData.S.get("day"), "heat": ((r.get("heat") if r is Dictionary else J.g(r, "heat")) if J.t((r.get("heat") if r is Dictionary else J.g(r, "heat"))) else 0.0)})
-			if (o is Array or o is Dictionary or (o and o == o)):
+		var got = L_GameTurns.rec(J.gi(f, r.get("di")), "t", {"t": r.get("tt"), "day": L_GameData.S.get("day"), "heat": r.get("heat") if J.t(r.get("heat")) else 0.0})
+		if got != null:
+			J.si(f, r.get("di"), got[0])
+			if got[1]:
 				L_GamePlayer.moment((((("New record: " + J.s(J.g(J.gi(L_GameData.DUNGEONS, (r.get("di") if r is Dictionary else J.g(r, "di"))), "name"))) + " in ") + J.s((r.get("tt") if r is Dictionary else J.g(r, "tt")))) + (" turn" if J.eq((r.get("tt") if r is Dictionary else J.g(r, "tt")), 1.0) else " turns")), "gold")
 
 static func rollDoors(r = null):

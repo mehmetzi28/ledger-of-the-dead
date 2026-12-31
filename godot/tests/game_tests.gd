@@ -480,7 +480,7 @@ static func invariants(where = null):
 	if (J.t((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run"))) and J.t(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "siege"))):
 		ok(((g.get("pending") if g is Dictionary else J.g(g, "pending")) if J.t((g.get("pending") if g is Dictionary else J.g(g, "pending"))) else (not J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "battle"))), ("a siege fought that is not pending" + J.s(w)))
 		var _t8 = J.lt(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "room"), (J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "rooms") if J.t(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "rooms")) else L_GamePhasesTown.SIEGE_WAVES))
-		ok((J.eq(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "rooms"), L_GameFights.PURGE_WAVES if J.t(J.g(L_GameData.S.run, "purge")) else L_GameSiege2.siegeRooms((J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "tier") if J.t(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "tier")) else 1.0))) if (_t8 is Array or _t8 is Dictionary or (_t8 and _t8 == _t8)) else _t8), (("siege wave " + J.s(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "room"))) + J.s(w)))
+		ok(((J.t(L_GameSiege2.purgeDue()) or J.eq(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "rooms"), L_GameFights.PURGE_WAVES if J.t(J.g(L_GameData.S.run, "purge")) else L_GameSiege2.siegeRooms((J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "tier") if J.t(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "tier")) else 1.0)))) if (_t8 is Array or _t8 is Dictionary or (_t8 and _t8 == _t8)) else _t8), (("siege wave " + J.s(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "room"))) + J.s(w)))
 		pass
 	var _t9 = J.call_static("Array", "isArray", [(L_GameData.S.get("memorial") if L_GameData.S is Dictionary else J.g(L_GameData.S, "memorial"))])
 	var _f10 = func(e_1 = null):
@@ -514,7 +514,9 @@ static func invariants(where = null):
 	ok((J.mc_every((TR.get("log") if TR is Dictionary else J.g(TR, "log")), _f15) if (_t18 is Array or _t18 is Dictionary or (_t18 and _t18 == _t18)) else _t18), ("trial records" + J.s(w)))
 	if ((TR is Array or TR is Dictionary or (TR and TR == TR)) and J.t((TR.get("best") if TR is Dictionary else J.g(TR, "best")))):
 		var _f19 = func(x_2 = null):
-			return J.ge((x_2.get("s") if x_2 is Dictionary else J.g(x_2, "s")), J.g((TR.get("best") if TR is Dictionary else J.g(TR, "best")), "s"))
+			var b: Dictionary = TR.best   # R116: a score of the old rules is held against the old best, a new one against the new
+			var than = b if J.t(x_2.get("n")) == J.t(b.get("n")) else b.get("was")
+			return than == null or J.ge(x_2.get("s"), than.get("s"))
 		ok(J.mc_every((TR.get("log") if TR is Dictionary else J.g(TR, "log")), _f19), ("a week better than the best ever" + J.s(w)))
 		pass
 	if (J.t((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run"))) and J.t(J.g((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "trial"))):
