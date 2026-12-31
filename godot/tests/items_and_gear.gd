@@ -95,9 +95,7 @@ static func _top():
 				L_GameRuns.unequip("armor")
 				J.fcall(eq, [J.g(J.g((L_GameData.S.get("equip") if L_GameData.S is Dictionary else J.g(L_GameData.S, "equip")), "armor"), "u"), (a_1.get("u") if a_1 is Dictionary else J.g(a_1, "u")), "kept on"])
 				J.fcall(eq, [J.length_((L_GameData.S.get("inv") if L_GameData.S is Dictionary else J.g(L_GameData.S, "inv"))), 30.0, "bag not over its limit"])
-				var _f10 = func(x_1 = null):
-					return J.mc_test(_RE0, (x_1.get("m") if x_1 is Dictionary else J.g(x_1, "m")))
-				J.fcall(ok, [J.mc_some((L_GameData.S.get("notices") if L_GameData.S is Dictionary else J.g(L_GameData.S, "notices")), _f10)])
+				J.fcall(ok, [L_GamePlayer.refused != null and J.mc_test(_RE0, L_GamePlayer.refused.m), "the button says why"])
 			var _f11 = func():
 				var a_2 = J.fcall(give, ["0-aa"])
 				J.fcall(arena, [[J.fcall(foe, [])]])

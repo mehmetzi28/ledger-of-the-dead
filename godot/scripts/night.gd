@@ -373,6 +373,7 @@ func fought(l: Dictionary) -> void:
 	busy = true
 	await get_tree().create_timer(0.9 if not main._test_run() else 0.05).timeout   # the last blow is seen to land
 	await main._fade_veil(1.0, 0.3)
+	main.arena.sync({"mode": "town"}, false)   # in the dark: it turns the camera and clears the field
 	busy = false
 	if look.out.how == "won" and not f.what in ["hunter", "shaken", "race"]:
 		place.change(rules.at, "fallen")

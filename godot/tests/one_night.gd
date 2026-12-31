@@ -590,7 +590,7 @@ static func _top() -> void:
 			J.fcall(ok, [s.over != "", "night %d never ended" % n])
 			ends[s.over] = true
 		J.fcall(ok, [ends.has("won") and ends.has("fell") and ends.has("locked"), "random nights end in every way: %s" % [ends.keys()]])])
-	J.fcall(test, ["The campaign goes by night: a run teaches the Warren, a night wins it, and only then the next gate and its runs open", func():
+	J.fcall(test, ["Each gate goes by day first, then by night: a run opens its night, and only the night fells the keeper and opens the next gate", func():
 		L_GameModes.newGameMode("normal")
 		var S_: Dictionary = L_GameData.S
 		J.fcall(ok, [S_.kept.is_empty()])
@@ -616,21 +616,70 @@ static func _top() -> void:
 		J.fcall(ok, [S_.notices.any(func(n): return J.s(n.m).contains("The way to the Sunken Crypt is open"))])
 		J.fcall(eq, [L_GamePhasesTown.topGate(), 1.0])
 		S_.watches = 3.0
+		J.fcall(ok, [not L_GameNights.open(1.0) and not L_GameNights.can(1.0), "no night in the Crypt before a run"])
+		J.fcall(ok, [J.s(L_UiPanels.nextObjective().t).begins_with("Clear the Sunken Crypt")])
 		L_GameRuns.startRun(1.0)
-		J.fcall(eq, [S_.mode, "town", "no runs into the Crypt while its Warden stands"])
-		win.call(1.0, "won")
-		S_.watches = 3.0
-		L_GameRuns.startRun(1.0)
-		J.fcall(eq, [S_.mode, "battle"])
+		J.fcall(eq, [S_.mode, "battle", "its runs open at once"])
 		L_GameRuns.returnTown()
 		S_.mode = "town"
+		L_GameRuns.gateCleared({"di": 1.0, "events": []})
+		J.fcall(ok, [L_GameNights.can(1.0) and not L_GameNights.kept(1.0) and J.t(L_GameAbbey.gateLocked(2.0)), "a run opens the night and nothing else"])
+		J.fcall(ok, [not J.t(J.gi(S_.ti.clr, 1.0)), "what asks for a cleared gate waits for the night"])
+		J.fcall(ok, [S_.notices.any(func(n): return J.s(n.m) == "The way down into the Sunken Crypt by night is open.")])
+		J.fcall(eq, [L_UiPanels.nextObjective().t, "Win the Sunken Crypt by night."])
+		win.call(1.0, "won")
+		J.fcall(ok, [L_GameNights.kept(1.0) and J.t(J.gi(S_.ti.clr, 1.0)) and not J.t(L_GameAbbey.gateLocked(2.0))])
+		S_.abbey["open"] = 1.0
+		J.fcall(ok, [L_GameNights.run_open(6.0) and not L_GameNights.open(6.0), "the abbey keeps the same order"])
+		L_GameRuns.gateCleared({"di": 6.0, "events": []})
+		L_GameAbbey.lastPageCheck()
+		J.fcall(ok, [L_GameNights.open(6.0) and not J.t(S_.get("lastPage")), "a run there does not end the story"])
+		for i in 6: S_.kept[J.s(float(i))] = 1.0
+		J.sk(S_.ti, "clr", {"0": 1.0, "1": 1.0, "2": 1.0, "3": 1.0, "4": 1.0, "5": 1.0})
+		J.fcall(eq, [L_UiPanels.nextObjective().t, "Win Vane Abbey by night."])
+		J.fcall(ok, [L_UiView.trText("Win Vane Abbey by night.") != "Win Vane Abbey by night."])
 		J.sk(S_.ti, "clr", {"5": 1.0})
 		J.fcall(ok, [J.t(L_GamePlayer.startNGP()), "New Game+"])
 		J.fcall(ok, [L_GameData.S.kept.is_empty(), "every keeper stands again"])
 		J.fcall(ok, [J.t(L_GameAbbey.gateLocked(1.0))])
+		for t in ["The way down into the Throne of Ash by night is open", "The Sunken Crypt is yours for good", L_UiPanels.FIRST_STEPS[6][2], L_GameGuide.intro_lines()[-1][2],
+				"The next gate asks for level 10. Until then, runs in the gates you have won bring levels, gold and bodies", "A gate opens for runs by day at its level, once the keeper before it has fallen by night. Clear it once and you can go down there by night too. Whatever else asks for cleared gates counts those won by night"]:
+			J.fcall(ok, [J.s(L_UiView.trText(t)) != t, "no Turkish: " + t])
 		L_GameModes.newGameMode("iron")
 		L_GameData.S.player.lvl = 9.0
 		J.fcall(ok, [not L_GameNights.leads() and not J.t(L_GameAbbey.gateLocked(1.0)) and L_GameNights.run_open(1.0), "Ironman has no nights: runs win its gates"])
 		var old = L_GamePlayer.normalizeSave({"v": 2.0, "player": {"lvl": 9.0}, "ti": {"clr": {"0": 1.0, "1": 1.0}}})
 		J.fcall(ok, [old.kept.size() == 2 and old.kept.has("0") and old.kept.has("1"), "an older save keeps the gates it cleared"])
+		for had in [{"nights": {"1": 1.0}}, {"below": {"1": [{"uid": 71.0}]}}, {"hold": {"1": {"gate": {"m": {"uid": 71.0}, "day": 1.0}}}}]:   # nights walked under the old order
+			L_GameModes.newGameMode("normal")
+			L_GameData.S.player.lvl = 9.0
+			L_GameData.S.kept["0"] = 1.0
+			J.fcall(ok, [not L_GameNights.can(1.0)])
+			L_GameData.S.merge(had, true)
+			J.fcall(ok, [L_GameNights.can(1.0), "%s keeps its night open" % [had.keys()]])
+		J.fcall(J.g(h, "fresh"), [5.0])])
+	J.fcall(test, ["A refused press says why at its button: a full bag keeps gear on, names its weakest piece to throw away, and a gate's night is shut until a run by day", func():
+		J.fcall(J.g(h, "fresh"), [5.0])
+		var S_: Dictionary = L_GameData.S
+		var m := {"uid": 900.0, "nick": "Yarrow", "name": "Warren Bandit", "kind": "Warren Bandit", "role": "striker", "rankI": 0.0, "lvl": 1.0, "xp": 0.0, "hp": 5.0, "maxHp": 5.0, "atk": 1.0, "armed": true,
+			"eq": {"weapon": {"u": 901.0, "id": "0-wa"}, "armor": null, "relic": null}}
+		S_.army = [m]
+		S_.inv = [{"u": 950.0, "id": "2-tb"}, {"u": 951.0, "id": "0-ta", "lk": 1.0}, {"u": 952.0, "id": "0-ta"}]
+		J.fcall(eq, [L_UiScreens.bagFullHTML(m, true), "", "room left: nothing to say"])
+		while S_.inv.size() < L_GameData.bagMax(): S_.inv.append({"u": 1000.0 + S_.inv.size(), "id": "1-aa"})
+		J.fcall(eq, [L_Screens.bag_worst().u, 952.0, "the weakest is not a locked one"])
+		J.fcall(ok, [L_UiScreens.bagFullHTML(m, true).contains("data-k=\"952\"")])
+		L_Inside.press("take", "900|weapon")
+		J.fcall(eq, [JSON.stringify(L_Inside.state().get("say")), JSON.stringify({"m": "Your bag is full. Make room first.", "c": "bad", "here": true})])
+		J.fcall(eq, [JSON.stringify(S_.notices.filter(func(n): return J.s(n.m).contains("bag"))), "[]", "and piles up no notices"])
+		L_Inside.press("discard", "952")
+		L_Inside.press("discard", "952")
+		L_Inside.press("take", "900|weapon")
+		J.fcall(ok, [m.eq.weapon == null and not L_Inside.state().has("say"), "with room made it comes off"])
+		L_GameModes.newGameMode("normal")
+		L_Screens.gate_panel(0)
+		J.fcall(eq, [L_Screens._lists.gpan.night.a, "nightshut"])
+		L_GameData.S["ti"] = {"clrN0": 1.0}
+		L_Screens.gate_panel(0)
+		J.fcall(eq, [L_Screens._lists.gpan.night.a, "nightpick"])
 		J.fcall(J.g(h, "fresh"), [5.0])])

@@ -103,6 +103,22 @@ static func gold_n() -> float:
 static func bag_full() -> bool:
 	return J.ge(J.length_(J.g(S(), "inv")), L_GameData.bagMax())
 
+const BAG_FULL := "Your bag is full. Make room first."
+
+static func bag_worst():   # the piece a full bag misses least: not locked, no unique, the lowest tier, then the cheapest
+	var worst = null
+	for it in J.to_array(J.g(S(), "inv")):
+		var d = J.gi(L_GameData.ITEM, J.g(it, "id"))
+		if not J.t(d) or J.t(J.g(it, "lk")) or J.t(J.g(d, "uq")): continue
+		if worst == null or _worth(it) < _worth(worst): worst = it
+	return worst
+
+static func _worth(it) -> float:
+	return J.n(J.g(J.gi(L_GameData.ITEM, J.g(it, "id")), "tier")) * 1e6 + J.n(L_GameSkillsMarket.sellValue(it))
+
+static func bag_blocks(it) -> bool:   # a worn piece that cannot come off: a full bag still takes a unique
+	return bag_full() and J.t(it) and not J.t(J.g(J.gi(L_GameData.ITEM, J.g(it, "id")), "uq"))
+
 # an item as a card: its icon in its tier's frame, its name and tags, and the lines under them (stats, set, powers)
 static func _item_head(it) -> Dictionary:   # an item's icon, name, tier and tags
 	var d = J.gi(L_GameData.ITEM, J.g(it, "id"))
@@ -291,7 +307,7 @@ static func gates_board() -> String:
 		var tip: Array = [o.name]
 		if o.shut: tip.append(o.shutw)
 		else: tip.append(tx(o.dk + " for you") + " · " + tx("Recommended Lv " + J.s(o.rec) + "+"))
-		if o.lead: tip.append(tx("The campaign waits here, by night"))
+		if o.lead: tip.append(tx("The campaign waits here, by night" if L_GameNights.open(float(i)) else "By night: after a run by day"))
 		if o.cursed: tip.append(tx("Cursed") + ": " + tx(J.g(J.gi(L_GameGateRules.MODS, L_GameGateRules.gateMod(float(i))), "name")))
 		if o.rival: tip.append(J.s(J.g(L_GameRivalTrials.rv(), "name")))
 		o["tip"] = "\n".join(PackedStringArray(tip))
@@ -357,7 +373,7 @@ static func gate_panel(i: int) -> String:
 	var lead := L_GameNights.leads() and not L_GameNights.kept(float(i))   # its keeper still stands: only a night moves the campaign on
 	if o.has("enter") and L_GameNights.open(float(i)):
 		var night := {"a": "nightpick", "k": str(i), "label": tx("Go down tonight"), "on": L_GameNights.can(float(i)), "primary": lead,
-			"tip": tx(("Its keeper falls for good only at night. That opens the next gate, and this one for your runs." if lead
+			"tip": tx(("Its keeper falls for good only at night, and that opens the next gate." if lead
 				else "A long night in a gate that is yours: loot, held rooms, and whoever you left there.") + " It ends the day."
 				if J.gt(J.g(S(), "watches"), 0.0) else "The day is spent. Come back tomorrow.")}
 		if runs:
@@ -365,8 +381,10 @@ static func gate_panel(i: int) -> String:
 			o.enter["primary"] = not lead
 		else:
 			o["enter"] = night
-	if lead:
-		o["leadw"] = tx("The campaign waits here, by night" if o.has("night") or not runs else "First a run, then a night")
+	elif o.has("enter") and lead and not o.shut:   # its night is not open yet: the way down stands there, shut, with what opens it
+		o["night"] = {"a": "nightshut", "k": str(i), "label": tx("By night: after a run by day"), "on": false, "tip": tx("Clear this gate once by day, and you can go down by night.")}
+	if lead and L_GameNights.open(float(i)):
+		o["leadw"] = tx("The campaign waits here, by night")
 	if not runs and not o.shut:   # nothing of a run to set yet
 		o["dk"] = "Fair"
 		o["danger"] = tx("As strong as you are")
@@ -489,7 +507,7 @@ static func _market_buy(o: Dictionary) -> void:
 			var card := item(it, not sold)
 			if sold: card["state"] = tx("Sold")
 			else:
-				card["btn"] = _btn("buyitem", float(i), "Buy", gold_n() >= c and not full_bag)
+				card["btn"] = _btn("buyitem", float(i), "Buy", gold_n() >= c and not full_bag, true, BAG_FULL if full_bag else "")
 				card["price"] = c
 			o["pick"] = card
 	o["wares"] = wares
@@ -572,11 +590,12 @@ static func _market_sell(o: Dictionary) -> void:
 	o["gear"] = gear
 	if gear.is_empty(): o["gear_empty"] = tx("Nothing in your bag. Equipped gear is not for sale; unequip it first.")
 
-static func _slots(a: String, pre: String, on: bool) -> Array:   # a button for each gear slot, by its sign
+static func _slots(a: String, pre: String, on: bool, full := false) -> Array:   # a button for each gear slot, by its sign
 	var out := []
 	for sl in L_GameData.GEAR_SLOTS:
 		var t := _tile(a, pre + J.s(sl), tx(J.gi(L_GameData.SLOTS, sl)), on)
 		t["g"] = ["hf", "gear:" + J.s(sl)]
+		if full: t["tip"] = t.tip + "\n" + tx(BAG_FULL)
 		out.append(t)
 	return out
 
@@ -593,12 +612,12 @@ static func _market_forge(o: Dictionary) -> void:
 		var c := J.n(L_GameSkillsMarket.forgeGold(float(i)))
 		var tier := int(J.n(J.gi(L_GameData.SET_TIER, float(i))))
 		rows.append({"rank": J.s(J.gi(L_GameData.RANKS, float(i))), "ri": i, "name": tx(J.g(J.gi(L_GameData.DUNGEONS, float(i)), "name")), "what": tx(J.gi(L_GameData.TIERS, float(tier))), "tier": tier,
-			"have": minf(pts, 99.0), "need": need, "price": c, "poor": gold_n() < c, "slots": _slots("forge", str(i) + "|", pts >= need and gold_n() >= c and not full)})
+			"have": minf(pts, 99.0), "need": need, "price": c, "poor": gold_n() < c, "slots": _slots("forge", str(i) + "|", pts >= need and gold_n() >= c and not full, full)})
 	var tn := J.n(L_GameForge.towerTrophies())
 	if tn > 0.0:
 		var tc := J.n(L_GameForge.TW_FORGE_GOLD)
 		rows.append({"g": ["rec", "tower"], "name": tx("Hell Tower"), "what": tx("Throne of Ash gear, " + J.s(J.m_round(J.n(J.add(L_GameForge.TW_EXTRA, L_GameTown2.smithK())) * 100.0)) + "% with an extra line"), "tier": 4,
-			"have": minf(tn, 99.0), "need": J.n(L_GameForge.TW_FORGE_N), "price": tc, "poor": gold_n() < tc, "slots": _slots("twforge", "", tn >= J.n(L_GameForge.TW_FORGE_N) and gold_n() >= tc and not full)})
+			"have": minf(tn, 99.0), "need": J.n(L_GameForge.TW_FORGE_N), "price": tc, "poor": gold_n() < tc, "slots": _slots("twforge", "", tn >= J.n(L_GameForge.TW_FORGE_N) and gold_n() >= tc and not full, full)})
 	o["forge_rows"] = rows
 	if rows.is_empty(): o["forge_empty"] = tx("Empty. Enemies drop trophies when they fall; win the room to keep them.")
 	elif full: o["bag_note"] = tx("Your bag is full. Sell or discard something first.")
@@ -798,7 +817,7 @@ static func bm_html() -> String:
 		var used := J.t(L_GameBrew.bmUsed(k))
 		var ok := open and not used and J.t(J.mcall(T_, "can", []))
 		var t := {"g": BM_SIGN.get(J.s(k), ["coin", "tok"]), "name": tx(J.g(T_, "name")), "take": tx("For " + J.s(J.g(T_, "take")) + "."), "used": used}
-		if J.s(k) == "piece": t["slots"] = _slots("bmt", "piece|", ok)
+		if J.s(k) == "piece": t["slots"] = _slots("bmt", "piece|", ok, open and not used and bag_full())
 		else: t["btn"] = _btn("bmt", k, "Traded" if used else "Trade", ok)
 		o.trades.append(t)
 	var cv := []

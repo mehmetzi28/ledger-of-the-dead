@@ -18,7 +18,11 @@ var key := ""
 var side := "ally"
 var data: Dictionary = {}
 var down := false
-var home := Vector3.ZERO
+var home := Vector3.ZERO:
+	set(v):   # a step still on its way back to the old place must not end there
+		if v != home and _move_tw and _move_tw.is_valid():
+			_move_tw.kill()
+		home = v
 var facing := 1.0
 
 var _body: Node3D
@@ -99,7 +103,8 @@ func build(u: Dictionary, cam_basis: Basis, art: Texture2D = null) -> void:
 
 	_body = Node3D.new()
 	add_child(_body)
-	_body.rotation_degrees.y = -58.0 if foe else 58.0   # faces the other side of the field, turned a little to the viewer
+	_yaw = -58.0 if foe else 58.0
+	_body.rotation_degrees.y = _yaw   # faces the other side of the field, turned a little to the viewer
 
 	# the creature's own colour from the web game's MAT table (a made-up muted one if it has none)
 	var m: Array = u.get("mat", [])
@@ -647,12 +652,13 @@ func set_yard(on: bool, look := Vector3.ZERO, now := false) -> void:
 	var want := -58.0 if side == "foe" else 58.0
 	if on and look.length() > 0.01:
 		want = rad_to_deg(atan2(look.x, look.z))
-	var cur := _body.rotation_degrees.y
-	want = cur + wrapf(want - cur, -180.0, 180.0)   # the short way round
+	_yaw = want
+	_stop_turning()
 	if now:
 		_body.rotation_degrees.y = want
 	else:
-		create_tween().tween_property(_body, "rotation_degrees:y", want, 0.45).set_trans(Tween.TRANS_SINE)
+		_turn_tw = create_tween()
+		_turn_tw.tween_property(_body, "rotation_degrees:y", _short_way(want), 0.45).set_trans(Tween.TRANS_SINE)
 	if not on:
 		_body.rotation.z = 0.0 if not down else _body.rotation.z
 		if _sprite and not down:
@@ -720,6 +726,23 @@ func lunge_to(target: Vector3, t := 0.28) -> void:
 var _move_tw: Tween
 var _lean_tw: Tween
 var _turn_tw: Tween
+var _shake_tw: Tween
+var _yaw := 0.0   # the way it faces at rest, in degrees: read this, never the body's own turn, which may be under way
+
+
+## Ends a turn or a lean that is under way, upright, so that the next one alone moves the body.
+func _stop_turning() -> void:
+	if _turn_tw and _turn_tw.is_valid():
+		_turn_tw.kill()
+	if _lean_tw and _lean_tw.is_valid():
+		_lean_tw.kill()
+		_body.rotation = Vector3(0, _body.rotation.y, 0)
+
+
+## The same facing as `deg`, written so that a tween from where the body faces now goes the short way round.
+func _short_way(deg: float) -> float:
+	var cur := _body.rotation_degrees.y
+	return cur + wrapf(deg - cur, -180.0, 180.0)
 
 
 ## R110: whether this fighter shoots (a bow or a crossbow) rather than stepping in to strike.
@@ -740,11 +763,10 @@ func shoot(target: Vector3, t := 0.28) -> void:
 func _turn_to(dir: Vector3, t_in: float, hold: float, t_out: float) -> void:
 	if _body == null or _yard or dir.length() < 0.05:
 		return
-	var y0 := (-58.0 if side == "foe" else 58.0)
+	_stop_turning()
+	var y0 := _short_way(_yaw)
 	var want := rad_to_deg(atan2(dir.x, dir.z))
 	want = y0 + clampf(wrapf(want - y0, -180.0, 180.0), -70.0, 70.0)
-	if _turn_tw and _turn_tw.is_valid():
-		_turn_tw.kill()
 	_turn_tw = create_tween()
 	_turn_tw.tween_property(_body, "rotation_degrees:y", want, t_in).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	_turn_tw.tween_interval(hold)
@@ -771,14 +793,14 @@ func knock(from: Vector3, amount := 0.18) -> void:
 	# lean away from the blow: a turn about the line across the blow's path (in the body's own turned frame)
 	var axis := Vector3.UP.cross(dir).normalized()
 	var lean := clampf(amount * 0.9, 0.08, 0.38)
-	if _lean_tw and _lean_tw.is_valid():
-		_lean_tw.kill()
+	_stop_turning()
 	_body.rotation = Vector3(0, _body.rotation.y, 0)
 	var q0 := _body.quaternion
+	var rest := Quaternion(Vector3.UP, deg_to_rad(_yaw))   # struck in mid-turn, it still ends facing its own way
 	var q1 := Quaternion(axis, lean) * q0   # turned about the world's axis, before its own facing
 	_lean_tw = create_tween()
 	_lean_tw.tween_method(func(w): _body.quaternion = q0.slerp(q1, w), 0.0, 1.0, 0.06).set_ease(Tween.EASE_OUT)
-	_lean_tw.tween_method(func(w): _body.quaternion = q1.slerp(q0, w), 0.0, 1.0, 0.4).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+	_lean_tw.tween_method(func(w): _body.quaternion = q1.slerp(rest, w), 0.0, 1.0, 0.4).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 
 
 ## R101: the fighter whose turn it is: its rim flares for a moment, so the eye finds who acts.
@@ -828,20 +850,22 @@ func flash(c := Color(1, 0.3, 0.2)) -> void:
 			m.emission_enabled = e0[0]
 			m.emission = e0[1]
 			m.emission_energy_multiplier = e0[2])
+	if _shake_tw and _shake_tw.is_valid():   # one shake at a time, about the figure's own middle: blows that overlap must not add up
+		_shake_tw.kill()
 	var sh := create_tween()
+	_shake_tw = sh
 	var shaken: Node3D = _sprite if _sprite else _body
-	var x0 := shaken.position.x
-	sh.tween_property(shaken, "position:x", x0 + 0.05, 0.04)
-	sh.tween_property(shaken, "position:x", x0 - 0.05, 0.06)
-	sh.tween_property(shaken, "position:x", x0, 0.05)
+	sh.tween_property(shaken, "position:x", 0.05, 0.04)
+	sh.tween_property(shaken, "position:x", -0.05, 0.06)
+	sh.tween_property(shaken, "position:x", 0.0, 0.05)
 
 
 func fall() -> void:
 	down = true
-	if _lean_tw and _lean_tw.is_valid():   # R101: a knock's lean ends where the fall begins
-		_lean_tw.kill()
-		if _body:
-			_body.rotation = Vector3(0, _body.rotation.y, 0)
+	if _body and not _yard:   # R101: a knock's lean ends where the fall begins, and it falls facing its own way
+		_stop_turning()
+		_turn_tw = create_tween()
+		_turn_tw.tween_property(_body, "rotation_degrees:y", _short_way(_yaw), 0.15)
 	if _sprite:
 		# a painted figure folds down where it stood, darkened
 		var tf := create_tween().set_parallel(true)

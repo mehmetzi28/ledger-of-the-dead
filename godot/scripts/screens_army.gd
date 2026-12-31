@@ -690,8 +690,15 @@ func _gear(g: Dictionary, v: Container, w: float) -> void:   # the bag, for the 
 	if not g.slots.any(func(t): return t.get("sel", false)):
 		return
 	v.add_child(s._sub_q(str(g.h) + ("  ·  %s +%s  ·  %s +%s" % [main.T("ATK"), s.num(g.atk), main.T("HP"), s.num(g.hp)] if float(g.atk) + float(g.hp) > 0.0 else ""), str(g.q)))
+	if g.has("full"):
+		v.add_child(s._label(str(g.full), main.BAD, Gothic.NOTE))
 	if g.has("take"):
-		v.add_child(s._small(s._btn(g.take)))
+		var hf := HFlowContainer.new()
+		hf.add_theme_constant_override("h_separation", 6)
+		hf.add_child(s._small(s._btn(g.take)))
+		if g.has("toss"):
+			hf.add_child(s._small(s._btn(g.toss)))
+		v.add_child(hf)
 	if g.has("none"):
 		v.add_child(s._label(str(g.none), Gothic.DIM, Gothic.NOTE))
 	var bag := []

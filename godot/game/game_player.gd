@@ -872,6 +872,12 @@ static func moment(t = null, c = null, k = null):
 	if ((float(MOMENTS.size()) if MOMENTS is Array else J.length_(MOMENTS)) > 3.0):
 		J.mc_shift(MOMENTS)
 
+# Why the last press did nothing: the client says it at the button pressed, wherever the page stands (inside.gd).
+static var refused = null
+
+static func refuse(m: String) -> void:
+	refused = {"m": m, "c": "bad", "here": true}
+
 static func notify(m = null, c = null):
 	J.mc_unshift(L_GameData.S.get("notices"), {"m": m, "c": (c if (c is Array or c is Dictionary or (c and c == c)) else "info")})
 	J.set_len(L_GameData.S.get("notices"), J.m_min_v([J.length_(L_GameData.S.get("notices")), 6.0]))

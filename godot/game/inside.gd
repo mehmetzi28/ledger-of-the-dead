@@ -66,9 +66,11 @@ static func press(a, k = null) -> void:
 	if not (a in L_UiInput.CONFIRM_ACTS): L_UiIcons.ui["confirm"] = null   # any other press calls off a "press again"
 	var old = L_UiIcons.ui.get("msg")
 	L_GameGuide.pressed(a, k)
+	L_GamePlayer.refused = null
 	J.fcall(f, [null if k == null else J.s(k)])
 	var msg = L_UiIcons.ui.get("msg")
 	said = msg if msg is Dictionary and not is_same(msg, old) else null
+	if L_GamePlayer.refused != null: said = L_GamePlayer.refused
 	L_UiInput.settled()
 
 static func _top():
@@ -438,7 +440,9 @@ static func state():
 		if scr != null: o["screens"] = scr
 	if said != null:   # an answer the page has no place for (the valley, the gates, a raise): the client says it
 		var words := plain(J.s(said.get("m")))
-		if words != "" and not JSON.stringify([o.get("page"), o.get("screens")], "", false).contains(JSON.stringify(tx(words)).trim_prefix("\"").trim_suffix("\"")):
+		if J.t(said.get("here")):   # a refused press: said at its button, though the page may tell it elsewhere
+			o["say"] = {"m": tx(words), "c": "bad", "here": true}
+		elif words != "" and not JSON.stringify([o.get("page"), o.get("screens")], "", false).contains(JSON.stringify(tx(words)).trim_prefix("\"").trim_suffix("\"")):
 			o["say"] = {"m": tx(words), "c": J.s(said.get("c", ""))}
 		said = null
 	if o is Dictionary: o["world"] = world()

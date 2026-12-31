@@ -456,7 +456,7 @@ static func _anvil(o: Dictionary, hs: Array, full: bool) -> void:
 	elif sel.size() < want: why = tx("Pick " + str(want) + (" lines" if want > 1 else " line"))
 	var A := {"ic": L_Screens._ic(L_UiIcons.ico(boss)), "boss": tx(boss), "slot": slot, "slot_w": tx(J.gi(L_GameData.SLOTS, slot)), "want": want, "gold": gd, "dust": du, "poor": L_Screens.gold_n() < gd, "poor_d": _n(J.g(L_Screens.S(), "dust")) < du,
 		"rank": J.s(J.gi(L_GameData.RANKS, J.g(I, "set"))), "ri": int(_n(J.g(I, "set"))), "socks": sel.map(func(k): return {"g": "st:" + J.s(k), "t": _words(L_UiPanels.statTxt(k, L_GameForge.hfLineVal(I, k)))}), "why": why,
-		"btn": {"a": "hforge", "k": null, "on": J.t(L_GameForge.hfCan(boss, slot, sel)) and not full, "primary": true, "warn": J.t(L_GameForge.hfGuard(boss)), "label": tx("Press again") if conf else tx("Forge"), "tip": tx("Press again: a unique you hold still needs this heart") if conf or J.t(L_GameForge.hfGuard(boss)) else ""}}
+		"btn": {"a": "hforge", "k": null, "on": J.t(L_GameForge.hfCan(boss, slot, sel)) and not full, "primary": true, "warn": J.t(L_GameForge.hfGuard(boss)), "label": tx("Press again") if conf else tx("Forge"), "tip": tx("Press again: a unique you hold still needs this heart") if conf or J.t(L_GameForge.hfGuard(boss)) else tx(L_Screens.BAG_FULL) if full else ""}}
 	if conf: A["why"] = A.btn.tip
 	if J.t(pw): A["pw"] = {"n": tx(J.g(J.gi(L_GameForge.HF_POW, pw), "name")), "d": tx(J.g(J.gi(L_GameForge.HF_POW, pw), "desc"))}
 	o["anvil"] = A

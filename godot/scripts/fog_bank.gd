@@ -2,7 +2,7 @@ extends MeshInstance3D
 ## The bank of fog round a fight's floor: it swallows the ragged edge, the gaps between the tiles and the empty space
 ## behind the walls. One mesh, one draw: a full sheet under the floor, and sheets above it with a hole where the fighters
 ## stand, each higher one beginning further out, so none comes between the camera and a fighter even at its flattest.
-## The arena shows it in every fight but those of a night walked through a gate. It is coloured by hand (no light passes over it, no scene fog on it).
+## The arena shows it in every fight; in those of a night walked through a gate it is the dark of the night's own rooms. It is coloured by hand (no light passes over it, no scene fog on it).
 
 const HEIGHTS := [0.06, 0.35, 0.75, 1.25, 1.9]
 const HEIGHTS_LOW := [0.06, 0.9]   # Low graphics: two, and they stand still
@@ -23,6 +23,7 @@ uniform vec4 fires[4];   // place, and 1 when there is one
 uniform float drift;
 uniform float thick;
 uniform float gap;
+uniform float night;   // 1 in a night's fight: it closes in sooner and lies thicker
 varying vec3 at;
 void vertex() { at = VERTEX; }
 void fragment() {
@@ -49,7 +50,7 @@ void fragment() {
 		ALBEDO *= mix(gap, 1.0, max(smoothstep(-0.2, 0.8, d), smoothstep(4.8, 6.0, -p.y)));   // a gap inside the floor is dark; past its edge the fog stands clear
 		ALPHA = 1.0;
 	} else {
-		ALPHA = smoothstep(0.0, 1.4, d - at.y * LEAN - (1.0 - c) * 0.6) * mix(0.96, thick, sheet) * (0.8 + 0.2 * c);
+		ALPHA = smoothstep(0.0, mix(1.4, 0.9, night), d - at.y * LEAN - (1.0 - c) * 0.6) * mix(0.96, mix(thick, 0.92, night), sheet) * (0.8 + 0.2 * c);
 	}
 }
 """
@@ -133,13 +134,17 @@ func _quad(st: SurfaceTool, q: Rect2, y: float, k: float) -> void:
 		st.add_vertex(Vector3(c.x, y, c.y))
 
 
-## The place (a gate's number, a row of Arena.THEMES), its torches, and whether it is worn by moonlight.
-func dress(gate: int, th: Array, torches: Array, moon: Color) -> void:
+## The place (a gate's number, a row of Arena.THEMES), its torches, whether it is worn by moonlight, and whether it is a fight
+## of a night: then what is left of its colour is little, as round the rooms you walked through.
+func dress(gate: int, th: Array, torches: Array, moon: Color, night: bool) -> void:
 	var own: Array = TINT.get(gate, [(th[0] as Color).lerp(th[3], 0.1), (th[3] as Color).darkened(0.65)])
 	var pale: Color = own[0].lerp(moon, moon.a * 0.35)
-	_mat.set_shader_parameter("deep", Color(pale.darkened(0.6), 1.0))
+	if night:
+		pale = pale.darkened(0.3)
+	_mat.set_shader_parameter("night", 1.0 if night else 0.0)
+	_mat.set_shader_parameter("deep", Color(pale.darkened(0.68 if night else 0.6), 1.0))
 	_mat.set_shader_parameter("pale", Color(pale, 1.0))
-	_mat.set_shader_parameter("glow", own[1])
+	_mat.set_shader_parameter("glow", (own[1] as Color).darkened(0.4) if night else own[1])
 	var at := []
 	for i in 4:
 		at.append(Vector4(torches[i].position.x, torches[i].position.y, torches[i].position.z, 1.0) if i < torches.size() else Vector4.ZERO)
@@ -147,10 +152,15 @@ func dress(gate: int, th: Array, torches: Array, moon: Color) -> void:
 	_hanging = gate == 11
 	_under = -2.4 if _hanging else -0.62
 	_mat.set_shader_parameter("gap", 0.8 if _hanging else 0.3)
-	_mat.set_shader_parameter("blood", Vector3(1.05, 0.36, 0.27) if gate == 6 else Vector3(1.25, 0.3, 0.2))   # the Abbey's own fog is the brightest: a duller red
+	_mat.set_shader_parameter("blood", (Vector3(1.05, 0.36, 0.27) if gate == 6 else Vector3(1.25, 0.3, 0.2)) * (1.3 if night else 1.0))   # the Abbey's own fog is the brightest: a duller red
+	_fit()
+	begin()
+
+
+## A fight begins, in a place just dressed or in the same one again (a night has one room for all of its fights).
+func begin() -> void:
 	_wrath = 0.0
 	_inner = RIFT if _hanging else ROOM
-	_fit()
 	step(0.0, Color(0, 0, 0, 0), false, true, true)   # its first frame is drawn before the first real step
 
 

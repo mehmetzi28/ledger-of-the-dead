@@ -45,6 +45,7 @@ func go() -> void:
 				D.S.watches = 3.0
 				if s.gate == 6:   # neither save has found all of its keys
 					D.S.abbey["open"] = 1.0
+					D.S.ti["clrN6"] = 1.0
 				was = [D.S.gold, xp_all(), float(D.S.army.size()), D.S.armory.size() + D.S.bag.size() if D.S.get("bag") is Array and D.S.get("armory") is Array else 0]
 				var who: Array = N.roster(s.gate).who
 				var pack: Array = a.get("pack", [])

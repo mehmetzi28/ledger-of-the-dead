@@ -969,7 +969,7 @@ static func _top():
 				else: J.sk(L_UiIcons.ui, "tab", "help")
 				var h_16 = J.fcall(renderAll_3, ["help"])
 				var _t131 = J.mc_includes(h_16, ((("Once " + J.s((L_GamePhasesTown.OPEN_AT.get("tower") if L_GamePhasesTown.OPEN_AT is Dictionary else J.g(L_GamePhasesTown.OPEN_AT, "tower")))) + " gates are cleared, from level ") + J.s((L_GameData.TW.get("unlock") if L_GameData.TW is Dictionary else J.g(L_GameData.TW, "unlock")))))
-				J.fcall(ok_3, [(J.mc_includes(h_16, (("Clear " + J.s((L_GamePhasesTown.OPEN_AT.get("town") if L_GamePhasesTown.OPEN_AT is Dictionary else J.g(L_GamePhasesTown.OPEN_AT, "town")))) + " gates")) if (_t131 is Array or _t131 is Dictionary or (_t131 and _t131 == _t131)) else _t131)])
+				J.fcall(ok_3, [(J.mc_includes(h_16, (("Win " + J.s((L_GamePhasesTown.OPEN_AT.get("town") if L_GamePhasesTown.OPEN_AT is Dictionary else J.g(L_GamePhasesTown.OPEN_AT, "town")))) + " gates")) if (_t131 is Array or _t131 is Dictionary or (_t131 and _t131 == _t131)) else _t131)])
 				var _t132 = J.mc_includes(J.fcall(cdx_2, ["tower"]), (("Opens once " + J.s((L_GamePhasesTown.OPEN_AT.get("tower") if L_GamePhasesTown.OPEN_AT is Dictionary else J.g(L_GamePhasesTown.OPEN_AT, "tower")))) + " gates are cleared"))
 				J.fcall(ok_3, [(J.mc_includes(J.fcall(cdx_2, ["town"]), (("open once " + J.s((L_GamePhasesTown.OPEN_AT.get("town") if L_GamePhasesTown.OPEN_AT is Dictionary else J.g(L_GamePhasesTown.OPEN_AT, "town")))) + " gates are cleared")) if (_t132 is Array or _t132 is Dictionary or (_t132 and _t132 == _t132)) else _t132)])
 			return J.fcall(J.get_global("steps"), [["a save that already used a feature keeps it", _f124], ["the story and tips announce the Tower and the shrine when they open", _f126]])
@@ -2283,6 +2283,19 @@ static func _top():
 		for i in [6, 7]:
 			J.fcall(A.gstep, [str(i)])
 		G.eq(L_GameGuide.card().get("id"), "s:8", "down to the last gate")
+		var kept = L_GameData.S.get("kept")
+		var ti = L_GameData.S.get("ti")
+		L_GameData.S.erase("kept")   # Ironman has no nights
+		L_GameData.S["ti"] = {"clr": {"0": 1.0}}
+		L_GameData.S.player.lvl = 3.0
+		G.eq(L_GameGuide._step().point[0], "enter:0", "Ironman: not at a gate above your level")
+		G.ok(str(L_GameGuide._step().m).contains("asks for level"), "and it says what the gate asks")
+		L_GameData.S.player.lvl = 30.0
+		G.eq(L_GameGuide._step().point[0], "enter:1")
+		L_GameData.S.player.lvl = 1.0
+		if ti != null: L_GameData.S["ti"] = ti
+		else: L_GameData.S.erase("ti")
+		if kept != null: L_GameData.S["kept"] = kept
 		# every moment tip reads and checks in town, in a fight and on the raise screen without breaking
 		for g in L_GameGuide.GTIPS:
 			G.ok(str(g.m.call() if g.m is Callable else g.m).length() > 20 and not str(g.m.call() if g.m is Callable else g.m).contains(": "), g.id + " has words (and no colon a translation would split on)")
