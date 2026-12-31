@@ -79,6 +79,7 @@ Crow Shade's music is CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); 
 | blade, arrow, focus, execute (R116, the fight of turns: cut, pitched and joined, with low thumps and an arrow's hiss made by us) | 20 Sword Sound Effects | StarNinjas | https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes |
 | bash, taunt (R116: pitched down, low thumps added by us) | 10 Impact/Shield Blocks | StarNinjas | https://opengameart.org/content/10-impactshield-blocks |
 | hex, curse, execute, shield, taunt (R116) | our own skill, reads, hurt, kill and death files, cut and pitched down, low tones added by us | see those rows above | |
+| elder (R116, the Elders' powers) | our own phase and skill files, cut and pitched down, low tones and a thump added by us | see those rows above | |
 | turn, wait (R116) | made by us from tones and noise | | |
 
 Since A7 (Dec 17) no sound in the game is made in code any more except the music themes for places without a track;

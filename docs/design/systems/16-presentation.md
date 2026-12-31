@@ -298,6 +298,9 @@ heavy blows, wards, mends, hexes, deaths, bosses and raises.
 vanguard, `arrow`, `hex` for a hexer or a mender; a heavy one 1 dB louder and lower), and each role move has its own
 sound (`taunt`, `focus`, `shield`, `execute`, `curse`) in place of the rules' `skill`. `wait` sounds at the press, and
 `turn`, the softest sound in the fight, as the bar of your next dead comes up. All lie under `strike` and `skill`.
+An Elder's power has one sound, `elder`, heavier than the role moves and pitched a little differently for each role
+(`ELDER_PITCH`). Twelve effects can sound at once; when all are taken, `Sound.voice_for` lets the small ones (`click`,
+`turn`, `wait`) give way, then repeats of the same blow, and role moves, heavy blows and deaths are always heard.
 
 ## Numbers
 

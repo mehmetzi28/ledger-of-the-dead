@@ -294,7 +294,12 @@ static func _top() -> void:
 		eq.call(L_GameRuns.act("ma:" + J.s(a[1].uid)), false, "not your turn's to spend")
 		L_GameRuns.act("strike")
 		while T.up() != k[1]: T.press(T.up(), "strike")
+		var was: Callable = L_Scenes.sfx
+		var heard := []
+		L_Scenes.sfx = func(s = null): heard.append(s)
 		ok.call(T.press(k[1], "elder", f[0].id))
+		L_Scenes.sfx = was
+		ok.call(heard.has("elder"), "an Elder's power is heard")
 		ok.call(f[0].has("doom") and T.up() != k[1])
 		eq.call(T.why(a[1], "elder"), "Used up in this fight."))
 	test.call("a fight won in the middle of a round ends there, and the next begins with you", func():
@@ -663,7 +668,7 @@ static func _top() -> void:
 		f.free())
 	test.call("every move and every blow of your dead has a recorded sound", func():
 		var A: Script = load("res://scripts/arena.gd")
-		var kinds: Array = ["turn", "wait"] + A.ROLE_MOVE.values()
+		var kinds: Array = ["turn", "wait", "elder"] + A.ROLE_MOVE.values()
 		for role in A.ROLE_MOVE:
 			kinds += [A.blow_sound(role, false, ""), A.blow_sound(role, true, "")]
 			eq.call(A.blow_sound(role, false, "focus"), "focus", "a role move sounds like itself")
@@ -682,6 +687,17 @@ static func _top() -> void:
 				["Vol speaks a Royal Decree", "decree"], ["Vol's Grave Wail strikes you for 9", "wail"], ["Vol brings down a Sundering Blow on you for 9", "sunder"]]:
 			ok.call(L_UiView.trText(x[0]).contains(L_UiView.trText(moves[x[1]].name)), L_UiView.trText(x[0]))
 		ok.call(L_UiView.trText("weak") != "weak", "the word on a damage number"))
+	test.call("with every voice taken, what matters is heard and the small sounds give way", func():
+		var V: Script = load("res://scripts/sound.gd")
+		var full := [[2, "curse", 1], [1, "strike", 2], [1, "blade", 3], [0, "click", 4]]
+		ok.call([V.rank("execute"), V.rank("blade", 1.0), V.rank("blade"), V.rank("turn")] == [2, 2, 1, 0], "what ranks above what")
+		eq.call(V.voice_for([[2, "curse", 1], []], "turn", 0), 1, "a free voice")
+		eq.call(V.voice_for(full, "turn", 0), -1, "a small one takes nobody's")
+		eq.call(V.voice_for(full, "death", 2), 3, "the small one first")
+		eq.call(V.voice_for(full.slice(0, 3), "blade", 1), 2, "then a repeat of the same blow")
+		eq.call(V.voice_for(full.slice(0, 3), "death", 2), 1, "then the oldest")
+		eq.call(V.voice_for([[2, "curse", 5], [2, "kill", 2]], "blade", 1), -1)
+		eq.call(V.voice_for([[2, "curse", 5], [2, "kill", 2]], "death", 2), 1, "one that matters is always heard"))
 	test.call("every word of it is in Turkish too", func():
 		var words: Array = T.STRIKE.values() + T.ROLE.values().map(func(x): return x[0]) + T.ROLE.values().map(func(x): return x[1])
 		for w in RegEx.create_from_string("return \"([A-Z][^\"]+)\"|\"([A-Z][^\"]+\\.)\"").search_all(FileAccess.get_file_as_string("res://game/game_turns.gd")):

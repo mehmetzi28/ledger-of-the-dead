@@ -140,6 +140,7 @@ static func press(who: String, move: String, target = null, by = null) -> bool:
 		"role":
 			_role(r, m, tg)
 		"elder":
+			J.fcall(L_Scenes.sfx, ["elder"])   # the field plays it as the turn begins
 			var how = L_GameArmy.useActive(m.uid)
 			if how is String and how == "free":
 				o.done = false   # the kill gives its turn back

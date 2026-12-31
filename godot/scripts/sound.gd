@@ -32,6 +32,7 @@ var _note_players: Array[AudioStreamPlayer] = []
 var _pulse_players: Array[AudioStreamPlayer] = []
 var _note_cache := {}                # "voice|freq" -> AudioStreamWAV
 var _pulse := []                     # [normal, accented]
+var _heard: Array = []               # what each effect player last played: [rank, kind, the how manieth]
 var _rr := 0
 var _rp := 0
 var _t := 0.0
@@ -49,6 +50,10 @@ const MUSIC_DIR := "res://audio/music/"
 const AMB_DIR := "res://audio/amb/"
 ## How loud each recorded effect plays against the others (dB).
 const SAMPLE_DB := {"click": -6.0, "coin": -3.0, "raise": -4.0, "phase": -3.0, "boss": -2.0, "heal": -1.0, "death": -3.0, "skill": -2.0, "fail": -4.0, "level": -5.0, "warn": -3.0, "thunder": 0.0}
+## When every voice is taken: these are always heard (a heavy blow too, play()'s db), and the small ones give way.
+const VOICES := 12
+const GREAT := ["taunt", "focus", "shield", "execute", "curse", "elder", "kill", "death", "boss", "phase", "warn"]
+const SMALL := ["click", "turn", "wait"]
 const TRACK_DB := -5.0
 ## The whole game's built-in loudness, under the Options sliders: every sound, music and ambience pass through it.
 ## The recorded files are mastered near full scale, so the mix sits well below it (Dec 19: "lower sound volumes overall").
@@ -64,8 +69,9 @@ const CUE_WAIT := {"boss_horn": 2.4, "boss_phase": 2.0}
 
 func _ready() -> void:
 	_buses()
-	for i in 8:
+	for i in VOICES:
 		_sfx_players.append(_player("SFX"))
+		_heard.append([0, "", 0])
 	for i in 12:
 		_note_players.append(_player("MusicLead"))
 	for i in 3:
@@ -183,16 +189,44 @@ const SFX := {
 }
 
 
+## What gives way to what when the voices are full: 0 small, 1 the rest, 2 always heard.
+static func rank(kind: String, db := 0.0) -> int:
+	return 2 if kind in GREAT or db > 0.0 else (0 if kind in SMALL else 1)
+
+
+## The voice for a new sound: a free one ([]), or that of the smallest sound that may give way (a repeat of its own kind first, then
+## the oldest); -1: it is not heard. taken: each voice's [rank, kind, the how manieth].
+static func voice_for(taken: Array, kind: String, rnk: int) -> int:
+	var free := taken.find([])
+	if free >= 0 or rnk == 0:
+		return free
+	var best := -1
+	var least := []
+	for i in taken.size():
+		var v: Array = taken[i]
+		var weight := [v[0], 0 if v[1] == kind else 1, v[2]]
+		if v[0] <= rnk and (best < 0 or weight < least):
+			best = i
+			least = weight
+	return best
+
+
 ## db and pitch: on top of the kind's own (a heavy blow is louder and lower).
 func play(kind: String, db := 0.0, pitch := 1.0) -> void:
 	if not sfx_on or not (_sfx.has(kind) or _samples.has(kind)):
 		return
 	var now := Time.get_ticks_msec()
-	if now - int(_sfx_last.get(kind, -1000)) < 70:
+	var guard := kind + ("!" if db > 0.0 else "")   # a heavy blow right after a light one is still heard
+	if now - int(_sfx_last.get(guard, -1000)) < 70:
 		return
-	_sfx_last[kind] = now
-	var p := _sfx_players[_rr % _sfx_players.size()]
+	var rnk := rank(kind, db)
+	var at := voice_for(range(VOICES).map(func(i): return _heard[i] if _sfx_players[i].playing else []), kind, rnk)
+	if at < 0:
+		return
+	_sfx_last[guard] = now
 	_rr += 1
+	_heard[at] = [rnk, kind, _rr]
+	var p := _sfx_players[at]
 	if _samples.has(kind):
 		var vs: Array = _samples[kind]
 		var i := randi() % vs.size()
