@@ -104,8 +104,8 @@ const UNLOCK_TAB := {
 ## words (a Callable when it carries numbers), where it may show ("battle", "town", "raise", "defeat") and when.
 static var GTIPS: Array = []
 
-const ROLE_WORDS := {"vanguard": "Press Taunt (2). Until its next turn every foe must strike it.", "striker": "Press Focus (2), then click a foe: a sure crit.",
-	"mender": "Press Bone Shield (2), then click who needs a ward.", "reaper": "Press Execute (2), then click a foe: double damage if it is below 40% HP.",
+const ROLE_WORDS := {"vanguard": "Press Taunt (2). Until its next turn every foe must strike it.", "striker": "Press Focus (2), then click a foe: a sure crit if it gathers a blow or is afflicted.",
+	"mender": "Press Bone Shield (2), then click who needs a ward.", "reaper": "Press Execute (2), then click a foe: double damage if it is sundered or below 40% HP.",
 	"hexer": "Press Curse (2), then click a foe: its whole row is cursed."}
 
 

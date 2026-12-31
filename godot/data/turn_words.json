@@ -6,19 +6,19 @@
   ],
   [
    "For # turns, foes aim their attacks at your vanguards, and a vanguard takes any Sundering Blow (other boss moves still land where they land).",
-   "Until its next turn every foe must strike it, and it takes 30% less. A Sundering Blow lands on it."
+   "Foes must strike it. It takes half."
   ],
   [
    "This turn your strikers always crit, and a focused crit breaks a boss's charging move.",
-   "A sure crit. Once a fight, it breaks a great blow while it is gathered."
+   "Sure crit on a gathering or afflicted foe. Breaks a great blow once a fight."
   ],
   [
    "Each mender wards you for #% of its attack.",
-   "Wards you or one of yours for #% of its attack."
+   "Wards one of yours. Twice as strong against a great blow."
   ],
   [
    "This turn your reapers deal double damage to foes below #% HP.",
-   "Double damage to a foe below #% HP. No cleave."
+   "Double damage to a sundered foe, or one below #% health. No cleave."
   ],
   [
    "Orders always show what they would do now: Taunt how many planned blows it pulls, Bone Shield the ward it adds, Focus breaks this on a charging boss, and Execute on foes below #% HP.",
@@ -30,11 +30,11 @@
   ],
   [
    "Focus makes your strikers crit every hit for a turn.",
-   "Focus is a sure crit."
+   "Focus is a sure crit on a gathering or afflicted foe."
   ],
   [
    "Execute doubles your reapers' hits on foes below #% HP.",
-   "Execute doubles a reaper's blow on a foe below #% HP."
+   "Execute doubles a reaper's blow on a sundered foe, or one below #% HP."
   ],
   [
    "Taunt pulls every blow onto your vanguards, wherever they stand.",
@@ -115,6 +115,10 @@
   [
    "Give your army # orders",
    "Use # role moves (each role counts once a fight)"
+  ],
+  [
+   "Killed by your Reap, or by a reaper under Execute.",
+   "Killed by your Reap, by a reaper under Execute, or while sundered because its great blow was stopped."
   ],
   [
    "Those in the front row take the blows.",

@@ -48,21 +48,31 @@ static var on := false      # is this fight one with turns? (begin)
 const FIELD := 4            # those who stand at once, of yours and of theirs; the rest wait and fill the gaps at the start of a round
 const BURN := 2.0           # a round of a night takes this much light, and counts so often for the rival who walks below
 const RAGE_AT := 5.0        # from the round after this one the hunter who has never lost hits harder (L_GameNights.rage)
-const TAUNT_LESS := 0.3     # what a taunting vanguard does not take
-const SHIELD := 1.5         # Bone Shield, of the mender's attack
+const TAUNT_LESS := 0.5     # what a taunting vanguard does not take
+const SHIELD := 1.5         # Bone Shield, of the mender's attack; twice that while a foe gathers
+## The great blows that cost your side health. One that is stopped (_held) leaves the foe open: sundered, and a clean body if it falls so.
+const BLOWS := ["sunder", "edict", "cinder", "decree", "wail", "writename", "devour", "gnaw", "bash", "lance", "bite", "harvest", "called", "plague", "drown", "breath",
+	"tail", "crescendo", "nothing", "heads", "block", "hollow", "hunger", "gateedge", "pyre", "pillar"]
+const OPEN := 2.0           # for so many rounds, the one it happened in among them
 ## By day, for Balance Designer. ROUNDS: how long a fight should last, in rounds of your side's damage (L_GameWake.round_of).
 ## Today's fight pulls on it: one that would have been long or short stays a little longer or shorter (PULL, within SPAN),
 ## so better gear is still faster. Then the foes strike harder or softer, so that a fight costs about the health it did
 ## (within BITE).
-static var ROUNDS := {"room": 2.0, "elite": 2.7, "boss": 4.5, "weak": 2.7}
+static var ROUNDS := {"room": 2.0, "elite": 2.7, "boss": 5.6, "weak": 2.7}
 static var PULL := 0.25
 static var CROWD := 1.5     # guests past the four (a siege) shorten a fight, for each of them is one more press a round
 static var SPAN := [0.8, 1.6]
 static var BITE := [0.6, 1.0]
 static var EASE := 0.8     # and in a gate you have outgrown, whose foes L_GameWake weighs on your side's bodies
+## A boss by day: long enough for its great blows to matter, so each of its other blows is lighter.
+static var BOSS_SPAN := [1.0, 1.25]
+static var BOSS_BITE := [0.5, 1.0]
+static var BOSS_OLD := [7.0, 0.5]   # in a gate you have outgrown: rounds, and in place of EASE
+static var BOSS_LATE := [1.0, 2.0]  # its first move comes so many rounds later; the second for an outgrown gate
 ## Where a player goes as deep as they can (CLIMBS), the wall has to stand where it stood: more of what a foe was stays.
 const CLIMBS := ["tw", "rift", "trial", "siege"]
 static var HARD_PULL := 0.4
+static var HARD_BOSS := 4.5   # in place of ROUNDS.boss
 static var HARD_HIT := {"tw": 1.8}   # and there the foes strike this much harder: four who are well led climb far past an army that acts by itself
 static var HARD_SPAN := [0.5, 2.5]
 static var HARD_BITE := [0.6, 3.0]
@@ -77,11 +87,11 @@ static var TRIAL := {"room": [2.5, 1.3], "elite": [3.5, 1.3], "boss": [5.5, 2.6]
 const STRIKE := {"vanguard": "Strikes a foe in the front row.", "striker": "Strikes any foe.",
 	"mender": "Strikes any foe, or mends the one of yours you choose.", "reaper": "Strikes a foe in the front row and cleaves a second.",
 	"hexer": "Strikes any foe and leaves its condition on it."}
-const ROLE := {"vanguard": ["Taunt", "Until its next turn every foe must strike it, and it takes 30% less. A Sundering Blow lands on it."],
-	"striker": ["Focus", "A sure crit. Once a fight, it breaks a great blow while it is gathered."],
-	"mender": ["Bone Shield", "Wards you or one of yours for 150% of its attack."],
-	"reaper": ["Execute", "Double damage to a foe below 40% HP. No cleave."],
-	"hexer": ["Curse", "Its condition on every foe in that row, without a blow."]}
+const ROLE := {"vanguard": ["Taunt", "Foes must strike it. It takes half."],
+	"striker": ["Focus", "Sure crit on a gathering or afflicted foe. Breaks a great blow once a fight."],
+	"mender": ["Bone Shield", "Wards one of yours. Twice as strong against a great blow."],
+	"reaper": ["Execute", "Double damage to a sundered foe, or one below 40% health. No cleave."],
+	"hexer": ["Curse", "Afflicts the whole row. No damage."]}
 
 
 ## Who is waited for.
@@ -342,6 +352,16 @@ static func breaks(m) -> bool:
 	return true
 
 
+## Is a Focus on this foe a sure crit? Only while it gathers or carries a condition; else it is a plain strike.
+static func sure(e: Dictionary) -> bool:
+	return not on or J.t(e.get("charging")) or J.t(L_GameArmy.condOn(e))
+
+
+## Was its great blow stopped, and is it still sundered from that? Then it leaves a clean body (L_GameGateRules.deathCond).
+static func opened(e: Dictionary) -> bool:
+	return e.has("opened") and J.n(e.opened) >= J.n(L_GameData.S.run.turn) and L_GameGateRules.hasSt(e, "sundered")
+
+
 ## What a foe's shield and mending are still worth in this round.
 static func weary() -> float:
 	return clampf(1.0 - (J.n(L_GameData.S.run.turn) - WEARY) * 0.25, 0.0, 1.0) if on else 1.0
@@ -390,13 +410,18 @@ static func weigh(r: Dictionary, list: Array) -> void:
 		bite = TRIAL.boss[1] if rounds == TRIAL.boss[0] else TRIAL.room[1]
 	else:
 		var lord := func(e): return J.t(e.get("boss")) or J.t(e.get("rival")) or J.t(e.get("secret"))
-		var want_: float = ROUNDS[w[0] if w is Array else ("boss" if list.any(lord) else ("elite" if list.any(func(e): return J.t(e.get("elite"))) else "room"))]
+		var kind: String = w[0] if w is Array else ("boss" if list.any(lord) else ("elite" if list.any(func(e): return J.t(e.get("elite"))) else "room"))
 		var hard := CLIMBS.any(func(c): return J.t(r.get(c)))
-		var span: Array = HARD_SPAN if hard else SPAN
-		var bites: Array = HARD_BITE if hard else BITE
+		var top := kind == "boss" and not hard
+		var want_: float = HARD_BOSS if hard and kind == "boss" else (BOSS_OLD[0] if top and easy else ROUNDS[kind])
+		var span: Array = HARD_SPAN if hard else (BOSS_SPAN if top else SPAN)
+		var bites: Array = HARD_BITE if hard else (BOSS_BITE if top else BITE)
 		rounds = want_ if easy else want_ * clampf(pow(was / want_, HARD_PULL if hard else PULL), span[0], span[1])
-		bite = EASE if easy else clampf(was / rounds, bites[0], bites[1]) * (HARD_HIT.tw if J.t(r.get("tw")) else 1.0)
+		bite = (BOSS_OLD[1] if top else EASE) if easy else clampf(was / rounds, bites[0], bites[1]) * (HARD_HIT.tw if J.t(r.get("tw")) else 1.0)
 		bite *= (1.0 + field().size()) / (1.0 + L_GameData.S.army.size())   # those behind take none of the blows, so more of them find you
+		if top:
+			for e in list:
+				if lord.call(e) and J.t(e.get("abil")): e["abilT"] = J.n(e.get("abilT")) + BOSS_LATE[int(easy)]
 	rounds *= pow(minf(1.0, (1.0 + FIELD) / (1.0 + field().size())), CROWD)
 	var k := rounds * L_GameWake.round_of(1) * maxf(1.0, float(list.size()) / FIELD) / maxf(1.0, all)
 	for e in list:
@@ -525,8 +550,12 @@ static func _go(r: Dictionary) -> void:
 			_beat(r, o.k)
 			var hp := J.n(L_GameData.S.player.hp)
 			var at = u.it.get("t") if u.get("it") is Dictionary else null
+			var mv := _gathers(u)
+			var named = u.get("edictT")
+			var side := L_GameRuns.allies().filter(func(a): return J.n(a.hp) > 0.0).map(func(a): return [a, J.n(a.hp)]) if mv != "" else []
 			if L_GameRuns.foe_turn(u) == L_GameRuns.OVER:
 				return
+			if mv != "" and _held(r, u, mv, named, side): _open(r, u)
 			if _goes_on(r) and J.n(u.hp) > 0.0:
 				L_GameGateRules.haste_foe(u, at)
 			if J.n(L_GameData.S.player.hp) < hp: J.fcall(L_Scenes.sfx, ["hurt"])
@@ -537,6 +566,27 @@ static func _go(r: Dictionary) -> void:
 	_beat(r, "")
 	L_GameRuns.round_end(L_GameData.S.player.hp)
 	if _goes_on(r): _step_up(r)
+
+
+## The great blow of BLOWS that this foe is gathering, or "".
+static func _gathers(e: Dictionary) -> String:
+	var mv := J.s(e.get("move") if e.get("move") else e.get("abil")) if J.t(e.get("charging")) else ""
+	return mv if mv in BLOWS else ""
+
+
+## Its blow has come: did it cost your side nothing, or did a vanguard who taunts take it? side: [each of yours, its health
+## before]; named: whom the Edict was meant for, who takes it for nobody.
+static func _held(r: Dictionary, e: Dictionary, mv: String, named, side: Array) -> bool:
+	if J.t(e.get("charging")): return false
+	var hurt := side.filter(func(x): return J.n(x[0].hp) < x[1] or J.n(J.g(r.fx.get(L_GameRuns.fxKey(x[0])), "d")) > 0.0)
+	return hurt.is_empty() or (mv in ["sunder", "edict"] and hurt.any(func(x): return taunting(x[0]) and not J.eq(L_GameRuns.fxKey(x[0]), named)))
+
+
+## Its great blow was stopped.
+static func _open(r: Dictionary, e: Dictionary) -> void:
+	if not L_GameGateRules.addSt(e, "sundered", OPEN): return
+	e["opened"] = J.n(r.turn) + OPEN - 1.0
+	L_GameRuns.mark(e, 0.0, 0.0)
 
 
 ## One of yours is up: what it did until its next turn is over.
@@ -569,9 +619,11 @@ static func _role(r: Dictionary, m: Dictionary, tg) -> void:
 			d.taunt[J.key(m.uid)] = 1.0 + (1.0 if J.t(L_GameExp.elderCmdr()) else 0.0) + (1.0 if J.eq(m.get("spec"), "bastion") else 0.0)
 			J.fcall(L_GameRuns.log_, ["Taunt: " + J.s(m.nick) + " bellows, and every foe turns on it.", "ok"])
 		"striker":
+			var all := L_GameRuns.liveFoes().filter(func(e): return _gathers(e) != "")
 			r["focus"] = true
 			L_GameRuns.minion_turn(m)
 			r["focus"] = false
+			for e in all: if not J.t(e.get("charging")): _open(r, e)
 		"reaper":
 			if first: L_GamePhyl.corrExec()
 			r["execute"] = true
@@ -581,7 +633,7 @@ static func _role(r: Dictionary, m: Dictionary, tg) -> void:
 			var a: Dictionary = tg if tg is Dictionary else L_GameData.S.player
 			var you := J.eq(a.get("id"), "p")
 			var k := "shield" if you else "mw"
-			var w := J.m_round(J.n(m.atk) * SHIELD * (J.n(L_GameExp.ELDER_SHIELD) if J.t(L_GameExp.elderCmdr()) else 1.0))
+			var w := J.m_round(J.n(m.atk) * SHIELD * (2.0 if L_GameRuns.liveFoes().any(func(e): return J.t(e.get("charging"))) else 1.0) * (J.n(L_GameExp.ELDER_SHIELD) if J.t(L_GameExp.elderCmdr()) else 1.0))
 			a[k] = maxf(J.n(_num(a.get(k))), minf(J.m_round(_full(a) * 0.6), J.n(_num(a.get(k))) + w))
 			L_GameRuns.mark(a, 0.0, 0.0)
 			L_Fx.fxe("ward", a)
@@ -592,7 +644,7 @@ static func _role(r: Dictionary, m: Dictionary, tg) -> void:
 				var row = L_GameGateRules.rowOf(e)
 				for x in L_GameRuns.liveFoes():
 					if L_GameGateRules.rowOf(x) == row and J.t(L_GameKits.reachable(x)):
-						L_GameArmy.hexHit(m, x)
+						L_GameArmy.hexHit(m, x, 1.0)
 						L_GameRuns.mark(x, 0.0, 0.0)
 				J.fcall(L_GameRuns.log_, ["Curse: " + J.s(m.nick) + " speaks, and the whole row hears it.", "ok"])
 	J.fcall(L_Scenes.sfx, ["skill"])
@@ -610,6 +662,7 @@ static func _extra() -> String:
 ## Does its role move stop a great blow that is being gathered?
 static func _answers(d: Dictionary, m: Dictionary) -> bool:
 	return L_GameRuns.liveFoes().any(func(e): return J.t(e.get("charging")) and ((m.role == "striker" and not d.broke.has(J.key(m.uid)))
+		or (m.role == "mender" and J.mc_includes(L_GameGateRules.chargeInfo(e).ans, "ward"))
 		or (m.role == "vanguard" and (e.get("move") if e.get("move") else e.get("abil")) in ["sunder", "edict"])))
 
 

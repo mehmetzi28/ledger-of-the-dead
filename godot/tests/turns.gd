@@ -26,6 +26,7 @@ static func _top() -> void:
 		L_GameGateRules.planFoes()
 		return L_GameData.S.army.map(func(m): return L_GameRuns.fxKey(m))
 	var order := func() -> String: return "".join(T.view().order.map(func(x): return ("p" if x.k == "p" else "y") if x.side == "you" else "f"))
+	var same_ := func(a, b, m := ""): eq.call(str(a), str(b), m)
 	var boss := {"boss": true, "abil": "sunder", "abilT": 9.0, "role": "reaper"}
 
 	test.call("late in a fight a foe's shield is worth nothing, so that no fight is a draw", func():
@@ -131,7 +132,7 @@ static func _top() -> void:
 		ok.call(T.press(k[0], "role"))
 		var hits: Array = T.view().beats
 		ok.call(hits[1].fx.has(k[0]) and not hits[1].fx.has("p"), "the blow meant for you lands on it")
-		ok.call(absf(L_GameRuns.blowOn(a[0], 1000.0) - free * 0.7) <= 2.0, "30% less")
+		ok.call(absf(L_GameRuns.blowOn(a[0], 1000.0) - free * 0.5) <= 2.0, "it takes half")
 		eq.call(e.get("it"), null)
 		T.press(k[1], "strike")
 		eq.call(e.it.t, k[0], "the next intent is on it too, not on the other vanguard")
@@ -183,6 +184,81 @@ static func _top() -> void:
 		T.press(k[0], "role")
 		L_Fx.spy = was
 		ok.call(how and seen[0], "the second time it only hurts: the boss still had it when its turn came"))
+	test.call("a great blow that is stopped leaves the foe sundered, and a clean body; one that lands does not, nor does one that never hurts", func():
+		var b: Dictionary = foe.call(boss)
+		# [who presses, the blow, their move, your ward] -> is it open?
+		for x in [["striker", "sunder", "role", 0.0, true], ["striker", "hymn", "role", 0.0, false], ["striker", "sunder", "strike", 0.0, false],
+				["vanguard", "sunder", "role", 0.0, true], ["striker", "wail", "strike", 1e6, true], ["striker", "hymn", "strike", 0.0, false]]:
+			b = foe.call(boss.merged({"atk": 50.0}, true))
+			var k: Array = field.call([x[0]], [b])
+			L_GameRuns.act("strike")
+			b.merge({"charging": true, "move": x[1]}, true)
+			L_GameData.S.player.shield = x[3]
+			ok.call(T.press(k[0], x[2]))
+			ok.call(not b.charging)
+			same_.call([T.opened(b), L_GameGateRules.hasSt(b, "sundered")], [x[4], x[4]], str(x))
+			eq.call(L_GameGateRules.deathCond(b, 1.0) == "clean", x[4], str(x))
+			if x[4]:
+				L_GameData.S.run.turn += 2.0
+				ok.call(not T.opened(b), "a later sundering is another"))
+	test.call("an Edict on the vanguard who taunts is not stopped by it; on another it is", func():
+		for own in [true, false]:
+			var b: Dictionary = foe.call(boss.merged({"atk": 50.0}, true))
+			var k: Array = field.call(["vanguard", "striker"], [b])
+			L_GameRuns.act("strike")
+			b.merge({"charging": true, "move": "edict", "edictT": k[0 if own else 1]}, true)
+			ok.call(T.press(k[0], "role"))
+			eq.call(T.opened(b), not own))
+	test.call("Focus crits only a foe that gathers or is afflicted; Curse lasts a turn longer; Execute doubles on the sundered", func():
+		var f: Dictionary = foe.call()
+		var k: Array = field.call(["striker", "striker"], [f])
+		var crits := func(): return L_GameData.S.run.log.filter(func(l): return J.s(J.g(l, "m")).contains("(crit)")).size()
+		L_GameRuns.act("strike")
+		var n: int = crits.call()
+		T.press(k[0], "role")
+		eq.call(crits.call(), n, "a plain strike")
+		L_GameGateRules.addSt(f, "chilled", 3.0)
+		T.press(k[1], "role")
+		eq.call(crits.call(), n + 1)
+		f = foe.call()
+		k = field.call(["hexer", "striker"], [f])
+		L_GameRuns.act("strike")
+		T.press(k[0], "role")
+		eq.call(f.st.hexed, L_GameArmy.HEX_T + 1.0)
+		var took := []
+		for mv in ["strike", "role"]:
+			f = foe.call()
+			k = field.call(["reaper", "striker"], [f])
+			L_GameRuns.act("strike")
+			L_GameGateRules.addSt(f, "sundered", 3.0)
+			var hp: float = f.hp
+			T.press(k[0], mv)
+			took.append(hp - f.hp)
+		ok.call(took[1] >= took[0] * 1.9, str(took)))
+	test.call("Bone Shield is twice as strong while a foe gathers, and its tile answers what a ward can take", func():
+		var b: Dictionary = foe.call(boss)
+		var k: Array = field.call(["mender", "striker"], [b])
+		var m: Dictionary = L_GameData.S.army[0]
+		m.atk = 10.0
+		for mv in ["", "wail", "hymn"]:
+			L_GameData.S.run.erase("rnd")
+			L_GameRuns.act("strike")
+			b.merge({"charging": mv != "", "move": mv if mv else null, "abilT": 9.0}, true)
+			eq.call(T.view().moves[1].answers, mv == "wail", mv)
+			L_GameData.S.army[1]["mw"] = 0.0
+			T._role(L_GameData.S.run, m, L_GameData.S.army[1])
+			eq.call(L_GameData.S.army[1].mw, 15.0 if mv == "" else 30.0, mv))
+	test.call("a boss by day lasts longer and begins later; one on a climb is as it was", func():
+		var on_ := L_GameWake.ON
+		L_GameWake.ON = true
+		for x in [[{}, 1e9, T.ROUNDS.boss * T.BOSS_SPAN[1], 1.0], [{"di": 0.0, "heat": 0.0}, 1.0, T.BOSS_OLD[0], 2.0], [{"tw": 1.0}, 1e9, T.HARD_BOSS * T.HARD_SPAN[1], 0.0]]:
+			field.call(["vanguard", "striker", "mender", "reaper"], [foe.call()])
+			var b: Dictionary = foe.call(boss.merged({"hp": x[1], "maxHp": x[1]}, true))
+			var r: Dictionary = {"di": 6.0, "heat": 0.0}.merged(x[0], true)
+			T.weigh(r, [b])
+			ok.call(absf(b.maxHp / L_GameWake.round_of(1) - x[2]) < 0.1, str(x))
+			eq.call(b.abilT, 9.0 + x[3])
+		L_GameWake.ON = on_)
 	test.call("the other moves: Execute, Curse, Bone Shield, a chosen mend, an Elder's power", func():
 		var f: Array = [foe.call(), foe.call(), foe.call({"role": "mender"})]
 		var k: Array = field.call(["reaper", "hexer", "mender", "striker"], f)
