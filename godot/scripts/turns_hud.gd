@@ -402,11 +402,16 @@ func _draw_row() -> void:
 		if f.u.get("charging", false):   # it gathers a great blow
 			main._page.screens._cb_glyph(_row, "frenzy", Vector2(r.end.x - 7, r.position.y + 5), 11.0, Color(Color("ff6a3a"), f.a))
 	var behind := int(main.state.get("run", {}).get("late", 0)) if main.state.get("run") is Dictionary else 0
-	if behind > 0:   # they wait behind the others: as many dark heads
-		var bx := x0 + BIG + total * (SMALL + GAP) + 8.0
-		for i in mini(behind, 4):
-			_row.draw_circle(Vector2(bx + i * 17.0, y + BIG / 2.0 - 5.0), 6.0, Color(THEIRS, 0.55))
-			_row.draw_circle(Vector2(bx + i * 17.0, y + BIG / 2.0 + 8.0), 8.0, Color(THEIRS.darkened(0.3), 0.55))
+	_heads(behind, x0 + BIG + total * (SMALL + GAP) + 8.0, 1.0, THEIRS)
+	_heads(main.state.get("behind", []).size(), x0 - 18.0, -1.0, YOURS)
+
+
+## Those who wait behind the others: as many dark heads, theirs after the row and yours before it.
+func _heads(n: int, x: float, way: float, c: Color) -> void:
+	var y := (14.0 if main._night != null else 50.0) + BIG / 2.0
+	for i in mini(n, 6):
+		_row.draw_circle(Vector2(x + i * 17.0 * way, y - 5.0), 6.0, Color(c, 0.55))
+		_row.draw_circle(Vector2(x + i * 17.0 * way, y + 8.0), 8.0, Color(c.darkened(0.3), 0.55))
 
 
 func _face(ci: CanvasItem, r: Rect2, tex: Texture2D, edge: Color, lost: bool, tint := Color.WHITE) -> void:

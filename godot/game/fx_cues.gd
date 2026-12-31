@@ -8,6 +8,7 @@ const L_GameBossKits = preload("res://game/game_boss_kits.gd")
 const L_GameData = preload("res://game/game_data.gd")
 const L_GameGateRules = preload("res://game/game_gate_rules.gd")
 const L_GameRuns = preload("res://game/game_runs.gd")
+const L_GameTurns = preload("res://game/game_turns.gd")
 @warning_ignore_restore("shadowed_global_identifier")
 
 static var DT_FX = null
@@ -44,7 +45,7 @@ static func threatKeys(e = null):
 	var at = J.g(cueOf(mv), "at")
 	var _f1 = func(u = null):
 		return ((not J.gt((u.get("lock") if u is Dictionary else J.g(u, "lock")), J.g(L_GameData.S.get("run"), "turn"))) if J.t(J.gt((u.get("hp") if u is Dictionary else J.g(u, "hp")), 0.0)) else J.gt((u.get("hp") if u is Dictionary else J.g(u, "hp")), 0.0))
-	var side = J.mc_filter(J.mc_concat([L_GameData.S.get("player")], (L_GameData.S.get("army") if J.t(L_GameData.S.get("army")) else [])), _f1)
+	var side = J.mc_filter(J.mc_concat([L_GameData.S.get("player")], (L_GameTurns.field() if J.t(L_GameTurns.field()) else [])), _f1)
 	var _f2 = func(u_1 = null):
 		return J.s(L_GameRuns.fxKey(u_1))
 	var K = _f2

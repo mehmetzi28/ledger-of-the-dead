@@ -18,6 +18,7 @@ const L_GameResearch = preload("res://game/game_research.gd")
 const L_GameRivalTrials = preload("res://game/game_rival_trials.gd")
 const L_GameRuns = preload("res://game/game_runs.gd")
 const L_GameSkillsMarket = preload("res://game/game_skills_market.gd")
+const L_GameTurns = preload("res://game/game_turns.gd")
 const L_GameWx = preload("res://game/game_wx.gd")
 @warning_ignore_restore("shadowed_global_identifier")
 
@@ -126,7 +127,7 @@ static func requiemStrikes():
 	var r = L_GameData.S.get("run")
 	if (not (r is Array or r is Dictionary or (r and r == r)) or (not J.eq((r.get("requiem") if r is Dictionary else J.g(r, "requiem")), (r.get("turn") if r is Dictionary else J.g(r, "turn"))))):
 		return null
-	for m in J.iter(L_GameData.S.get("army")):
+	for m in J.iter(L_GameTurns.field()):
 		if not J.gt((m.get("hp") if m is Dictionary else J.g(m, "hp")), 0.0):
 			continue
 		var tg = L_GameGateRules.minionTarget(m)
@@ -211,7 +212,7 @@ static func useSgn():
 	L_GamePlayer.tally("sgnCast")
 	L_GamePlayer.tally(("sgn_" + J.s(p)))
 	if (p is String and p == "bone"):
-		for m in J.iter(L_GameData.S.get("army")):
+		for m in J.iter(L_GameTurns.field()):
 			if J.gt((m.get("hp") if m is Dictionary else J.g(m, "hp")), 0.0):
 				if m is Dictionary: m["mw"] = J.m_max_v([((m.get("mw") if m is Dictionary else J.g(m, "mw")) if J.t((m.get("mw") if m is Dictionary else J.g(m, "mw"))) else 0.0), J.m_round((J.n((m.get("maxHp") if m is Dictionary else J.g(m, "maxHp"))) * J.n(L_GameData.SGN_WARD)))])
 				else: J.sk(m, "mw", J.m_max_v([((m.get("mw") if m is Dictionary else J.g(m, "mw")) if J.t((m.get("mw") if m is Dictionary else J.g(m, "mw"))) else 0.0), J.m_round((J.n((m.get("maxHp") if m is Dictionary else J.g(m, "maxHp"))) * J.n(L_GameData.SGN_WARD)))]))

@@ -351,7 +351,9 @@ static func spawnRoom():
 	var list = (_t1 if (_t1 is Array or _t1 is Dictionary or (_t1 and _t1 == _t1)) else buildRoom(room, (r.get("roomKind") if r is Dictionary else J.g(r, "roomKind"))))
 	if r is Dictionary: r["pre"] = null
 	else: J.sk(r, "pre", null)
-	L_GameWake.wake(r, list, boss)
+	L_GameTurns.begin(r)
+	if L_GameTurns.on: L_GameTurns.weigh(r, list)
+	else: L_GameWake.wake(r, list, boss)
 	L_GameFights.courtSetup(r, boss)
 	if r is Dictionary: r["enemies"] = list
 	else: J.sk(r, "enemies", list)
@@ -383,6 +385,7 @@ static func spawnRoom():
 	else: J.sk(r, "quiet", null)
 	L_GameValley.curseRoom(r)
 	L_GameGateRules.roomStart(list)
+	if L_GameTurns.on: L_GameWake.lead(list)
 	L_GameScars.scarRoom(r)
 	L_GamePlaylog.plogEnter((r.get("roomKind") if r is Dictionary else J.g(r, "roomKind")), L_GamePlaylog.PLOG_OF)
 	L_GamePlaylog.PLOG_OF = null
@@ -453,7 +456,7 @@ static func nameOf(u = null):
 
 static func allies() -> Array:   # you, then your army
 	var out := [L_GameData.S["player"]]
-	out.append_array(L_GameData.S["army"])
+	out.append_array(L_GameTurns.field())
 	return out
 
 static func liveFoes() -> Array:   # every foe still standing
@@ -1354,7 +1357,7 @@ static func round_end(hp_before) -> void:
 		return ((e_1.get("boss") if e_1 is Dictionary else J.g(e_1, "boss")) if J.t((e_1.get("tw") if e_1 is Dictionary else J.g(e_1, "tw"))) else (e_1.get("tw") if e_1 is Dictionary else J.g(e_1, "tw")))
 	if (J.eq((r.get("turn") if r is Dictionary else J.g(r, "turn")), 9.0) and J.mc_some(liveFoes(), _f26)):
 		J.fcall(log_, ["Wrath: the warden is enraged and hits harder every turn.", "bad"])
-	if J.eq(r.get("turn"), L_GameNights.RAGE_AT + 1.0) and liveFoes().any(func(e): return e.has("never")):
+	if J.eq(r.get("turn"), L_GameNights.rage_at() + 1.0) and liveFoes().any(func(e): return e.has("never")):
 		J.fcall(log_, ["Every blow falls harder than the last. This is not a fight for strength alone.", "bad"])
 	L_GameGateRules.planFoes()
 
@@ -1639,7 +1642,7 @@ static func blowCounters(b = null):
 	var _f1 = func(role = null):
 		var _f2 = func(m = null):
 			return (J.gt((m.get("hp") if m is Dictionary else J.g(m, "hp")), 0.0) if J.t(J.eq((m.get("role") if m is Dictionary else J.g(m, "role")), role)) else J.eq((m.get("role") if m is Dictionary else J.g(m, "role")), role))
-		var _t3 = J.mc_some(L_GameData.S.get("army"), _f2)
+		var _t3 = J.mc_some(L_GameTurns.field(), _f2)
 		return ((not (J.t((r.get("cmd") if r is Dictionary else J.g(r, "cmd"))) and J.t(J.gi((r.get("cmd") if r is Dictionary else J.g(r, "cmd")), role)))) if (_t3 is Array or _t3 is Dictionary or (_t3 and _t3 == _t3)) else _t3)
 	var up = _f1
 	if ((((not J.eq((b.get("k") if b is Dictionary else J.g(b, "k")), "sig")) or J.eq((b.get("mv") if b is Dictionary else J.g(b, "mv")), "sunder")) and not J.gt((r.get("taunt") if r is Dictionary else J.g(r, "taunt")), 0.0)) and J.t(J.fcall(up, ["vanguard"]))):
@@ -1826,7 +1829,7 @@ static func returnTown():
 	else: J.sk(P_, "mana", L_GamePlayer.pMana())
 	if P_ is Dictionary: P_["shield"] = 0.0
 	else: J.sk(P_, "shield", 0.0)
-	J.mc_forEach(allies() + (L_GameData.S.reserve if L_GameData.S.get("reserve") is Array else []), J.fv(L_GameGateRules.clearAll))   # one sent to the Reserve between rooms, too
+	J.mc_forEach([L_GameData.S.player] + L_GameData.S.army + (L_GameData.S.reserve if L_GameData.S.get("reserve") is Array else []), J.fv(L_GameGateRules.clearAll))   # one sent to the Reserve between rooms, too
 	var rd = (J.g(L_GameData.S.get("run"), "read") if J.t(L_GameData.S.get("run")) else L_GameData.S.get("run"))
 	L_GameData.S["run"] = null
 	L_GameData.S["mode"] = "town"

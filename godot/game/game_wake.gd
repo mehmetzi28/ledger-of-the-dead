@@ -10,6 +10,7 @@ const L_GameNight = preload("res://game/game_night.gd")
 const L_GameNights = preload("res://game/game_nights.gd")
 const L_GamePlayer = preload("res://game/game_player.gd")
 const L_GameRuns = preload("res://game/game_runs.gd")
+const L_GameTurns = preload("res://game/game_turns.gd")
 @warning_ignore_restore("shadowed_global_identifier")
 ## A gate you have outgrown wakes. When a room would fall to your army in a turn or two, a second rank waits below: as
 ## many again (three guards for a boss), who come up on your second turn, or at once when the first have fallen (rank2,
@@ -38,10 +39,11 @@ static func can(r: Dictionary) -> bool:
 	return J.ge(L_GameData.S.player.lvl, maxf(FROM, L_GameData.tierRec(r.di, J.n(r.get("heat")))))
 
 
-## What your side takes off n foes in one turn: the army's plain blows, and the better of your Strike and your Siphon.
-static func round_of(n: int) -> float:
+## What your side takes off n foes in one turn: the army's plain blows (or those of `who`), and the better of your Strike and
+## your Siphon.
+static func round_of(n: int, who = null) -> float:
 	var a := 0.0
-	for m in L_GameData.S.army: a += J.n(m.atk) if J.gt(m.hp, 0.0) else 0.0
+	for m in who if who is Array else L_GameTurns.field(): a += J.n(m.atk) if J.gt(m.hp, 0.0) else 0.0
 	var you := maxf(J.n(L_GamePlayer.pAtk()) * J.n(L_GameData.dmgMul()), J.n(L_GamePlayer.pSiph()) * J.n(L_GameData.pierceMul(1.0)) * J.n(L_GamePlayer.skMul()))
 	return (a * J.n(L_GameData.dmgMul()) + you) * (1.0 + (WIDE * (n - 1) if J.gt(L_GameData.sk("blast"), 0.0) else 0.0))
 
@@ -49,9 +51,10 @@ static func round_of(n: int) -> float:
 ## The middling body on your side: a blow that yours can take must not fell you, who have a fraction of their health.
 static func body() -> float:
 	var h := 0.0
-	for m in L_GameData.S.army: h += J.n(m.maxHp)
+	var army := L_GameTurns.field()
+	for m in army: h += J.n(m.maxHp)
 	var p := J.n(L_GamePlayer.pMax())
-	return pow(p, L_GameNights.HERO) * pow(maxf(p, h / maxf(1.0, L_GameData.S.army.size())), 1.0 - L_GameNights.HERO)
+	return pow(p, L_GameNights.HERO) * pow(maxf(p, h / maxf(1.0, army.size())), 1.0 - L_GameNights.HERO)
 
 
 static func wake(r: Dictionary, list: Array, boss) -> void:
@@ -74,12 +77,21 @@ static func wake(r: Dictionary, list: Array, boss) -> void:
 		_least(e, b * LAST * J.n(e.maxHp) / sum)
 		e["atk"] = maxf(J.n(e.atk), J.m_round(body() * BITE))
 	if J.t(boss): _least(list[0], round_of(1) * BOSS)   # the boss has great moves of its own
-	else:
-		var n := int(J.n(r.get("room")))
-		for i in mini(2 if n > 0 else 1, late.size()):   # past the first room two gather at once, and one order does not stop both
-			var mv: String = MOVES[(int(r.di) + n + i) % MOVES.size()]
-			late[i]["lead"] = "edict" if mv == "hymn" and J.n(r.get("heat")) >= 2.0 else mv
+	else: _leaders(r, late)
 	r["rank2"] = late
+
+
+static func _leaders(r: Dictionary, late: Array) -> void:
+	var n := int(J.n(r.get("room")))
+	for i in mini(2 if n > 0 else 1, late.size()):   # past the first room two gather at once, and one order does not stop both
+		var mv: String = MOVES[(int(r.di) + n + i) % MOVES.size()]
+		late[i]["lead"] = "edict" if mv == "hymn" and J.n(r.get("heat")) >= 2.0 else mv
+
+
+## The same room when every fighter has its turn (L_GameTurns.weigh): no second rank, those in it bite and lead themselves.
+static func rouse(r: Dictionary, list: Array, k: float) -> void:
+	for e in list: e["atk"] = maxf(J.n(e.atk), J.m_round(body() * BITE * k))
+	if not list.any(func(e): return J.t(e.get("boss"))): _leaders(r, list)
 
 
 ## The second rank is up (rankIn): its leaders are already gathering, so you have this one turn to answer.

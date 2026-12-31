@@ -61,6 +61,21 @@ Plain strikes on the weakest foe in reach; four of yours. First numbers (`L_Game
 
 `round_of` counts the better of your Strike and Siphon at full; a boss with 5.5 of its rounds took 8.2 in play.
 
+### Every fighter has its turn, by day (Godot, 2026-12-31, whole runs on the same seeds, `dev/turns_bot.gd` with `"save"`)
+
+First numbers (`ROUNDS`, `PULL`, `BITE`), for the Balance Designer. In each cell: with turns, then today's round. The bot answers
+great blows, drinks nothing and raises nobody. A level 3 player had three minions, the other two six.
+
+| Save, gate | Room: rounds, presses | Elite | Boss | Your health lost to the boss | Runs cleared |
+|---|---|---|---|---|---|
+| Level 3, Rat Warren | 2.4, 8 (1.8) | 3.5, 12 (2.7) | 6.0, 23 (5.3) | 10% (7%) | 20 of 20 (20 of 20) |
+| Day 26, Ashen Barrow | 2.4, 9 (2.3) | 3.0, 14 (3.0) | 5.7, 27 (6.2) | 25% (7%) | 15 of 15 (14 of 15) |
+| Day 101, Throne of Ash | 3.3, 14 (5.9) | 4.3, 19 (7.5) | 4.0, 18 (9.9) | 20% (0%) | 10 of 10 (10 of 10) |
+
+Nights (`dev/night_bot.gd` with `"turns":1`, 8 of each): a careful night is won as often as today at all seven gates, and the unbeaten
+hunter still falls to nobody who fights him by strength (the Throne's trial: 17%, today 11%). To watch: the boss takes more of
+your own health than today.
+
 ### One opening a dawn (Godot, 2026-12-25, full bot, 30 days, nights "fair", 6 bots each on the same seeds)
 
 `"rush":1` plays as before (everything opens as it is earned); without it the bot plays a first game

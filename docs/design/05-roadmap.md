@@ -134,10 +134,10 @@ Decided by Mehmet, 2026-12-31: "make the game fully turn based", and from three 
 your dead gets its own turn, move and target, foes act in between, and rooms are weighed anew so that fights stay short.
 Spec: [R116](rounds/R116-every-fighter-has-its-turn.md), seven parts that merge one by one behind a switch.
 
-- **Parts 1 to 3 are done** (#341) and wait for Mehmet's verdict: the round, its rules and its fight screen, in the
-  Sunken Crypt trial with the switch in Options on.
-- **Part 3** is the first Mehmet can play. Part 5 waits for what he says of it.
-- **Open, for Mehmet**: do four of your six fight, with two waiting to step in? Does a day run go from four rooms to three? Do you command each fighter in the Bone Pit too, as a later round?
+- **Parts 1 to 3 are done** (#341): the round, its rules and its fight screen. Mehmet has said yes to it for every fight.
+- **Part 5, step A is done**: with the switch in Options on, the gates by day, the roads and all seven nights have turns; four
+  of your dead fight and the others step up. Step B brings the Tower, Rift, Trials, sieges and village raids.
+- **Open, for Mehmet**: does a day run go from four rooms to three? Do you command each fighter in the Bone Pit too, as a later round?
 
 ## Proposed after it (2026-12-26, not decided)
 

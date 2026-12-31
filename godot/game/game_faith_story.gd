@@ -410,7 +410,7 @@ static func canCommand(role = null):
 	var _f8 = func(m = null):
 		return (J.gt((m.get("hp") if m is Dictionary else J.g(m, "hp")), 0.0) if J.t(J.eq((m.get("role") if m is Dictionary else J.g(m, "role")), role)) else J.eq((m.get("role") if m is Dictionary else J.g(m, "role")), role))
 	var _t9 = _t5
-	return (J.mc_some(L_GameData.S.get("army"), _f8) if (_t9 is Array or _t9 is Dictionary or (_t9 and _t9 == _t9)) else _t9)
+	return (J.mc_some(L_GameTurns.field(), _f8) if (_t9 is Array or _t9 is Dictionary or (_t9 and _t9 == _t9)) else _t9)
 
 static func command(role = null):
 	if not J.t(canCommand(role)):
@@ -419,7 +419,7 @@ static func command(role = null):
 	var P_ = L_GameData.S.get("player")
 	var _f1 = func(m = null):
 		return (J.gt((m.get("hp") if m is Dictionary else J.g(m, "hp")), 0.0) if J.t(J.eq((m.get("role") if m is Dictionary else J.g(m, "role")), role)) else J.eq((m.get("role") if m is Dictionary else J.g(m, "role")), role))
-	var mine = J.mc_filter(L_GameData.S.get("army"), _f1)
+	var mine = J.mc_filter(L_GameTurns.field(), _f1)
 	if r is Dictionary: r["cmd"] = ((r.get("cmd") if r is Dictionary else J.g(r, "cmd")) if J.t((r.get("cmd") if r is Dictionary else J.g(r, "cmd"))) else {})
 	else: J.sk(r, "cmd", ((r.get("cmd") if r is Dictionary else J.g(r, "cmd")) if J.t((r.get("cmd") if r is Dictionary else J.g(r, "cmd"))) else {}))
 	if J.t(J.gi((r.get("cmd") if r is Dictionary else J.g(r, "cmd")), role)):
@@ -436,8 +436,8 @@ static func command(role = null):
 	if (role is String and role == "vanguard"):
 		var _f2 = func(m_1 = null):
 			return (J.gt((m_1.get("hp") if m_1 is Dictionary else J.g(m_1, "hp")), 0.0) if J.t(J.eq((m_1.get("spec") if m_1 is Dictionary else J.g(m_1, "spec")), "bastion")) else J.eq((m_1.get("spec") if m_1 is Dictionary else J.g(m_1, "spec")), "bastion"))
-		if r is Dictionary: r["taunt"] = ((2.0 + (1.0 if J.t(L_GameExp.elderCmdr()) else 0.0)) + (1.0 if J.mc_some(L_GameData.S.get("army"), _f2) else 0.0))
-		else: J.sk(r, "taunt", ((2.0 + (1.0 if J.t(L_GameExp.elderCmdr()) else 0.0)) + (1.0 if J.mc_some(L_GameData.S.get("army"), _f2) else 0.0)))
+		if r is Dictionary: r["taunt"] = ((2.0 + (1.0 if J.t(L_GameExp.elderCmdr()) else 0.0)) + (1.0 if J.mc_some(L_GameTurns.field(), _f2) else 0.0))
+		else: J.sk(r, "taunt", ((2.0 + (1.0 if J.t(L_GameExp.elderCmdr()) else 0.0)) + (1.0 if J.mc_some(L_GameTurns.field(), _f2) else 0.0)))
 		J.fcall(L_GameRuns.log_, ["Taunt: your vanguards bellow, and every foe turns on them.", "ok"])
 	else:
 		if (role is String and role == "striker"):
@@ -466,7 +466,7 @@ static func guardFront():
 		return J.eq((m.get("role") if m is Dictionary else J.g(m, "role")), "vanguard")
 	var _f2 = func(a = null, b = null):
 		return (J.n((b.get("hp") if b is Dictionary else J.g(b, "hp"))) - J.n((a.get("hp") if a is Dictionary else J.g(a, "hp"))))
-	return J.gi(J.mc_sort(J.mc_filter(L_GameGateRules.frontOf(L_GameData.S.get("army")), _f1), _f2), 0.0)
+	return J.gi(J.mc_sort(J.mc_filter(L_GameGateRules.frontOf(L_GameTurns.field()), _f1), _f2), 0.0)
 
 static func canGuard():
 	var _t1 = ((not not J.t(L_GameData.S.get("run"))) if J.t(J.eq(L_GameData.S.get("mode"), "battle")) else J.eq(L_GameData.S.get("mode"), "battle"))
@@ -506,7 +506,7 @@ static func tetherFront():
 	if J.t(L_GameData.S.get("run")):
 		var _f4 = func(a_1 = null, b_1 = null):
 			return (J.n((b_1.get("hp") if b_1 is Dictionary else J.g(b_1, "hp"))) - J.n((a_1.get("hp") if a_1 is Dictionary else J.g(a_1, "hp"))))
-		var _t5 = J.gi(J.mc_sort(L_GameGateRules.frontOf(L_GameData.S.get("army")), _f4), 0.0)
+		var _t5 = J.gi(J.mc_sort(L_GameGateRules.frontOf(L_GameTurns.field()), _f4), 0.0)
 		_t3 = (_t5 if (_t5 is Array or _t5 is Dictionary or (_t5 and _t5 == _t5)) else null)
 	else:
 		_t3 = null

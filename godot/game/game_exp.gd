@@ -24,6 +24,7 @@ const L_GameSiege2 = preload("res://game/game_siege2.gd")
 const L_GameSkillsMarket = preload("res://game/game_skills_market.gd")
 const L_GameStory = preload("res://game/game_story.gd")
 const L_GameTown2 = preload("res://game/game_town2.gd")
+const L_GameTurns = preload("res://game/game_turns.gd")
 const L_GameWx = preload("res://game/game_wx.gd")
 const L_Scenes = preload("res://game/scenes.gd")
 @warning_ignore_restore("shadowed_global_identifier")
@@ -645,7 +646,7 @@ static func rallyCmdrs():
 	var _f1 = func(m = null):
 		var _t2 = L_GameSkillsMarket.isCommander(m)
 		return (J.gt((m.get("hp") if m is Dictionary else J.g(m, "hp")), 0.0) if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else _t2)
-	return J.mc_filter(L_GameData.S.get("army"), _f1)
+	return J.mc_filter(L_GameTurns.field(), _f1)
 
 static func canRally():
 	var _t1 = ((not not J.t(L_GameData.S.get("run"))) if J.t(J.eq(L_GameData.S.get("mode"), "battle")) else J.eq(L_GameData.S.get("mode"), "battle"))
@@ -667,7 +668,7 @@ static func rally(k = null):
 		J.fcall(L_GameRuns.log_, [(((("Rally: " + J.s((c.get("nick") if c is Dictionary else J.g(c, "nick")))) + " roars, and your dead strike ") + J.s(J.m_round(((J.n(rallyK(true)) - 1.0) * 100.0)))) + "% harder this turn."), "ok"])
 	else:
 		var n = 0.0
-		for m in J.iter(L_GameData.S.get("army")):
+		for m in J.iter(L_GameTurns.field()):
 			if J.gt((m.get("hp") if m is Dictionary else J.g(m, "hp")), 0.0):
 				var st = J.call_static("Object", "keys", [((m.get("st") if m is Dictionary else J.g(m, "st")) if J.t((m.get("st") if m is Dictionary else J.g(m, "st"))) else {})])
 				var dt = J.call_static("Object", "keys", [((m.get("dots") if m is Dictionary else J.g(m, "dots")) if J.t((m.get("dots") if m is Dictionary else J.g(m, "dots"))) else {})])

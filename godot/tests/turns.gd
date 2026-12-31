@@ -9,6 +9,7 @@ static func _top() -> void:
 	var h = J.g(J.builtin("window"), "LOTD_T")
 	var test := func(n: String, f: Callable): J.fcall(J.g(h, "test"), ["Turns: " + n, func():
 		f.call()
+		T.want = false
 		T.on = false])
 	var ok := func(c, m := ""): J.fcall(J.g(h, "ok"), [c, m])
 	var eq := func(a, b, m := ""): J.fcall(J.g(h, "eq"), [a, b, m])
@@ -16,10 +17,10 @@ static func _top() -> void:
 	## Your dead by role, against these foes; every roll is a half.
 	var field := func(roles: Array, foes: Array) -> Array:
 		J.fcall(J.g(h, "fresh"), [30.0])
+		T.want = true
 		for x in roles: J.fcall(J.g(h, "mkMinion"), [{"role": x, "lvl": 30.0}])
 		J.fcall(J.g(h, "arena"), [foes])
 		J.fcall(J.g(h, "fix"), [0.5])
-		T.on = true
 		L_GameData.S.player.hp = L_GamePlayer.pMax()
 		for m in L_GameData.S.army: m.hp = m.maxHp
 		L_GameGateRules.planFoes()
@@ -232,7 +233,7 @@ static func _top() -> void:
 		eq.call(L_GameData.S.army[1].st.hexed, 1.0))
 	test.call("the trial in the Crypt is weighed in rounds, four foes at once; the rest fill the gaps", func():
 		J.fcall(J.g(h, "fresh"), [5.0])
-		T.on = true
+		T.want = true
 		var R = load("res://scripts/night_rules_crypt.gd")
 		var s = R.new()
 		L_GameNight.begin(s.first)
@@ -254,6 +255,136 @@ static func _top() -> void:
 		ok.call(absf(L_GameData.S.run.enemies[0].maxHp / L_GameWake.round_of(1) - T.TRIAL.boss[0]) < 0.1)
 		L_GameRuns.flee()
 		L_GameNight.end())
+	## Six of yours in a gate, against one who falls to nobody.
+	var six := func(foes := [foe.call()]) -> Dictionary:
+		field.call(["vanguard", "striker", "mender", "reaper", "striker", "hexer"], foes)
+		return L_GameData.S.run
+	var same := func(a, b, m := ""): eq.call(str(a), str(b), m)
+	var uids := func(a: Array) -> Array: return a.map(func(m): return m.uid)
+	test.call("four of yours fight, the first of the army; the others wait and step up where one fell", func():
+		var r: Dictionary = six.call()
+		var army: Array = L_GameData.S.army
+		same.call(uids.call(T.field()), uids.call(army.slice(0, 4)))
+		eq.call(L_GameRuns.allies().size(), 5)
+		eq.call(T.view().order.size(), 6, "you, four and the foe")
+		same.call([L_Inside.state().army.size(), L_Inside.state().behind.size()], [4, 2])
+		var strong: Dictionary = army[4]
+		strong["atk"] = 1e9
+		ok.call(not is_same(L_GameBossKits.strongestMinion(), strong), "nobody aims at one who waits")
+		ok.call(is_equal_approx(L_GameWake.round_of(1), L_GameWake.round_of(1, army.slice(0, 4))), "and their blows do not count")
+		army[1].hp = 0.0
+		T.act_round("strike")
+		same.call(uids.call(T.field()), uids.call([army[0], army[2], army[3], army[4]]), "the next round, in the order of the army")
+		ok.call(r.log.any(func(l): return J.s(J.g(l, "m")).contains("steps up")), "and it is said")
+		army[1].hp = 5.0
+		same.call(uids.call(T.behind()), uids.call([army[1], army[5]]), "one raised again waits behind")
+		for m in army: m.hp = 0.0
+		T.act_round("strike")
+		same.call([T.field().size(), T.behind().size(), army.size()], [4, 0, 6])
+		eq.call(L_GameData.S.mode, "battle", "you fight on alone, as always"))
+	test.call("nobody who waits is lost: flight, defeat, retry, a fight won, the game closed in the middle", func():
+		var ids := []
+		for how in ["flee", "fall", "won", "closed"]:
+			six.call([foe.call({"hp": 1.0})] if how == "won" else [foe.call()])
+			ids = uids.call(L_GameData.S.army)
+			L_GameData.S.army[5]["st"] = {"hexed": 3.0}
+			L_GameData.S.army[5].hp = 7.0
+			T.act_round("strike")
+			match how:
+				"flee": L_GameRuns.flee()
+				"fall":
+					L_GameData.S.player.hp = 0.0
+					L_GameRuns.defeat()
+				"closed": J.fcall(L_GamePlayer.applyLoaded, [L_GamePlayer.normalizeSave(J.json_clone(L_GameData.S))])
+			ok.call(L_GameData.S.mode != "battle", how)
+			same.call(uids.call(L_GameData.S.army), ids, how)
+			if how == "flee": same.call([L_GameData.S.army[5].hp, L_GameData.S.army[5].has("st")], [L_GameData.S.army[5].maxHp, false], "well again at home")
+			eq.call(T.field().size(), 6, "at home it is the whole army"))
+	test.call("a retry sets the same four up again, wounds and all", func():
+		J.fcall(J.g(h, "fresh"), [30.0])
+		T.want = true
+		for x in 6: J.fcall(J.g(h, "mkMinion"), [{"role": "striker", "lvl": 30.0}])
+		L_GameData.S.watches = 3.0
+		L_GameData.S.army[2].hp = 3.0
+		L_GameData.S.army[5].hp = 4.0
+		L_GameRuns.startRun(0.0)
+		var four: Array = uids.call(T.field())
+		var foes: Array = L_GameData.S.run.enemies.map(func(e): return [e.id, e.maxHp])
+		L_GameData.S.army[0].hp = 0.0
+		T.act_round("strike")
+		if L_GameData.S.mode == "battle":
+			L_GameData.S.player.hp = 0.0
+			L_GameRuns.defeat()
+			ok.call(L_GameRuns.retryRoom())
+			same.call(uids.call(T.field()), four)
+			same.call([L_GameData.S.army[2].hp, L_GameData.S.army[5].hp, T.up()], [3.0, 4.0, "p"])
+			same.call(L_GameData.S.run.enemies.map(func(e): return [e.id, e.maxHp]), foes))
+	test.call("the switch is heard when a fight begins; the places not weighed yet keep the old fight", func():
+		six.call()
+		T.want = false
+		ok.call(T.on and T.view() != null, "not in the middle of one")
+		T.act_round("strike")
+		ok.call(T.on)
+		L_GameGateRules.roomStart(L_GameData.S.run.enemies)
+		ok.call(not T.on and T.view() == null and T.field().size() == 6)
+		T.want = true
+		for r in [{"tw": 3.0}, {"rift": 2.0}, {"rift": 2.0, "wk": 1.0}, {"trial": "x"}, {"siege": 1.0}, {"sv": "raid"}, null]:
+			T.begin(r)
+			ok.call(not T.on, str(r))
+		for r in [{}, {"heat": 3.0}, {"rg": 1.0}, {"rk": 1.0}, {"sv": "escort"}, {"sv": "den"}, {"night": true}]:
+			T.begin(r)
+			ok.call(T.on, str(r)))
+	test.call("level 3, three of the dead, the Rat Warren: turns from the first room to the last, and no harder", func():
+		var won := {}
+		for on in [false, true]:
+			J.fcall(J.g(h, "fresh"), [3.0])
+			T.want = on
+			for x in ["vanguard", "striker", "mender"]: J.fcall(J.g(h, "mkMinion"), [{"role": x, "lvl": 3.0, "rankI": 0.0}])
+			L_GameData.S.watches = 3.0
+			L_GameRuns.startRun(0.0)
+			won[on] = 0
+			while L_GameData.S.mode == "battle":
+				eq.call(L_Inside.state().turns != null, on)
+				ok.call(L_GameData.S.run.enemies.size() <= T.FIELD or not on)
+				for i in 60:
+					if L_GameData.S.mode == "battle": T.act_round("strike")
+				if L_GameData.S.mode == "raise":
+					won[on] += 1
+					if J.t(L_GameData.S.run.get("cleared")): break
+					L_GameRuns.descend()
+		ok.call(won[true] >= won[false] and won[true] >= 3, str(won)))
+	test.call("a gate you have outgrown: no second rank, but foes that last and lead themselves", func():
+		J.fcall(J.g(h, "fresh"), [45.0])
+		L_GameWake.ON = true
+		T.want = true
+		for x in ["vanguard", "striker", "mender", "reaper", "striker"]: J.fcall(J.g(h, "mkMinion"), [{"role": x, "lvl": 45.0}])
+		L_GameData.S.watches = 3.0
+		L_GameRuns.startRun(1.0)
+		var r: Dictionary = L_GameData.S.run
+		eq.call(L_GameWake.seen[1], 1)
+		ok.call(r.enemies.any(func(e): return J.t(e.get("charging"))), "one gathers from the start")
+		var all: float = r.enemies.reduce(func(n, e): return n + e.maxHp, 0.0)
+		ok.call(all / L_GameWake.round_of(r.enemies.size()) >= T.ROUNDS.room * 0.9)
+		L_GameWake.ON = false)
+	test.call("a night at every gate: turns, four at a time, two of light a round, and home with everyone", func():
+		for g in 7:
+			J.fcall(J.g(h, "fresh"), [5.0])
+			T.want = true
+			var R = load("res://dev/night_bot.gd").GATES[g].new()
+			L_GameNight.begin(R.first, float(g))
+			var ids: Array = R.first.map(func(m): return m.id)
+			L_GameNight.fight([{"k": L_GameNight.KINDS.keys()[0]}], ids, R.hunter.weak)
+			ok.call(T.on and T.up() == "p" and T.field().size() == mini(4, ids.size()), "gate %d" % g)
+			T.act_round("strike")
+			var turns: float = L_GameData.S.run.turn
+			if L_GameData.S.mode == "battle": L_GameRuns.flee()
+			if L_GameNight.out.how == "fled": eq.call(L_GameNight.out.turns, turns * 2.0)
+			eq.call(L_GameData.S.army.size(), ids.size())
+			L_GameNight.end()
+		six.call()
+		eq.call(L_GameNights.rage_at(), 5.0)
+		T.on = false
+		eq.call(L_GameNights.rage_at(), 8.0))
 	test.call("the old orders are off the bar and refused; Guard stays", func():
 		field.call(["vanguard", "striker", "mender"], [foe.call()])
 		var html: String = L_UiScreens.cmdHTML()
@@ -275,6 +406,6 @@ static func _top() -> void:
 		var words: Array = T.STRIKE.values() + T.ROLE.values().map(func(x): return x[0]) + T.ROLE.values().map(func(x): return x[1])
 		for w in RegEx.create_from_string("return \"([A-Z][^\"]+)\"|\"([A-Z][^\"]+\\.)\"").search_all(FileAccess.get_file_as_string("res://game/game_turns.gd")):
 			words.append(w.get_string(1) + w.get_string(2))
-		words += ["Wait", "Every fighter has its turn (trial)", "Taunt: Bram bellows, and every foe turns on it.", "Bone Shield: Wick wards you.", "Bone Shield: Wick wards itself.",
+		words += ["Wait", "Every fighter has its turn", "At the gates, on the roads and at night, from the next fight on. Elsewhere the old fight stays.", "Bram steps up.", "Taunt: Bram bellows, and every foe turns on it.", "Bone Shield: Wick wards you.", "Bone Shield: Wick wards itself.",
 			"Bone Shield: Wick wards Bram.", "Curse: Lull speaks, and the whole row hears it."]
 		for w in words: ok.call(L_UiView.trText(w) != w, w))

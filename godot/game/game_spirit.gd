@@ -15,6 +15,7 @@ const L_GamePlayer = preload("res://game/game_player.gd")
 const L_GamePurse = preload("res://game/game_purse.gd")
 const L_GameRuns = preload("res://game/game_runs.gd")
 const L_GameSkillsMarket = preload("res://game/game_skills_market.gd")
+const L_GameTurns = preload("res://game/game_turns.gd")
 const L_GameWx = preload("res://game/game_wx.gd")
 const L_UiPanels = preload("res://game/ui_panels.gd")
 @warning_ignore_restore("shadowed_global_identifier")
@@ -297,7 +298,7 @@ static func soV(fx = null):
 static func soStand():
 	var _f1 = func(m = null):
 		return J.gt((m.get("hp") if m is Dictionary else J.g(m, "hp")), 0.0)
-	return J.m_min_v([5.0, J.length_(J.mc_filter(L_GameData.S.get("army"), _f1))])
+	return J.m_min_v([5.0, J.length_(J.mc_filter(L_GameTurns.field(), _f1))])
 
 static func soStrikeK(t = null):
 	if (not (SPIRIT_ON is Array or SPIRIT_ON is Dictionary or (SPIRIT_ON and SPIRIT_ON == SPIRIT_ON)) or not J.t(L_GameData.S.get("run"))):
@@ -569,7 +570,7 @@ static func castSpell(i = null):
 			return J.gt((x.get("hp") if x is Dictionary else J.g(x, "hp")), 0.0)
 		var _f2 = func(x_1 = null, y = null):
 			return (J.div(J.n((x_1.get("hp") if x_1 is Dictionary else J.g(x_1, "hp"))), J.n((x_1.get("maxHp") if x_1 is Dictionary else J.g(x_1, "maxHp")))) - J.div(J.n((y.get("hp") if y is Dictionary else J.g(y, "hp"))), J.n((y.get("maxHp") if y is Dictionary else J.g(y, "maxHp")))))
-		var a = J.gi(J.mc_sort(J.mc_filter(L_GameData.S.get("army"), _f1), _f2), 0.0)
+		var a = J.gi(J.mc_sort(J.mc_filter(L_GameTurns.field(), _f1), _f2), 0.0)
 		if not (a is Array or a is Dictionary or (a and a == a)):
 			return false
 		if a is Dictionary: a["mw"] = J.m_max_v([((a.get("mw") if a is Dictionary else J.g(a, "mw")) if J.t((a.get("mw") if a is Dictionary else J.g(a, "mw"))) else 0.0), J.m_round((J.n((a.get("maxHp") if a is Dictionary else J.g(a, "maxHp"))) * 0.25))])
@@ -625,7 +626,7 @@ static func castSpell(i = null):
 								m = (J.s((t.get("name") if t is Dictionary else J.g(t, "name"))) + " is laid open")
 							else:
 								if (K is String and K == "skirm"):
-									for a_2 in J.iter(L_GameData.S.get("army")):
+									for a_2 in J.iter(L_GameTurns.field()):
 										if J.gt((a_2.get("hp") if a_2 is Dictionary else J.g(a_2, "hp")), 0.0):
 											L_GameGateRules.addSt(a_2, "hasted", 1.0)
 									m = "your dead quicken"

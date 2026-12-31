@@ -18,6 +18,7 @@ const L_GameRivalTrials = preload("res://game/game_rival_trials.gd")
 const L_GameRuns = preload("res://game/game_runs.gd")
 const L_GameSkillsMarket = preload("res://game/game_skills_market.gd")
 const L_GameTown2 = preload("res://game/game_town2.gd")
+const L_GameTurns = preload("res://game/game_turns.gd")
 const L_GameWx = preload("res://game/game_wx.gd")
 const L_Scenes = preload("res://game/scenes.gd")
 @warning_ignore_restore("shadowed_global_identifier")
@@ -342,7 +343,7 @@ static func guardMove(e = null, mv = null):
 	var r = L_GameData.S.get("run")
 	var _f1 = func(m = null):
 		return (L_GameBossKits.hittable(m) if J.t(J.gt((m.get("hp") if m is Dictionary else J.g(m, "hp")), 0.0)) else J.gt((m.get("hp") if m is Dictionary else J.g(m, "hp")), 0.0))
-	var liveM = J.mc_filter(L_GameData.S.get("army"), _f1)
+	var liveM = J.mc_filter(L_GameTurns.field(), _f1)
 	if (mv is String and mv == "fold"):
 		if r is Dictionary: r["fold"] = (not J.t((r.get("fold") if r is Dictionary else J.g(r, "fold"))))
 		else: J.sk(r, "fold", (not J.t((r.get("fold") if r is Dictionary else J.g(r, "fold")))))

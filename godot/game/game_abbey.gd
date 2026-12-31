@@ -23,6 +23,7 @@ const L_GameRuns = preload("res://game/game_runs.gd")
 const L_GameSiege2 = preload("res://game/game_siege2.gd")
 const L_GameSkillsMarket = preload("res://game/game_skills_market.gd")
 const L_GameTale = preload("res://game/game_tale.gd")
+const L_GameTurns = preload("res://game/game_turns.gd")
 const L_Scenes = preload("res://game/scenes.gd")
 @warning_ignore_restore("shadowed_global_identifier")
 
@@ -346,7 +347,7 @@ static func readable():
 		return (((m.get("read") if m is Dictionary else J.g(m, "read")) == null) if (_t3 is Array or _t3 is Dictionary or (_t3 and _t3 == _t3)) else _t3)
 	var _f4 = func(a = null, b = null):
 		return (J.n((b.get("atk") if b is Dictionary else J.g(b, "atk"))) - J.n((a.get("atk") if a is Dictionary else J.g(a, "atk"))))
-	var _t5 = J.gi(J.mc_sort(J.mc_filter(L_GameData.S.get("army"), _f1), _f4), 0.0)
+	var _t5 = J.gi(J.mc_sort(J.mc_filter(L_GameTurns.field(), _f1), _f4), 0.0)
 	return (_t5 if (_t5 is Array or _t5 is Dictionary or (_t5 and _t5 == _t5)) else null)
 
 static func readAloud(by = null, m = null):
@@ -368,7 +369,7 @@ static func abbeyKitAct(e = null, it = null):
 	var _f1 = func(x = null):
 		var _t2 = J.eq(L_GameRuns.fxKey(x), (it.get("t") if it is Dictionary else J.g(it, "t")))
 		return (J.gt((x.get("hp") if x is Dictionary else J.g(x, "hp")), 0.0) if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else _t2)
-	var _t3 = J.mc_find(L_GameData.S.get("army"), _f1)
+	var _t3 = J.mc_find(L_GameTurns.field(), _f1)
 	var m = (_t3 if (_t3 is Array or _t3 is Dictionary or (_t3 and _t3 == _t3)) else readable())
 	var t = (readAloud(e, m) if (m is Array or m is Dictionary or (m and m == m)) else m)
 	if (t is Array or t is Dictionary or (t and t == t)):
@@ -633,10 +634,10 @@ static func fireKitMove3(e = null, mv = null):
 		else:
 			var _f1 = func(m = null):
 				return J.gt((m.get("mw") if m is Dictionary else J.g(m, "mw")), 0.0)
-			if J.mc_some(L_GameData.S.get("army"), _f1):
+			if J.mc_some(L_GameTurns.field(), _f1):
 				var _f2 = func(m_1 = null):
 					J.del(m_1, "mw")
-				J.mc_forEach(L_GameData.S.get("army"), _f2)
+				J.mc_forEach(L_GameTurns.field(), _f2)
 				what = "your Bone Shields"
 		J.fcall(L_GameRuns.log_, [(((J.s((e.get("name") if e is Dictionary else J.g(e, "name"))) + " erases ") + J.mc_join(J.mc_filter([("your Bone Ward" if (w is Array or w is Dictionary or (w and w == w)) else ""), what], J.builtin("Boolean")), " and ")) + ("." if ((w is Array or w is Dictionary or (w and w == w)) or (what is Array or what is Dictionary or (what and what == what))) else " nothing: you held no blessing.")), ("bad" if ((w is Array or w is Dictionary or (w and w == w)) or (what is Array or what is Dictionary or (what and what == what))) else "ok")])
 	else:

@@ -41,7 +41,7 @@ extends Node
 ##   --sides=A,B,C    with --shot --at=night: these side rooms for certain (scripts/night_sides.gd)
 ##   --rival          with --shot --at=night --own=SAVE: a night on which the rival is in the gate too
 ##   --night=N        with --smoke: N trial nights through the buttons on the screen; --shot --at=night --steps=W1,C1: a picture of one
-##   --turns          with --smoke or --shot, at night: every fighter has its turn (the switch in Options)
+##   --turns          with --smoke, --shot or --hunt, by day and by night: every fighter has its turn (the switch in Options)
 ##   --pad            with --smoke: the title, every page, a fight, the maps and nights played by controller events alone
 ##   --padbrand=ps    whose signs its buttons wear (xbox, ps, nin), whatever is plugged in
 ##   --padshot=B,B    with --shot: these controller buttons pressed first (A B X Y LB RB LT RT L R U D START BACK, WAIT)
@@ -137,6 +137,7 @@ func _ready() -> void:
 	add_child(_pad)
 	_load_sound()
 	Bridge.failed.connect(func(m): _say(m, BAD))
+	Bridge.rules_ready.connect(_want_turns)
 	if not _test_run():
 		Bridge.notes_path = "user://lotd-notes.json"
 		print("Ledger of the Dead %s, %s, %s" % [Report.version(), Time.get_datetime_string_from_system(false, true), RenderingServer.get_video_adapter_name()])
@@ -815,7 +816,17 @@ func _show_options(again := false) -> void:
 	row.call("Game", T("Hit pause"), _opt_seg([[T("Off"), false], [T("On"), true]], Arena.hitstop_on, func(v):
 		Arena.hitstop_on = v
 		_save_setting("hitstop", v)))
-	row.call("Game", T("Every fighter has its turn (trial)"), _opt_seg([[T("Off"), false], [T("On"), true]], bool(_settings().get("turns", false)), func(v): _save_setting("turns", v)))   # read by _night_begin
+	# R116: heard when the next fight begins (_want_turns), so never in the middle of one, nor halfway through a run
+	var turns := _opt_seg([[T("Off"), false], [T("On"), true]], bool(_settings().get("turns", false)), func(v):
+		_save_setting("turns", v)
+		if Bridge.ready_ok: _want_turns())
+	for b in turns.find_children("*", "Button", true, false):
+		b.disabled = in_game and state.get("mode") != "town"
+	row.call("Game", T("Every fighter has its turn"), turns)
+	var where := _para(T("At the gates, on the roads and at night, from the next fight on. Elsewhere the old fight stays."))
+	where.add_theme_font_size_override("font_size", 14)
+	pages["Game"].add_child(Control.new())
+	pages["Game"].add_child(where)
 	var kept := in_game and (_night == null or not _night.real.is_empty())   # a trial night has no save to keep them in
 	# R105: the guide's tips (kept in the save, so the rules turn them on and off) and its fresh start
 	var g_on: bool = bool(state.get("guide", {}).get("on", true)) if state.get("guide") is Dictionary else true
@@ -1543,7 +1554,7 @@ func _night_begin(gate := 1, seed_ := -1, nights := -1) -> void:
 	_night_ui()
 	arena.set_theme(gate)
 	arena.sync({"mode": "town"}, false)
-	load("res://game/game_turns.gd").on = gate == 1 and (bool(_settings().get("turns", false)) or opts.has("turns"))   # the Crypt alone is weighed for it
+	_want_turns()
 	_night = NightS.new(self, gate, nights, seed_)
 	add_child(_night)
 	Bridge.keep_log(_night_notes)
@@ -1647,7 +1658,6 @@ func _night_end() -> void:
 	_night = null
 	Bridge.call_cmd({"cmd": "night", "do": "end", "over": ru.over, "rooms": ru.done.size(), "loot": ru.loot, "home": ru.dead.size(), "left": ru.taken.size()})
 	if not own:
-		load("res://game/game_turns.gd").on = false
 		Bridge.notes_path = _night_notes
 		Bridge.keep_notes(true)
 	arena._wx_key = ""
@@ -1655,6 +1665,11 @@ func _night_end() -> void:
 	arena.cam.make_current()
 	_top.visible = true
 	state = {}
+
+
+## The switch in Options, for the rules: with it each fighter has its own turn from the next fight on (L_GameTurns.begin).
+func _want_turns() -> void:
+	load("res://game/game_turns.gd").want = bool(_settings().get("turns", false)) or opts.has("turns")
 
 
 func _night_again() -> void:
@@ -3151,11 +3166,13 @@ func _tl(s: String) -> String:
 		var d = JSON.parse_string(FileAccess.get_file_as_string("res://data/tr.json"))
 		if d is Dictionary:
 			for k in d:
-				if str(k).begins_with("TR_DICT") and d[k] is Dictionary:
-					_early_tr.merge(d[k])
+				if str(k).begins_with("TR_DICT"):   # the first as one table, the rest as pairs
+					for e in ([d[k]] if d[k] is Dictionary else d[k].map(func(p): return {p[0]: p[1]})): _early_tr.merge(e)
 		_early_tr["_"] = "_"
 	if _early_tr.has(s):
 		return str(_early_tr[s])
+	if s.ends_with(".") and _early_tr.has(s.trim_suffix(".")):   # the table leaves a last full stop out
+		return str(_early_tr[s.trim_suffix(".")]) + "."
 	var rx := RegEx.create_from_string("\\d+")
 	var nums := rx.search_all(s)
 	var key := rx.sub(s, "#", true)
@@ -3642,6 +3659,7 @@ func _auto() -> void:
 				return
 			var t0 := int(state.run.turn)
 			var f0: Array = state.foes.map(func(f): return [f.key, f.hp])
+			while not _turns.fresh(): await get_tree().process_frame   # a press that comes too soon is not heard there
 			_hot["1"].pressed.emit()
 			var w := 0
 			while (busy or w < 2) and w < 2000:
@@ -3729,9 +3747,15 @@ func _auto() -> void:
 		await _shot()
 		return
 	var turns := 0
-	while state.get("mode") == "battle" and turns < 80:
-		await _press("act", "strike")
+	var turn_bad := []
+	while state.get("mode") == "battle" and turns < (400 if _turns.on() else 80) and turn_bad.is_empty():
+		if _turns.on(): await _turns.check(RandomNumberGenerator.new(), turn_bad)
+		else: await _press("act", "strike")
 		turns += 1
+	while busy: await get_tree().process_frame   # the last press still plays
+	if opts.has("turns") and turns == 0 or not turn_bad.is_empty():
+		fail.call("the fight with turns: %s" % [turn_bad])
+		return
 	print("after %d turns: %s, %d sound cues, %d notes made, %d tracks, %d effects drawn" % [turns, state.get("mode"), _sfx_heard, Sound.rendered_notes, Sound.tracks_played, Vfx.made])
 	if _sfx_heard == 0:
 		fail.call("a whole fight made no sound")

@@ -420,7 +420,7 @@ static func state():
 	var r = L_GameData.S.get("run")
 	var _f1 = func(m = null):
 		return unit(m, "ally")
-	var o = {"dawn_mode": L_GameBoard.dawnMode(), "mode": L_GameData.S.get("mode"), "day": L_GameData.S.get("day"), "watches": L_GameData.S.get("watches"), "gold": J.bor(J.g(L_GameData.S, "gold"), 0.0), "lvl": (P_.get("lvl") if P_ is Dictionary else J.g(P_, "lvl")), "xp": (P_.get("xp") if P_ is Dictionary else J.g(P_, "xp")), "need": J.fcall(L_GameData.need, [(P_.get("lvl") if P_ is Dictionary else J.g(P_, "lvl"))]), "hero": unit(P_, "ally"), "army": J.mc_map(L_GameData.S.get("army"), _f1)}
+	var o = {"dawn_mode": L_GameBoard.dawnMode(), "mode": L_GameData.S.get("mode"), "day": L_GameData.S.get("day"), "watches": L_GameData.S.get("watches"), "gold": J.bor(J.g(L_GameData.S, "gold"), 0.0), "lvl": (P_.get("lvl") if P_ is Dictionary else J.g(P_, "lvl")), "xp": (P_.get("xp") if P_ is Dictionary else J.g(P_, "xp")), "need": J.fcall(L_GameData.need, [(P_.get("lvl") if P_ is Dictionary else J.g(P_, "lvl"))]), "hero": unit(P_, "ally"), "army": J.mc_map(L_GameTurns.field(), _f1)}
 	if L_GameTale.due() != "": o["tale"] = L_GameTale.due()   # a memory waits: scripts/tale.gd
 	elif L_GameLastPage.due(): o["lastpage"] = true   # the book lies open: scripts/ending.gd
 	if L_GameModes.fallKept(): o["keep"] = true   # the game writes this now, not only once back in town
@@ -503,6 +503,7 @@ static func state():
 		if o is Dictionary: o["target"] = (J.s((r.get("target") if r is Dictionary else J.g(r, "target"))) if ((r.get("target") if r is Dictionary else J.g(r, "target")) != null) else null)
 		else: J.sk(o, "target", (J.s((r.get("target") if r is Dictionary else J.g(r, "target"))) if ((r.get("target") if r is Dictionary else J.g(r, "target")) != null) else null))
 		o["turns"] = L_GameTurns.view()   # every fighter has its turn: null while that is off
+		if L_GameTurns.on: o["behind"] = L_GameTurns.behind().map(func(m): return unit(m, "ally"))
 		if o is Dictionary: o["fx"] = {}
 		else: J.sk(o, "fx", {})
 		for k in J.keys(((r.get("fx") if r is Dictionary else J.g(r, "fx")) if J.t((r.get("fx") if r is Dictionary else J.g(r, "fx"))) else {})):

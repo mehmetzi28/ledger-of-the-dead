@@ -291,7 +291,7 @@ static func chargeInfo(e = null):
 	if (mv is String and mv == "edict"):
 		var _f1 = func(x = null):
 			return J.eq(L_GameRuns.fxKey(x), (e.get("edictT") if e is Dictionary else J.g(e, "edictT")))
-		var m = (J.mc_find(L_GameData.S.get("army"), _f1) if J.t(L_GameData.S.get("army")) else L_GameData.S.get("army"))
+		var m = (J.mc_find(L_GameTurns.field(), _f1) if J.t(L_GameTurns.field()) else L_GameTurns.field())
 		return {"mv": mv, "name": (A_.get("name") if A_ is Dictionary else J.g(A_, "name")), "hint": (((J.s((m.get("nick") if m is Dictionary else J.g(m, "nick"))) + " is named. ") if (m is Array or m is Dictionary or (m and m == m)) else "") + "Guard, Taunt onto another vanguard, or freeze it"), "ans": ["guard", "vanguard", "chill", "striker"]}
 	if ((((((mv is String and mv == "lance") or (mv is String and mv == "called")) or (mv is String and mv == "plague")) or (mv is String and mv == "breath")) or (mv is String and mv == "nothing")) or (mv is String and mv == "writename")):
 		return {"mv": mv, "name": (A_.get("name") if A_ is Dictionary else J.g(A_, "name")), "hint": "Ward or freeze it", "ans": ["ward", "chill", "striker"]}
@@ -300,14 +300,14 @@ static func chargeInfo(e = null):
 	if (mv is String and mv == "block"):
 		var _f2 = func(x_1 = null):
 			return J.eq(L_GameRuns.fxKey(x_1), (e.get("blockT") if e is Dictionary else J.g(e, "blockT")))
-		var m_1 = (J.mc_find(L_GameData.S.get("army"), _f2) if J.t(L_GameData.S.get("army")) else L_GameData.S.get("army"))
+		var m_1 = (J.mc_find(L_GameTurns.field(), _f2) if J.t(L_GameTurns.field()) else L_GameTurns.field())
 		return {"mv": mv, "name": (A_.get("name") if A_ is Dictionary else J.g(A_, "name")), "hint": (((J.s((m_1.get("nick") if m_1 is Dictionary else J.g(m_1, "nick"))) + " is marked. ") if (m_1 is Array or m_1 is Dictionary or (m_1 and m_1 == m_1)) else "") + "Mend it over 40% HP, or freeze it"), "ans": ["mend", "chill", "striker"]}
 	if ((mv is String and mv == "cinder") or (mv is String and mv == "decree")):
 		return {"mv": mv, "name": (A_.get("name") if A_ is Dictionary else J.g(A_, "name")), "hint": "Ward or freeze it", "ans": ["ward", "chill", "striker"]}
 	return {"mv": mv, "name": (A_.get("name") if A_ is Dictionary else J.g(A_, "name")), "hint": "Freeze it or Focus-crit it", "ans": ["chill", "striker"]}
 
 static func summonAdd(e = null, kind = null, role = null):
-	if (J.ge((e.get("summoned") if e is Dictionary else J.g(e, "summoned")), SUMMON_CAP) or (J.length_(L_GameRuns.liveFoes()) >= 5.0)):
+	if (J.ge((e.get("summoned") if e is Dictionary else J.g(e, "summoned")), SUMMON_CAP) or (J.length_(L_GameRuns.liveFoes()) >= (float(L_GameTurns.FIELD) if L_GameTurns.on else 5.0))):
 		return null
 	var _f1 = func():
 		var a = (L_GameData.makeTowerEnemy((e.get("tw") if e is Dictionary else J.g(e, "tw")), false, (-1.0)) if J.t((e.get("tw") if e is Dictionary else J.g(e, "tw"))) else L_GameRuns.makeEnemy((J.g(L_GameData.S.get("run"), "di") if J.t(J.g(L_GameData.S.get("run"), "rift")) else (e.get("rankI") if e is Dictionary else J.g(e, "rankI"))), J.m_max_v([1.0, (J.n((e.get("lvl") if e is Dictionary else J.g(e, "lvl"))) - 2.0)]), false))
@@ -455,7 +455,7 @@ static func fireAbility(e = null, mv = null):
 								if (mv is String and mv == "sunder"):
 									var _f8 = func(m = null):
 										return J.t((J.gt((m.get("hp") if m is Dictionary else J.g(m, "hp")), 0.0) if J.t(J.eq((m.get("role") if m is Dictionary else J.g(m, "role")), "vanguard")) else J.eq((m.get("role") if m is Dictionary else J.g(m, "role")), "vanguard"))) and L_GameTurns.takes(m)
-									var v = (J.mc_filter(L_GameData.S.get("army"), _f8) if J.gt((r.get("taunt") if r is Dictionary else J.g(r, "taunt")), 0.0) else [])
+									var v = (J.mc_filter(L_GameTurns.field(), _f8) if J.gt((r.get("taunt") if r is Dictionary else J.g(r, "taunt")), 0.0) else [])
 									if J.t((float(v.size()) if v is Array else J.length_(v))):
 										var t = L_GameData.pick(v)
 										var d_2 = J.fcall(L_GameRuns.hit, [((J.n((e.get("atk") if e is Dictionary else J.g(e, "atk"))) * 2.2) * J.n(L_GameData.enrage(e)))])
@@ -925,7 +925,7 @@ static func sigBlow(e = null, mv = null):
 			return J.gt((m.get("hp") if m is Dictionary else J.g(m, "hp")), 0.0)
 		var _f2 = func(s = null, m_1 = null):
 			return J.add(s, afterWard(m_1, L_GameRuns.blowOn(m_1, d, "fire")))
-		return {"you": afterWard(P_, L_GameRuns.blowOn(P_, d, "fire")), "army": J.mc_reduce(J.mc_filter(L_GameData.S.get("army"), _f1), _f2, 0.0)}
+		return {"you": afterWard(P_, L_GameRuns.blowOn(P_, d, "fire")), "army": J.mc_reduce(J.mc_filter(L_GameTurns.field(), _f1), _f2, 0.0)}
 	if mv is String and mv == "wail":
 		return {"you": 0.0 if J.eq(J.g(L_GameData.S.get("run"), "warded"), J.g(L_GameData.S.get("run"), "turn")) else afterWard(P_, L_GameRuns.blowOn(P_, J.m_round(J.n(L_GamePlayer.pMax()) * L_GameWake.WAIL)))}
 	if (mv is String and mv == "decree"):
@@ -939,11 +939,11 @@ static func sigBlow(e = null, mv = null):
 		var _f3 = func(m_2 = null):
 			var _t4 = L_GameBossKits.hittable(m_2)
 			return (J.eq(rowOf(m_2), "b") if (_t4 is Array or _t4 is Dictionary or (_t4 and _t4 == _t4)) else _t4)
-		return ({"army": d_1} if J.mc_some(L_GameData.S.get("army"), _f3) else {"you": afterWard(P_, L_GameRuns.blowOn(P_, d_1, "fire" if mv == "lance" else L_GameData.foeHitType(e)))})
+		return ({"army": d_1} if J.mc_some(L_GameTurns.field(), _f3) else {"you": afterWard(P_, L_GameRuns.blowOn(P_, d_1, "fire" if mv == "lance" else L_GameData.foeHitType(e)))})
 	if (mv is String and mv == "sunder"):
 		var _f5 = func(m_3 = null):
 			return J.t((J.gt((m_3.get("hp") if m_3 is Dictionary else J.g(m_3, "hp")), 0.0) if J.t(J.eq((m_3.get("role") if m_3 is Dictionary else J.g(m_3, "role")), "vanguard")) else J.eq((m_3.get("role") if m_3 is Dictionary else J.g(m_3, "role")), "vanguard"))) and L_GameTurns.takes(m_3)
-		var v = (J.mc_find(L_GameData.S.get("army"), _f5) if J.t(J.gt(J.g(L_GameData.S.get("run"), "taunt"), 0.0)) else J.gt(J.g(L_GameData.S.get("run"), "taunt"), 0.0))
+		var v = (J.mc_find(L_GameTurns.field(), _f5) if J.t(J.gt(J.g(L_GameData.S.get("run"), "taunt"), 0.0)) else J.gt(J.g(L_GameData.S.get("run"), "taunt"), 0.0))
 		return ({"van": L_GameRuns.blowOn(v, J.m_round(((J.n((e.get("atk") if e is Dictionary else J.g(e, "atk"))) * 2.2) * J.n(k))))} if (v is Array or v is Dictionary or (v and v == v)) else {"you": afterWard(P_, L_GameRuns.blowOn(P_, J.m_round(((J.n(L_GamePlayer.pMax()) * 0.35) * J.n(k)))))})
 	return null
 
@@ -1004,7 +1004,7 @@ static func orderHints__f():
 			return (J.gt((m.get("hp") if m is Dictionary else J.g(m, "hp")), 0.0) if J.t(J.eq((m.get("role") if m is Dictionary else J.g(m, "role")), "mender")) else J.eq((m.get("role") if m is Dictionary else J.g(m, "role")), "mender"))
 		var _f3 = func(a = null, m_1 = null):
 			return J.add(a, J.m_round((J.n((m_1.get("atk") if m_1 is Dictionary else J.g(m_1, "atk"))) * 1.5)))
-		var w = J.mc_reduce(J.mc_filter(L_GameData.S.get("army"), _f2), _f3, 0.0)
+		var w = J.mc_reduce(J.mc_filter(L_GameTurns.field(), _f2), _f3, 0.0)
 		if h is Dictionary: h["mender"] = (J.m_min_v([J.m_round((J.n(L_GamePlayer.pMax()) * 0.6)), J.add((P_.get("shield") if P_ is Dictionary else J.g(P_, "shield")), w)]) - J.n((P_.get("shield") if P_ is Dictionary else J.g(P_, "shield"))))
 		else: J.sk(h, "mender", (J.m_min_v([J.m_round((J.n(L_GamePlayer.pMax()) * 0.6)), J.add((P_.get("shield") if P_ is Dictionary else J.g(P_, "shield")), w)]) - J.n((P_.get("shield") if P_ is Dictionary else J.g(P_, "shield")))))
 	return h
@@ -1451,6 +1451,7 @@ const ONE_FIGHT := ["cloud", "dirge", "conf", "widen", "fold", "cnt", "iron", "l
 	"rnd", "lcU", "mirU", "mirS", "flU", "rsD", "rsD2", "maU", "pwU", "naveU", "stk", "gcR", "mst", "qr", "hvR", "hv", "csl"]
 
 static func roomStart(list = null):
+	L_GameTurns.begin(L_GameData.S.get("run"))
 	if L_GameData.S.get("run") is Dictionary:
 		for k in ONE_FIGHT: L_GameData.S.run.erase(k)
 	L_GamePlayer.cmdSync()
