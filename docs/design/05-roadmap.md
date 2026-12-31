@@ -135,8 +135,9 @@ your dead gets its own turn, move and target, foes act in between, and rooms are
 Spec: [R116](rounds/R116-every-fighter-has-its-turn.md), seven parts that merge one by one behind a switch.
 
 - **Parts 1 to 3 are done** (#341): the round, its rules and its fight screen. Mehmet has said yes to it for every fight.
+- **Part 4, the motions are done**: a body's own move for each role move, a step forward for whoever is up, shorter blows. Its sounds are next.
 - **Part 5 is done**: with the switch in Options on, every fight but the Bone Pit's has turns; four of your dead fight and the
-  others step up. Next are the motions (4), the balance pass (6) and the switch on for everybody (7).
+  others step up. Next are the sounds (4), the balance pass (6) and the switch on for everybody (7).
 - **Open, for Mehmet**: does a day run go from four rooms to three? Do you command each fighter in the Bone Pit too, as a later round?
 
 ## Proposed after it (2026-12-26, not decided)

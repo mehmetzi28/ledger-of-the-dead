@@ -704,23 +704,106 @@ func _on_input(_cam: Node, event: InputEvent, _pos: Vector3, _n: Vector3, _idx: 
 
 
 # ---------- motion
+## R116: the fighter whose turn it is stands a step in front of its place, and goes back when its turn is over. Every
+## move of the body ends at spot(), never at where the body happens to be.
+const STEP := 0.34
+var _out := false
+
+func spot() -> Vector3:
+	return home + Vector3(facing * STEP, 0, 0) if _out else home
+
+
+func step_out(on: bool) -> void:
+	on = on and not down
+	if on == _out:
+		return
+	_out = on
+	go_home(0.16 / Model.pace, Tween.TRANS_SINE)
+
+
+func go_home(t: float, how := Tween.TRANS_LINEAR) -> void:
+	if _move_tw and _move_tw.is_valid():
+		_move_tw.kill()
+	_move_tw = create_tween()
+	_move_tw.tween_property(self, "position", spot(), t).set_trans(how)
+
+
+## R116: the move of its role, told by the body alone; it lands `land` of the way through t.
+##   taunt    leaps up on the spot and stamps down, arms wide, roaring
+##   shield   rises from the ground with both arms to the sky, and hangs there a moment
+##   curse    both arms up, then brought down on the floor, the body bent after them
+##   focus    draws back low and holds still, then goes through its mark in one thrust (an archer
+##            only steps back into its place as it looses)
+##   execute  leaps high and comes down on its mark
+const LAND := {"focus": 0.62, "execute": 0.55}   # the others land where every blow does, at 45%
+var _hop_tw: Tween
+
+static func land_of(mv: String) -> float:
+	return LAND.get(mv, 0.45)
+
+
+func special(mv: String, target: Vector3, t: float) -> void:
+	var land := t * land_of(mv)
+	var dir := target - spot()
+	dir.y = 0
+	if _rig:
+		_rig.special(mv, land)
+	# what strikes nobody is done half towards the viewer: a bow or a wide chest cannot be read from behind
+	_turn_to(dir if LAND.has(mv) else Vector3(facing, 0, 1.4), land * 0.4, t - land, t * 0.4)
+	match mv:
+		"taunt":
+			_hop([[0.55, land * 0.55, Tween.EASE_OUT], [0.0, land * 0.45, Tween.EASE_IN]])
+		"shield":
+			_hop([[0.34, land, Tween.EASE_OUT], [0.34, t - land, Tween.EASE_IN], [0.0, t * 0.6, Tween.EASE_IN]])
+		"curse":
+			_hop([[0.2, land * 0.6, Tween.EASE_OUT], [0.0, land * 0.4, Tween.EASE_IN]])
+		"execute":
+			_dash(dir, t, 0.12, land * 0.2, land * 0.8, 0.62, 2.4)
+			_hop([[0.0, land * 0.2, Tween.EASE_IN], [0.95, land * 0.45, Tween.EASE_OUT], [0.0, land * 0.35, Tween.EASE_IN]])
+		"focus":
+			_dash(dir, t, 0.42, land * 0.72, land * 0.28, 0.0 if is_ranged() else 0.62, 2.4)
+
+
+## Back by `back`, in by `part` of the way (at most `reach`) to arrive when the blow lands, and back to its place.
+func _dash(dir: Vector3, t: float, back: float, t_back: float, t_in: float, part: float, reach: float) -> void:
+	var n := dir.normalized() if dir.length() > 0.01 else Vector3(facing, 0, 0)
+	if _move_tw and _move_tw.is_valid():
+		_move_tw.kill()
+	_move_tw = create_tween()
+	_move_tw.tween_property(self, "position", spot() - n * back, t_back).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_move_tw.tween_property(self, "position", spot() + n * minf(dir.length() * part, reach), t_in).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	_move_tw.tween_interval(t * 0.1)
+	_move_tw.tween_property(self, "position", spot(), t * 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+
+
+## The body off the ground, by [height, seconds, ease] one after another; the last height is 0.
+func _hop(ways: Array) -> void:
+	if _hop_tw and _hop_tw.is_valid():
+		_hop_tw.kill()
+	var b: Node3D = _sprite if _sprite else _body
+	var y0 := _height / 2.0 + 0.04 if _sprite else 0.0
+	_hop_tw = create_tween()
+	for w in ways:
+		_hop_tw.tween_property(b, "position:y", y0 + float(w[0]), w[1]).set_trans(Tween.TRANS_QUAD).set_ease(w[2])
+
+
 func lunge_to(target: Vector3, t := 0.28) -> void:
 	# R101: a blow has weight: a short draw back, a fast step in that arrives at 45% of t (when the hit lands), a
 	# moment's hold at the end of the reach, then back to its place
-	var dir := (target - home)
+	var dir := (target - spot())
 	dir.y = 0
 	var n := dir.normalized() if dir.length() > 0.01 else Vector3(facing, 0, 0)
-	var to := home + n * minf(dir.length() * 0.45, 1.6)
+	var to := spot() + n * minf(dir.length() * 0.45, 1.6)
 	if _rig:
 		_rig.swing(t)
 		_turn_to(dir, t * 0.18, t * 0.55, t * 0.4)
 	if _move_tw and _move_tw.is_valid():
 		_move_tw.kill()
 	_move_tw = create_tween()
-	_move_tw.tween_property(self, "position", home - n * 0.16, t * 0.18).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_move_tw.tween_property(self, "position", spot() - n * 0.16, t * 0.18).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	_move_tw.tween_property(self, "position", to, t * 0.27).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
 	_move_tw.tween_interval(t * 0.12)
-	_move_tw.tween_property(self, "position", home, t * 0.43).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+	_move_tw.tween_property(self, "position", spot(), t * 0.43).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
 
 
 var _move_tw: Tween
@@ -752,11 +835,16 @@ func is_ranged() -> bool:
 
 ## R110: a shot: it turns to its mark, looses and turns back, standing where it is.
 func shoot(target: Vector3, t := 0.28) -> void:
-	var dir := target - home
+	var dir := target - spot()
 	dir.y = 0
 	if _rig:
 		_rig.swing(t)
 		_turn_to(dir, t * 0.2, t * 0.7, t * 0.5)
+
+
+## R116: turns to someone for a moment, where it stands.
+func look_at_one(at: Vector3, t: float) -> void:
+	_turn_to(at - spot(), t * 0.2, t, t * 0.5)
 
 
 ## R110: turns the body to face along dir (a blow at a foe off to the side), holds, and turns back to its own facing.
@@ -785,9 +873,9 @@ func knock(from: Vector3, amount := 0.18) -> void:
 	if _move_tw and _move_tw.is_valid():
 		_move_tw.kill()
 	_move_tw = create_tween()
-	_move_tw.tween_property(self, "position", home + dir * amount, 0.06).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	_move_tw.tween_interval(0.05)
-	_move_tw.tween_property(self, "position", home, 0.34).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_move_tw.tween_property(self, "position", spot() + dir * amount, 0.06 / Model.pace).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_move_tw.tween_interval(0.05 / Model.pace)
+	_move_tw.tween_property(self, "position", spot(), 0.34 / Model.pace).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	if _sprite or _body == null:
 		return
 	# lean away from the blow: a turn about the line across the blow's path (in the body's own turned frame)
@@ -799,8 +887,8 @@ func knock(from: Vector3, amount := 0.18) -> void:
 	var rest := Quaternion(Vector3.UP, deg_to_rad(_yaw))   # struck in mid-turn, it still ends facing its own way
 	var q1 := Quaternion(axis, lean) * q0   # turned about the world's axis, before its own facing
 	_lean_tw = create_tween()
-	_lean_tw.tween_method(func(w): _body.quaternion = q0.slerp(q1, w), 0.0, 1.0, 0.06).set_ease(Tween.EASE_OUT)
-	_lean_tw.tween_method(func(w): _body.quaternion = q1.slerp(rest, w), 0.0, 1.0, 0.4).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+	_lean_tw.tween_method(func(w): _body.quaternion = q0.slerp(q1, w), 0.0, 1.0, 0.06 / Model.pace).set_ease(Tween.EASE_OUT)
+	_lean_tw.tween_method(func(w): _body.quaternion = q1.slerp(rest, w), 0.0, 1.0, 0.4 / Model.pace).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 
 
 ## R101: the fighter whose turn it is: its rim flares for a moment, so the eye finds who acts.
@@ -894,6 +982,8 @@ func flash(c := Color(1, 0.3, 0.2)) -> void:
 
 func fall() -> void:
 	down = true
+	if _hop_tw and _hop_tw.is_valid():   # struck out of the air: it comes down first
+		_hop([[0.0, 0.1, Tween.EASE_IN]])
 	if _body and not _yard:   # R101: a knock's lean ends where the fall begins, and it falls facing its own way
 		_stop_turning()
 		_turn_tw = create_tween()
