@@ -3,10 +3,10 @@
 **The six gates** (`DUNGEONS`): Rat Warren (E, the Rat King: Call the Swarm), Sunken Crypt (D, the Crypt Warden: Bone
 Wall), Ashen Barrow (C, the Ember Knight: Cinder Wave), Hollow Cathedral (B, the Bishop of Teeth: Hymn of Silence), Iron
 Orchard (A, the Orchard Mother: Seedfall), Throne of Ash (S, the Pale Sovereign: Royal Decree). Each has 7 foe kinds (two
-of each role plus a gear-bearer), and opens at its level once the keeper before it has fallen by night (`L_GameNights.waits_for`; in Ironman the level is enough); sharing their role's stat factors; each kind has a foe kit (2.3).
+of each role plus a gear-bearer), and opens at its level once the keeper before it has fallen by night (`L_GameNights.waits_for`; in Ironman the level is enough): first for runs by day, and once one is cleared there, for the night (18); sharing their role's stat factors; each kind has a foe kit (2.3).
 
 **Vane Abbey, the seventh gate** (`ABBEY`=6, rank SS, `godot/game/game_abbey.gd`, R3 PR A). Its card shows once the Throne of Ash
-falls, as a sealed door with two key slots (`ABBEY_KEYS`): the deep route (Throne cleared, Tower floor `ABBEY_TOWER` 86 (apprentice climbs count),
+falls, as a sealed door with two key slots (`ABBEY_KEYS`): the deep route (Throne cleared, Tower floor `ABBEY_TOWER` 70 (apprentice climbs count),
 `ABBEY_PAGES` 20 torn pages) or the secret route (Throne cleared, all six secret masters slain). Either key opens it for
 the cycle (`S.abbey`). `GATE_N`=6 keeps every "the six gates" rule (curses, raids, the rival, Trials, the Rift, shop
 stock, `topGate`, gate-count titles) on the valley's gates. Five rooms: three fights, the **Scriptorium** (a quiet door:
@@ -25,7 +25,7 @@ type) and Oswin's Ledger-Chain (+1% minion stats per headstone, up to 20%; a dow
 free Bone Spear once a room). Eight titles (Riverturner, Scriptor, Echo-Breaker, Unwritten, Seven Seals, The Last Keeper, The Hand That Writes, Both
 Endings).
 
-**The last page** (R3 PR B, game_abbey.gd; its eight endings: [20-last-pages](20-last-pages.md)). When the Hunger falls the Gates tab shows the Ledger's last page (it can be
+**The last page** (R3 PR B, game_abbey.gd; its eight endings: [20-last-pages](20-last-pages.md)). When the Hunger falls by night (a run by day does not end the story; in Ironman it does) the Gates tab shows the Ledger's last page (it can be
 put off; a banner waits). **Close the book** or **Keep writing** sets `S.ending` (once a cycle; `S.endHist` keeps every
 ending), unlocks its epilogue (*The quiet valley* or *The open book*, with a closing paragraph varied by your oath, the
 rival, the Memorial's size and an Eternal in the army) and its title. Each ending writes one **Ledger inscription**

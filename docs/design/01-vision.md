@@ -46,6 +46,10 @@ These decide arguments. An idea that serves two pillars beats one that serves no
 8. **Measured, not guessed.** Every number is checked by the balance bot against stated targets, and the measurement is
    written next to the constant.
 
+**Planned** (Mehmet, 2026-12-31): the player commands each fighter. Today your dead strike by themselves after your action;
+in the next big round every one of them has its own turn, move and target
+([R116](rounds/R116-every-fighter-has-its-turn.md)).
+
 ## The loop at each time scale
 
 | Scale | What the player does | What it feeds |

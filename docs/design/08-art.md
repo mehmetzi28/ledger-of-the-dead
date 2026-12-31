@@ -138,7 +138,7 @@ triangles a stone, cutting one shape from another); `make.py`, `arms.py` and `to
 
 ## Fog round the fights
 
-The empty space round a fight's floor is fog, not void (Mehmet, 2026-12-26; nights keep their dark). Its colours are in
+The empty space round a fight's floor is fog, not void (Mehmet, 2026-12-26; since 2026-12-31 in night fights too, there nearly the dark of the night's own rooms). Its colours are in
 `TINT` in `scripts/fog_bank.gd`, the fog and what the torches add to it: the Crypt cold and drowned, the Cathedral plain grey with a little
 candle in it, the Throne ash with gold in it, the Abbey ink and its green candles. A place with no row there takes the
 colours of its own floor and lights. A boss's second phase turns it the red of dried blood.

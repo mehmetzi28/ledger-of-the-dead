@@ -128,7 +128,17 @@ remembers: wings you hold, your fallen waiting below, safe doors, minions who ea
 Abbey (done). 7. A soul: the rival's race (done), voices (done), endings (the music stays as it is). 8. Whole game check: bots balance it (done, 4.2 of [04-balance](04-balance.md)), a bug hunt and polish (#269, #270).
 9. Ready to show, all kept private (done: weaker PCs, [07-godot](07-godot.md)).
 
-## Proposed next (2026-12-26, not decided)
+## Next: every fighter has its turn (R116)
+
+Decided by Mehmet, 2026-12-31: "make the game fully turn based", and from three choices "I command every fighter". Each of
+your dead gets its own turn, move and target, foes act in between, and rooms are weighed anew so that fights stay short.
+Spec: [R116](rounds/R116-every-fighter-has-its-turn.md), seven parts that merge one by one behind a switch.
+
+- **Part 1 is done** on the branch `claude/turns-part-1` (not merged yet): `act` is cut in four, and the same seeds give the same games.
+- **Part 3** is the first Mehmet can play. Part 5 waits for what he says of it.
+- **Open, for Mehmet**: do four of your six fight, with two waiting to step in? Does a day run go from four rooms to three? Do you command each fighter in the Bone Pit too, as a later round?
+
+## Proposed after it (2026-12-26, not decided)
 
 From the ideas of all the roles. Mehmet has said "Start" to round 1, *Ready for friends* (last row of the table below); the
 rounds after it are a proposal, and what friends find comes first.
@@ -205,6 +215,7 @@ Phase 11 rounds join this table as they merge.
 | Fog round the fights | - | #337 | Mehmet: "Add a fog surrounding the fight scenes to cover up void. Except nights." A bank of fog lies round every fight's floor, tinted by place, dark red in a boss's second phase, lighter to draw and still on Low; the fights of a night have none ([16-presentation.md](systems/16-presentation.md)) |
 | Small visual fixes | - | #338 | what the two rounds before it saw and left: no wall corner hides the Warren's, the Crypt's and the Cathedral's night bosses when the last room has a door in its back wall; no river water inside the boat in the story scenes; the lines quoted in the endings have their quote marks; no fight numbers or banners ("Victory", "Room 1/4") hang over the yard or the title; the Abbey's fog in its boss's second phase is a duller red |
 | Ready for friends | round 1 | #339 | what a friend's PC can tell us, before friends play. **Report a problem** in Options writes one zip to Documents (note, picture, saves, settings, play log, game logs, the machine) with the player's and the PC's names taken out of the notes and logs; nothing is sent. The game's log is written line by line, so a crash no longer leaves it empty. A **version** stands on the title, in Options and in the report. The **play log** has a record for each night, and a first new game asks once whether to keep it. Also: a night's walk is silent (the last track used to play on), and the fight's band and hover card show no foe's name or health numbers |
+| First reports from a player | - | Dec 31 | **By day first, then by night** (Mehmet): a new gate opens for runs at once, one cleared run opens its night, and only the night fells the keeper and opens the next gate ([18-one-night.md](systems/18-one-night.md); first bot figures in [04-balance.md](04-balance.md) 4.2). Fog in night fights too, and they stand in different rooms. Bodies no longer slide off their rings, a boss no longer hides its guard, and the camera finds its place again after a boss's entrance and in later rooms. A full bag says so at the button and offers its weakest piece to throw away. The gear card's words are no longer squeezed into a column of letters. New checks for each: "thin" text in `textcheck`, places and the boss's guard in the smoke test |
 
 ## Ride-alongs
 
