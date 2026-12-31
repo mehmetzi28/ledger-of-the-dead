@@ -1903,7 +1903,7 @@
   "Epic": "Destansı",
   "Epic gear · costs": "Destansı teçhizat · bedeli",
   "Equip": "Kuşan",
-  "Equip it from your bag. Gear returns to the bag if it is released or shattered": "Çantandan kuşandır. Bırakılır ya da parçalanırsa teçhizatı çantaya döner",
+  "Wears gear from your bag. If it is lost, the gear comes back": "Çantandaki teçhizatı kuşanır. Yok olursa teçhizat çantana döner",
   "Equipment": "Donanım",
   "Erases this character, its army, gear, skills and titles, and starts again on day #": "Bu karakteri, ordusunu, teçhizatını, yeteneklerini ve unvanlarını siler ve gün #'den yeniden başlar",
   "Eternal": "Ebedi",
@@ -2842,6 +2842,9 @@
   "Your army is full. Release someone to make room": "Ordun dolu. Yer açmak için birini serbest bırak",
   "Your bag is full. Sell or discard something first": "Çantan dolu. Önce bir şey sat ya da at",
   "Your bag is full. Make room first": "Çantan dolu. Önce yer aç",
+  "Your bag is full. Its weakest piece:": "Çantan dolu. En zayıf parçası:",
+  "By night: after a run by day": "Gece: önce gündüz temizle",
+  "Clear this gate once by day, and you can go down by night": "Bu kapıyı bir kez gündüz temizle, sonra gece de inebilirsin",
   "Your best, kept through every New Game+": "En iyilerin, her Yeni Oyun+'ta korunur",
   "Your downed minions never shatter": "Yere düşen hizmetkârların asla parçalanmaz",
   "Your fingers are stained black now, and the stain does not wash out. When you sleep, you hear pages turning. The townsfolk have started crossing the street when you pass, and the dogs have stopped barking at you altogether": "Parmakların artık kara lekeli ve leke çıkmıyor. Uyuduğunda sayfaların döndüğünü duyuyorsun. Kasabalılar sen geçerken karşı kaldırıma geçmeye başladı ve köpekler sana havlamayı tamamen bıraktı",
@@ -3928,8 +3931,7 @@
   "As strong as you are": "Senin kadar güçlüler",
   "The day is spent. Come back tomorrow.": "Gün bitti. Yarın gel.",
   "The campaign waits here, by night": "Sefer burada, geceleyin sürer",
-  "First a run, then a night": "Önce bir koşu, sonra bir gece",
-  "Its keeper falls for good only at night. That opens the next gate, and this one for your runs. It ends the day.": "Bekçisi ancak geceleyin temelli düşer. Bu, sonraki kapıyı ve bu kapıyı koşularına açar. Günü bitirir.",
+  "Its keeper falls for good only at night, and that opens the next gate. It ends the day.": "Bekçisi ancak geceleyin temelli düşer, bu da sonraki kapıyı açar. Günü bitirir.",
   "A long night in a gate that is yours: loot, held rooms, and whoever you left there. It ends the day.": "Senin olan bir kapıda uzun bir gece: ganimet, tuttuğun odalar ve orada bıraktıkların. Günü bitirir.",
   "Click a foe, then choose a blow. Strike (#) gives mana back, Soul Siphon (#) heals you, Bone Ward (#) shields you. Your dead strike with you, then the foes answer": "Bir düşmana tıkla, sonra bir hamle seç. Vuruş (#) mana geri verir, Ruh Emme (#) seni iyileştirir, Kemik Kalkanı (#) seni korur. Ölülerin seninle vurur, sonra düşmanlar karşılık verir",
   "Every kill leaves a body. Raise one and it fights beside you. Your first always answers. Later ones cost mana and can fail": "Her öldürdüğün bir ceset bırakır. Birini dirilt, yanında dövüşsün. İlki her zaman kalkar. Sonrakiler mana ister ve kalkmayabilir",
@@ -3955,8 +3957,8 @@
   "Grow at home": "Evde güçlen",
   "Spend your points, buy a potion, dress for the next gate. Something new opens most dawns": "Puanlarını harca, bir iksir al, sonraki kapıya hazırlan. Çoğu şafakta yeni bir şey açılır",
   "Win gates by night": "Kapıları gece kazan",
-  "By day you gather. Only a night wins a gate for good and opens the next": "Gündüz toplarsın. Bir kapıyı temelli kazandıran ve sonrakini açan yalnızca gecedir",
-  "The next gate opens at level #. Until then, runs in the gates you have won bring levels, gold and bodies": "Sonraki kapı seviye #'de açılır. O zamana dek kazandığın kapılardaki koşular seviye, altın ve ceset getirir",
+  "Clear a new gate by day and you can go down into it. Only a night wins it for good and opens the next": "Yeni bir kapıyı gündüz temizle, sonra gece içine inebilirsin. Onu temelli kazandıran ve sonrakini açan yalnızca gecedir",
+  "The next gate asks for level #. Until then, runs in the gates you have won bring levels, gold and bodies": "Sonraki kapı seviye # ister. O zamana dek kazandığın kapılardaki koşular seviye, altın ve ceset getirir",
   "Press + next to a stat. Constitution keeps you alive, Will raises more of the dead": "Bir niteliğin yanındaki +'ya bas. Dayanıklılık seni hayatta tutar, İrade daha çok ölü diriltir",
   "Enter the Rat Warren and win a room, then raise what fell. Your first raise always answers": "Rat Warren'a gir ve bir oda kazan, sonra düşeni dirilt. İlk dirilttiğin her zaman kalkar",
   "Four rooms, and the Rat King in the last. A fall costs you no watch if you retry the room": "Dört oda, sonuncusunda Rat King. Düşersen odayı yeniden denemek nöbet harcamaz",
@@ -6210,12 +6212,12 @@
    "Bir günde düşman yen, oda temizle ve bir kapı temizle; karşılığı bir nitelik puanı ve TP. Bitmemiş görevin bedeli yok"
   ],
   [
-   "A day has # watches. Entering a gate or the Tower uses one; when the last is spent the day ends. A night in a gate can begin while a watch is left, and it ends the day. A keeper falls for good only at night: that opens the next gate, once you have its level, and the won gate for runs by day (Ironman has no nights: there a run wins a gate). The daily quest asks you to defeat # foes, clear # rooms (gate rooms or Tower floors) and clear # dungeon. Finish it for # stat point and #% of a level in XP. Leave it unfinished and it simply lapses at dawn, at no cost",
-   "Bir günün # nöbeti var. Bir kapıya ya da Kuleye girmek birini harcar; sonuncusu bitince gün biter. Bir kapıda gece, nöbet kaldıkça başlayabilir ve günü bitirir. Bir bekçi ancak geceleyin temelli düşer: bu, seviyen yetince sonraki kapıyı, kazandığın kapıyı da gündüz koşularına açar (Demir Adam oyununda gece yoktur: orada kapıyı koşu kazanır). Günlük görev # düşman yenmeni, # oda temizlemeni (kapı odaları ya da Kule katları) ve # kapı temizlemeni ister. Bitirince # nitelik puanı ve bir seviyenin %#'i kadar TP. Bitirmezsen şafakta bedelsizce düşer"
+   "A day has # watches. Entering a gate or the Tower uses one; when the last is spent the day ends. A night in a gate can begin while a watch is left, and it ends the day. A keeper falls for good only at night: that opens the next gate, once you have its level (Ironman has no nights: there a run wins a gate). The daily quest asks you to defeat # foes, clear # rooms (gate rooms or Tower floors) and clear # dungeon. Finish it for # stat point and #% of a level in XP. Leave it unfinished and it simply lapses at dawn, at no cost",
+   "Bir günün # nöbeti var. Bir kapıya ya da Kuleye girmek birini harcar; sonuncusu bitince gün biter. Bir kapıda gece, nöbet kaldıkça başlayabilir ve günü bitirir. Bir bekçi ancak geceleyin temelli düşer: bu, seviyen yetince sonraki kapıyı açar (Demir Adam oyununda gece yoktur: orada kapıyı koşu kazanır). Günlük görev # düşman yenmeni, # oda temizlemeni (kapı odaları ya da Kule katları) ve # kapı temizlemeni ister. Bitirince # nitelik puanı ve bir seviyenin %#'i kadar TP. Bitirmezsen şafakta bedelsizce düşer"
   ],
   [
-   "Clear # gates and a Necropolis and a bounty board appear: buildings, fusion and contracts",
-   "# kapı temizle; bir Kasaba sayfası ve bir ödül panosu belirir: binalar, birleştirme ve sözleşmeler"
+   "Win # gates and a Necropolis and a bounty board appear: buildings, fusion and contracts",
+   "# kapı kazan; bir Kasaba sayfası ve bir ödül panosu belirir: binalar, birleştirme ve sözleşmeler"
   ],
   [
    "Once # gates are cleared, from level #, a separate climb opens: one fight per floor, a warden with a unique every tenth floor, checkpoints as you go",
@@ -26426,8 +26428,8 @@
    "Ten Defter kabı"
   ],
   [
-   "A gate's level opens its night, once the keeper before it has fallen. Runs by day may go there once its own keeper has fallen by night; the Rat Warren is open from the start",
-   "Önceki kapının bekçisi düştükten sonra, bir kapının seviyesi onun gecesini açar. Gündüz koşuları oraya ancak kendi bekçisi gece düşünce gidebilir; Rat Warren baştan açıktır"
+   "A gate opens for runs by day at its level, once the keeper before it has fallen by night. Clear it once and you can go down there by night too. Whatever else asks for cleared gates counts those won by night",
+   "Bir kapı, önceki kapının bekçisi gece düştükten sonra, kendi seviyesinde gündüz koşularına açılır. Onu bir kez temizle, sonra gece de inebilirsin. Temizlenmiş kapı isteyen başka her şey gece kazanılanları sayar"
   ]
  ]
 }

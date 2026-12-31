@@ -1138,8 +1138,6 @@ static func pickGate(B = null):
 			i = J.n(i) + 1.0
 			pass
 		_first1 = false
-		if J.lt(i, float(L_GameData.DUNGEONS.size())) and not L_GameNights.run_open(i):
-			continue   # its keeper still stands: only a night goes there
 		if not (J.lt(i, (float(L_GameData.DUNGEONS.size()) if L_GameData.DUNGEONS is Array else J.length_(L_GameData.DUNGEONS)))):
 			break
 		if (((not J.t(L_GameAbbey.gateLocked(i))) if J.eq(J.typeof_(J.fv(L_GameAbbey.gateLocked)), "function") else J.ge(l, J.g(J.gi(L_GameData.RK, i), "unlock"))) and (J.t((B.get("push") if B is Dictionary else J.g(B, "push"))) or J.ge(l, J.add(J.gi(L_GameData.SAFE, i), (J.m_round(L_GameData.ngpRec(i)) if J.eq(J.typeof_(J.fv(L_GameData.ngpRec)), "function") else 0.0))))):

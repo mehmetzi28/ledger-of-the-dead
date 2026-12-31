@@ -514,9 +514,7 @@ static func _top():
 					pass
 				L_GameRuns.takeGear((m_7.get("uid") if m_7 is Dictionary else J.g(m_7, "uid")), "weapon")
 				J.fcall(ok_2, [J.g((m_7.get("eq") if m_7 is Dictionary else J.g(m_7, "eq")), "weapon"), "kept when the bag is full"])
-				var _f50 = func(x_1 = null):
-					return J.mc_test(_RE7, (x_1.get("m") if x_1 is Dictionary else J.g(x_1, "m")))
-				J.fcall(ok_2, [J.mc_some((L_GameData.S.get("notices") if L_GameData.S is Dictionary else J.g(L_GameData.S, "notices")), _f50)])
+				J.fcall(ok_2, [L_GamePlayer.refused != null and J.mc_test(_RE7, L_GamePlayer.refused.m), "the button says why"])
 				if L_GameData.S is Dictionary: L_GameData.S["inv"] = []
 				else: J.sk(L_GameData.S, "inv", [])
 				J.fcall(arena_2, [[J.fcall(foe_2, [])]])

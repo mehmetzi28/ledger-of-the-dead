@@ -969,7 +969,7 @@ static func _top():
 				else: J.sk(L_UiIcons.ui, "tab", "help")
 				var h_16 = J.fcall(renderAll_3, ["help"])
 				var _t131 = J.mc_includes(h_16, ((("Once " + J.s((L_GamePhasesTown.OPEN_AT.get("tower") if L_GamePhasesTown.OPEN_AT is Dictionary else J.g(L_GamePhasesTown.OPEN_AT, "tower")))) + " gates are cleared, from level ") + J.s((L_GameData.TW.get("unlock") if L_GameData.TW is Dictionary else J.g(L_GameData.TW, "unlock")))))
-				J.fcall(ok_3, [(J.mc_includes(h_16, (("Clear " + J.s((L_GamePhasesTown.OPEN_AT.get("town") if L_GamePhasesTown.OPEN_AT is Dictionary else J.g(L_GamePhasesTown.OPEN_AT, "town")))) + " gates")) if (_t131 is Array or _t131 is Dictionary or (_t131 and _t131 == _t131)) else _t131)])
+				J.fcall(ok_3, [(J.mc_includes(h_16, (("Win " + J.s((L_GamePhasesTown.OPEN_AT.get("town") if L_GamePhasesTown.OPEN_AT is Dictionary else J.g(L_GamePhasesTown.OPEN_AT, "town")))) + " gates")) if (_t131 is Array or _t131 is Dictionary or (_t131 and _t131 == _t131)) else _t131)])
 				var _t132 = J.mc_includes(J.fcall(cdx_2, ["tower"]), (("Opens once " + J.s((L_GamePhasesTown.OPEN_AT.get("tower") if L_GamePhasesTown.OPEN_AT is Dictionary else J.g(L_GamePhasesTown.OPEN_AT, "tower")))) + " gates are cleared"))
 				J.fcall(ok_3, [(J.mc_includes(J.fcall(cdx_2, ["town"]), (("open once " + J.s((L_GamePhasesTown.OPEN_AT.get("town") if L_GamePhasesTown.OPEN_AT is Dictionary else J.g(L_GamePhasesTown.OPEN_AT, "town")))) + " gates are cleared")) if (_t132 is Array or _t132 is Dictionary or (_t132 and _t132 == _t132)) else _t132)])
 			return J.fcall(J.get_global("steps"), [["a save that already used a feature keeps it", _f124], ["the story and tips announce the Tower and the shrine when they open", _f126]])

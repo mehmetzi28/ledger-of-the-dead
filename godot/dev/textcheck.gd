@@ -1,13 +1,14 @@
 extends SceneTree
 # B8: reads the text of every page as it is drawn: each size must be on the type scale (Gothic.SIZES), each colour
 # must stand out from the page (4.5 : 1 or more, unless what it names is switched off), no word may be cut off without its whole text on hover,
-# none may be squeezed into a column of letters, and no page may be wider than its room.
+# none may be squeezed into a column of letters (a wrapping text under three letters wide is "thin"), and no page may be wider than its room.
 #   godot --headless --path godot -s res://dev/textcheck.gd -- [--save=PATH] [--lang=tr] [--scale=1.3] [--steps="gates;army;!dawnx"] [--out=DIR]
-# A step is a page's name, or presses "!a:k" joined by "+", "fight" (strikes until the room is won), "*_show_options" (a call to main.gd); "@" before a step keeps the page as it is. --out saves a picture of each (needs a display).
+# A step is a page's name, or presses "!a:k" joined by "+", "fight" (strikes until the room is won), "armed" (every minion can wear gear and wears none), "*_show_options" (a call to main.gd); "@" before a step keeps the page as it is. --out saves a picture of each (needs a display).
 # --texts prints every text with what shows on hover. A sign doubled, or a percentage written the English way in Turkish, is bad too.
 # Prints "TEXT BAD" lines (once per kind) and ends with "TEXTCHECK OK" or "TEXTCHECK FAILED".
 const Gothic = preload("res://scripts/gothic.gd")
-const PAGES := "!dawnx;vmap;gates;tower;war;rift;trial;army;charms;fuse;workshop;garden;town;market;bm;pit;crypt;library;pantheon;skills;gear;hforge;brew;scars;purse;lore;mem;titles;!collsub:ms;!collsub:cos;rec;hist;bes;codex;help;settings;!enter:0"
+const Data = preload("res://game/game_data.gd")
+const PAGES := "!dawnx;vmap;gates;tower;war;rift;trial;army;charms;fuse;workshop;garden;town;market;bm;pit;crypt;library;pantheon;skills;gear;hforge;brew;scars;purse;lore;mem;titles;!collsub:ms;!collsub:cos;rec;hist;bes;codex;help;settings;!enter:0;armed+fight"
 
 const NAME_LEN := 32   # a name this short is shown whole; longer words may end in an ellipsis if all of them show on hover
 
@@ -62,6 +63,11 @@ func go() -> void:
 				for turn in 60:
 					if m.state.get("mode") == "battle":
 						await m._press("act", "strike")
+				await create_timer(4.0).timeout   # the numbers and the banner over the field fade out first
+			elif p == "armed":
+				for u in Data.S.army:
+					u["armed"] = true
+					u["eq"] = {"weapon": null, "armor": null, "relic": null}
 			else:
 				await m._press("tab", p)
 			await settle()
@@ -139,6 +145,9 @@ func _check(c: Control, where: String) -> void:
 		if ct < (3.0 if off else 4.5):
 			_say(where, "faint", "%.1f #%s %s" % [ct, col.to_html(), says])
 	var f: Font = c.get_theme_font("normal_font" if c is RichTextLabel else "font")
+	if not c is Button and c.autowrap_mode != TextServer.AUTOWRAP_OFF and t.length() > 12 \
+			and c.size.x < f.get_string_size("mmm", HORIZONTAL_ALIGNMENT_LEFT, -1, px).x:
+		_say(where, "thin", "%d px wide, %d lines %s" % [int(c.size.x), c.get_line_count(), says])
 	if c is Label:
 		if c.autowrap_mode == TextServer.AUTOWRAP_OFF:
 			if (c.clip_text or c.text_overrun_behavior != TextServer.OVERRUN_NO_TRIMMING) and (t.length() <= NAME_LEN or not _hover(c)) \

@@ -78,7 +78,7 @@ static var home: Array = []   # those who are not in the fight
 
 
 # ------------------------------------------------------------------ the campaign goes by night
-## A keeper falls for good only at night: that opens the next gate, and the gate itself for the day's runs.
+## A keeper falls for good only at night, and that opens the next gate: first for the day's runs, then for the night.
 static func leads() -> bool:
 	return L_GameData.S.get("kept") is Dictionary
 
@@ -100,9 +100,9 @@ static func waits_for(di) -> int:
 	return int(di) - 1 if J.n(di) > 0.0 and J.n(di) < J.n(L_GameData.GATE_N) and not kept(J.n(di) - 1.0) else -1
 
 
-## Whether the day's runs may go there. The Warren is open from the start: a run teaches how to fight.
+## Whether the day's runs may go there: as soon as the gate opens.
 static func run_open(di) -> bool:
-	return J.n(di) == 0.0 or kept(di)
+	return not J.t(L_GameAbbey.gateLocked(di))
 
 
 ## An older save, from when a run was enough, or a new campaign.
@@ -208,15 +208,18 @@ static func _keep(di: float, lines: Array) -> void:
 		return
 	L_GameData.S.kept[J.s(di)] = L_GameData.S.day
 	var nm := J.s(L_GameData.DUNGEONS[int(di)].name)
-	lines.append(["The " + nm.trim_prefix("The ") + " is yours: you can run it by day now.", "ok"])
+	lines.append(["The " + nm.trim_prefix("The ") + " is yours for good.", "ok"])
 	if di + 1.0 < J.n(L_GameData.GATE_N):
 		lines.append(["The way to the " + J.s(L_GameData.DUNGEONS[int(di) + 1].name).trim_prefix("The ") + " is open, from level " + J.s(L_GameData.RK[int(di) + 1].unlock) + ".", "ok"])
 
 
 # ------------------------------------------------------------------ may you, and who
-## Which gates can be walked by night: all, once a run has cleared the Warren, where the guide leads a new player.
+## Which gates can be walked by night: those a run has cleared once. A gate where a night was walked, or someone of yours
+## is down there, or whose keeper has fallen, stays open: older saves went down without a run.
 static func open(di) -> bool:
-	return WANT.has(int(di)) and not J.t(L_GameModes.ironOn()) and (J.gt(di, 0.0) or J.gt(L_GamePlayer.T_("clrN0"), 0.0))
+	var S_: Dictionary = L_GameData.S
+	return WANT.has(int(di)) and not J.t(L_GameModes.ironOn()) and (J.gt(L_GamePlayer.T_("clrN" + J.s(di)), 0.0) or kept(di)
+		or J.t(J.gi(_or(S_.get("nights"), {}), J.s(di))) or not below(di).is_empty() or not holds(di).is_empty())
 
 
 static func can(di) -> bool:

@@ -2436,7 +2436,11 @@ static func _top():
 				var _t260 = null
 				if _o259 is Dictionary: _o259["cur"] = _t260
 				else: J.sk(_o259, "cur", _t260)
+				J.fcall(ok_7, [not J.t(L_GameRivalTrials.trialOpen()), "a run in the Throne while its keeper stands does not open it"])
+				var was_ngp = L_GameData.S.get("ngp")
+				L_GameData.S["ngp"] = 1.0
 				J.fcall(ok_7, [L_GameRivalTrials.trialOpen(), "a past Throne clear keeps it open"])
+				L_GameData.S["ngp"] = was_ngp
 				J.fcall(ok_7, [(not J.t(L_GameRivalTrials.trialPlan())), "but a gate must be cleared in this book"])
 			var _f261 = func():
 				var _f262 = func(d_9 = null):

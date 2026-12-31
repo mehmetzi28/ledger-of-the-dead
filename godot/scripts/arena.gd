@@ -434,11 +434,13 @@ var _moves := 0
 func enter_move() -> void:
 	if not feel or not _persp:
 		return
-	var f0 := cam_focus
-	var s0 := cam_size
-	cam_focus = f0 + Vector3(0, 0.4, -1.4)
+	if _off_tw and _off_tw.is_valid():   # the move over from the last room's view is not where this one ends
+		_off_tw.kill()
+		_view_off = _fight_off()
+	var s0 := _view_size * _zoom
+	cam_focus = FIGHT_FOCUS + Vector3(0, 0.4, -1.4)
 	cam_size = s0 * 1.2
-	await cam_move(f0, s0, 0.95)
+	await cam_move(FIGHT_FOCUS, s0, 0.95)
 
 
 ## R101: a big moment (a boss falls, your strongest spell lands): the camera leans in toward it a little, holds, and
@@ -627,7 +629,7 @@ func set_theme(gate: int, night := false, room := 0) -> void:
 	Batch.bake(_props_root)
 	_clear_sight(true)
 	if not yard:
-		_bank.dress(gate, th, _torches, NIGHT_FOG if night else Color(NIGHT_FOG, 0.0))
+		_bank.dress(gate, th, _torches, NIGHT_FOG if night else Color(NIGHT_FOG, 0.0), get_parent().get("_night") != null)
 
 
 func _glow(c: Color, energy := 3.0) -> StandardMaterial3D:
@@ -1311,6 +1313,16 @@ func layout(units: Array) -> Dictionary:
 	var out := {}
 	var front := units.filter(func(u): return str(u.get("row", "f")) != "b")
 	var back := units.filter(func(u): return str(u.get("row", "f")) == "b")
+	var lone := front.filter(func(u): return str(u.get("side", "ally")) == "foe" and u.get("boss", false))
+	if lone.size() == 1 and front.size() > 1 and 1 + _files(front.size() - 1).size() + _files(back.size()).size() <= 4:
+		# a boss hides whoever shares its file: it stands alone before them
+		var rest := front.filter(func(u): return u != lone[0])
+		out[str(lone[0].key)] = slot_pos("foe", "f", 0, 1, 0)
+		for i in rest.size():
+			out[str(rest[i].key)] = slot_pos("foe", "f", i, rest.size(), 1)
+		for i in back.size():
+			out[str(back[i].key)] = slot_pos("foe", "b", i, back.size(), 1 + _files(rest.size()).size())
+		return out
 	var fm := FILE_MAX
 	if _files(front.size()).size() + _files(back.size()).size() > 4:
 		fm = FILE_MAX + 1
@@ -1384,8 +1396,10 @@ func sync(state: Dictionary, animate_new := true) -> void:
 	_daylight(int(state.get("watches", 0)) if place and state.get("mode") == "town" else -1)
 	_floor_root.visible = not place
 	_props_root.visible = not place
-	# none in the fights of a night walked through a gate (main holds the walk; _night here is only a moonlit backdrop)
-	_bank.visible = sc == "fight" and _theme != -1 and get_parent().get("_night") == null
+	var fog := sc == "fight" and _theme != -1
+	if fog and not _bank.visible:
+		_bank.begin()
+	_bank.visible = fog
 	for fk in figures:
 		figures[fk].visible = not place and fk != intro_key
 	in_battle = str(state.get("mode", "town")) == "battle"
@@ -1423,6 +1437,7 @@ func sync(state: Dictionary, animate_new := true) -> void:
 	if figure_style == "paintings":
 		_fetch_icons(units + foes)
 	var seen := {}
+	var opening := not home and not figures.has("p")   # nobody of yours is here yet: they came in with you, they are not raised
 	for u in units + foes:
 		var k := str(u.key)
 		seen[k] = true
@@ -1440,7 +1455,7 @@ func sync(state: Dictionary, animate_new := true) -> void:
 				f.set_yard(true, _yard_look(k, pos[k]), true)
 			if k == intro_key:   # R111: the boss waits unseen for its entrance
 				f.visible = false
-			elif animate_new:
+			elif animate_new and not (opening and f.side == "ally"):
 				f.emerge()
 				if not home and f.side == "ally":   # a raised one climbs out in the necromancer's green-violet fire
 					Vfx.play(self, "wisp", pos[k] + Vector3(0, 0.55, 0), 1.5, Color(0.45, 1.0, 0.65, 0.85), 0.9)
@@ -1454,6 +1469,9 @@ func sync(state: Dictionary, animate_new := true) -> void:
 		if not seen.has(k):
 			var f: Figure = figures[k]
 			figures.erase(k)
+			if not animate_new:   # the place itself changes: nobody is left sinking in the new one
+				f.queue_free()
+				continue
 			var tw := f.create_tween()
 			tw.tween_property(f, "position:y", -1.5, 0.5)
 			tw.tween_callback(f.queue_free)
@@ -4022,8 +4040,7 @@ func boss_intro(key: String, on_reveal: Callable = Callable()) -> void:
 	var f: Figure = figures[key]
 	intro_on = true
 	_skip = false
-	var size0 := cam_size
-	var focus0 := cam_focus
+	var size0 := _view_size * _zoom   # (not where the camera is now: it may still be coming down into the room)
 	var at := f.home
 	cam_move(Vector3(at.x + 0.6, 0.7, lerpf(at.z, -3.3, 0.6)), size0 * 0.74, 0.8)
 	await _iw(0.75)
@@ -4055,7 +4072,7 @@ func boss_intro(key: String, on_reveal: Callable = Callable()) -> void:
 		Sound.play("boss")
 		shake(0.35, 0.5)
 		await _iw(1.5)
-	await cam_move(focus0, size0, 0.6 if not _skip else 0.25)
+	await cam_move(FIGHT_FOCUS, _view_size * _zoom, 0.6 if not _skip else 0.25)
 	intro_on = false
 	_skip = false
 

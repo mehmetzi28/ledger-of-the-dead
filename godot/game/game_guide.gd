@@ -267,7 +267,7 @@ static func intro_lines() -> Array:
 		["atk", "Fight in the gates", "A gate is a few rooms of foes, and a boss."],
 		["raise", "Raise what you kill", "Every fallen foe leaves a body. Raise it, and it fights for you."],
 		["town", "Grow at home", "Spend your points, buy a potion, dress for the next gate. Something new opens most dawns."],
-		["day", "Win gates by night", "By day you gather. Only a night wins a gate for good and opens the next."],
+		["day", "Win gates by night", "Clear a new gate by day and you can go down into it. Only a night wins it for good and opens the next."],
 	]
 
 
@@ -290,6 +290,8 @@ static func _step() -> Dictionary:
 			point = ["enter:%d" % g, "gpick:%d" % g] + point
 		elif L_GameNights.can(float(g)):
 			point = ["nightpick:%d" % g, "gpick:%d" % g] + point
+		elif not L_GameNights.open(float(g)) and L_GameNights.run_open(float(g)) and J.n(_P().get("lvl", 1)) >= _need(g):   # a run there comes first
+			point = ["enter:%d" % g, "gpick:%d" % g] + point
 		elif day >= 0:   # not tonight: a run by day in a gate already won
 			point = ["enter:%d" % day, "gpick:%d" % day] + point
 	if first in [1, 2, 5, 6, 7, 8] and J.n(_S().get("watches", 0)) <= 0.0:   # no watch left: end the day first
@@ -297,11 +299,17 @@ static func _step() -> Dictionary:
 	var words := str(steps[first][2])
 	if first >= STEP_GATES and L_GameNights.leads():   # the next gate is still sealed: what to do till then
 		var g := L_GameNights.next_gate()
-		var need := J.n(J.g(J.gi(L_GameData.RK, float(g)), "unlock"))
-		if g > 0 and J.n(_P().get("lvl", 1)) < need:
-			words = "The next gate opens at level %d. Until then, runs in the gates you have won bring levels, gold and bodies." % int(need)
+		var need := _need(g) if g > 0 else 0.0
+		if J.n(_P().get("lvl", 1)) < need:
+			words = "The next gate asks for level %d. Until then, runs in the gates you have won bring levels, gold and bodies." % int(need)
 	return {"i": first, "done": done, "n": steps.size(), "t": str(steps[first][0]), "m": words,
 		"point": point}
+
+
+## The level for the campaign's next step: the gate's own for a night, the one its runs advise before that.
+static func _need(g: int) -> float:
+	var need := J.n(J.g(J.gi(L_GameData.RK, float(g)), "unlock"))
+	return need if L_GameNights.open(float(g)) else maxf(need, J.n(L_GameData.tierRec(float(g), 0.0)))
 
 
 ## Before the next gate, while the steps last: the one thing at hand that would make you stronger, said until it is done

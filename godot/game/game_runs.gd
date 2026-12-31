@@ -415,7 +415,7 @@ static func startTower(f = null):
 	L_GameData.spawnFloor()
 
 static func startRun(di = null):
-	if (((((not J.eq(L_GameData.S.get("mode"), "town")) or J.le(L_GameData.S.get("watches"), 0.0)) or not J.t(J.gi(L_GameData.RK, di))) or J.t(L_GameAbbey.gateLocked(di)) or not L_GameNights.run_open(di)) or not J.t(L_GameMap.mapCan(L_GameMap.gateNode(di)))):
+	if (((((not J.eq(L_GameData.S.get("mode"), "town")) or J.le(L_GameData.S.get("watches"), 0.0)) or not J.t(J.gi(L_GameData.RK, di))) or not L_GameNights.run_open(di)) or not J.t(L_GameMap.mapCan(L_GameMap.gateNode(di)))):
 		return null
 	L_GameMap.mapGo(L_GameMap.gateNode(di))
 	var _o1 = L_GameData.S
@@ -1327,7 +1327,8 @@ static func act(kind = null):
 static func gateCleared(r = null):
 	var di = (r.get("di") if r is Dictionary else J.g(r, "di"))
 	var fk = L_GameGateRules.runFarm()
-	L_GameFaithStory.unlockStory(("g" + J.s(di)), r)
+	var won: bool = J.eq(di, 0.0) or J.t(J.g(r, "night")) or L_GameNights.kept(di)   # past the Warren only a night wins a gate: its page, and all that asks for a cleared gate, wait for it
+	if won: L_GameFaithStory.unlockStory(("g" + J.s(di)), r)
 	if r is Dictionary: r["cleared"] = true
 	else: J.sk(r, "cleared", true)
 	var _o1 = L_GameData.S.get("quest")
@@ -1336,9 +1337,12 @@ static func gateCleared(r = null):
 	else: J.sk(_o1, "clears", _t2 + 1.0)
 	L_GameData.S["ti"] = (L_GameData.S.get("ti") if J.t(L_GameData.S.get("ti")) else {})
 	J.sk(L_GameData.S.get("ti"), "clr", (J.g(L_GameData.S.get("ti"), "clr") if J.t(J.g(L_GameData.S.get("ti"), "clr")) else {}))
-	J.si(J.g(L_GameData.S.get("ti"), "clr"), di, 1.0)
+	if won: J.si(J.g(L_GameData.S.get("ti"), "clr"), di, 1.0)
+	var shut := not L_GameNights.open(di)
 	L_GamePlayer.tally(("clrN" + J.s(di)))
-	if J.eq(di, 5.0) and not J.t(r.get("tw") if r is Dictionary else null):
+	if shut and L_GameNights.open(di):
+		L_GamePlayer.notify("The way down into the " + J.s(L_GameData.DUNGEONS[int(J.n(di))].name).trim_prefix("The ") + " by night is open.", "ok")
+	if won and J.eq(di, 5.0) and not J.t(r.get("tw") if r is Dictionary else null):
 		L_GameSiege2.stierNotice("throne")
 	if ((L_GameWx.WX_ON is Array or L_GameWx.WX_ON is Dictionary or (L_GameWx.WX_ON and L_GameWx.WX_ON == L_GameWx.WX_ON)) and J.t(L_GameWx.wxIs("snow"))):
 		L_GamePlayer.tally("snowWins")
@@ -1909,7 +1913,7 @@ static func unequip(sl = null):
 	if (J.eq(L_GameData.S.get("mode"), "battle") or not J.t(J.gi(L_GameData.S.get("equip"), sl))):
 		return null
 	if (J.ge(J.length_(L_GameData.S.get("inv")), L_GameData.bagMax()) and not J.t(J.g(J.gi(L_GameData.ITEM, J.g(J.gi(L_GameData.S.get("equip"), sl), "id")), "uq"))):
-		L_GamePlayer.notify("Your bag is full. Make room first.", "bad")
+		L_GamePlayer.refuse("Your bag is full. Make room first.")
 		return null
 	var _f1 = func():
 		J.mc_push(L_GameData.S.get("inv"), J.gi(L_GameData.S.get("equip"), sl))
@@ -2235,7 +2239,7 @@ static func takeGear(uid = null, sl = null):
 		return null
 	var it = J.gi((m.get("eq") if m is Dictionary else J.g(m, "eq")), sl)
 	if (J.ge(J.length_(L_GameData.S.get("inv")), L_GameData.bagMax()) and not J.t(J.g(J.gi(L_GameData.ITEM, (it.get("id") if it is Dictionary else J.g(it, "id"))), "uq"))):
-		L_GamePlayer.notify("Your bag is full. Make room first.", "bad")
+		L_GamePlayer.refuse("Your bag is full. Make room first.")
 		return null
 	J.mc_push(L_GameData.S.get("inv"), it)
 	J.si((m.get("eq") if m is Dictionary else J.g(m, "eq")), sl, null)
