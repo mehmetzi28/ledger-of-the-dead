@@ -79,6 +79,7 @@ jobs:
             "-- --smoke --keys --do=enter:0 --save=res://tests/fixtures/saves/day26.json" \
             "-- --smoke --do=gintro:on;enter:0 --save=new" \
             "-- --smoke --night=6 --seed=1 --lang=tr" \
+            "-- --smoke --night=4 --gate=1 --turns --seed=3" \
             "-- --smoke --night=6 --own --seed=11 --lang=tr" \
             "-- --smoke --ending --lang=tr" \
             "-- --smoke --tale --lang=tr" \

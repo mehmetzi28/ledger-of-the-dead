@@ -1,7 +1,7 @@
 # R116. Every fighter has its turn
 
-**Status** (2026-12-31): decided, the next big round ([05-roadmap](../05-roadmap.md)). Part 1 of section 10 is done on the branch
-`claude/turns-part-1`, not merged yet; nothing changes in play. The three questions in section 11 are **open**, for Mehmet.
+**Status** (2026-12-31): decided, the next big round ([05-roadmap](../05-roadmap.md)). Parts 1 to 3 of section 10 are done on the branch
+`claude/turns-part-3`, not merged yet; only the trial changes, with the switch on. The three questions in section 11 are **open**, for Mehmet.
 
 Design spec, 2026-12-31. Mehmet: "make the game fully turn based"; from three choices, "I command every fighter".
 Numbers marked * are my starting guesses for the Balance Designer. The rest was read in the code or the player's log.
@@ -166,7 +166,7 @@ Each part merges alone. A switch (`L_GameTurns.on`, off by default, "Every fight
 |---|---|---|---|
 | 1 (done) | Cut `act` in four. Nothing changes for the player; bot games come out identical | Coder | A roll moves by one place and every seed shifts. Check with a bot run before and after |
 | 2 | The round behind the switch: order, waiting for a press, the moves of section 3, `act_round`, tests | Coder | A blow that answers another (thorns, tooth, bursts) ends the fight in the middle of someone's turn: check for the end after every turn |
-| **3** | **The fight screen for it, with rough health numbers. The smallest part Mehmet can play** | UI/UX Designer, Coder for the numbers | Too many signs. A click meant for one fighter reaches the next: each press names whose turn it is for, and a late one is dropped |
+| **3** (done) | **The fight screen for it, with rough health numbers. The smallest part Mehmet can play** | UI/UX Designer, Coder for the numbers | Too many signs. A click meant for one fighter reaches the next: each press names whose turn it is for, and a late one is dropped |
 | 4 | A motion for each role move, a step forward for the one whose turn it is, shorter blows; sounds | Animator, then SFX Designer | Longer clips slow every fight. Hold to 0.5 s |
 | 5 | Four on the field, foe ranks, every place in section 6, retry, flight, defeat | Coder | Effects that hit "all your army" reach those behind. One function says who is on the field, and everything asks it |
 | 6 | Bot brain, then the full balance pass: gates, nights, Tower, sieges, rival, records | Balance Designer | Bots take no time to think. The seconds must come from people |

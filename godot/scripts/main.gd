@@ -543,7 +543,7 @@ func _say(msg: String, c := BONE) -> void:
 		_toast.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_toast.offset_left = -w / 2.0
 	_toast.offset_right = w / 2.0
-	_toast.offset_top = 52
+	_toast.offset_top = 52 if not _turns.on() else 96   # under the round's faces
 	_toast.size.y = 0.0
 	if _say_tw:
 		_say_tw.kill()   # the last message's fade must not take this one away early
@@ -4648,7 +4648,8 @@ func _inspect(k: String, on: bool) -> void:
 	var at: Vector2 = arena.cam.unproject_position(f.global_position + Vector3(0, 1.0, 0))
 	var vs := get_viewport().get_visible_rect().size
 	var foe := str(u.get("side", "")) == "foe"
-	var x := at.x + 60.0 if not foe else at.x - 60.0 - _insp.size.x
+	# in the turn-based fight on the outer side: between the two it would lie over whoever is up
+	var x := at.x + 60.0 if foe == _turns.on() else at.x - 60.0 - _insp.size.x
 	_insp.position = Vector2(clampf(x, 8.0, vs.x - _insp.size.x - 8.0), clampf(at.y - _insp.size.y * 0.5, 56.0, vs.y - _insp.size.y - 8.0))
 	_insp.modulate.a = 0.0
 	create_tween().tween_property(_insp, "modulate:a", 1.0, 0.12)

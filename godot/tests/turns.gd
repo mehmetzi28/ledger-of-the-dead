@@ -254,6 +254,13 @@ static func _top() -> void:
 		ok.call(absf(L_GameData.S.run.enemies[0].maxHp / L_GameWake.round_of(1) - T.TRIAL.boss[0]) < 0.1)
 		L_GameRuns.flee()
 		L_GameNight.end())
+	test.call("a fight in which role moves were made can be written down", func():
+		var k: Array = field.call(["vanguard", "striker"], [foe.call(), foe.call()])
+		L_GameRuns.act("strike")
+		ok.call(T.press(k[0], "role"))
+		ok.call(T.press(k[1], "role", L_GameData.S.run.enemies[0].id))
+		var rnd: Dictionary = J.json_clone(L_GameData.S).run.rnd
+		ok.call(rnd.rest.size() == 2 and rnd.rest.keys().all(func(x): return x is String), "who rests is kept"))
 	test.call("every word of it is in Turkish too", func():
 		var words: Array = T.STRIKE.values() + T.ROLE.values().map(func(x): return x[0]) + T.ROLE.values().map(func(x): return x[1])
 		for w in RegEx.create_from_string("return \"([A-Z][^\"]+)\"|\"([A-Z][^\"]+\\.)\"").search_all(FileAccess.get_file_as_string("res://game/game_turns.gd")):

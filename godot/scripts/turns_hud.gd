@@ -412,7 +412,7 @@ func _draw_row() -> void:
 func _face(ci: CanvasItem, r: Rect2, tex: Texture2D, edge: Color, lost: bool, tint := Color.WHITE) -> void:
 	ci.draw_rect(r, Color(0.06, 0.05, 0.045, 0.94 * tint.a))
 	if tex != null:
-		ci.draw_texture_rect(tex, r.grow(-3), false, tint if not lost else Color(0.45, 0.45, 0.45, tint.a))
+		ci.draw_texture_rect(tex, r.grow(-3), false, tint if not lost else Color(0.6, 0.6, 0.6, tint.a))
 	else:
 		Hud._skull(ci, r.get_center(), r.size.x * 0.33)
 	ci.draw_rect(r.grow(-1), Color(edge if not lost else edge.darkened(0.5), tint.a), false, 2.0 if r.size.x < 60 else 3.0)
@@ -440,7 +440,7 @@ func check(rnd: RandomNumberGenerator, bad: Array) -> void:
 		if who == "p":
 			main._tile_press("act", "strike")
 		else:
-			var can: Array = _view.moves.filter(func(m): return m.can)
+			var can: Array = _view.get("moves", []).filter(func(m): return m.can)
 			var id: String = armed if armed != "" else ("strike" if can.is_empty() else str(can[rnd.randi() % can.size()].id))
 			tile(id)
 			if armed != "": tile(armed)

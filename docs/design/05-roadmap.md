@@ -134,7 +134,8 @@ Decided by Mehmet, 2026-12-31: "make the game fully turn based", and from three 
 your dead gets its own turn, move and target, foes act in between, and rooms are weighed anew so that fights stay short.
 Spec: [R116](rounds/R116-every-fighter-has-its-turn.md), seven parts that merge one by one behind a switch.
 
-- **Part 1 is done** on the branch `claude/turns-part-1` (not merged yet): `act` is cut in four, and the same seeds give the same games.
+- **Parts 1 to 3 are done** on the branch `claude/turns-part-3` (not merged yet): the round, its rules and its fight screen, in the
+  Sunken Crypt trial with the switch in Options on.
 - **Part 3** is the first Mehmet can play. Part 5 waits for what he says of it.
 - **Open, for Mehmet**: do four of your six fight, with two waiting to step in? Does a day run go from four rooms to three? Do you command each fighter in the Bone Pit too, as a later round?
 
