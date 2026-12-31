@@ -215,17 +215,18 @@ static func over(how: String) -> void:
 ## What the client draws between fights: who is here, and how they are. No pages.
 static func state() -> Dictionary:
 	var S_: Dictionary = L_GameData.S
+	var fx: Dictionary = S_.run.fx if S_.get("run") is Dictionary else {}   # the numbers of the blow that ended the fight
 	S_["run"] = null
 	S_["mode"] = "town"
 	if real:
 		var o := look()
 		o["real"] = {"di": di, "n": S_.night.n, "seed": S_.night.seed, "walk": S_.night.walk, "who": L_GameNights.members(), "race": S_.night.get("race"), "pack": L_GameNights.pack_of(S_.night), "know": L_GameTale.stage()}
 		return {"mode": "night", "day": S_.day, "watches": 0.0, "gold": S_.gold, "lang": L_Scenes.VIEW.get("lang"), "hero": L_Inside.unit(S_.player, "ally"),
-			"army": dead.values().map(func(m): return L_Inside.unit(m, "ally")), "world": {}, "looks": {}, "wx": {}, "night": o,
+			"army": dead.values().map(func(m): return L_Inside.unit(m, "ally")), "world": {}, "looks": {}, "wx": {}, "fx": fx, "night": o,
 			"guide": {"on": not L_GameGuide.off()}, "dawn_mode": L_GameBoard.dawnMode()}   # both are choices on the Options panel
 	S_["notices"] = []
 	return {"mode": "night", "day": 1.0, "watches": 0.0, "gold": 0.0, "lang": L_Scenes.VIEW.get("lang"), "hero": L_Inside.unit(S_.player, "ally"),
-		"army": S_.army.map(func(m): return L_Inside.unit(m, "ally")), "world": {}, "looks": {}, "guide": {}, "wx": {}, "night": look()}
+		"army": S_.army.map(func(m): return L_Inside.unit(m, "ally")), "world": {}, "looks": {}, "guide": {}, "wx": {}, "fx": fx, "night": look()}
 
 
 ## In the crypt: heal by shares of full health (rest), give back mana.

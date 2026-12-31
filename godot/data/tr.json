@@ -6095,6 +6095,10 @@
    "Öldüğünde donmuştu"
   ],
   [
+   "Killed by your Reap, by a reaper under Execute, or while sundered because its great blow was stopped",
+   "Biç ile, İnfaz altındaki bir biçiciyle ya da büyük darbesi durdurulup Parçalanmışken öldürüldü"
+  ],
+  [
    "Killed by your Reap, or by a reaper under Execute",
    "Biç ile ya da İnfaz altındaki bir biçiciyle öldürüldü"
   ],
@@ -26453,24 +26457,24 @@
    "Herhangi bir düşmana vurur ve durumunu onda bırakır"
   ],
   [
-   "Until its next turn every foe must strike it, and it takes #% less. A Sundering Blow lands on it",
-   "Sıradaki hamlesine kadar her düşman ona vurmak zorunda ve %# daha az hasar alır. Parçalayan Darbe ona iner"
+   "Foes must strike it. It takes half",
+   "Düşmanlar ona vurmak zorunda. Hasarın yarısını alır"
   ],
   [
-   "A sure crit. Once a fight, it breaks a great blow while it is gathered",
-   "Kesin kritik. Dövüşte bir kez, hazırlanan büyük bir darbeyi bozar"
+   "Sure crit on a gathering or afflicted foe. Breaks a great blow once a fight",
+   "Güç toplayan ya da bir durumdan etkilenen düşmana kesin kritik. Dövüşte bir kez büyük bir darbeyi bozar"
   ],
   [
-   "Wards you or one of yours for #% of its attack",
-   "Seni ya da bir dostunu saldırısının %#'si kadar kalkanlar"
+   "Wards one of yours. Twice as strong against a great blow",
+   "Bir dostunu kalkanlar. Büyük bir darbeye karşı iki kat güçlü"
   ],
   [
-   "Double damage to a foe below #% HP. No cleave",
-   "Canı %#'ın altındaki düşmana iki kat hasar. Yarmaz"
+   "Double damage to a sundered foe, or one below #% health. No cleave",
+   "Parçalanmış ya da canı %#'ın altındaki düşmana iki kat hasar. Yarmaz"
   ],
   [
-   "Its condition on every foe in that row, without a blow",
-   "Vurmadan, durumunu o sıradaki her düşmana verir"
+   "Afflicts the whole row. No damage",
+   "Bütün sırayı durumuyla etkiler. Hasar vermez"
   ],
   [
    "Wait",
@@ -26573,12 +26577,12 @@
    "Düşman darbelerini çeker. Bir düşman hedef seçerken her öncü # sayılır, diğer herkes (sen dahil) #; bu yüzden darbelerin çoğunu öncüler çeker. Kışkırt her darbeyi onu yapana çeker, Parçalayan Darbe'yi de"
   ],
   [
-   "#% chance to crit for #x. This goes for your strikers and the enemy's. An enemy striker's crit also makes its target bleed. Focus is a sure crit",
-   "%# şansla x# kritik. Bu senin vurucuların ve düşmanınkiler için geçerlidir. Bir düşman vurucunun kritiği hedefini de kanatır. Odak kesin kritiktir"
+   "#% chance to crit for #x. This goes for your strikers and the enemy's. An enemy striker's crit also makes its target bleed. Focus is a sure crit on a gathering or afflicted foe",
+   "%# şansla x# kritik. Bu senin vurucuların ve düşmanınkiler için geçerlidir. Bir düşman vurucunun kritiği hedefini de kanatır. Odak, güç toplayan ya da bir durumdan etkilenen düşmana kesin kritiktir"
   ],
   [
-   "Cleaves a second foe for half damage. Only your reapers cleave; enemy reapers strike one target. Every gate boss and Tower warden is a reaper, so a raised boss cleaves for you. Execute doubles a reaper's blow on a foe below #% HP",
-   "İkinci bir düşmanı yarım hasarla yarar. Yalnızca senin biçicilerin yarar; düşman biçiciler tek hedefe vurur. Her kapı bossu ve Kule muhafızı bir biçicidir, bu yüzden diriltilen bir boss senin için yarar. İnfaz, bir biçicinin canı %#'in altındaki düşmana darbesini ikiye katlar"
+   "Cleaves a second foe for half damage. Only your reapers cleave; enemy reapers strike one target. Every gate boss and Tower warden is a reaper, so a raised boss cleaves for you. Execute doubles a reaper's blow on a sundered foe, or one below #% HP",
+   "İkinci bir düşmanı yarım hasarla yarar. Yalnızca senin biçicilerin yarar; düşman biçiciler tek hedefe vurur. Her kapı bossu ve Kule muhafızı bir biçicidir, bu yüzden diriltilen bir boss senin için yarar. İnfaz, bir biçicinin Parçalanmış ya da canı %#'in altındaki düşmana darbesini ikiye katlar"
   ],
   [
    "Taunt pulls every blow onto the vanguard that makes it, wherever it stands. Cleaves, blasts and other splash damage hit every row, and so do boss moves",
@@ -26701,16 +26705,16 @@
    "Kışkırt'a bas (#). Bir sonraki sırasına kadar her düşman ona vurmak zorunda. Hamle sonra bir tur dinlenir"
   ],
   [
-   "Press Focus (#), then click a foe: a sure crit. The move then rests a turn",
-   "Odak'a bas (#), sonra bir düşmana tıkla: kesin kritik. Hamle sonra bir tur dinlenir"
+   "Press Focus (#), then click a foe: a sure crit if it gathers a blow or is afflicted. The move then rests a turn",
+   "Odak'a bas (#), sonra bir düşmana tıkla: güç topluyorsa ya da bir durumdan etkileniyorsa kesin kritik. Hamle sonra bir tur dinlenir"
   ],
   [
    "Press Bone Shield (#), then click who needs a ward. The move then rests a turn",
    "Kemik Siper'e bas (#), sonra korunması gerekene tıkla. Hamle sonra bir tur dinlenir"
   ],
   [
-   "Press Execute (#), then click a foe: double damage if it is below #% HP. The move then rests a turn",
-   "İnfaz'a bas (#), sonra bir düşmana tıkla: canı %#'in altındaysa çift hasar. Hamle sonra bir tur dinlenir"
+   "Press Execute (#), then click a foe: double damage if it is sundered or below #% HP. The move then rests a turn",
+   "İnfaz'a bas (#), sonra bir düşmana tıkla: Parçalanmışsa ya da canı %#'in altındaysa çift hasar. Hamle sonra bir tur dinlenir"
   ],
   [
    "Press Curse (#), then click a foe: its whole row is cursed. The move then rests a turn",

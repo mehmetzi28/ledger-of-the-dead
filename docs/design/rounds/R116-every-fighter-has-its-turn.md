@@ -42,11 +42,17 @@ turn, not yours.
 
 | Role | Strike | Role move (rests one turn) | Elder power |
 |---|---|---|---|
-| Vanguard | front row only, as today | **Taunt**: until its next turn foes must hit it, it takes 30% less*, and Sundering Blow lands on it | Hold the Line |
-| Striker | anyone | **Focus**: a sure crit. It breaks a gathering blow, once a fight for each striker | Execute Order |
-| Mender | a foe, or **mend** the ally you click | **Bone Shield**: a ward of 150% of its attack, on you or any ally | Last Rites |
-| Reaper | cleaves a second foe, as today | **Execute**: double damage under 40% health, no cleave | Collect |
-| Hexer | a blow that leaves its condition | **Curse**: its condition on every foe in the target's row, no damage | Doom |
+| Vanguard | front row only, as today | **Taunt**: until its next turn foes must hit it, it takes half*, and Sundering Blow lands on it | Hold the Line |
+| Striker | anyone | **Focus**: a sure crit on a foe that gathers or carries a condition, else a plain strike. It breaks a gathering blow, once a fight for each striker | Execute Order |
+| Mender | a foe, or **mend** the ally you click | **Bone Shield**: a ward of 150%* of its attack, on you or any ally; 300%* while a foe gathers; at most 60% of its health | Last Rites |
+| Reaper | cleaves a second foe, as today | **Execute**: double damage under 40% health or on a sundered foe, no cleave | Collect |
+| Hexer | a blow that leaves its condition | **Curse**: its condition on every foe in the target's row, a turn longer than a strike's, no damage | Doom |
+
+**Stopping a great blow opens the foe** (added 2026-12-31, not tested yet). When a gathered blow that would cost you health (`L_GameTurns.BLOWS`) is stopped,
+the foe is sundered for 2 rounds (+25% damage taken; the round it happens in counts), and if it falls in that time its body is Clean (+8 to the raise),
+unless it died in a way that raises better (Undone, Preserved).
+A blow counts as stopped when Focus breaks it, when a taunting vanguard takes it (Sundering Blow, or an Edict meant for another), or when it costs your side no
+health: a ward took it whole, or a freeze broke it.
 
 What this does to the things built on "minions act by themselves":
 
@@ -85,6 +91,8 @@ How to get there:
 - **Foe health is set in rounds of your side's damage**, the way `game_wake.gd` does it (`round_of`): ordinary 2.5*, elite
   3.5*, boss 5.5*, counting only the four who fight. Outgrown gates get that health at once, not an added rank; one or two* of
   the foes come up gathering, as their leaders do today.
+- **Bosses by day** (2026-12-31; not climbs, not nights): 5.6* rounds, pulled at most 1.0 to 1.25 times, their blows cut to no less than half; in an outgrown gate
+  7* rounds at half weight. Their first move comes a round later, two in an outgrown gate.
 - **Foe attack x1.3*** for fewer rounds. Goal: the same health left after a room as today, and the same win rates. Late
   fights get longer, not harder, until people have played.
 - **Animation**: a blow of yours 0.5 s, a foe's 0.6 s, at speed x1. The next press is taken while a foe is still moving.

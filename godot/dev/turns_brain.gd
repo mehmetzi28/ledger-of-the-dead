@@ -2,12 +2,14 @@ extends RefCounted
 ## How a bot plays one of your dead when every fighter has its turn (game/game_turns.gd), for dev/turns_bot.gd,
 ## dev/night_bot.gd and the balance bot ("turns" in dev/bots.gd).
 ##   plain  strikes the weakest foe in reach, every time
-##   fair   answers a great blow (Taunt, Focus), mends who is under 60%, shields whom the foes aim at, executes under 40%,
-##          curses a row, and spends an Elder's power when it is worth a turn
+##   fair   answers a great blow (Taunt, Focus, a shield on you if it can be warded), mends who is under 60%, shields whom the foes aim at,
+##          executes the sundered and those under 40%, uses Focus only for a crit, curses a row, and spends an Elder's power when it is worth a turn
 
 const T := preload("res://game/game_turns.gd")
 const R := preload("res://game/game_runs.gd")
 const A := preload("res://game/game_army.gd")
+const G := preload("res://game/game_gate_rules.gd")
+const L := preload("res://game/game_data.gd")
 
 
 static func minion(style: String) -> void:
@@ -20,7 +22,10 @@ static func _fair(k: String, m: Dictionary) -> bool:
 	var foes := R.liveFoes()
 	var role: Dictionary = T.view().moves[1]
 	var gathers := foes.filter(func(e): return e.get("charging"))
-	if role.answers:
+	if role.answers and m.role == "mender":
+		var P: Dictionary = L.S.player
+		if P.shield < T._full(P) * 0.5: return T.press(k, "role", "p")
+	elif role.answers:
 		return T.press(k, "role", null if m.role == "vanguard" else _first(role.reach, func(e): return e.get("charging")))
 	if T.why(m, "elder") == "" and _elder(m, foes, gathers):
 		var c := T.reach(m, "elder")
@@ -33,10 +38,14 @@ static func _fair(k: String, m: Dictionary) -> bool:
 				var aim = _aimed(foes)
 				if aim != null and role.reach.has(aim): return T.press(k, "role", aim)
 		"reaper":
-			var low = _weakest(role.reach, 0.4) if role.can else null
+			var low = null
+			if role.can:
+				low = _weakest(role.reach.filter(func(x): return G.hasSt(T.fighter(x), "sundered")), 9.0)
+				if low == null: low = _weakest(role.reach, 0.4)
 			if low != null: return T.press(k, "role", low)
 		"striker":
-			if role.can and gathers.is_empty(): return T.press(k, "role", _weakest(role.reach, 9.0))   # a sure crit, when no great blow is coming
+			var crit = _weakest(role.reach.filter(func(x): return T.sure(T.fighter(x))), 9.0) if role.can else null
+			if crit != null: return T.press(k, "role", crit)
 		"hexer":
 			if role.can and foes.size() > 1: return T.press(k, "role", role.reach[0])
 		"vanguard":

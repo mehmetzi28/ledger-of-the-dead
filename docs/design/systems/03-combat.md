@@ -118,7 +118,7 @@ bout can be fought turn by turn, an order each turn.
 
 **Every fighter has its turn** (`game_turns.gd`, behind `L_GameTurns.on`; on by default, Options turns it off, from the next fight; spec: rounds/R116). You open the round, then your dead and the
 foes mix evenly, and the fight waits for a press at each of yours: Strike, the role's own move (it rests a turn), the Elder's power (that
-minion's turn, not yours) or Wait. Role moves: Taunt (until its next turn, 30% less), Focus (sure crit; breaks one great blow a fight), Bone
+minion's turn, not yours) or Wait. Role moves: Taunt (until its next turn, half damage), Focus (sure crit on a gathering or afflicted foe; breaks one great blow a fight), Bone
 Shield (on anyone), Execute (no cleave), Curse (the target's whole row). They replace the free orders. After every turn the fight may be won or lost,
 a boss may turn, and foes aim anew. Haste strikes right after its owner's turn; a freeze, a root or the Lock costs exactly one turn. Four foes stand
 at once; the rest fill the gaps.
