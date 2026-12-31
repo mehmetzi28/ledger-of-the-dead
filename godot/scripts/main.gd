@@ -127,6 +127,7 @@ func _ready() -> void:
 		opts[p[0]] = p[1] if p.size() > 1 else true
 	get_tree().set_auto_accept_quit(false)   # closing the window goes through _leave, which frees what it kept
 	arena = Arena.new()
+	arena.word = T
 	add_child(arena)
 	arena.unit_clicked.connect(_on_unit)
 	arena.inspect.connect(_inspect)

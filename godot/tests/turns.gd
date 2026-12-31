@@ -668,6 +668,20 @@ static func _top() -> void:
 			kinds += [A.blow_sound(role, false, ""), A.blow_sound(role, true, "")]
 			eq.call(A.blow_sound(role, false, "focus"), "focus", "a role move sounds like itself")
 		for k in kinds: ok.call(ResourceLoader.exists("res://audio/sfx/%s_1.ogg" % k), "no sound for " + k))
+	test.call("a boss's move has one Turkish name, in the warning and when it lands", func():
+		field.call(["striker"], [foe.call(boss)])
+		var e: Dictionary = L_GameData.S.run.enemies[0]
+		e.charging = true
+		var moves: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/game_gate_rules.json")).BOSS_ABIL
+		for k in moves:
+			e.move = k
+			var c: Dictionary = L_GameGateRules.chargeInfo(e)
+			eq.call(c.name, moves[k].name)
+			for w in [c.name, c.hint]: ok.call(L_UiView.trText(w) != w, w)
+		for x in [["Vol raises a Bone Wall", "bonewall"], ["Vol unleashes a Cinder Wave for 9 damage across your side", "cinder"], ["Vol sings the Hymn of Silence", "hymn"], ["Vol scatters Seedfall. Every foe mends", "seedfall"],
+				["Vol speaks a Royal Decree", "decree"], ["Vol's Grave Wail strikes you for 9", "wail"], ["Vol brings down a Sundering Blow on you for 9", "sunder"]]:
+			ok.call(L_UiView.trText(x[0]).contains(L_UiView.trText(moves[x[1]].name)), L_UiView.trText(x[0]))
+		ok.call(L_UiView.trText("weak") != "weak", "the word on a damage number"))
 	test.call("every word of it is in Turkish too", func():
 		var words: Array = T.STRIKE.values() + T.ROLE.values().map(func(x): return x[0]) + T.ROLE.values().map(func(x): return x[1])
 		for w in RegEx.create_from_string("return \"([A-Z][^\"]+)\"|\"([A-Z][^\"]+\\.)\"").search_all(FileAccess.get_file_as_string("res://game/game_turns.gd")):
