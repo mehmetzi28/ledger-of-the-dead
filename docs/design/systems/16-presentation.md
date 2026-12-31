@@ -69,8 +69,8 @@ front in a fight) and drawn panels on the right. The look is set in
   each other: one that would is lifted clear, again whenever the view turns (`world._part_names`).
 - **Fog round a fight** (`fog_bank.gd`; Mehmet, 2026-12-26): a bank of fog covers the empty space beyond the floor's edge
   and behind the walls, and stays clear of the fighters. Each place has its own tint, lit by its torches; in a boss's
-  second phase it turns dark red. Every fight has it, gate runs under a night backdrop too, except those of a night
-  walked through a gate ([18-one-night](18-one-night.md)). On Low it has fewer layers and stands still.
+  second phase it turns dark red. Every fight has it. In those of a night walked through a gate
+  ([18-one-night](18-one-night.md)) it is darker, thicker and closes in sooner. On Low it has fewer layers and stands still.
 - **Light**: an hour of the day lights the maps (`_daylight`); one colour grade lies over everything (A4).
 - **Weather** (`set_weather`): rain, storms with lightning, blood rain, snow, fog or heat haze outdoors, or the
   season's sign on a clear day; rooms under the ground keep their own air.
@@ -94,7 +94,7 @@ front in a fight) and drawn panels on the right. The look is set in
 left, the foes on the right, the room's back wall behind them. The camp, the valley and the town keep the isometric
 orthographic view. Each side stands in *files* of up to four (`arena.slot_pos`): the front row nearest the middle, the back
 row behind it, every second file shifted half a step so nobody hides behind another, the first of each file in its
-centre. Each fighter stands on a dark plate with a lit rim: green yours, red the foes', gold the necromancer; your dead
+centre. A boss stands alone before its guard, as long as there is room for the files, so that it hides nobody. Each fighter stands on a dark plate with a lit rim: green yours, red the foes', gold the necromancer; your dead
 carry shorter HP bars than foes. The rim of whoever acts flares as it acts. Since R115 the view stands closer (the panels
 no longer cover the field), slides aside when the log is open, and steps back in a window squarer than 16:9 so nobody is
 cut off (`arena.fight_layout`, `_place_cam`).
@@ -105,7 +105,7 @@ hero's spear and drain). A melee blow draws back, steps in fast and holds at the
 life it took; the camera jolts along the blow's line. A heavy blow (a quarter of its life or more, or a boss's) stops the
 world for a breath (hit pause, 85-120 ms of real time), closes the camera in a hair and kicks dust off the floor; your own
 blows always land with a short pause. The camera trembles by "trauma" that dies away (its square, so small knocks stay
-small). Screen shake (Off, Soft, Full) and Hit pause (Off, On) are on the Options panel; smoke and hunt runs skip all of it.
+small). However many blows overlap, a fighter ends on its plate, facing its own way (`figure.home`, `_yaw`). Screen shake (Off, Soft, Full) and Hit pause (Off, On) are on the Options panel; smoke and hunt runs skip all of it.
 
 **Credits** (Options, Credits; also from the title screen): the makers of the music, the sounds, the fonts and the engine, because some
 licences ask to be named in the game, with the fonts' and the engine's licences behind *Read the licences*.
@@ -120,6 +120,10 @@ something now wear their sign (Xbox, PlayStation or Nintendo), and the keys' own
 The mouse or a key takes over at once. The list is on Options, Controls. Opening a save file still needs the system's
 own window.
 
+**A press that is refused** says why at its button (`main._say_at`): a full bag when gear is to come off
+(`L_GamePlayer.refuse`), or any greyed button that has a reason on hover. A minion's gear card then also names the bag's
+weakest piece, never a locked one or a unique, with a button to throw it away.
+
 **Turning the view.** The right mouse button held and dragged turns the camera round the fight, the yard, the valley and
 the town, and tilts it (26 to 80 degrees); a double click turns it back. Each place keeps its own turn until the game is
 closed (`arena.gd` `turn_by`, `_turns`). The tall things on the side of the room the camera stands on sink out of sight
@@ -127,7 +131,7 @@ closed (`arena.gd` `turn_by`, `_turns`). The tall things on the side of the room
 
 **Big moments.** The camera comes down onto each new room; it closes on a boss as it enters (R97), leans in when your
 strongest spell lands, and stops the world and leans in when a boss falls. A move comes back only if the view did not
-change meanwhile. A room fades between rooms with a banner (Room, Boss, Victory, Defeat), coins fly from fallen foes to
+change meanwhile, and always to the fight's own view, not to where the camera happened to be. A room fades between rooms with a banner (Room, Boss, Victory, Defeat), coins fly from fallen foes to
 the gold chip, and the dead lie where they fell until raised (a green column) or released.
 
 **Boss rooms (R111).** A boss stands in a lair of its own: a ring of runes under it, two tall fires in its place's

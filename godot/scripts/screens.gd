@@ -1657,7 +1657,7 @@ func _ways_in(d: Dictionary, w: float) -> Control:
 	var ways := []
 	for k in ["enter", "night", "sweep"]:
 		if d.has(k):
-			ways.append([d[k], "moon" if str(d[k].a) == "nightpick" else ("sun" if k == "enter" else "")])
+			ways.append([d[k], "moon" if str(d[k].a) in ["nightpick", "nightshut"] else ("sun" if k == "enter" else "")])
 	var row: BoxContainer = HBoxContainer.new() if w >= 420.0 or ways.size() < 3 else VBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	for x in ways:

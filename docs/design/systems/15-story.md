@@ -1,6 +1,6 @@
 # Story
 
-Six acts told by the Ledger (`STORY`, 60 passages; act VI is Vane Abbey's): first clears of each gate and Tower milestones, plus milestone
+Six acts told by the Ledger (`STORY`, 60 passages; act VI is Vane Abbey's): first clears of each gate (by night, past the Warren) and Tower milestones, plus milestone
 passages (first raise, first fall, oaths, the town, curses, evolutions, raids, sieges, the Rift, the rival...). **Torn
 pages** (`LORE_PAGES`, 23): the Ledger's history from Oswin Vane to the blank page, found in order from bosses, wardens,
 elites, coffers and secret masters, each waiting for its level (page i at level 2 + 2i, `PAGE_STEP`; 2 + 3i before R102 put the twentieth page, the abbey's deep key, at level 59); the last three lie only in Vane Abbey. Bosses speak on entry, phase and
@@ -21,7 +21,7 @@ alone", "there was nobody in the other hand". New lines must keep to that, and t
 | Told by | What it is | Where |
 |---|---|---|
 | The opening | the drowned chapel, on the first day; another version after New Game+ | `open`, `open2` |
-| A memory for each gate | on coming home from a gate cleared for the first time: how the keeper went (known or broken), a thing found there, and a piece of the river | `m0` to `m6` |
+| A memory for each gate | on coming home from the night that wins a gate (the Warren's already after its first run): how the keeper went (known or broken), a thing found there, and a piece of the river | `m0` to `m6` |
 | The red book | why the rival stole names, once you know what you gave and they have been beaten or spared | `red` |
 | The nights | a small wet figure points the way to a secret you have not learned; the book denies her, your dead greet her, later she speaks | `scripts/night_small.gd` |
 | The eight endings | she is in all of them ([20-last-pages](20-last-pages.md)) | `scripts/ending.gd` |

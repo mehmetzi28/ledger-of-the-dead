@@ -7,7 +7,7 @@ Where an older page in `docs/` disagrees, this section wins.
 - Screens: simple, visual, little to read; rebuild a bad one rather than trim it. No enemy names or health numbers on the fight screen.
 - Art: our own Blender models only, no asset packs, one original gothic style with Darkest Dungeon as the mood. Reaper and Will are purple, Hexer and Intelligence blue.
 - Music: keep the present tracks; none made by us, no Suno. Trailer: Nolan-like, scripted scenes are fine, no dripping water.
-- Nights carry the campaign: the boss, the next gate, the story. Classic runs are short daily trips for supplies and levels. Keep the Rift, hell gates, Tower, Trials, Pit and every other system; old saves must still open.
+- Nights carry the campaign: the boss, the next gate, the story. At every gate a day run comes first, then its night opens the next gate (Dec 31). Classic runs are short daily trips for supplies and levels. Keep the Rift, hell gates, Tower, Trials, Pit and every other system; old saves must still open.
 - Every activity gives something that matters to the army or the nights, not only gold or XP (Path of Exile is the reference). Few, strong minions.
 
 ## Where the game stands (Dec 26, 2026)
@@ -26,7 +26,7 @@ Where an older page in `docs/` disagrees, this section wins.
 ## Run and test
 - `godot --headless --path godot --import` once, and after adding a `class_name` (a GDScript parse error makes Godot hang: wrap runs in `timeout`).
 - Play: `godot --path godot`. Smoke test: `godot --headless --path godot -- --smoke` (options in godot/README.md).
-- Tests (run after every change): `python3 godot/dev/tests_par.py [filter]` runs all 864 tests, one Godot per core (about 1.5 minutes on 4 cores; `GODOT=` names the binary, `J=n` the number at once; a filter word runs only matching ones). One core: `godot --headless --path godot -s res://dev/tests.gd [-- filter] [--shard=k/n]`. Keep the suite lean: add a test for new behaviour, a save change or a fixed bug, in its system's file.
+- Tests (run after every change): `python3 godot/dev/tests_par.py [filter]` runs all 865 tests, one Godot per core (about 1.5 minutes on 4 cores; `GODOT=` names the binary, `J=n` the number at once; a filter word runs only matching ones). One core: `godot --headless --path godot -s res://dev/tests.gd [-- filter] [--shard=k/n]`. Keep the suite lean: add a test for new behaviour, a save change or a fixed bug, in its system's file.
 - Balance bot: `godot --headless --path godot -s res://dev/bots.gd -- '{"bots":2,"days":30,"modes":["market"]}'` (options in docs/tuning.md). It is slow (about 35x Node; a full 100-day bot takes ~5 minutes): run big ones in the background and write the output to a file, or use `python3 godot/dev/bots_par.py OUT OPTS SEED N` to run one bot per core and get a pooled summary (`LOTD_GSRC=1` adds a gold-by-function trace per bot).
 - Rules fuzz (bug hunts): `godot --headless --path godot -s res://dev/fuzz.gd -- --save=PATH --n=3000 [--lang=tr] [--ngp=K]` presses at random on the rules, checking the tests' invariants and that a save reads back unchanged (godot/README.md).
 - Page reader check: `godot --headless --path godot -s res://dev/viewcheck.gd`. CI runs the smoke tests, click hunts, viewcheck, a bot run and the tests as five jobs side by side, each running one Godot per core (`godot/dev/par.sh` runs a list of smoke/hunt runs at once, each with its own user:// folder).

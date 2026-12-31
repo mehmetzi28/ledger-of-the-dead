@@ -537,6 +537,7 @@ func _say(msg: String, c := BONE) -> void:
 		_toast.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_toast.offset_left = -w / 2.0
 	_toast.offset_right = w / 2.0
+	_toast.offset_top = 52
 	_toast.size.y = 0.0
 	if _say_tw:
 		_say_tw.kill()   # the last message's fade must not take this one away early
@@ -545,6 +546,28 @@ func _say(msg: String, c := BONE) -> void:
 	_say_tw = create_tween()
 	_say_tw.tween_interval(4.0)
 	_say_tw.tween_property(_toast, "modulate:a", 0.0, 0.8)
+
+
+## The message on show moves to the button it is about: beside it, else over it, or under it at the top of the screen.
+func _say_at(c: Control) -> void:
+	if c == null:
+		return
+	var r := c.get_global_rect()
+	var room := _ui.get_viewport_rect().size
+	if r.position.x - _toast.size.x > 16.0:
+		_toast.global_position = Vector2(r.position.x - _toast.size.x - 8.0, clampf(r.get_center().y - _toast.size.y / 2.0, 56.0, room.y - _toast.size.y - 8.0))
+		return
+	var x := clampf(r.get_center().x, _toast.size.x / 2.0 + 8.0, room.x - _toast.size.x / 2.0 - 8.0)
+	_toast.global_position = Vector2(x - _toast.size.x / 2.0, r.position.y - _toast.size.y - 6.0 if r.position.y - _toast.size.y > 60.0 else r.end.y + 6.0)
+
+
+var _last_ak := ""
+
+func _pressed_btn() -> Control:   # the button of the last press, while it is on show
+	for b in _ui.find_children("*", "Button", true, false):
+		if str(b.get_meta("ak", "")) == _last_ak and b.is_visible_in_tree():
+			return b
+	return null
 
 
 ## Sound and music: on by default here (a desktop window may play at once; the browser waits for a click), kept in
@@ -1867,6 +1890,7 @@ func _press(a: String, k = null) -> void:
 		Sound.play("click")
 		_ui.add_child(NightPick.new(self, int(str(k))))
 		return
+	_last_ak = "%s:%s" % [a, "" if k == null else str(k)]
 	_save_now()   # what was done in town a moment ago, before this press perhaps leaves it
 	Sound.play("click")   # a turned page under every press (recorded; quiet)
 	if a == "plogexp":
@@ -1941,7 +1965,9 @@ func _apply(res: Dictionary) -> void:
 		return
 	if mode == "night":   # a fight of the trial night is over: the last blows, then back to the walk
 		await arena.play(events, speed, func(ev): _log_line(ev.m, ev.c, str(ev.get("b", ""))))
-		arena.sync({"mode": "town"}, false)
+		for f in arena.figures.values():   # the field stands as the last blow left it until the dark takes it (night.gd)
+			f.clear_intent()
+		arena.set_target("")
 		busy = false
 		_set_battle_ui(false)
 		_night_ui()
@@ -1958,7 +1984,8 @@ func _apply(res: Dictionary) -> void:
 	if new_room:
 		if prev_mode == "battle" or prev_mode == "raise":
 			await _fade_veil(1.0, 0.22)
-		arena.set_theme(gate, bool(state.run.get("night", false)), int(opts.get("dress", 1 + int(state.run.room) + 7 * int(state.get("day", 0)))))   # every room dressed its own way
+		var nth := _night.rules.at if _night else int(state.run.room)   # by night the room you stand in (the rules count no rooms there)
+		arena.set_theme(gate, bool(state.run.get("night", false)), int(opts.get("dress", 1 + nth + 7 * int(state.get("day", 0)))))   # every room dressed its own way
 		var r0: Dictionary = state.get("run", {})
 		if bool(r0.get("boss", false)) and not (opts.has("smoke") or opts.has("hunt")):
 			for e in state.get("foes", []):
@@ -1994,7 +2021,8 @@ func _apply(res: Dictionary) -> void:
 			if str(ev.get("kind", "")) == "phase" and str(ev.get("k", "")) == arena._lair_key and arena._lair_key != "":
 				_show_banner(T("Second phase"), BAD, true)   # R111
 				break
-		arena.numbers(state.get("fx", {}))
+		if prev_mode == "battle":   # after the fight fx still holds its last blow: every press on the next page showed it again
+			arena.numbers(state.get("fx", {}))
 		if mode == "town" or mode == "siege":   # a night can end on the siege page, its gate's room still standing
 			arena.set_theme(-1)   # before the sync, which gives the yard its sky, its light and its sounds
 			_hide_banner()   # "Room 1/4" or the boss's card must not hang over the town after a quick flight
@@ -2019,6 +2047,8 @@ func _apply(res: Dictionary) -> void:
 		_save_soon()   # points spent, things bought, tips closed: Continue brings those back too
 	if state.get("say") is Dictionary:
 		_say(str(state.say.m), {"ok": OK, "bad": BAD}.get(str(state.say.c), BONE))
+		if state.say.get("here", false):
+			_say_at(_pressed_btn())
 	if state.has("tale") and (opts.has("tale") or not _test_run()):
 		_ending_open("due")
 		return
@@ -2139,6 +2169,39 @@ func _anim_check() -> String:
 	return err
 
 
+## Blows that overlap (fast speeds, many attackers) leave a fighter where it stood: its body on its ring, facing its own
+## way, and a new place given in mid-step is the one it ends on.
+func _place_check() -> String:
+	var figs: Array = []
+	for gap in [2, 4, 6]:   # frames between the blows
+		var f := Figure.new()
+		add_child(f)
+		f.build({"key": "place%d" % gap, "side": "foe", "kind": "Bones", "role": "striker", "mat": ["bone", "#cfc4a8"], "hp": 10, "max": 10}, Basis.IDENTITY)
+		figs.append([f, gap, f._body.rotation_degrees.y])
+	var at := Vector3(1, 0, 1)
+	for i in 60:
+		for e in figs:
+			if i % int(e[1]) == 0:
+				if i % 12 == 0:
+					e[0].lunge_to(Vector3(-3, 0, 2), 0.3)
+				e[0].flash()
+				e[0].knock(Vector3(-3, 0, 1), 0.3)
+			if i == 59:
+				e[0].home = at
+				e[0].create_tween().tween_property(e[0], "position", at, 0.1)   # as arena.sync moves it
+		await get_tree().create_timer(1.0 / 60.0).timeout
+	await get_tree().create_timer(0.8).timeout
+	var err := ""
+	for e in figs:
+		var b: Node3D = e[0]._body
+		if b.position.length() > 0.01 or absf(wrapf(b.rotation_degrees.y - e[2], -180.0, 180.0)) > 1.0 or not e[0].position.is_equal_approx(at):
+			err = "after overlapping blows a body stands %s off its ring, turned %.0f for %.0f, its place %s for %s" % [b.position, b.rotation_degrees.y, e[2], e[0].position, at]
+		e[0].free()
+	if err == "":
+		print("places: overlapping blows leave a fighter where it stood")
+	return err
+
+
 ## R101: for every side size up to 14 and every split of front and back rows, each fighter stands inside the room's
 ## floor and at least a body's width from every other.
 ## R115: the fight's screen: every fighter stands clear of the bar, each folded group opens its tray inside the window,
@@ -2235,6 +2298,9 @@ func _layout_check() -> String:
 					for j in range(i + 1, ps.size()):
 						if Vector2(p.x, p.z).distance_to(Vector2(ps[j].x, ps[j].z)) < 0.95:
 							return "a %s side of %d (%d in front) stands two at %s and %s" % [side, n, nf, p, ps[j]]
+	var king: Dictionary = arena.layout([{"key": "k", "side": "foe", "row": "f", "boss": true}, {"key": "g", "side": "foe", "row": "f"}])
+	if king.g.x - king.k.x < 1.0:
+		return "a boss at %s hides its guard at %s" % [king.k, king.g]
 	return ""
 
 
@@ -2387,6 +2453,10 @@ func _input(e: InputEvent) -> void:
 			_turning = false
 	if e is InputEventMouseButton and e.pressed:
 		_scroll_gen += 1   # the player has the page now
+		var shut := get_viewport().gui_get_hovered_control() as Button
+		if e.button_index == MOUSE_BUTTON_LEFT and shut != null and shut.disabled and shut.tooltip_text != "":   # a shut button, pressed: it says why
+			_say(shut.tooltip_text, BAD)
+			_say_at(shut)
 	if arena and arena.intro_on and e.is_pressed() and not e.is_echo() and (e is InputEventMouseButton or e is InputEventKey):
 		if e is InputEventMouseButton and e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 			return
@@ -3372,6 +3442,10 @@ func _auto() -> void:
 		if aerr != "":
 			fail.call(aerr)
 			return
+		var perr: String = await _place_check()
+		if perr != "":
+			fail.call(perr)
+			return
 		var lerr2 := _lair_check()   # R111: every gate's boss lair builds, turns in a second phase and dies with its boss
 		if lerr2 != "":
 			fail.call(lerr2)
@@ -4265,6 +4339,7 @@ func _night_smoke() -> void:
 				_night_end()
 				await _load_file("res://tests/fixtures/saves/%s.json" % ["day26", "day101"][n % 2])
 				load("res://game/game_data.gd").S.abbey["open"] = 1.0   # neither has found all of its keys
+				load("res://game/game_data.gd").S.ti["clrN6"] = 1.0
 				await _set_lang(_menu_lang)
 			var free: Array = NightS.GATES.keys().filter(func(g): return load("res://game/game_nights.gd").can(float(g)))
 			if n % 3 == 2 and free.has(first):   # the third is where the first was: its rooms may be held

@@ -510,7 +510,7 @@ static func _top():
 			J.fcall(eq[0], [L_UiView.trText("3 points to spend:"), "Harcanacak 3 puan:"])
 			J.fcall(eq[0], [L_UiView.trText("1 unspent point"), "1 harcanmamış puan"])
 			J.fcall(eq[0], [L_UiView.trText("4 unspent points"), "4 harcanmamış puan"])
-			J.fcall(ok[0], [(not J.eq(L_UiView.trText("Equip it from your bag. Gear returns to the bag if it is released or shattered."), "Equip it from your bag. Gear returns to the bag if it is released or shattered.")), "gear-bearer hint"])
+			J.fcall(ok[0], [(not J.eq(L_UiView.trText("Wears gear from your bag. If it is lost, the gear comes back."), "Wears gear from your bag. If it is lost, the gear comes back.")), "gear-bearer hint"])
 			J.fcall(eq[0], [L_UiView.trText("Your devotion is complete."), "Bağlılığın tamamlandı."])
 			J.fcall(eq[0], [L_UiView.trText(" (3/3 worn) · "), " (3/3 giyili) · "])
 			J.fcall(eq[0], [L_UiView.trText("Ember Rite set (2/3 worn): "), "Ember Rite takımı (2/3 giyili): "])

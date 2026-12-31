@@ -567,9 +567,10 @@ func _text(n: Dictionary, parent_layout: String, width := 0.0) -> Control:
 	var runs: Array = n.get("r", [])
 	if runs.is_empty():
 		runs = [{"s": str(n.get("text", ""))}]
-	# short words in a row keep their own width (a label, a number); only long lines wrap
+	# short words in a row keep their own width (a label, a number); only long lines wrap. In a wrapping row ("w") a text
+	# asks for its words' width, or its room's when they are longer: that row gives wrapping words no width of its own
 	var tl := str(n.get("text", "")).length()
-	var wraps := tl > 60 or (parent_layout == "v") or (parent_layout in ["h", "g"] and tl > 28)
+	var wraps := (parent_layout == "v") or (parent_layout in ["h", "g"] and tl > 28)
 	var plain := true
 	for i in range(1, runs.size()):
 		if runs[i].has("ic") or runs[i].get("bg") != null or _style_key(runs[i]) != _style_key(runs[0]):
@@ -640,7 +641,11 @@ func _text(n: Dictionary, parent_layout: String, width := 0.0) -> Control:
 		for _i in pops:
 			rt.pop()
 	if not wraps:
-		rt.custom_minimum_size.x = rt.get_content_width() + 4
+		var need := rt.get_content_width() + 4.0
+		if width > 60.0 and need > width:
+			rt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			need = width
+		rt.custom_minimum_size.x = need
 	return rt
 
 

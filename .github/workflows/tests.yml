@@ -103,7 +103,7 @@ jobs:
         if: matrix.part == 'hunt'
         run: |
           A='--steps=!dawnx;vmap;gates;tower;war;rift;trial;army;charms;fuse;workshop;garden;town;market;bm;pit;crypt;library;!mkpick:job|farm;!mkpick:lib|rs'
-          B='--steps=!dawnx+pantheon;skills;gear;hforge;brew;scars;purse;lore;mem;titles;!collsub:ms;!collsub:cos;rec;hist;bes;codex;help;cycle;!newgame;!ngmode:custom;settings;!enter:0'
+          B='--steps=!dawnx+pantheon;skills;gear;hforge;brew;scars;purse;lore;mem;titles;!collsub:ms;!collsub:cos;rec;hist;bes;codex;help;cycle;!newgame;!ngmode:custom;settings;!enter:0;armed+fight'
           printf '%s\n' \
             "--resolution 1366x768 -s res://dev/textcheck.gd -- --save=res://tests/fixtures/saves/day101.json --lang=en $A" \
             "--resolution 1366x768 -s res://dev/textcheck.gd -- --save=res://tests/fixtures/saves/day101.json --lang=en $B" \

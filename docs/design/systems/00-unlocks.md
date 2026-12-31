@@ -1,12 +1,15 @@
 # When each system opens
 
 New players meet the game gradually. Most gates are counted in distinct gate clears (`S.ti.clr`), not stored flags.
+Past the Rat Warren, whose first run counts, only a gate's night sets its clear; in Ironman, which has no nights, a run does
+([18-one-night](18-one-night.md)).
 
 | When | What opens |
 |---|---|
 | Start | Rat Warren (E), the Market, Strike / Soul Siphon / Bone Ward, raising (the first raise always succeeds) |
 | Level 2+ | Skills, one per level band (Bone Spear at 2 ... Deathless Will at 22) |
-| Level 4 / 8 / 12 / 17 / 23 | Gates D / C / B / A / S (Recommended levels 1/5/9/16/19/27, Vane Abbey 31, at the current tuning, `gateRec`) |
+| Level 4 / 8 / 12 / 17 / 23, and the keeper before it fallen by night | Gates D / C / B / A / S, for runs by day (Recommended levels 1/5/9/16/19/27, Vane Abbey 31, at the current tuning, `gateRec`) |
+| A run cleared in a gate | Its night |
 | First clear of a gate | Hard difficulty on it (then Brutal, then Nightmare); omens start; cursed days from the second gate on |
 | Level 6 (or holding bone dust) | Salvage, enchanting, tempering, Awakening (the workshop, `workOpen`) |
 | 2 distinct clears | Town tab: buildings, the Reserve, bounty board, Flesh Pit (fusion) |

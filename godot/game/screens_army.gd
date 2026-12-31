@@ -280,13 +280,21 @@ static func _gear(m, uid: String) -> Dictionary:   # a gear-bearer's three place
 	var pk = _ui("pick")
 	var open := J.s(J.g(pk, "slot")) if J.t(pk) and J.eq(J.g(pk, "uid"), J.g(m, "uid")) else ""
 	var g = L_GamePlayer.gearBonus(m)
-	var o := {"h": tx("Gear"), "q": tx("Equip it from your bag. Gear returns to the bag if it is released or shattered."), "slots": [], "atk": J.n(J.g(g, "atk")), "hp": J.n(J.g(g, "hp"))}
+	var o := {"h": tx("Gear"), "q": tx("Wears gear from your bag. If it is lost, the gear comes back."), "slots": [], "atk": J.n(J.g(g, "atk")), "hp": J.n(J.g(g, "hp"))}
 	for sl in L_GameData.GEAR_SLOTS:
 		var it = J.gi(J.g(m, "eq"), sl) if J.t(J.g(m, "eq")) else null
 		var k := uid + "|" + J.s(sl)
 		if J.t(it): o.slots.append(_item_tile("pick", k, it, open == J.s(sl)))
 		else: o.slots.append({"a": "pick", "k": k, "g": ["hf", "gear:" + J.s(sl)], "name": tx(J.gi(L_GameData.SLOTS, sl)), "on": true, "sel": open == J.s(sl), "tip": tx(J.gi(L_GameData.SLOTS, sl)), "off": true})
 		if J.t(it) and open == J.s(sl): o["take"] = {"a": "take", "k": k, "on": true, "label": tx("Remove")}
+		if J.t(it) and open == J.s(sl) and L_Screens.bag_blocks(it):
+			var w = L_Screens.bag_worst()
+			o["full"] = tx("Your bag is full. " + ("Make room first." if w == null else "Its weakest piece:"))
+			if w != null:
+				var u := J.s(J.g(w, "u"))
+				var conf := J.eq(_ui("confirm"), "d" + u)
+				o["full"] += " " + tx(J.g(J.gi(L_GameData.ITEM, J.g(w, "id")), "name"))
+				o["toss"] = {"a": "discard", "k": u, "on": true, "warn": conf, "label": tx("Press again to discard" if conf else "Discard")}
 	if open == "": return o
 	var bag := []
 	for it in _list("inv"):

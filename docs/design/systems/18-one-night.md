@@ -147,13 +147,16 @@ nothing to press: it fades by itself. It keeps clear of the map, the signs under
 
 ## In your own game
 
-- **The campaign goes by night, the days are runs** (Mehmet, Dec 24; `L_GameNights`: `S.kept`, `waits_for`, `run_open`,
-  `next_gate`). A keeper falls for good only at night. That opens the next gate, once you have its level, and the won gate
-  for classic runs by day, with Hard and up, curses and Sweep. The Warren is run once first, where the guide teaches
-  fighting, and then won by night. The next gate of the campaign carries a lit lantern on the gates page and is the "Next
-  objective". New Game+ stands every keeper up again. Ironman has no nights: there a run wins a gate, as before. An older
-  save keeps every gate it had cleared.
-- **Go down tonight** stands on the gate's panel, alone while its keeper stands, beside Enter afterwards. A night begins
+- **Each gate goes by day first, then by night** (Mehmet, Dec 31; before that, from Dec 24, the night came first;
+  `L_GameNights`: `S.kept`, `waits_for`, `run_open`, `open`, `next_gate`). A gate opens for runs by day at its level, once
+  the keeper before it has fallen by night (the abbey by its keys). One run cleared there (`ti.clrN<gate>`) opens its
+  night. Only the night fells the keeper for good: it opens the next gate, and it alone sets the gate's `ti.clr`, so its
+  story page, Hard and up, curses, Sweep, raids, New Game+ and all else that counts cleared gates wait for it (the
+  Warren's first run still counts, as before). The next gate of the campaign carries a lit lantern on the gates page and
+  is the "Next objective": first its run, then its night. New Game+ stands every keeper up again; the runs of the cycle
+  before still count for the nights. Ironman has no nights: there a run wins a gate. An older save keeps every gate it had
+  cleared, and the night of a gate where one was walked, or where someone of yours holds a room or waits below.
+- **Go down tonight** stands on the gate's panel beside Enter, once a run has cleared the gate. A night begins
   with any watch left and ends the day, so a day holds up to two runs and a night. However far the gate, the last watch is
   enough for the way down. It pays about what two runs would.
 - **Up to four of your army go** (`night_pick.gd`). What each can do follows its role: vanguards speak, strikers dig,
@@ -282,7 +285,7 @@ Bots (2026-12-24, 16 nights a plan in three gates, with and without): no clear d
 | `scripts/night_place.gd` | The place in 3D: rooms and passages from our own wall and floor pieces, one lantern, everybody who walks; `night_crypt.gd`, `night_warren.gd` and so on extend it with their plan and rooms |
 | `dev/roomcheck.gd` | Part of the night smoke: in six nights of every gate no room touches another, every door is reached on flat floor, and what stands in a corner stands in the room |
 | `scripts/night_hud.gd` | The signs over it: ways out, lantern, map, party cards, story and choices, the end |
-| `scripts/night.gd` | Leads the night: presses, sounds, and the hand-over to `main.gd` for fights. The walk is without music, the fights have theirs |
+| `scripts/night.gd` | Leads the night: presses, sounds, and the hand-over to `main.gd` for fights. Each fight stands in a room dressed by the one you are in, so a night's fights do not all look alike. The walk is without music, the fights have theirs |
 
 **How a room is built.** The rules know only rooms and doors; the place decides the rest, so a new shape changes no night.
 Each gate's file says for each kind of room: `shapes` (rows of bays: `#` floor, `.` none, `c` a cut corner, `^` a step up, `v` a

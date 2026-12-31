@@ -33,6 +33,20 @@ a campaign is measured with `"nights":"fair"`; every older table is of the campa
 
 ## 4.2 Current measurements
 
+### By day first, then by night (Godot, 2026-12-31, full bot, 30 days, 2 bots: a small sample)
+
+A new gate now opens for runs at once, one cleared run opens its night, and only the night opens the next gate
+([18-one-night](systems/18-one-night.md)). Two bots show no more than a direction, and nothing past gate 4 was measured.
+
+| | Before (the night first) | Now |
+|---|---|---|
+| Keepers fall, gates 1-4 | day 2, 5, 14, 24 | day 2, 6, 14, 28 |
+| Runs cleared, levels 1-10 | 94% | 79% |
+| Runs cleared, levels 11-20 | 84% | 78% |
+| Gold on day 30 | 1799 | 2483 |
+
+Runs now go into gates whose keeper still stands, so more of them fail. To watch in the next balance pass: the early runs, and gates 5 to 7.
+
 ### One opening a dawn (Godot, 2026-12-25, full bot, 30 days, nights "fair", 6 bots each on the same seeds)
 
 `"rush":1` plays as before (everything opens as it is earned); without it the bot plays a first game
