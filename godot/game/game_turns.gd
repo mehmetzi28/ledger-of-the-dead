@@ -54,14 +54,20 @@ const SHIELD := 1.5         # Bone Shield, of the mender's attack
 ## Today's fight pulls on it: one that would have been long or short stays a little longer or shorter (PULL, within SPAN),
 ## so better gear is still faster. Then the foes strike harder or softer, so that a fight costs about the health it did
 ## (within BITE).
-static var ROUNDS := {"room": 1.9, "elite": 2.6, "boss": 3.9, "weak": 2.7}
-static var PULL := 0.4
+static var ROUNDS := {"room": 2.0, "elite": 2.7, "boss": 4.5, "weak": 2.7}
+static var PULL := 0.25
+static var CROWD := 1.5     # guests past the four (a siege) shorten a fight, for each of them is one more press a round
 static var SPAN := [0.8, 1.6]
-static var BITE := [0.6, 1.1]
+static var BITE := [0.6, 1.0]
+static var EASE := 0.8     # and in a gate you have outgrown, whose foes L_GameWake weighs on your side's bodies
 ## Where a player goes as deep as they can (CLIMBS), the wall has to stand where it stood: more of what a foe was stays.
 const CLIMBS := ["tw", "rift", "trial", "siege"]
+static var HARD_PULL := 0.4
+static var HARD_HIT := {"tw": 1.8}   # and there the foes strike this much harder: four who are well led climb far past an army that acts by itself
 static var HARD_SPAN := [0.5, 2.5]
 static var HARD_BITE := [0.6, 3.0]
+const WEARY := 12.0         # after this round foes shield and mend less, and from the fourth after it not at all: no fight is a draw
+const STEP := 2.0           # the Hundredth step grows this much faster, for half as many turns
 const PAR := 14.0           # of the weekly Trial (L_GameRivalTrials.par)
 ## The trial in the Crypt, whose foes are weighed against each other alone, and the hunter who has never lost in any gate: [a room's health in rounds of your side's damage
 ## (L_GameWake.round_of), times what the night gives each of its foes; how much harder they strike]. boss: the Warden, whom
@@ -336,6 +342,11 @@ static func breaks(m) -> bool:
 	return true
 
 
+## What a foe's shield and mending are still worth in this round.
+static func weary() -> float:
+	return clampf(1.0 - (J.n(L_GameData.S.run.turn) - WEARY) * 0.25, 0.0, 1.0) if on else 1.0
+
+
 ## Hexed and hasted: a round in which it has already acted does not count.
 static func lasting(u, k: String, t):
 	if not on or k not in ["hexed", "hasted"] or not L_GameData.S.get("run") is Dictionary: return t
@@ -383,9 +394,10 @@ static func weigh(r: Dictionary, list: Array) -> void:
 		var hard := CLIMBS.any(func(c): return J.t(r.get(c)))
 		var span: Array = HARD_SPAN if hard else SPAN
 		var bites: Array = HARD_BITE if hard else BITE
-		rounds = want_ if easy else want_ * clampf(pow(was / want_, PULL), span[0], span[1])
-		bite = 1.0 if easy else clampf(was / rounds, bites[0], bites[1])
+		rounds = want_ if easy else want_ * clampf(pow(was / want_, HARD_PULL if hard else PULL), span[0], span[1])
+		bite = EASE if easy else clampf(was / rounds, bites[0], bites[1]) * (HARD_HIT.tw if J.t(r.get("tw")) else 1.0)
 		bite *= (1.0 + field().size()) / (1.0 + L_GameData.S.army.size())   # those behind take none of the blows, so more of them find you
+	rounds *= pow(minf(1.0, (1.0 + FIELD) / (1.0 + field().size())), CROWD)
 	var k := rounds * L_GameWake.round_of(1) * maxf(1.0, float(list.size()) / FIELD) / maxf(1.0, all)
 	for e in list:
 		var part := J.n(e.hp) / maxf(1.0, J.n(e.maxHp))   # one that comes in wounded stays so

@@ -57,7 +57,9 @@ static func label(k) -> String:   # its name, with a mark for each strength past
 
 
 static func says(k) -> String:
-	return THINGS[k].s.replace("#", J.s(THINGS[k].v[maxi(0, rank(k) - 1)]))
+	var v: float = THINGS[k].v[maxi(0, rank(k) - 1)]
+	if k == "kp_step" and L_GameTurns.want: return THINGS[k].s.replace("eight", "four").replace("#", J.s(v * L_GameTurns.STEP))
+	return THINGS[k].s.replace("#", J.s(v))
 
 
 static func face(k) -> String:   # whose picture it carries
@@ -195,7 +197,7 @@ static func hit_k(m) -> float:   # every blow it lands goes through this
 		return 1.0
 	var r: Dictionary = L_GameData.S.run
 	match m.charm.k:
-		"kp_step": return 1.0 + num("kp_step") / 100.0 * clampf(J.n(r.get("turn", 1.0)) - 1.0, 0.0, STEPS)
+		"kp_step": return 1.0 + num("kp_step") / 100.0 * minf((J.n(r.get("turn", 1.0)) - 1.0) * (L_GameTurns.STEP if L_GameTurns.on else 1.0), STEPS)
 		"kp_mask": return 1.0 + (J.n(r.kp.get("mask", 0.0)) / maxf(1.0, J.n(m.atk)) if r.get("kp") is Dictionary else 0.0)
 	return 1.0
 

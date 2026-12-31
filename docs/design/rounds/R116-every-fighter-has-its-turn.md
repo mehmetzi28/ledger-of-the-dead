@@ -170,7 +170,7 @@ Each part merges alone. A switch (`L_GameTurns.on`, off by default, "Every fight
 | **3** (done, #341) | **The fight screen for it, with rough health numbers. The smallest part Mehmet can play** | UI/UX Designer, Coder for the numbers | Too many signs. A click meant for one fighter reaches the next: each press names whose turn it is for, and a late one is dropped |
 | 4 (motions done, sounds open) | A motion for each role move, a step forward for the one whose turn it is, shorter blows; sounds | Animator, then SFX Designer | Longer clips slow every fight. Hold to 0.5 s |
 | 5 (done) | Four on the field, foe ranks, every place in section 6, retry, flight, defeat | Coder | Effects that hit "all your army" reach those behind. One function says who is on the field, and everything asks it |
-| 6 | Bot brain, then the full balance pass: gates, nights, Tower, sieges, rival, records | Balance Designer | Bots take no time to think. The seconds must come from people |
+| 6 (done; numbers in [04-balance](../04-balance.md) 4.2) | Bot brain, then the full balance pass: gates, nights, Tower, sieges, rival, records | Balance Designer | Bots take no time to think. The seconds must come from people |
 | 7 | Switch on for everybody; old orders out; guide, Codex, Turkish, design pages; full QA | Coder, UI/UX, Dialogue Writer, Vault Keeper, QA Lead | Old words ("order", "turn") left in the text |
 
 **How Mehmet judges part 3:** the Sunken Crypt trial on the title screen, which has a ready party of four (no Elders) and leaves his game alone. Three questions:

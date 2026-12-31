@@ -10,8 +10,10 @@ const BOTS := preload("res://dev/bots.gd")
 const Walker := preload("res://dev/night_walker.gd")
 const Race := preload("res://scripts/night_race.gd")
 
+var style = null
+
 func bot() -> Dictionary:
-	return {"skills": true, "market": true, "full": true, "off": {}, "heat": 1.0, "stats": null, "hw": {}, "hwDay": {}}
+	return {"turns": style, "skills": true, "market": true, "full": true, "off": {}, "heat": 1.0, "stats": null, "hw": {}, "hwDay": {}}
 
 func begin(snap: String, s: int) -> void:
 	L_GameData.S = J.json_parse(snap)
@@ -108,7 +110,7 @@ func night(snap: String, o: Dictionary, trials: int, opts_: Dictionary) -> void:
 				var t := 0
 				while L_GameData.S.mode == "battle" and t < 80:
 					t += 1
-					L_GameRuns.act(LT_BalanceTest.decide(bot()))
+					LT_BalanceTest.play(bot())
 				if L_GameData.S.mode == "battle": L_GameNight.over("fled")
 				out(o.merged({"kind": "night", "gate": g, "what": what, "res": "won" if L_GameNight.out.how == "won" else "lost", "turns": L_GameNight.out.turns,
 					"fall": ids.filter(func(x): return float(L_GameNight.dead[x].hp) <= 0.0).size(), "hero": maxf(0.0, float(L_GameData.S.player.hp)) / float(L_GamePlayer.pMax()), "pow": L_GameData.S.night.pow}))
@@ -126,6 +128,8 @@ func _init() -> void:
 	L_GamePlayer.save = func(): pass
 	L_Scenes.SFX["on"] = false
 	L_GameData.secretRoll = func(): return false
+	style = o.get("turns")
+	L_GameTurns.want = style != null   # "turns": "fair" or "plain": every fighter has its turn
 	if o.has("tune"): BOTS.tune(o.tune)
 	for f in o.saves:
 		var by: Dictionary = J.json_parse(FileAccess.get_file_as_string(f))

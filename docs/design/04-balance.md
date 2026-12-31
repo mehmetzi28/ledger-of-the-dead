@@ -61,34 +61,51 @@ Plain strikes on the weakest foe in reach; four of yours. First numbers (`L_Game
 
 `round_of` counts the better of your Strike and Siphon at full; a boss with 5.5 of its rounds took 8.2 in play.
 
-### Every fighter has its turn, by day (Godot, 2026-12-31, whole runs on the same seeds, `dev/turns_bot.gd` with `"save"`)
+### Every fighter has its turn, the whole game (Godot, 2026-12-31, part 6 of [R116](rounds/R116-every-fighter-has-its-turn.md))
 
-First numbers (`ROUNDS`, `PULL`, `BITE`), for the Balance Designer. In each cell: with turns, then today's round. The bot answers
-great blows, drinks nothing and raises nobody. A level 3 player had three minions, the other two six.
+Full bot, 60 days, nights "fair", 6 bots each on seeds 7700-7705, without the abbey probe. Your dead are played by `dev/turns_brain.gd` "fair": they answer great
+blows, mend, shield, execute, curse and use Elder powers. "First" is Coder's rough numbers, "now" the ones in `game_turns.gd`. Six bots are few: sieges and the rival are 20 to 30 fights.
 
-| Save, gate | Room: rounds, presses | Elite | Boss | Your health lost to the boss | Runs cleared |
-|---|---|---|---|---|---|
-| Level 3, Rat Warren | 2.4, 8 (1.8) | 3.5, 12 (2.7) | 6.0, 23 (5.3) | 10% (7%) | 20 of 20 (20 of 20) |
-| Day 26, Ashen Barrow | 2.4, 9 (2.3) | 3.0, 14 (3.0) | 5.7, 27 (6.2) | 25% (7%) | 15 of 15 (14 of 15) |
-| Day 101, Throne of Ash | 3.3, 14 (5.9) | 4.3, 19 (7.5) | 4.0, 18 (9.9) | 20% (0%) | 10 of 10 (10 of 10) |
+| | Switch off | First | Now | Goal |
+|---|---|---|---|---|
+| Campaign nights won, a try | 61% of 59 | 68% of 53 | 71% of 51 | 60-75%: met |
+| Runs cleared | 85% | 92% | 93% | no harder than off: met |
+| Ordinary room without an elite: rounds, presses | 3.2 | 2.4, 10 | 2.5, 9 | 2-3, 10-14: met |
+| Elite room | 4.4 | 3.2, 14 | 3.2, 13 | 3-4, 14-18: met |
+| Boss room | 6.0 | 4.2, 18 | 4.5, 19 | 5-6, 22-28: **short** |
+| Boss room from day 40 | 6.1 | 3.3, 14 | 3.4, 15 | the same: **short** |
+| Lowest health in a boss room | 87% | 89% | 87% | as off: met |
+| Tower at day 60 | 74.8 | 86.8 | 87.3 (75-98) | as off: 12 floors easier |
+| Sieges held | 87% of 23 | 92% of 26 | 100% of 25 | easier |
+| Rival won | 89% | 100% | 100% | easier |
+| The last keeper falls (median) | day 44 | day 38 | day 38 | |
 
-Nights (`dev/night_bot.gd` with `"turns":1`, 8 of each): a careful night is won as often as today at all seven gates, and the unbeaten
-hunter still falls to nobody who fights him by strength (the Throne's trial: 17%, today 11%). To watch: the boss takes more of
-your own health than today.
+**Well-led dead are stronger than an army that acts by itself**, so everything is a little easier than with the switch off. That is left so until people have played;
+the levers are `HARD_HIT` (Tower), `STIER_K` and `RIVAL_BASE`. Trial pulls of .25 on the climbs made the Tower a walk (98.8), which is why they have a pull of their own.
 
-The other places (the same bot; with turns, then today's round). Climbs: 4 each, until you fall. The wall stands where it stood.
+One place at a time (`dev/turns_bot.gd`, 12 to 14 runs of a gate, 4 to 10 climbs): rounds, presses, share of your own health lost.
 
-| Place, save | Won before the fall | A room: rounds, presses | Boss or warden: rounds, presses |
-|---|---|---|---|
-| Tower from floor 1, day 26 | 30.5 floors (28.3) | 3.1, 13 (4.6) | 5.5, 25 (7.8) |
-| Tower from floor 61, day 101 | 23.0 floors (22.5) | 3.8, 17 (11.6) | 6.8, 32 (31.1) |
-| Rift from depth 20, day 101 | 19.8 rooms and depths (22.5) | 3.0, 13 (4.4) | 4.4, 21 (14.4) |
-| Siege, day 26 | 6 of 6 held (6 of 6) | 2.3, 11 (3.7) | 4.3, 32 (5.5) |
-| Siege, day 101 | 6 of 6 held (6 of 6) | 3.5, 15 (4.6) | 5.8, 45 (5.5) |
-| Weekly Trial, day 101 | 8 of 8 (8 of 8), score 12 (6 to 7) | 2.5, 10 (1.5) | 4.1, 17 (2.0) |
-| Village raid, day 101 | 6 of 6 (6 of 6) | 3.3, 16 (1.2) | |
+| Save, gate | Room | Elite | Boss | Boss, plain strikes only |
+|---|---|---|---|---|
+| Day 26, Ashen Barrow | 2.1, 8, 0% | 3.2, 15, 3% | 5.3, 24, 12% | 5.9, 28, 34% |
+| Day 26, Hollow Cathedral | 1.9, 6, 0% | 2.2, 9, 6% | 3.8, 17, 0% | 4.1, 19, 10% |
+| Day 101, Hollow Cathedral | 2.8, 13, 0% | 3.6, 15, 0% | 4.0, 17, 6% | 4.0, 17, 4% |
+| Day 101, Throne of Ash | 3.3, 15, 0% | 4.5, 20, 0% | 4.4, 21, 6% | 4.5, 21, 12% |
 
-The Trial's par is 8 today and 14 with turns. To watch: a siege's last wave, with up to 45 presses, is the longest fight of all.
+| Climbs and sieges | Now | Switch off |
+|---|---|---|
+| Tower from floor 1, day 26 | 27.3 floors | 29.9 |
+| Tower from floor 61, day 101 | 22.4 floors | 22.5 |
+| Rift from depth 20, day 101 | 20.0 to 25.6 | 15.2 to 22.5 |
+| Last wave of a siege, day 26 / 101 | 21 / 31 presses (was 36 / 41) | |
+| Weekly Trial | score 10 to 11, par 14 | 6 to 7, par 8 |
+
+**Choosing well** keeps about 8 points more of your own health in elite and boss rooms than plain strikes (goal 10 to 20), from -6 in one place to 22 in another, and made no difference that 8 nights a gate can show.
+The numbers cannot widen that much; stronger role moves could.
+
+**A fight could be a draw**: a foe that shields itself outlasted a mender and a reaper for 296 rounds. From round 12 (`WEARY`) foes' shields and mending fade.
+
+Not measured: days 61 to 100 and Vane Abbey, New Game+, the Purge, people's seconds. With the switch off two 30-day bots play the same game as before, to the byte.
 
 ### One opening a dawn (Godot, 2026-12-25, full bot, 30 days, nights "fair", 6 bots each on the same seeds)
 
@@ -621,6 +638,7 @@ $B '{"log":"path/to/play-log.json"}'                         # replay a human pl
 $B '{"bots":1,"days":30,"modes":["full"],"saveAt":[10,20,30]}'         # also print the bot's saves on those days
 ```
 
+- `"turns"`: `"fair"` or `"plain"`: every fighter has its turn, your dead played by `dev/turns_brain.gd`; also in `duels.gd` and `night_bot.gd`. `rooms_sum.py` then counts rounds and presses.
 - `"nights"`: `"fair"` burns the nameless and, when it is nearly dark, its own; `"kind"` burns nobody, `"cold"` anybody; `"none"` keeps
   the campaign of before (a run wins a gate) and only writes the log. `"again":3`: another night in a won gate every third day. The bot learns a
   gate as it goes (`dev/night_walker.gd`). Without the option it plays the old campaign, so older tables stay comparable.

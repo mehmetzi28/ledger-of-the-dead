@@ -28,6 +28,29 @@ static func _top() -> void:
 	var order := func() -> String: return "".join(T.view().order.map(func(x): return ("p" if x.k == "p" else "y") if x.side == "you" else "f"))
 	var boss := {"boss": true, "abil": "sunder", "abilT": 9.0, "role": "reaper"}
 
+	test.call("late in a fight a foe's shield is worth nothing, so that no fight is a draw", func():
+		field.call(["striker"], [foe.call()])
+		var e: Dictionary = L_GameData.S.run.enemies[0]
+		var shield := func(turn: float) -> float:
+			L_GameData.S.run.turn = turn
+			e["shield"] = 0.0
+			e["it"] = {"k": "shield", "t": e.id}
+			L_GameKits.kitAct(e, e.it)
+			return e.shield
+		ok.call(shield.call(3.0) > 0.0)
+		eq.call(shield.call(16.0), 0.0))
+
+	test.call("the Hundredth step climbs twice as fast, and no higher", func():
+		field.call(["striker"], [foe.call()])
+		var m: Dictionary = L_GameData.S.army[0]
+		L_GameData.S["keep"] = {"kp_step": 1.0}
+		m["charm"] = {"k": "kp_step"}
+		var plain: float = L_GameKeep.hit_k(m)
+		L_GameData.S.run.turn = 3.0
+		eq.call(snappedf(L_GameKeep.hit_k(m) - plain, 0.001), 0.48)
+		L_GameData.S.run.turn = 99.0
+		eq.call(snappedf(L_GameKeep.hit_k(m) - plain, 0.001), 0.96))
+
 	test.call("you open the round, then the sides mix evenly; nothing of yours acts without a press", func():
 		var k: Array = field.call(["vanguard", "striker", "mender", "reaper"], [foe.call(boss)])
 		eq.call(order.call(), "pyyfyy")
