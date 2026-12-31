@@ -31,6 +31,9 @@ front in a fight) and drawn panels on the right. The look is set in
   bar. Whom a move cannot reach goes dark; your own whom it can reach get a green ring. A click on a foe strikes it; other
   moves take a tile and then a target. The last target stays. The next press is taken while the foes still move, and hurries them;
   one within 0.2 s of a new bar was meant for the fighter before, and is dropped. About 0.5 s for your blow, 0.6 s for a foe's.
+- **Texts of a fight of turns**: the rules' texts are written for the old fights. `data/turn_words.json` says what each of them
+  reads as where every fighter has its turn; `L_PageReader.of_turns` puts it in, before the Turkish is looked up. The guide
+  teaches a turn by playing it: your blow, a blow of one of your dead, its role move, then who acts next (`game_guide.gd`).
 - **Log** (right, in a fight): one line per event with a sign per kind and a rule at each turn. Shut by default (R115):
   L or the corner sign opens it, and the choice is kept (*Fight log* in Options > Display). While it is shut, only bad
   news and story lines show, one at a time, over the field on a small
@@ -290,6 +293,14 @@ is synthesized as before: effects per event, music per place, and ambience layer
 drips) faded by the scene and weather. A night's walk has no music, only its fights do (`Sound.hush`; an empty `set_music`
 changes nothing). Flipbook effects (`vfx.gd`, CC0 sprite sheets in `godot/art/vfx`) play on hits,
 heavy blows, wards, mends, hexes, deaths, bosses and raises.
+
+**In a fight of turns (R116)** every blow of your dead sounds as it lands (`arena.blow_sound`: `blade`, `bash` for a
+vanguard, `arrow`, `hex` for a hexer or a mender; a heavy one 1 dB louder and lower), and each role move has its own
+sound (`taunt`, `focus`, `shield`, `execute`, `curse`) in place of the rules' `skill`. `wait` sounds at the press, and
+`turn`, the softest sound in the fight, as the bar of your next dead comes up. All lie under `strike` and `skill`.
+An Elder's power has one sound, `elder`, heavier than the role moves and pitched a little differently for each role
+(`ELDER_PITCH`). Twelve effects can sound at once; when all are taken, `Sound.voice_for` lets the small ones (`click`,
+`turn`, `wait`) give way, then repeats of the same blow, and role moves, heavy blows and deaths are always heard.
 
 ## Numbers
 

@@ -5,9 +5,11 @@ extends SceneTree
 ## You strike, siphon when low, ward against a great blow and spend mana on skills; each of your dead strikes the weakest foe
 ## it can reach. "role":1 has them use their role move whenever it is ready instead. "off":1 plays the same fights by today's round;
 ## "trial":{"boss":[5.5,2.6]} tries other numbers.
-## With "save" (day26, day101 or a path) and "gate" it plays day runs of that save instead, "n" of them, and sums them up by the kind
-## of room; "off":1 for today's fight. "set":{"PULL":0.4} tries other numbers there. "rooms":1 stops after that many.
+## With "save" (day26, day101, "new" for a new game, a path, or a list of these) and "gate" it plays day runs of that save instead, "n" of them, and sums them up by the kind
+## of room; "place" plays another place instead of a gate: "tower" or "rift" (from "gate" on, until you fall or "rooms" are done), "trial",
+## "siege", "raid". "off":1 for today's fight. "set":{"PULL":0.4} tries other numbers there. "rooms":1 stops after that many. "style":"plain" has your dead only strike (dev/turns_brain.gd).
 const Bridge := preload("res://scripts/bridge.gd")
+const Brain := preload("res://dev/turns_brain.gd")
 const Rules := preload("res://scripts/night_rules_crypt.gd")
 
 
@@ -31,7 +33,9 @@ func go() -> void:
 	T.want = not a.get("off", 0)
 	for k in a.get("set", {}): T.set(k, a.set[k])
 	if a.has("save"):
-		days(B, D, T, R, P, a, n)
+		for save in a.save if a.save is Array else [a.save]:   # several, one after another in this one Godot
+			if a.save is Array: print("## ", str(save).get_file())
+			days(B, D, T, R, P, a.merged({"save": save}, true), n)
 		load("res://game/j.gd").release()
 		B.queue_free()
 		await process_frame
@@ -80,16 +84,17 @@ func go() -> void:
 
 func days(B, D, T, R, P, a: Dictionary, n: int) -> void:
 	var file := str(a.save) if str(a.save).contains("/") else "res://tests/fixtures/saves/%s.json" % a.save
-	var text := FileAccess.get_file_as_string(file)
+	var text := FileAccess.get_file_as_string(file) if a.save != "new" else ""
 	var sums := {}
 	var ends := {"cleared": 0, "fell": 0}
+	var deep := 0
 	for i in n:
-		B.call_cmd({"cmd": "load_json", "save": JSON.parse_string(text)})
+		B.call_cmd({"cmd": "new_game"} if a.save == "new" else {"cmd": "load_json", "save": JSON.parse_string(text)})
 		seed(int(a.get("seed", 1)) * 1000 + i)
 		B.call_cmd({"cmd": "seed", "n": int(a.get("seed", 1)) * 1000 + i})
 		D.S.watches = 3.0
 		if a.has("heat"): D.S["heat"] = float(a.heat)
-		R.startRun(float(a.get("gate", 0)))
+		_enter(D, R, str(a.get("place", "gate")), float(a.get("gate", 0)))
 		if not D.S.run is Dictionary:
 			printerr("that gate does not open")
 			return
@@ -100,56 +105,82 @@ func days(B, D, T, R, P, a: Dictionary, n: int) -> void:
 			var kind := "room"
 			if foes.any(func(e): return e.get("boss") or e.get("rival") or e.get("secret")): kind = "boss"
 			elif foes.any(func(e): return e.get("elite")): kind = "elite"
-			var s: Dictionary = sums.get_or_add(kind, {"n": 0, "won": 0, "rounds": 0.0, "presses": 0, "you": 0.0, "army": 0.0, "foes": 0.0})
+			var s: Dictionary = sums.get_or_add(kind, {"n": 0, "won": 0, "rounds": 0.0, "presses": 0, "you": 0.0, "army": 0.0, "foes": 0.0, "landed": 0, "stopped": 0})
 			var hp0: float = S.player.hp / P.pMax()
 			var army0 := _health(S.army)
 			var guard := 0
 			var rounds := 1.0
 			var r: Dictionary = S.run
 			s.foes += foes.size() + (r.rank2.size() if r.get("rank2") is Array else 0)
-			while S.mode == "battle" and guard < 900:
+			var wave = r.room
+			Brain.landed = 0
+			Brain.stopped = 0
+			while S.mode == "battle" and r.room == wave and guard < 900:
 				guard += 1
 				rounds = r.turn
-				if T.on and T.up() != "p": theirs(S, T)
+				var gathers := Brain.gathering()
+				if T.on and T.up() != "p": Brain.minion(str(a.get("style", "fair")))
 				else: yours(S, R, P, T)
+				Brain.came(gathers)
 			if guard >= 900:
-				printerr("a fight that does not end: ", kind)
+				printerr("a fight that does not end: ", kind, ", round ", rounds, ", up ", T.up(), ", you ", S.player.hp, " of ", P.pMax(), "\n  foes ",
+					S.run.enemies.map(func(e): return [e.name, e.role, e.hp, e.maxHp, e.get("shield"), e.get("kit"), e.get("st")]), "\n  yours ", T.field().map(func(m): return [m.role, m.hp, m.maxHp, m.atk]),
+					"\n  ", S.run.log.slice(-14))
 				return
 			s.n += 1
 			s.won += 1 if S.mode != "defeat" else 0
 			s.rounds += rounds
 			s.presses += guard
+			s.landed += Brain.landed
+			s.stopped += Brain.stopped
 			s.you += hp0 - maxf(0.0, S.player.hp) / P.pMax()
 			s.army += army0 - _health(S.army)
 			room += 1
-			if S.mode == "defeat": ends.fell += 1
-			elif S.run.get("cleared"): ends.cleared += 1
+			if S.mode == "battle": continue   # the next wave of a siege
+			if S.mode == "defeat":
+				ends.fell += 1
+				deep += room - 1
+			elif S.run.get("cleared"):
+				ends.cleared += 1
+				if S.run.get("trialRes"): ends["scores"] = ends.get("scores", []) + [int(S.run.trialRes.s)]
+			if S.mode == "raise" and a.get("place") == "rift" and S.run.get("cleared"):   # one depth down
+				deep += 1
+				B.call_cmd({"cmd": "press", "a": "town"})
+				S.watches = 3.0
+				_enter(D, R, "rift", float(a.get("gate", 1)) + deep)
+				if S.mode == "battle": continue
 			if S.mode != "raise" or S.run.get("cleared") or room >= int(a.get("rooms", 99)) or not R.descend(): break
 	for k in sums:
 		var s: Dictionary = sums[k]
 		var c := float(s.n)
-		print("%-6s %3d fights  won %3d%%  %.1f foes  %.1f rounds  %.1f presses  you lose %d%%, your dead %.2f bodies" % [k, s.n, 100 * s.won / c, s.foes / c, s.rounds / c, s.presses / c, 100 * s.you / c, s.army / c])
-	print("runs: %s of %d" % [ends, n])
+		print("%-6s %3d fights  won %3d%%  %.1f foes  %.1f rounds  %.1f presses  you lose %d%%, your dead %.2f bodies  great blows landed %.2f, stopped %.2f" % [k, s.n, 100 * s.won / c, s.foes / c, s.rounds / c, s.presses / c, 100 * s.you / c, s.army / c, s.landed / c, s.stopped / c])
+	print("runs: %s of %d%s" % [ends, n, "   %.1f floors or rooms won before the fall" % (deep / float(n)) if a.has("place") else ""])
+
+
+func _enter(D, R, place: String, at: float) -> void:
+	var S: Dictionary = D.S
+	match place:
+		"gate": R.startRun(at)
+		"tower":
+			S.tower["best"] = maxf(S.tower.best, at)
+			R.startTower(at)
+		"rift":
+			if not S.get("rift") is Dictionary: S["rift"] = {}
+			S.rift["best"] = maxf(S.rift.get("best", 0.0), at)
+			load("res://game/game_skills_market.gd").startRift(at)
+		"trial": load("res://game/game_rival_trials.gd").startTrial()
+		"siege":
+			var P = load("res://game/game_phases_town.gd")
+			P.startSiege()
+			P.beginSiege()
+		"raid":
+			var V = load("res://game/game_villages.gd")
+			for v in V.VILLAGES.values():
+				if V.raidStart(v.node): return
 
 
 func _health(list: Array) -> float:
 	return list.reduce(func(x, m): return x + maxf(0.0, m.hp) / m.maxHp, 0.0)
-
-
-## One of your dead: the answer to a great blow if it has one, else a blow on the weakest.
-func theirs(S: Dictionary, T) -> void:
-	var m: Dictionary = T.fighter(T.up())
-	var role: Dictionary = T.view().moves[1]
-	if role.can and (role.answers or m.role == "hexer"):
-		var aim = null
-		for k in role.reach:
-			if aim == null or T.fighter(k).get("charging"): aim = k
-		if T.press(T.up(), "role", aim): return
-	var weak = null
-	for k in T.reach(m, "strike"):
-		var e: Dictionary = T.fighter(k)
-		if S.run.enemies.has(e) and (weak == null or e.hp < weak.hp): weak = e
-	T.press(T.up(), "strike", weak.id if weak else null)
 
 
 func yours(S: Dictionary, R, P, T) -> void:

@@ -6,7 +6,13 @@ rework; small fixes ride along inside one. A round names the gaps it closes (G-n
 [04-balance.md](04-balance.md)). The full text of every round from R0 to R99, with its "done when" line, is in
 [history/roadmap-r0-r99.md](history/roadmap-r0-r99.md); the design spec of R1-R46 is in [rounds/](rounds/).
 
-## Where the game is (2026-12-22)
+## Where the game is (2027-01-01)
+
+Phase 11 and the deeper gates are done: nights at all seven gates, the story, the trailer, the first hours and the
+credits. Every fight but the Bone Pit's goes turn by turn, and you command each fighter (R116, version 2027.1.1).
+A first friend has played and sent five reports, all answered in #340. Never tried: a real weak PC, a real controller.
+
+### The road here, up to 2026-12-22
 
 Every system in [systems/](systems/) is built and connected (phases 1-6). The game is a Godot game written entirely in
 GDScript (phase 7), its busy screens are drawn by Godot from the rules' data (phase 8), the fights, places and HUD have
@@ -20,7 +26,7 @@ Game+ from NG+1 to NG+5: sieges and the rival no longer take the cycle's foe gro
 without a wall. R107 made the New Game+ rival 20% lighter, which brought it into its band. R108 made the rules faster with the same results. Two connection gaps are open (G10 partly,
 G50); the per-system "off" matrix still carries R41's JavaScript numbers.
 
-## Next: phase 11, the game we have, made well
+## Done: phase 11, the game we have, made well
 
 Mehmet, 2026-12-22: every asset in the game is remade by us in Blender with more detail; the rest of the roadmap is
 polish, quality of life, bug hunts and work like that. **Nothing here adds a feature, a system or content.** New ideas go
@@ -112,7 +118,7 @@ Mehmet named "Menus and text" the weakest part and chose to **redesign the layou
 **C1** (a lost save is the worst bug a game can have), **O2 with its trial body** (it settles the look of everything
 after it) and **B1** (the page every run starts from).
 
-## Now: deeper gates
+## Done: deeper gates
 
 Mehmet, 2026-12-23, asked for something bigger, with dungeons that matter as in Darkest Dungeon, and said yes to the
 plan: one long night replaces the three daily runs, the lantern is the one resource, a hunter walks each gate, minions
@@ -128,27 +134,56 @@ remembers: wings you hold, your fallen waiting below, safe doors, minions who ea
 Abbey (done). 7. A soul: the rival's race (done), voices (done), endings (the music stays as it is). 8. Whole game check: bots balance it (done, 4.2 of [04-balance](04-balance.md)), a bug hunt and polish (#269, #270).
 9. Ready to show, all kept private (done: weaker PCs, [07-godot](07-godot.md)).
 
-## Next: every fighter has its turn (R116)
+## Now: Mehmet plays the turns (R116 is done)
 
-Decided by Mehmet, 2026-12-31: "make the game fully turn based", and from three choices "I command every fighter". Each of
-your dead gets its own turn, move and target, foes act in between, and rooms are weighed anew so that fights stay short.
-Spec: [R116](rounds/R116-every-fighter-has-its-turn.md), seven parts that merge one by one behind a switch.
+Every fighter has its turn, in every fight but the Bone Pit's ([R116](rounds/R116-every-fighter-has-its-turn.md), #343). What it left open:
 
-- **Parts 1 to 3 are done** (#341): the round, its rules and its fight screen. Mehmet has said yes to it for every fight.
-- **Part 4, the motions are done**: a body's own move for each role move, a step forward for whoever is up, shorter blows. Its sounds are next.
-- **Part 5, step A is done**: with the switch in Options on, the gates by day, the roads and all seven nights have turns; four
-  of your dead fight and the others step up. Step B brings the Tower, Rift, Trials, sieges and village raids.
-- **Open, for Mehmet**: does a day run go from four rooms to three? Do you command each fighter in the Bone Pit too, as a later round?
+- **Late bosses** last 4.6 rounds from day 40 (goal 5 to 6): the last gates that are not outgrown are short, and one number for every gate cannot fix them.
+- **"Fight him"** at night takes about 100 presses.
+- **Turkish**: about 45 names of boss moves are still in English.
+- **By hand and by ear**: a real controller, and the sounds of the moves.
+- Small: what does not fit a full bag is lost; some refusals still answer only in a notice.
 
-## Proposed after it (2026-12-26, not decided)
+**Open, for Mehmet**: does a day run go from four rooms to three for the same pay? May the old fights go for good? Do you
+command each fighter in the Bone Pit too, as a later round?
 
-From the ideas of all the roles. Mehmet has said "Start" to round 1, *Ready for friends* (last row of the table below); the
-rounds after it are a proposal, and what friends find comes first.
+## Proposed after it (not decided)
 
-2. **The dead rise**: a real raising scene, separate bodies for the mender and the hexer, minions that show who they were, sounds for the army's blows.
+From the ideas of all the roles (2026-12-26). Round 1, *Ready for friends*, is done (#339). What Mehmet and friends find
+in play comes before any of these.
+
+2. **The dead rise**: a real raising scene, separate bodies for the mender and the hexer, minions that show who they were.
 3. **Simple pages**: the won-room page, the siege page, guide cards as pictures.
 4. **Days feed nights**: each gate, held room and god gives something for the night.
 5. **The valley**: mist at the edges, a landmark for each gate.
+
+## Ideas from all 18 roles (2026-12-26)
+
+Added at Mehmet's word, 2026-12-31. Three from each role, best first; S small, M medium, L large. **(2)** to **(5)** is the
+proposed round above that takes the idea in; an idea without a number has no round yet. Nothing here is decided until its
+round is. What most roles agreed on: nights and bosses are the best of the game, your own army and the pages between
+fights the weakest.
+
+| Role | First | Second | Third |
+|---|---|---|---|
+| Game Designer | old companions do more at night: evolving deepens a night gift (M) | a wish belongs to one minion, lasts, and leaves a mark when kept (M) | daytime buttons show what they bring tonight (S) **(4)** |
+| Level Designer | a night fight stays in the room you stand in, by lantern light (L) | one room per gate that breaks the form, played by clicking things in it (M) | each gate has its own landmark, changed once its keeper falls (S-M) **(5)** |
+| Balance Designer | each gate's day run brings its own night supply (M) **(4)** | a held room helps your next night there (S-M) **(4)** | stopping a great blow earns a better body to raise (S); would also make choosing well count for more in R116 |
+| Dialogue Writer | Linnet comes home: each memory leaves one more trace of her in town (M) | the last word of a night fits that night (S) | one rule for keepers' names in Turkish (S); Mehmet's rule: title names stay English |
+| Animator | the dead claw, gather their bones and stand (M) **(2)** | heavy blows look heavy (M) | each gate boss gets its own stance and great move (L) |
+| Sound Designer | nights get their own sound: silence is **done** (#339), a swell is open (M) | the music dips under victory and defeat (S) | every gate keeps its own air in fights (S) |
+| Art Director | light the fighters, not the floor; try the Cathedral first (M) | a lower, closer fight camera, two angles for Mehmet to choose from (M) | a valley that looks like a cursed land, not a board (L; the mist alone S) **(5)** |
+| Integrator | "Report a problem" in Options: **done** (#339) | a version on the title: **done** (#339); one command that builds (S) | ask once whether to keep a play log: **done** (#339) |
+| Technical Artist | contact shadows on Low (S-M) | set the graphics at first start (M) | rest the 3D behind pages (M) |
+| UI/UX Designer | walk the town, not the tabs: click the Forge and its page opens (L) | a fight told by signs (M); foes' names are gone from it: **done** (#339) | guide cards become pictures (M) **(3)** |
+| Originality Reviewer | the Ledger as a real book, starting with the Memorial (L) | our own words for the necromancer's skills (S) | truth can beat Tower wardens too (M) |
+| 3D Modeller | your dead keep a sign of who they were (M) **(2)** | a mender who is not the hexer (S-M) **(2)** | worn armour and relics show (M-L) |
+| QA Lead | after a won room, the way on and the bodies come first (M) **(3)** | the siege page becomes a picture of your walls (M) **(3)** | an automatic check for things left behind between scenes (S) |
+| VFX Artist | raising the dead in a night becomes a moment (M) **(2)** | every spell looks like itself (M) | five ultimates, five spectacles (M) |
+| Coder | closing the game keeps your day run (L) | a "something went wrong" button: **done** (#339) | your god goes down with you: faith gives one thing for a night (M) **(4)** |
+| SFX Designer | every blow is heard when it lands (M); made for fights of turns, merges with R116 | your own dead are heard walking behind you at night (S-M) | a rare find has its own sound (S) |
+| Character Designer | your dead show who they were and how far they have come (L) **(2)** | the hero is the ferryman, not a stock lich (M) | mender and hexer get separate bodies (S-M) **(2)** |
+| Vault Keeper | the game remembers your nights in the play log: **done** (#339) | the valley's sky changes tonight by one small rule (M) | an ordinary run supplies the night (S-M) **(4)** |
 
 ## Phases
 
@@ -218,6 +253,7 @@ Phase 11 rounds join this table as they merge.
 | Small visual fixes | - | #338 | what the two rounds before it saw and left: no wall corner hides the Warren's, the Crypt's and the Cathedral's night bosses when the last room has a door in its back wall; no river water inside the boat in the story scenes; the lines quoted in the endings have their quote marks; no fight numbers or banners ("Victory", "Room 1/4") hang over the yard or the title; the Abbey's fog in its boss's second phase is a duller red |
 | Ready for friends | round 1 | #339 | what a friend's PC can tell us, before friends play. **Report a problem** in Options writes one zip to Documents (note, picture, saves, settings, play log, game logs, the machine) with the player's and the PC's names taken out of the notes and logs; nothing is sent. The game's log is written line by line, so a crash no longer leaves it empty. A **version** stands on the title, in Options and in the report. The **play log** has a record for each night, and a first new game asks once whether to keep it. Also: a night's walk is silent (the last track used to play on), and the fight's band and hover card show no foe's name or health numbers |
 | First reports from a player | - | #340 | **By day first, then by night** (Mehmet): a new gate opens for runs at once, one cleared run opens its night, and only the night fells the keeper and opens the next gate ([18-one-night.md](systems/18-one-night.md); first bot figures in [04-balance.md](04-balance.md) 4.2). Fog in night fights too, and they stand in different rooms. Bodies no longer slide off their rings, a boss no longer hides its guard, and the camera finds its place again after a boss's entrance and in later rooms. A full bag says so at the button and offers its weakest piece to throw away. The gear card's words are no longer squeezed into a column of letters. New checks for each: "thin" text in `textcheck`, places and the boss's guard in the smoke test |
+| Every fighter has its turn | R116 | #341, #342, #343 | Mehmet: "make the game fully turn based", you command every fighter. Each of your dead has its own turn, move and target, and foes act in between; four of a side stand at once. In every fight but the Bone Pit's, on for everybody, with a switch back in Options. Five role moves, and a great blow that is stopped opens the foe; a motion and a sound for each move. All numbers weighed anew ([04-balance.md](04-balance.md) 4.2): bosses by day last 5.5 rounds, sieges are shorter, no fight is a draw, and choosing well saves 11 points of health over plain strikes. The bots play the turns; guide, Codex and Turkish speak of them |
 
 ## Ride-alongs
 

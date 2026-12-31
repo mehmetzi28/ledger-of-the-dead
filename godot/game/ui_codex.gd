@@ -49,6 +49,7 @@ const L_GameSpirit = preload("res://game/game_spirit.gd")
 const L_GameSpokes = preload("res://game/game_spokes.gd")
 const L_GameStory = preload("res://game/game_story.gd")
 const L_GameTown2 = preload("res://game/game_town2.gd")
+const L_GameTurns = preload("res://game/game_turns.gd")
 const L_GameWorkshop = preload("res://game/game_workshop.gd")
 const L_GameWx = preload("res://game/game_wx.gd")
 const L_Native = preload("res://game/native.gd")
@@ -312,7 +313,7 @@ static func codexSection(k = null):
 	if (k is String and k == "orders"):
 		var _f61 = func(r_4 = null):
 			return cxRow(J.g(J.gi(L_GameFaithStory.CMDS, r_4), "name"), J.g(J.gi(L_GameFaithStory.CMDS, r_4), "desc"), (J.s(J.g(J.gi(L_GameData.ROLES, r_4), "label")) + "s"))
-		return J.add(J.add(cxP("Once per room, each kind of minion in your army can be given one order. Orders are free and do not use your turn."), cxP("Every foe card shows what that foe will do on its turn: whom it attacks, whom it mends, or the move a boss is about to use. It does exactly that, unless its target falls first, Taunt pulls it onto a vanguard, or you freeze it, which costs it the action.")), cxList(J.mc_concat(J.mc_map(J.call_static("Object", "keys", [L_GameFaithStory.CMDS]), _f61), [cxRow((L_GameFaithStory.GUARD.get("name") if L_GameFaithStory.GUARD is Dictionary else J.g(L_GameFaithStory.GUARD, "name")), (J.s((L_GameFaithStory.GUARD.get("desc") if L_GameFaithStory.GUARD is Dictionary else J.g(L_GameFaithStory.GUARD, "desc"))) + " Unlike Taunt, it covers boss moves, but only the one blow, and the vanguard must stand in the front row."), "Vanguards")])))
+		return J.add(J.add(cxP("Once per room, each kind of minion in your army can be given one order. Orders are free and do not use your turn."), cxP("Every foe card shows what that foe will do on its turn: whom it attacks, whom it mends, or the move a boss is about to use. It does exactly that, unless its target falls first, Taunt pulls it onto a vanguard, or you freeze it, which costs it the action.")), cxList(J.mc_concat(J.mc_map(J.call_static("Object", "keys", [L_GameFaithStory.CMDS]), _f61), [cxRow((L_GameFaithStory.GUARD.get("name") if L_GameFaithStory.GUARD is Dictionary else J.g(L_GameFaithStory.GUARD, "name")), (J.s((L_GameFaithStory.GUARD.get("desc") if L_GameFaithStory.GUARD is Dictionary else J.g(L_GameFaithStory.GUARD, "desc"))) + " Unlike Taunt, it covers boss moves, but only the one blow, and the vanguard must stand in the front row."), "Vanguards")] + ([cxRow("Curse", L_GameTurns.ROLE.hexer[1], "Hexers")] if L_GameTurns.want else []))))
 	if (k is String and k == "gates"):
 		var _f62 = func(h_1 = null):
 			return (((((((((J.s((h_1.get("name") if h_1 is Dictionary else J.g(h_1, "name"))) + " (foes x") + J.s((h_1.get("foe") if h_1 is Dictionary else J.g(h_1, "foe")))) + "; XP x") + J.s((h_1.get("xp") if h_1 is Dictionary else J.g(h_1, "xp")))) + ", gold x") + J.s(J.g(h_1, "gold"))) + ", gear x") + J.s((h_1.get("drop") if h_1 is Dictionary else J.g(h_1, "drop")))) + ")")

@@ -422,10 +422,10 @@ static func hexOn(m = null):
 		return J.eq((x.get("role") if x is Dictionary else J.g(x, "role")), "hexer")
 	return (J.lt(J.mc_indexOf(J.mc_filter(L_GameTurns.field(), _f1), m), hexCap()) if J.t((J.eq((m.get("role") if m is Dictionary else J.g(m, "role")), "hexer") if (m is Array or m is Dictionary or (m and m == m)) else m)) else (J.eq((m.get("role") if m is Dictionary else J.g(m, "role")), "hexer") if (m is Array or m is Dictionary or (m and m == m)) else m))
 
-static func hexHit(m = null, tg = null):
+static func hexHit(m = null, tg = null, more := 0.0):   # more: turns on top (L_GameTurns, Curse)
 	if (not J.t(hexOn(m)) or not J.gt((tg.get("hp") if tg is Dictionary else J.g(tg, "hp")), 0.0)):
 		return ""
-	var t = J.add(HEX_T, L_GameSkillsMarket.markLv(m, "augur"))
+	var t = J.n(J.add(HEX_T, L_GameSkillsMarket.markLv(m, "augur"))) + more
 	var a = ((m.get("atk") if m is Dictionary else J.g(m, "atk")) if J.t((m.get("atk") if m is Dictionary else J.g(m, "atk"))) else 1.0)
 	var x = ""
 	if J.t(L_GameSkillsMarket.hasTrait(m, "rimeborn")):

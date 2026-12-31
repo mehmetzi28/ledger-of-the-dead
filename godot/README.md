@@ -68,7 +68,7 @@ godot --headless --path godot --import          # once, and after adding a class
 godot --headless --path godot -- --smoke        # loads the day 26 save, fights a room, checks the field, goes home
 godot --headless --path godot -- --smoke --night=6 [--seed=S] [--lang=tr]   # whole trial nights through the buttons on the screen
 godot --headless --path godot --resolution 1600x900 -- --smoke --pad   # played by controller events alone: everything on every page can be reached (--pad=map,fight: parts; --pad=storm --seed=S: random presses)
-python3 godot/dev/tests_par.py [filter]                              # the 811 game tests, one Godot per core (GODOT=path, J=n)
+python3 godot/dev/tests_par.py [filter]                              # the 904 game tests, one Godot per core (GODOT=path, J=n)
 godot --headless --path godot -s res://dev/tests.gd [-- filter]     # the same on one core (--shard=k/n: every n-th test)
 godot --headless --path godot -s res://dev/bots.gd -- '{"bots":2,"days":30,"modes":["market"]}'   # the balance bot
 python3 godot/dev/duels_par.py '{"trials":1}' OUT/*.saves   # the rival and sieges from bot saves, in minutes (saves: bots_par.py with "saveAt"; "kinds":["night"]: the fights of a night)

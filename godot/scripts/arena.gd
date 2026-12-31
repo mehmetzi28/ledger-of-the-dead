@@ -1609,7 +1609,7 @@ func _fallen_turn(k: String, res: String) -> void:
 			_sink(n)
 
 
-## The raise: a column of green light, the body swings up to its feet and turns to its new master.
+## The raise: green light behind the body, which swings up to its feet and turns to its new master.
 func _stand(e: Dictionary, shown: bool) -> void:
 	var n: Node3D = e.n
 	var lie: Node3D = e.lie
@@ -1621,20 +1621,27 @@ func _stand(e: Dictionary, shown: bool) -> void:
 		rig.set_process(true)
 		return
 	var at := n.global_position
-	var col := MeshInstance3D.new()
-	var cy := CylinderMesh.new()
-	cy.top_radius = 0.5
-	cy.bottom_radius = 0.6
-	cy.height = 4.0
-	col.mesh = cy
-	var cm := _fxmat(Color("7dff9a"), 2.5, 0.0)
-	col.material_override = cm
-	add_child(col)
-	col.global_position = at + Vector3(0, 2.0, 0)
+	var shaft := QuadMesh.new()   # behind the body, and hidden by whatever stands before it: the body is seen to rise
+	shaft.size = Vector2(1.7, 4.4)
+	var cm := _glow(Color(Color("7dff9a"), 0.0), 1.0)
+	cm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	cm.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
+	cm.albedo_texture = _soft_dot(Color.WHITE)
+	cm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	var back := -cam.global_transform.basis.z * Vector3(1, 0, 1)
+	var col := _mesh(shaft, cm, at + back.normalized() * 0.6 + Vector3(0, 1.3, 0), Vector3.ZERO, self)
+	var lamp := OmniLight3D.new()   # and the light falls on it
+	lamp.light_color = Color("7dff9a")
+	lamp.omni_range = 2.4
+	lamp.light_energy = 0.0
+	col.add_child(lamp)
+	lamp.global_position = at + Vector3(0, 1.6, 0) - back.normalized() * 0.7
 	var tc := col.create_tween()
 	tc.tween_property(cm, "albedo_color:a", 0.45, 0.25)
+	tc.parallel().tween_property(lamp, "light_energy", 1.6, 0.25)
 	tc.tween_interval(0.5)
 	tc.tween_property(cm, "albedo_color:a", 0.0, 0.6)
+	tc.parallel().tween_property(lamp, "light_energy", 0.0, 0.6)
 	tc.tween_callback(col.queue_free)
 	_ring_pulse(at + Vector3(0, 0.08, 0), Color("7dff9a"), 1.4, 0.5)
 	_sparks(at + Vector3(0, 0.2, 0), Color("9dff8a"), 18, 2.4)
@@ -1786,7 +1793,7 @@ func _show_numbers(f: Figure, e: Dictionary) -> void:
 			c = c.lerp(NUM_TYPE[ty], 0.7)
 		if big and theirs:
 			c = Color("ffd05a")
-		_float_text(f.head_point() + Vector3(0, 0.2, 0), str(d) + (" weak" if e.get("w") == "weak" else ""), c, big, f.key)
+		_float_text(f.head_point() + Vector3(0, 0.2, 0), str(d) + (" " + word.call("weak") if e.get("w") == "weak" else ""), c, big, f.key)
 		if big:
 			shake(0.05)
 	var h := int(e.get("h", 0))
@@ -1886,7 +1893,10 @@ const BEAT := 0.43   # a blow of yours and all it does, the stop on the hit incl
 const BEAT_FOE := 0.53   # and one of theirs, under 0.6
 const ROLE_MOVE := {"vanguard": "taunt", "striker": "focus", "mender": "shield", "reaper": "execute", "hexer": "curse"}
 const SEEN := ["strike", "spear", "siphon", "ult", "burst", "mhit", "hurt", "kit", "ward", "mend", "death", "boss", "phase", "charge"]
+const BLOW_SOUND := {"vanguard": "bash", "hexer": "hex", "mender": "hex"}   # how a blow of your dead sounds; the rest cut
+const ELDER_PITCH := {"vanguard": 0.88, "reaper": 0.93, "hexer": 1.06, "mender": 1.14}   # one sound for the Elders' powers, a little different for each role
 var on_turn := Callable()
+var word := func(s: String) -> String: return s   # main: in the player's language
 var hurry := 1.0
 var _turn_fight := false   # the fight on the field is one of those
 var _actor: Node3D   # the light and the ring on the one whose turn it is
@@ -1938,11 +1948,15 @@ func _pace(speed: float) -> float:
 static func _move_in(events: Array, i: int, f: Figure) -> String:
 	if f == null or f.side == "foe" or f.key == "p":
 		return ""
+	return ROLE_MOVE.get(str(f.data.get("role", "")), "") if _sounds(events, i, "skill") else ""
+
+
+## Whether the rules sound this in the turn that begins at i.
+static func _sounds(events: Array, i: int, what: String) -> bool:
 	for j in range(i + 1, events.size()):
-		if str(events[j].get("kind", "")) == "turn": return ""
-		if events[j].get("t") == "sfx" and str(events[j].get("k", "")) == "skill":
-			return ROLE_MOVE.get(str(f.data.get("role", "")), "")
-	return ""
+		if str(events[j].get("kind", "")) == "turn": return false
+		if events[j].get("t") == "sfx" and str(events[j].get("k", "")) == what: return true
+	return false
 
 
 ## How long to stand after event i, with `left` of the blow's time still to go: what follows from the same blow (a ward,
@@ -1997,6 +2011,7 @@ func play(events: Array, speed := 1.0, on_log: Callable = Callable()) -> void:
 	var foe_up := false
 	var mv := ""   # the role move of the one who is up
 	var left := 0.0   # what is left of the present blow's time
+	var voiced := false   # the role move of this turn has had its own sound
 	Model.pace = _pace(speed) if _turn_fight else 1.0
 	for i in events.size():
 		var ev: Dictionary = events[i]
@@ -2007,7 +2022,8 @@ func play(events: Array, speed := 1.0, on_log: Callable = Callable()) -> void:
 				on_log.call(ev)
 			continue
 		if ev.get("t") == "sfx":
-			Sound.play(str(ev.get("k", "")))
+			if str(ev.get("k", "")) != "elder" and (not voiced or str(ev.get("k", "")) != "skill"):   # an Elder's is played as its turn begins; the rules sound "skill" at the end of a role move
+				Sound.play(str(ev.get("k", "")))
 			continue
 		var kind := str(ev.get("kind", ""))
 		var k := str(ev.get("k", ""))
@@ -2023,7 +2039,10 @@ func play(events: Array, speed := 1.0, on_log: Callable = Callable()) -> void:
 				foe_up = tgt != null and tgt.side == "foe"
 				left = 0.0
 				mv = _move_in(events, i, tgt) if _turn_fight else ""
-				if mv in ["taunt", "curse"] and not tgt.down:
+				voiced = mv in ["taunt", "curse"] and not tgt.down
+				if tgt and _sounds(events, i, "elder"):
+					Sound.play("elder", 0.0, ELDER_PITCH.get(str(tgt.data.get("role", "")), 1.0))
+				if voiced:
 					await _role_move(tgt, mv, beat)
 				elif tgt and not tgt.down and _turn_fight and _silent(events, i):   # a move without a blow (an elder's) is still seen
 					tgt.rim_flash()
@@ -2083,6 +2102,10 @@ func play(events: Array, speed := 1.0, on_log: Callable = Callable()) -> void:
 					src.rim_flash()
 					var how := mv if src.key == _actor_key and mv in ["focus", "execute"] else ""
 					await _blow(src, tgt, beat, how)
+					if _turn_fight and src.side != "foe" and by != "p":
+						var hard := _frac(k, tgt) >= 0.25
+						Sound.play(blow_sound(str(src.data.get("role", "")), src.is_ranged(), how), 1.0 if hard else 0.0, 0.9 if hard else 1.0)
+						voiced = voiced or how != ""
 					left = beat * (0.5 if how == "" and str(src.data.get("role", "")) == "hexer" else 1.0 - Figure.land_of(how))
 					if how != "":
 						mv = ""   # a second blow in the same turn is a plain one
@@ -2112,6 +2135,8 @@ func play(events: Array, speed := 1.0, on_log: Callable = Callable()) -> void:
 						m.rim_flash()
 						m.special("shield", tgt.spot(), beat)
 						await _hold(beat * Figure.land_of("shield"))
+						Sound.play("shield")
+						voiced = true
 						left = beat * (1.0 - Figure.land_of("shield"))
 					tgt.flash(Color("e8e0c8"))
 					if kind == "ward":
@@ -2164,6 +2189,11 @@ func play(events: Array, speed := 1.0, on_log: Callable = Callable()) -> void:
 	Model.pace = _pace(speed) / hurry if _turn_fight else 1.0
 
 
+## What a blow of your dead sounds like, in a fight of turns: its role move's own sound, or its weapon's.
+static func blow_sound(role: String, ranged: bool, how: String) -> String:
+	return how if how != "" else BLOW_SOUND.get(role, "arrow" if ranged else "blade")
+
+
 ## R116: a role move without a blow. It lands at 45% of the beat: there the sound belongs.
 func _role_move(f: Figure, mv: String, beat: float) -> void:
 	var foes := figures.values().filter(func(e): return e.side == "foe" and not e.down)
@@ -2174,6 +2204,7 @@ func _role_move(f: Figure, mv: String, beat: float) -> void:
 	f.rim_flash()
 	f.special(mv, mid, beat)
 	await _hold(beat * Figure.land_of(mv))
+	Sound.play(mv)
 	if mv == "taunt":
 		_ring_pulse(f.global_position, Color("ffe2a6"), 1.6, 0.4)
 		_sparks(f.global_position + Vector3(0, 0.1, 0), Color("6a6052"), 14, 1.0)   # dust off the floor

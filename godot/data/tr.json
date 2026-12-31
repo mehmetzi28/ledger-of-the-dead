@@ -211,6 +211,7 @@
   "It does not strike. Your strongest other minion strikes once more, for #% of a blow.": "Kendisi vurmaz. Öteki hizmetkârlarının en güçlüsü bir kez daha, bir darbenin %#'i kadar vurur.",
   "When another of yours falls, it mends and takes on #% of their attack for the fight.": "Seninkilerden biri düşünce yaraları kapanır ve dövüş boyunca düşenin saldırısının %#'ini üstlenir.",
   "Its blows grow #% harder every turn of a fight, eight times at most.": "Darbeleri dövüşün her turunda %# sertleşir, en çok sekiz kez.",
+  "Its blows grow #% harder every turn of a fight, four times at most.": "Darbeleri dövüşün her turunda %# sertleşir, en çok dört kez.",
   "Its blow cuts every foe at once, each for #% of it.": "Darbesi bütün düşmanları birden, her birini %#'i kadar keser.",
   "The hardest hitting foe can strike nobody else, and hits it #% lighter.": "En sert vuran düşman ondan başkasına vuramaz ve ona %# daha hafif vurur.",
   "On the first turn of a fight it strikes twice, the second time for #% of a blow.": "Dövüşün ilk turunda iki kez vurur; ikincisi bir darbenin %#'i kadardır.",
@@ -1194,7 +1195,7 @@
   "Second phases and hazards": "İkinci evreler ve tehlikeler",
   "Hazard": "Tehlike",
   "Telegraphed": "Önceden belli",
-  "Royal Decree, and a second move shaped by the bodies they stole: mostly vanguards bring Bone Rampart, strikers Called Shot, menders Black Mass, reapers Harvest": "Royal Decree ve çaldıkları bedenlerin biçimlendirdiği ikinci bir hamle: çoğu öncüyse Bone Rampart, vurucuysa Called Shot, şifacıysa Black Mass, biçiciyse Harvest",
+  "Royal Decree, and a second move shaped by the bodies they stole: mostly vanguards bring Bone Rampart, strikers Called Shot, menders Black Mass, reapers Harvest": "Kraliyet Fermanı ve çaldıkları bedenlerin biçimlendirdiği ikinci bir hamle: çoğu öncüyse Bone Rampart, vurucuysa Called Shot, şifacıysa Black Mass, biçiciyse Harvest",
   "Every # turns": "Her # turda bir",
   "Bites the sturdiest unit of your front row (you, if none) for #% of its attack, and the wound bleeds": "Ön sıranın en dayanıklı birimini (yoksa seni) saldırısının %#'i kadar ısırır ve yara kanar",
   "Locks your strongest minion away for # turns: it cannot act and cannot be hit": "En güçlü hizmetkârını # tur kilitler: hareket edemez ve vurulamaz",
@@ -1227,9 +1228,9 @@
   "Smoke": "Duman",
   "Echoing nave": "Yankılanan nef",
   "Roots": "Kökler",
-  "Each Call the Swarm calls three, and the rats it calls are Pack hunters": "Her Call the Swarm üç tane çağırır ve çağırdığı fareler Sürü avcısıdır",
-  "While any Bone Wall shield stands, it reflects #% of the damage it takes onto whoever struck it": "Bir Bone Wall kalkanı durdukça aldığı hasarın %#'ini ona vurana yansıtır",
-  "Immune to fire, takes #% more frost, and every second move is a Cinder Wave": "Ateşe bağışıktır, %# daha fazla ayaz hasarı alır ve her ikinci hamlesi bir Cinder Wave olur",
+  "Each Call the Swarm calls three, and the rats it calls are Pack hunters": "Her Sürüyü Çağır üç tane çağırır ve çağırdığı fareler Sürü avcısıdır",
+  "While any Bone Wall shield stands, it reflects #% of the damage it takes onto whoever struck it": "Bir Kemik Duvar kalkanı durdukça aldığı hasarın %#'ini ona vurana yansıtır",
+  "Immune to fire, takes #% more frost, and every second move is a Cinder Wave": "Ateşe bağışıktır, %# daha fazla ayaz hasarı alır ve her ikinci hamlesi bir Kor Dalgası olur",
   "While your skills are silenced, its adds are Hasted: each strikes again at the end of the turn": "Yeteneklerin susturulmuşken yardımcıları Hızlanır: her biri tur sonunda yeniden vurur",
   "A seedling that lives two turns matures into a Thorn Troll": "İki tur yaşayan bir fidan Thorn Troll olarak olgunlaşır",
   "Every third move turns the last skill you used back on you": "Her üçüncü hamle kullandığın son yeteneği sana çevirir",
@@ -3032,7 +3033,7 @@
   "Victory": "Zafer",
   "Defeat": "Yenilgi",
   "# waves on the normal battle screen, with every skill, order, potion and ultimate. Between waves you heal as between rooms (#% HP, #% mana, your army #%); no doors, no events, no raising until the last wave falls. Downed minions never shatter. Curses, omens and difficulty do not apply": "Olağan savaş ekranında # dalga; her yetenek, emir, iksir ve nihai güçle. Dalgalar arasında odalar arasındaki gibi iyileşirsin (%# can, %# mana, ordun %#); son dalga düşene dek kapı yok, olay yok, diriltme yok. Yere düşen hizmetkârlar asla parçalanmaz. Lanetler, alametler ve zorluk geçerli değil",
-  "Militia spearmen (vanguard), crossbowmen (striker), chaplains (mender) and a witch-hunter (an elite reaper). The last wave is led by the Inquisitor Captain, who speaks a telegraphed Royal Decree. They stand at your level -# (the captain +#), as hard as the deepest gate open to you, and harder once you are well past its level. They drop that gate's gear at #% of the usual odds": "Milis mızrakçılar (öncü), arbaletçiler (vurucu), papazlar (şifacı) ve bir cadı avcısı (seçkin bir biçici). Son dalgaya, önceden belli bir Royal Decree okuyan Inquisitor Captain önderlik eder. Senin seviyenin -# altındadırlar (yüzbaşı +#), sana açık en derin kapı kadar, seviyesini epey aştığında ondan da zorlu. O kapının teçhizatını olağan şansın %# kadarıyla düşürürler",
+  "Militia spearmen (vanguard), crossbowmen (striker), chaplains (mender) and a witch-hunter (an elite reaper). The last wave is led by the Inquisitor Captain, who speaks a telegraphed Royal Decree. They stand at your level -# (the captain +#), as hard as the deepest gate open to you, and harder once you are well past its level. They drop that gate's gear at #% of the usual odds": "Milis mızrakçılar (öncü), arbaletçiler (vurucu), papazlar (şifacı) ve bir cadı avcısı (seçkin bir biçici). Son dalgaya, önceden belli bir Kraliyet Fermanı okuyan Inquisitor Captain önderlik eder. Senin seviyenin -# altındadırlar (yüzbaşı +#), sana açık en derin kapı kadar, seviyesini epey aştığında ondan da zorlu. O kapının teçhizatını olağan şansın %# kadarıyla düşürürler",
   "Gold worth about # clears of the deepest open gate, bone dust, one piece of that gate's gear with a bonus line, and the raise screen for the last wave's bodies": "En derin açık kapının yaklaşık # temizliği değerinde altın, kemik tozu, o kapıdan bonus satırlı bir parça teçhizat ve son dalganın cesetleri için diriltme ekranı",
   "Fleeing counts as one. No XP is lost and nothing is deleted. One built building is damaged: its effects, siege perk included, are lost until you repair it on the Town page for #% of its current level's gold. Only one can be damaged at a time; a defeat while one is costs #% of the gold you carry instead (at most about # clear's worth)": "Kaçmak da yenilgi sayılır. TP kaybedilmez ve hiçbir şey silinmez. Yapılmış bir bina hasar görür: kuşatma avantajı dahil etkileri, Kasaba sayfasında mevcut seviyesinin altın bedelinin %#'ine onarana dek yok olur. Aynı anda yalnızca biri hasarlı olabilir; biri hasarlıyken gelen yenilgi bunun yerine taşıdığın altının %#'ine mal olur (en fazla yaklaşık # temizlik değeri)",
   "Buildings on the walls": "Surlardaki binalar",
@@ -3160,7 +3161,7 @@
   "Reward": "Ödül",
   "On a gate run (never the Tower, the Rift, a siege or a Trial), every # to # days the rival takes the most valuable body from a room before you act, of the role your army leans on most (the most minions, then the most levels) when there is one: never from the first room, never a boss, never when fewer than # bodies are left. The first theft waits until their first challenge has been announced. Nothing you spent is lost": "Bir kapı koşusunda (asla Kule, Yarık, kuşatma ya da Sınav değil) her # ile # günde bir rakip, sen davranmadan bir odadaki en değerli cesedi, varsa ordunun en çok dayandığı rolden (en çok hizmetkâr, sonra en çok seviye), alır: asla ilk odadan, asla bir bossu, asla # cesetten azı kalmışken. İlk hırsızlık, ilk meydan okumaları duyurulana dek bekler. Harcadığın hiçbir şey kaybolmaz",
   "Every # to # days the rival waits in the boss room of a gate you have cleared, warned the day before (a notice and a line on the Gates page). Your first visit there that day meets them instead of its master. Missed, the day passes and they choose another": "Her # ile # günde bir rakip temizlediğin bir kapının boss odasında bekler; bir gün önce uyarılırsın (bir bildirim ve Kapılar sayfasında bir satır). O gün oraya ilk girişinde efendisi yerine onlarla karşılaşırsın. Kaçırırsan gün geçer ve başka bir gün seçerler",
-  "The rival is a reaper boss at your level +# or more, as strong as the hardest gate open to you wherever it waits, and stronger the further you out-level that gate, with Royal Decree (warned a turn ahead) and a second phase at half HP. # to # raised followers of kinds you have met in that gate stand with them. Every win makes them #% stronger and brings one more follower every two wins": "Rakip, senin seviyen +# ya da üstünde, nerede beklerse beklesin sana açık en zor kapı kadar güçlü, sen o kapının seviyesini aştıkça daha da güçlenen bir biçici bosstur; Royal Decree (bir tur önce uyarılır) ve yarı canda ikinci bir evresi vardır. O kapıda karşılaştığın türlerden # ile # diriltilmiş takipçi yanında durur. Her galibiyetin onu %# güçlendirir ve her iki galibiyette bir takipçi ekler",
+  "The rival is a reaper boss at your level +# or more, as strong as the hardest gate open to you wherever it waits, and stronger the further you out-level that gate, with Royal Decree (warned a turn ahead) and a second phase at half HP. # to # raised followers of kinds you have met in that gate stand with them. Every win makes them #% stronger and brings one more follower every two wins": "Rakip, senin seviyen +# ya da üstünde, nerede beklerse beklesin sana açık en zor kapı kadar güçlü, sen o kapının seviyesini aştıkça daha da güçlenen bir biçici bosstur; Kraliyet Fermanı (bir tur önce uyarılır) ve yarı canda ikinci bir evresi vardır. O kapıda karşılaştığın türlerden # ile # diriltilmiş takipçi yanında durur. Her galibiyetin onu %# güçlendirir ve her iki galibiyette bir takipçi ekler",
   "A legendary from your deepest open gate's table, gold like a boss x#, a borrowed page back, and the next challenge # days later than usual. The rival leaves no body": "En derin açık kapının tablosundan bir efsanevi, bir bossun x# katı altın, ödünç alınan sayfanın geri dönüşü ve her zamankinden # gün sonra gelen bir sonraki meydan okuma. Rakip ceset bırakmaz",
   "Falling or fleeing costs no more than an ordinary fall. The rival borrows one of your torn pages until your next win; with no page to take (or one already borrowed) they take #% of the gold you carry, at most one clear's worth. Nothing is ever deleted": "Düşmek ya da kaçmak sıradan bir düşüşten fazlasına mal olmaz. Rakip bir sonraki galibiyetine dek yırtık sayfalarından birini ödünç alır; alınacak sayfa yoksa (ya da biri zaten ödünçteyse) taşıdığın altının %#'ini alır, en fazla bir temizlik değerinde. Hiçbir şey silinmez",
   "Once the Throne of Ash has fallen, each week (days # to #, # to #, and so on) holds one Trial on the Gates page: one gate you have cleared, on Normal, Hard or Brutal, with one or two curses. The rooms and foes are the same for every attempt that week; their level is fixed when the week begins": "Throne of Ash düştükten sonra her haftanın (# ile # arası günler, # ile #, vb.) Kapılar sayfasında bir Sınavı olur: temizlediğin bir kapı, Normal, Zor ya da Acımasız zorlukta, bir ya da iki lanetle. O hafta her denemede odalar ve düşmanlar aynıdır; seviyeleri hafta başladığında sabitlenir",
@@ -6092,6 +6093,10 @@
   [
    "Frozen when it died",
    "Öldüğünde donmuştu"
+  ],
+  [
+   "Killed by your Reap, by a reaper under Execute, or while sundered because its great blow was stopped",
+   "Biç ile, İnfaz altındaki bir biçiciyle ya da büyük darbesi durdurulup Parçalanmışken öldürüldü"
   ],
   [
    "Killed by your Reap, or by a reaper under Execute",
@@ -13375,7 +13380,7 @@
   ],
   [
    "Once a wave, a Royal Decree, Hymn of Silence, Verse of Binding or Decree of Nothing breaks on the stones",
-   "Her dalgada bir kez, bir Royal Decree, Hymn of Silence, Verse of Binding ya da Decree of Nothing taşlarda kırılır"
+   "Her dalgada bir kez, bir Kraliyet Fermanı, Sessizlik İlahisi, Verse of Binding ya da Decree of Nothing taşlarda kırılır"
   ],
   [
    "The Inquisition",
@@ -26452,24 +26457,24 @@
    "Herhangi bir düşmana vurur ve durumunu onda bırakır"
   ],
   [
-   "Until its next turn every foe must strike it, and it takes #% less. A Sundering Blow lands on it",
-   "Sıradaki hamlesine kadar her düşman ona vurmak zorunda ve %# daha az hasar alır. Parçalayan Darbe ona iner"
+   "Foes must strike it. It takes half",
+   "Düşmanlar ona vurmak zorunda. Hasarın yarısını alır"
   ],
   [
-   "A sure crit. Once a fight, it breaks a great blow while it is gathered",
-   "Kesin kritik. Dövüşte bir kez, hazırlanan büyük bir darbeyi bozar"
+   "Sure crit on a gathering or afflicted foe. Breaks a great blow once a fight",
+   "Güç toplayan ya da bir durumdan etkilenen düşmana kesin kritik. Dövüşte bir kez büyük bir darbeyi bozar"
   ],
   [
-   "Wards you or one of yours for #% of its attack",
-   "Seni ya da bir dostunu saldırısının %#'si kadar kalkanlar"
+   "Wards one of yours. Twice as strong against a great blow",
+   "Bir dostunu kalkanlar. Büyük bir darbeye karşı iki kat güçlü"
   ],
   [
-   "Double damage to a foe below #% HP. No cleave",
-   "Canı %#'ın altındaki düşmana iki kat hasar. Yarmaz"
+   "Double damage to a sundered foe, or one below #% health. No cleave",
+   "Parçalanmış ya da canı %#'ın altındaki düşmana iki kat hasar. Yarmaz"
   ],
   [
-   "Its condition on every foe in that row, without a blow",
-   "Vurmadan, durumunu o sıradaki her düşmana verir"
+   "Afflicts the whole row. No damage",
+   "Bütün sırayı durumuyla etkiler. Hasar vermez"
   ],
   [
    "Wait",
@@ -26528,12 +26533,252 @@
    "Her savaşçının kendi sırası var"
   ],
   [
-   "At the gates, on the roads and at night, from the next fight on. Elsewhere the old fight stays",
-   "Kapılarda, yollarda ve geceleri, bir sonraki dövüşten başlayarak. Başka yerlerde eski dövüş sürer"
+   "From the next fight on, everywhere but in the Bone Pit",
+   "Bir sonraki dövüşten başlayarak, Kemik Çukuru dışında her yerde"
+  ],
+  [
+   "You open each round. Click a foe, then choose a blow. Strike (#) gives mana back, Soul Siphon (#) heals you, Bone Ward (#) shields you. Then your dead and the foes act one by one",
+   "Her turu sen açarsın. Bir düşmana tıkla, sonra vuruşunu seç. Vuruş (#) mana geri verir, Ruh Emme (#) seni iyileştirir, Kemik Kalkanı (#) seni korur. Sonra ölülerin ve düşmanlar sırayla oynar"
+  ],
+  [
+   "One of your dead is up",
+   "Sıra ölülerinden birinde"
+  ],
+  [
+   "Click a foe, and it strikes. The second tile is its own move, which then rests a turn. The faces at the top show who acts next",
+   "Bir düşmana tıkla, vursun. İkinci kutu kendi hamlesidir, sonra bir tur dinlenir. Üstteki yüzler sıranın kimde olduğunu gösterir"
+  ],
+  [
+   "On an Elder's turn, the third tile is its great power",
+   "Bir Kadimin sırasında üçüncü kutu onun büyük gücüdür"
+  ],
+  [
+   "old rules",
+   "eski kurallar"
+  ],
+  [
+   "old rules: #",
+   "eski kurallar: #"
   ],
   [
    "Win Vane Abbey by night",
    "Vane Abbey'i gece kazan"
+  ],
+  [
+   "You open each round, then your dead and the foes act one by one. Each of your dead strikes, makes its role move, or waits. A role move then rests a turn. Four fight at once, and the others step up when one falls",
+   "Her raundu sen açarsın, sonra ölülerin ve düşmanlar tek tek hamle yapar. Her ölün vurur, rol hamlesini yapar ya da bekler. Rol hamlesi sonra bir tur dinlenir. Aynı anda dördü dövüşür, biri düşünce ötekiler öne çıkar"
+  ],
+  [
+   "In a fight, the faces at the top show who acts next. A move that stops a great blow is marked on its tile",
+   "Dövüşte üstteki yüzler sıranın kimde olduğunu gösterir. Büyük bir darbeyi durduran hamle kutusunda işaretlenir"
+  ],
+  [
+   "Draws enemy blows. When a foe picks a target, each vanguard counts # and everyone else (you included) counts #, so vanguards draw most blows. Taunt draws every blow to the one that makes it, a Sundering Blow too",
+   "Düşman darbelerini çeker. Bir düşman hedef seçerken her öncü # sayılır, diğer herkes (sen dahil) #; bu yüzden darbelerin çoğunu öncüler çeker. Kışkırt her darbeyi onu yapana çeker, Parçalayan Darbe'yi de"
+  ],
+  [
+   "#% chance to crit for #x. This goes for your strikers and the enemy's. An enemy striker's crit also makes its target bleed. Focus is a sure crit on a gathering or afflicted foe",
+   "%# şansla x# kritik. Bu senin vurucuların ve düşmanınkiler için geçerlidir. Bir düşman vurucunun kritiği hedefini de kanatır. Odak, güç toplayan ya da bir durumdan etkilenen düşmana kesin kritiktir"
+  ],
+  [
+   "Cleaves a second foe for half damage. Only your reapers cleave; enemy reapers strike one target. Every gate boss and Tower warden is a reaper, so a raised boss cleaves for you. Execute doubles a reaper's blow on a sundered foe, or one below #% HP",
+   "İkinci bir düşmanı yarım hasarla yarar. Yalnızca senin biçicilerin yarar; düşman biçiciler tek hedefe vurur. Her kapı bossu ve Kule muhafızı bir biçicidir, bu yüzden diriltilen bir boss senin için yarar. İnfaz, bir biçicinin Parçalanmış ya da canı %#'in altındaki düşmana darbesini ikiye katlar"
+  ],
+  [
+   "Taunt pulls every blow onto the vanguard that makes it, wherever it stands. Cleaves, blasts and other splash damage hit every row, and so do boss moves",
+   "Kışkırt, nerede durursa dursun her darbeyi onu yapan öncüye çeker. Yarmalar, patlamalar ve diğer sıçrayan hasarlar her sıraya vurur; boss hamleleri de öyle"
+  ],
+  [
+   "From Elder each minion has a great power for its role. It takes that minion's turn, once a room (twice from Eternal; Ancient makes it half again as strong)",
+   "Kadim'den itibaren her hizmetkârın rolüne göre büyük bir gücü vardır. O hizmetkârın sırasını harcar, odada bir kez (Ebedi'den itibaren iki kez; Ezeli onu yarı yarıya güçlendirir)"
+  ],
+  [
+   "Until its next turn every foe strikes it, and it takes #% less damage",
+   "Bir sonraki sırasına kadar her düşman ona vurur ve %# daha az hasar alır"
+  ],
+  [
+   "It strikes your target at once for #% of its attack; a kill gives it its turn back",
+   "Hedefine hemen saldırısının %#'i kadar vurur; öldürürse sırası ona geri gelir"
+  ],
+  [
+   "The kill gives it its turn back",
+   "Öldürdüğü için sırası ona geri geliyor"
+  ],
+  [
+   "+#% HP, and its Taunt lasts a turn longer",
+   "+%# can ve Kışkırtması bir tur daha uzun sürer"
+  ],
+  [
+   "#% HP, and its Taunt lasts a turn longer",
+   "%# can ve Kışkırtması bir tur daha uzun sürer"
+  ],
+  [
+   "strikes again for #% right after its own turn",
+   "kendi sırasının hemen ardından %# güçle yeniden vurur"
+  ],
+  [
+   "Hasted for the first # turns of every fight: strikes again for #% right after its own turn",
+   "Her dövüşün ilk # turunda hızlanmış: kendi sırasının hemen ardından %# ile yeniden vurur"
+  ],
+  [
+   "Hasted for the first # turns of a fight: strikes again for #% right after its own turn",
+   "Bir dövüşün ilk # turunda hızlanmış: kendi sırasının hemen ardından %# ile yeniden vurur"
+  ],
+  [
+   "They are also Hasted for # turns: each strikes again for #% right after its own turn",
+   "Ayrıca # tur Hızlanırlar: her biri kendi sırasının hemen ardından %# ile yeniden vurur"
+  ],
+  [
+   "Strikes again for #% damage right after its own turn",
+   "Kendi sırasının hemen ardından %# hasarla yeniden vurur"
+  ],
+  [
+   "While your skills are silenced, its adds are Hasted: each strikes again right after its own turn",
+   "Yeteneklerin susturulmuşken yardımcıları Hızlanır: her biri kendi sırasının hemen ardından yeniden vurur"
+  ],
+  [
+   "Once a fight, a role move needs no rest",
+   "Dövüşte bir kez, bir rol hamlesi dinlenme istemez"
+  ],
+  [
+   "Every evolution mark on your minions counts one step higher; once a fight, a role move needs no rest",
+   "Hizmetkârlarının her evrim işareti bir adım yüksek sayılır; dövüşte bir kez, bir rol hamlesi dinlenme istemez"
+  ],
+  [
+   "Your dead cannot use their role moves",
+   "Ölülerin rol hamlelerini kullanamaz"
+  ],
+  [
+   "# waves on the normal battle screen, with every skill, potion and ultimate. Between waves you heal as between rooms (#% HP, #% mana, your army #%); no doors, no events, no raising until the last wave falls. Downed minions never shatter. Curses, omens and difficulty do not apply",
+   "Olağan savaş ekranında # dalga; her yetenek, iksir ve nihai güçle. Dalgalar arasında odalar arasındaki gibi iyileşirsin (%# can, %# mana, ordun %#); son dalga düşene dek kapı yok, olay yok, diriltme yok. Yere düşen hizmetkârlar asla parçalanmaz. Lanetler, alametler ve zorluk geçerli değil"
+  ],
+  [
+   "Four rooms, no doors, no events, no raising. Potions and skills as usual. Score: turns taken plus # for each minion downed; lower is better. A fall scores nothing. The first completion each week pays gold and bone dust like one clear of the gate",
+   "Dört oda; kapı seçimi yok, olay yok, diriltme yok. İksirler ve yetenekler her zamanki gibi. Puan: harcanan turlar artı düşen her hizmetkâr için #; düşük olan iyidir. Düşmek puan getirmez. Her haftaki ilk tamamlama, kapının bir temizliği kadar altın ve kemik tozu öder"
+  ],
+  [
+   "One watch, at most once a day. Four rooms in a row: no doors, no events, no raising, no gear, gold or trophies. Potions, skills and ultimates as usual",
+   "Bir nöbet, günde en fazla bir kez. Art arda dört oda: kapı seçimi, olay, diriltme, teçhizat, altın ya da ganimet yok. İksirler, yetenekler ve nihai güçler her zamanki gibi"
+  ],
+  [
+   "Corpse Explosion, Reap, an Execute",
+   "Ceset Patlaması, Biç, bir İnfaz"
+  ],
+  [
+   "Corpse Explosion, Reap, an Execute (each)",
+   "Ceset Patlaması, Biç, bir İnfaz (her biri)"
+  ],
+  [
+   "Corpse Explosion, Reap, an Execute (each, at most +# a day)",
+   "Ceset Patlaması, Biç, bir İnfaz (her biri, günde en çok +#)"
+  ],
+  [
+   "Use # role moves (each role counts once a fight)",
+   "# rol hamlesi kullan (her rol dövüşte bir kez sayılır)"
+  ],
+  [
+   "The dead you raise wait on the Crypt page. The first four fight, and the others step up when one falls",
+   "Dirilttiğin ölüler Kripta sayfasında bekler. İlk dördü dövüşür, biri düşünce ötekiler öne çıkar"
+  ],
+  [
+   "From level #, when your army could empty a room in a turn or two, its dead are as strong as your army makes them, and its boss lasts longer too",
+   "#. seviyeden sonra ordun bir odayı bir iki turda boşaltabilecekse, oradaki ölüler ordunun gücüne göre güçlenir; boss da daha uzun dayanır"
+  ],
+  [
+   "Your turn",
+   "Sıra sende"
+  ],
+  [
+   "You open the round. Click a foe to aim at it, then press Strike (#)",
+   "Raundu sen açarsın. Nişan almak için bir düşmana tıkla, sonra Vuruş'a bas (#)"
+  ],
+  [
+   "The one in the light acts now. Click a foe and it strikes. Those in the dark are out of its reach",
+   "Şimdi ışıktaki hamle yapar. Bir düşmana tıkla, vursun. Karanlıkta kalanlara erişemez"
+  ],
+  [
+   "Its own move",
+   "Kendi hamlesi"
+  ],
+  [
+   "Press Taunt (#). Until its next turn every foe must strike it. The move then rests a turn",
+   "Kışkırt'a bas (#). Bir sonraki sırasına kadar her düşman ona vurmak zorunda. Hamle sonra bir tur dinlenir"
+  ],
+  [
+   "Press Focus (#), then click a foe: a sure crit if it gathers a blow or is afflicted. The move then rests a turn",
+   "Odak'a bas (#), sonra bir düşmana tıkla: güç topluyorsa ya da bir durumdan etkileniyorsa kesin kritik. Hamle sonra bir tur dinlenir"
+  ],
+  [
+   "Press Bone Shield (#), then click who needs a ward. The move then rests a turn",
+   "Kemik Siper'e bas (#), sonra korunması gerekene tıkla. Hamle sonra bir tur dinlenir"
+  ],
+  [
+   "Press Execute (#), then click a foe: double damage if it is sundered or below #% HP. The move then rests a turn",
+   "İnfaz'a bas (#), sonra bir düşmana tıkla: Parçalanmışsa ya da canı %#'in altındaysa çift hasar. Hamle sonra bir tur dinlenir"
+  ],
+  [
+   "Press Curse (#), then click a foe: its whole row is cursed. The move then rests a turn",
+   "Lanet'e bas (#), sonra bir düşmana tıkla: bütün sırası lanetlenir. Hamle sonra bir tur dinlenir"
+  ],
+  [
+   "Who acts next",
+   "Sırada kim var"
+  ],
+  [
+   "The faces at the top show it. Wait (W) sends this one to the end of the round",
+   "Bunu üstteki yüzler gösterir. Bekle (W) bunu raundun sonuna gönderir"
+  ],
+  [
+   "This one is an Elder: its third tile is a great power",
+   "Bu bir Kadim: üçüncü kutusu büyük bir güçtür"
+  ],
+  [
+   "Your dead: Strike, role move, great power",
+   "Ölülerin: Vuruş, rol hamlesi, büyük güç"
+  ],
+  [
+   "Your dead: Wait",
+   "Ölülerin: Bekle"
+  ],
+  [
+   "Your dead: Strike, role move, great power, Wait",
+   "Ölülerin: Vuruş, rol hamlesi, büyük güç, Bekle"
+  ],
+  [
+   "Call the Swarm",
+   "Sürüyü Çağır"
+  ],
+  [
+   "Bone Wall",
+   "Kemik Duvar"
+  ],
+  [
+   "Cinder Wave",
+   "Kor Dalgası"
+  ],
+  [
+   "Hymn of Silence",
+   "Sessizlik İlahisi"
+  ],
+  [
+   "Seedfall",
+   "Tohum Yağmuru"
+  ],
+  [
+   "Royal Decree",
+   "Kraliyet Fermanı"
+  ],
+  [
+   "Grave Wail",
+   "Mezar Feryadı"
+  ],
+  [
+   "Sundering Blow",
+   "Parçalayan Darbe"
+  ],
+  [
+   "weak",
+   "zayıf"
   ]
  ]
 }

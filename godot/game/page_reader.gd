@@ -9,6 +9,8 @@ extends RefCounted
 # The rules files used below, each looked up once (dev/preloads.py writes this block and says why).
 @warning_ignore_start("shadowed_global_identifier")
 const J = preload("res://game/j.gd")
+const L_GameData = preload("res://game/game_data.gd")
+const L_GameTurns = preload("res://game/game_turns.gd")
 const L_PageStyle = preload("res://game/page_style.gd")
 const L_Scenes = preload("res://game/scenes.gd")
 const L_UiIcons = preload("res://game/ui_icons.gd")
@@ -77,8 +79,37 @@ static func plain(h) -> String:   # a piece of HTML as plain text (key hints lef
 	_plain[s] = t
 	return t
 
+static var _tw := []        # data/turn_words.json: [words every such text holds, its pattern, what to say instead]
+static var _tw_memo := {}
+
+static func turns() -> bool:   # does each fighter have its turn in the fight the player is in, or in the next one?
+	return L_GameTurns.on if L_GameData.S is Dictionary and J.eq(L_GameData.S.get("mode"), "battle") else L_GameTurns.want
+
+## The rules' texts speak of the old fights, in which the army struck by itself. Where each fighter has its turn, this says
+## it for that fight, in English and before the Turkish is looked up. In the table # is a number, as in data/tr.json.
+static func of_turns(s: String) -> String:
+	if not turns(): return s
+	var hit = _tw_memo.get(s)
+	if hit != null: return hit
+	if _tw.is_empty():
+		for w in J.data("turn_words", "WORDS"):
+			var parts: PackedStringArray = str(w[0]).split("#")
+			var longest := ""
+			for p in parts: if p.length() > longest.length(): longest = p
+			var said := str(w[1])
+			for i in range(1, parts.size()):
+				var at := said.find("#")
+				if at >= 0: said = said.left(at) + "${%d}" % i + said.substr(at + 1)
+			_tw.append([longest, RegEx.create_from_string("\\Q" + "\\E(\\d+(?:[.,]\\d+)?)\\Q".join(parts) + "\\E"), said])
+	var out := s
+	for w in _tw:
+		if out.contains(w[0]): out = w[1].sub(out, w[2], true)
+	if _tw_memo.size() > 20000: _tw_memo.clear()
+	_tw_memo[s] = out
+	return out
+
 static func tx(s) -> String:   # plain text in the player's language
-	var p := plain(s)
+	var p := of_turns(plain(s))
 	if not _turkish() or J.s(s).begins_with("<span lang=\"en\">"): return p   # a name kept in English
 	return _tr_line(p)
 
@@ -317,6 +348,7 @@ func _text(t: String) -> void:
 	var s := raw.strip_edges()
 	if s == "": s = " "
 	else:
+		s = of_turns(s)
 		if _tr_on: s = _tr_line(s)
 		s = (" " if raw.begins_with(" ") else "") + s + (" " if raw.ends_with(" ") else "")
 	if not _ctl.is_empty():
@@ -626,7 +658,7 @@ static func view_blocks(html = null) -> Array:
 	var src: String = J.s(html) if J.t(html) else ""
 	var parts := top_blocks(src)
 	if parts.size() <= 1: return view0(src)
-	var lang := "tr|" if _turkish() else "en|"
+	var lang := ("tr|" if _turkish() else "en|") + ("t|" if turns() else "")
 	if _blocks.size() > 600: _blocks.clear()
 	var out := []
 	for p in parts:

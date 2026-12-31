@@ -16,6 +16,7 @@ const L_GamePacing = preload("res://game/game_pacing.gd")
 const L_GamePlayer = preload("res://game/game_player.gd")
 const L_GameRuns = preload("res://game/game_runs.gd")
 const L_GameSkillsMarket = preload("res://game/game_skills_market.gd")
+const L_GameTurns = preload("res://game/game_turns.gd")
 const L_Inside = preload("res://game/inside.gd")
 const L_UiIcons = preload("res://game/ui_icons.gd")
 const L_UiInput = preload("res://game/ui_input.gd")
@@ -27,6 +28,11 @@ const L_UiScreens = preload("res://game/ui_screens.gd")
 const POINT := {
 	"stats": ["alloc:constitution", "alloc:*"],
 	"battle": ["act:siphon", "act:strike"],
+	"g_turns": ["act:strike"],
+	"g_yours": ["tmove:strike"],
+	"g_move": ["tmove:role"],
+	"g_next": ["tmove:wait"],
+	"g_power": ["tmove:elder"],
 	"raise": ["raise:*", "raisebest:*"],
 	"skill": ["learn:spear", "learn:*", "tab:skills", "tab:h-hero"],
 	"market": ["buypot:hp", "buypot:*"],
@@ -98,24 +104,40 @@ const UNLOCK_TAB := {
 ## words (a Callable when it carries numbers), where it may show ("battle", "town", "raise", "defeat") and when.
 static var GTIPS: Array = []
 
+const ROLE_WORDS := {"vanguard": "Press Taunt (2). Until its next turn every foe must strike it.", "striker": "Press Focus (2), then click a foe: a sure crit if it gathers a blow or is afflicted.",
+	"mender": "Press Bone Shield (2), then click who needs a ward.", "reaper": "Press Execute (2), then click a foe: double damage if it is sundered or below 40% HP.",
+	"hexer": "Press Curse (2), then click a foe: its whole row is cursed."}
+
 
 static func _top() -> void:
 	GTIPS = [
+		{"id": "g_turns", "at": "battle", "t": "Your turn",   # a turn is learned by playing it: yours, one of theirs, its own move, the order
+			"m": "You open the round. Click a foe to aim at it, then press Strike (1).",
+			"when": func(): return L_GameTurns.on and L_GameTurns.up() == "p"},
+		{"id": "g_yours", "at": "battle", "t": "One of your dead is up",
+			"m": "The one in the light acts now. Click a foe and it strikes. Those in the dark are out of its reach.",
+			"when": func(): return not _up().is_empty()},
+		{"id": "g_move", "at": "battle", "t": "Its own move",
+			"m": func(): return ROLE_WORDS.get(_up().get("role"), "") + " The move then rests a turn.",
+			"when": func(): return J.t(_tips().get("g_yours")) and ROLE_WORDS.has(_up().get("role")) and L_GameTurns.why(_up(), "role") == ""},
+		{"id": "g_next", "at": "battle", "t": "Who acts next",
+			"m": "The faces at the top show it. Wait (W) sends this one to the end of the round.",
+			"when": func(): return J.t(_tips().get("g_move")) and not _up().is_empty()},
 		{"id": "g_lowhp", "at": "battle", "t": "You are badly hurt",
 			"m": "Soul Siphon (2) heals as it hits, and a Healing Draught (Q) heals at once. Bone Ward (3) soaks the next blows.",
-			"when": func(): return J.n(_P().get("hp", 0)) < J.n(L_GamePlayer.pMax()) * 0.4},
+			"when": func(): return _yours() and J.n(_P().get("hp", 0)) < J.n(L_GamePlayer.pMax()) * 0.4},
 		{"id": "g_mana", "at": "battle", "t": "Out of mana",
 			"m": "Every Strike (1) gives some mana back. It also refills when you rest or come home.",
-			"when": func(): return J.n(_P().get("mana", 0)) < 6.0},
+			"when": func(): return _yours() and J.n(_P().get("mana", 0)) < 6.0},
 		{"id": "g_siphon", "at": "battle", "t": "Soul Siphon heals",
 			"m": func(): return "Soul Siphon (2) hits for about %d and heals you. Strike (1) hits for about %d. Siphon while you have the mana, Strike when it runs low." % [int(L_GamePlayer.pSiph()), int(L_GamePlayer.pAtk())],
-			"when": func(): return _turn() >= 2 and J.n(L_GamePlayer.pSiph()) >= J.n(L_GamePlayer.pAtk()) and J.n(_P().get("mana", 0)) >= J.n(L_GameFaithStory.siphonCost())},
+			"when": func(): return _yours() and _turn() >= 2 and J.n(L_GamePlayer.pSiph()) >= J.n(L_GamePlayer.pAtk()) and J.n(_P().get("mana", 0)) >= J.n(L_GameFaithStory.siphonCost())},
 		{"id": "g_signs", "at": "battle", "t": "Read the signs",
 			"m": "The sign over a foe is its next move. A sword is a blow, a shield a guard, a cross a heal, a flame a great move. Click a foe to aim at it.",
-			"when": func(): return J.t(_tips().get("battle"))},
+			"when": func(): return _yours() and J.t(_tips().get("g_turns" if L_GameTurns.on else "battle"))},
 		{"id": "g_power", "at": "battle", "t": "Your dead have powers",
-			"m": "Click one of your dead with a gold seal to use its power.",
-			"when": func(): return not L_GamePacing.learning() and J.t(_tips().get("g_signs"))},
+			"m": func(): return "This one is an Elder: its third tile is a great power." if L_GameTurns.on else "Click one of your dead with a gold seal to use its power.",
+			"when": func(): return J.n(_up().get("stage", 0)) >= 2.0 if L_GameTurns.on else not L_GamePacing.learning() and J.t(_tips().get("g_signs"))},
 		{"id": "g_bossdoor", "at": "raise", "t": "The boss is next",
 			"m": "The last room of the gate holds its boss, and you are hurt. If you doubt it, leave with your spoils. The gate waits.",
 			"when": func(): return _boss_next() and not L_GamePacing.learning() and J.n(_P().get("hp", 0)) < J.n(L_GamePlayer.pMax()) * 0.6},
@@ -159,10 +181,14 @@ static func pressed(a, k) -> void:
 	if L_GameData.S == null or off():
 		return
 	var c := card()
+	if a == "turn":   # one of your dead acts: its tiles are tmove:strike, tmove:role...
+		a = "tmove"
+		k = J.s(k).get_slice("|", 1)
+		if k == "role": _tips()["g_move"] = 1.0
 	if str(c.get("kind", "")) != "tip" or c.id in ["stats", "ready"]:   # those go when the thing is done
 		return
 	var ak := "%s:%s" % [J.s(a), "" if k == null else J.s(k)]
-	for p in ["act:*"] if c.id in ["battle", "g_signs"] else c.point:   # any blow answers what is said of all of them
+	for p in ["act:*"] if c.id in ["battle", "g_turns", "g_signs"] else ["tmove:*"] if c.id in ["g_yours", "g_next", "g_power"] else c.point:   # any blow answers what is said of all of them
 		if not str(p).begins_with("tab:") and (ak == p or (str(p).ends_with(":*") and ak.begins_with(str(p).trim_suffix("*")))):
 			L_GameSkillsMarket.dismissTip(c.id)
 			return
@@ -199,6 +225,18 @@ static func _tips() -> Dictionary:
 	if not (S_.get("tips") is Dictionary):
 		S_["tips"] = {}
 	return S_.tips
+
+
+## The one of your dead whose turn it is; {} on yours, and in the old fights.
+static func _up() -> Dictionary:
+	var k := L_GameTurns.up() if L_GameTurns.on else ""
+	var u = L_GameTurns.fighter(k) if k not in ["", "p"] else null
+	return u if u is Dictionary else {}
+
+
+## Is your own bar on show?
+static func _yours() -> bool:
+	return not L_GameTurns.on or L_GameTurns.up() == "p"
 
 
 static func _turn() -> int:
@@ -419,6 +457,8 @@ static func card() -> Dictionary:
 		var g := _gtip("battle")
 		if not g.is_empty():
 			return _card_of_tip(g, where)
+		if not _yours():   # the game's own speak of your bar: they wait for your turn
+			return {}
 	if where == "town":
 		var o := _opened()
 		if not o.is_empty():

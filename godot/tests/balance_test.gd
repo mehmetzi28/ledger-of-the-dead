@@ -25,6 +25,7 @@ static var RLOG = null
 # The nights of the campaign ("nights": "kind", "fair" or "cold" in dev/bots.gd): one entry per bot (simBot), see playNight.
 # "none" keeps the old campaign, where a run wins a gate, and only writes the same log, to compare with.
 const NightWalker := preload("res://dev/night_walker.gd")
+const TurnsBrain := preload("res://dev/turns_brain.gd")
 static var NLOG := []
 static var RUN = null   # the last run playRun began
 
@@ -200,7 +201,7 @@ static func siteFight(B = null):
 		if not (_c5):
 			break
 		if J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "battle"):
-			L_GameRuns.act(decide(B))
+			play(B)
 			pass
 		else:
 			if J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "raise"):
@@ -1233,10 +1234,31 @@ static func answer(B: Dictionary) -> String:
 	return ""
 
 
+## One press as the game was, or a whole round of it where every fighter has its turn ("turns": "fair" or "plain", dev/turns_brain.gd).
+static func play(B) -> void:
+	if not L_GameTurns.on:
+		L_GameRuns.act(decide(B))
+		return
+	var gathers := TurnsBrain.gathering()
+	if L_GameTurns.up() == "p":
+		var k = decide(B)
+		_presses += 1
+		if L_GameTurns.up() == "p" and not L_GameRuns.act(k) and L_GameTurns.up() == "p": L_GameRuns.act("strike")
+	TurnsBrain.came(gathers)
+	while L_GameTurns.on and L_GameTurns.up() not in ["", "p"]:
+		gathers = TurnsBrain.gathering()
+		TurnsBrain.minion(str(B.turns))
+		TurnsBrain.came(gathers)
+		_presses += 1
+
+
+static var _presses := 0
+
+
 static func decide(B = null):
 	var ans := answer(B)
 	if ans != "": return ans
-	if (not J.t(J.g((B.get("off") if B is Dictionary else J.g(B, "off")), "actives")) and J.eq(J.typeof_(J.fv(L_GameArmy.canActive)), "function")):
+	if not L_GameTurns.on and (not J.t(J.g((B.get("off") if B is Dictionary else J.g(B, "off")), "actives")) and J.eq(J.typeof_(J.fv(L_GameArmy.canActive)), "function")):
 		var fo = L_GameRuns.liveFoes()
 		var _f1 = func(e = null):
 			return (e.get("boss") if e is Dictionary else J.g(e, "boss"))
@@ -2389,7 +2411,7 @@ static func playNight(B: Dictionary, L: Dictionary) -> bool:
 	if g < 0.0: return false
 	var next: bool = not L_GameNights.kept(g)
 	var had := [float(J.n(S.gold)), allXp(), float(J.n(S.player.lvl))]
-	var w = NightWalker.new(str(B.nights), L.book, func(): L_GameRuns.act(decide(B)))
+	var w = NightWalker.new(str(B.nights), L.book, func(): play(B))
 	var o: Dictionary = w.night(g, L_GameNights.roster(g).who.slice(0, 4).map(func(m): return m.uid))
 	if o.is_empty(): return false
 	o["lvl"] = had[2]
@@ -2435,7 +2457,7 @@ static func playRun(B = null, rec = null):
 				_c10 = (_t11 < 400.0)
 			if not (_c10):
 				break
-			L_GameRuns.act(decide(B))
+			play(B)
 			pass
 		if J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "raise"):
 			raisePhase(B)
@@ -2473,6 +2495,8 @@ static func playRun(B = null, rec = null):
 	if RLOG != null and run_.get("rival"):
 		rl = {"ngp": J.n(J.g(L_GameData.S, "ngp")), "day": J.g(L_GameData.S, "day"), "lvl": lvl, "army": J.length_(J.g(L_GameData.S, "army")), "rules": L_GameAsc.ascRules(), "w0": L_GamePlayer.T_("rivalWins"), "l0": L_GamePlayer.T_("rivalLosses"), "succ": J.t(L_GameAfter.succLive()), "step": J.g(L_GameRivalTrials.rv(), "step"), "gi": gi, "top": L_GamePhasesTown.topGate(), "rec": L_GameData.gateRec(gi), "unl": J.g(J.gi(L_GameData.RK, gi), "unlock")}
 	var _acts := 0
+	var _elite := 0
+	var _at := 0
 	var low_ := [1.0, 0]   # the lowest health of the room, and how many of the army were down at its end
 	var guard_ = 0.0
 	var _first13 = true
@@ -2496,7 +2520,12 @@ static func playRun(B = null, rec = null):
 				else: J.sk(run_, "bossT", J.add(((run_.get("bossT") if run_ is Dictionary else J.g(run_, "bossT")) if J.t((run_.get("bossT") if run_ is Dictionary else J.g(run_, "bossT"))) else 0.0), 1.0))
 				pass
 			if rl != null: rlogFoe(rl)
-			L_GameRuns.act(decide(B))
+			if _acts == 0:
+				_elite = 1 if J.iter(L_GameData.S.run.enemies).any(func(e): return J.t(e.get("elite"))) else 0
+				_at = _presses
+				TurnsBrain.landed = 0
+				TurnsBrain.stopped = 0
+			play(B)
 			var _o16 = run_
 			_acts += 1
 			if L_GameData.S.get("run") is Dictionary: low_ = [minf(low_[0], snappedf(maxf(0.0, J.n(L_GameData.S.player.hp)) / J.n(L_GamePlayer.pMax()), 0.01)), L_GameData.S.army.filter(func(m): return not J.gt(m.hp, 0.0)).size()]
@@ -2513,7 +2542,7 @@ static func playRun(B = null, rec = null):
 			if J.t(B.get("nights")) and not NLOG.is_empty():   # how long every room lasted: day, gate, level, difficulty, your actions, was it the boss's, health left, how many fell
 				var R_: Dictionary = L_GameData.S.run
 				NLOG.back().rooms.append([L_GameData.S.day, gi, lvl, J.n(run_.get("heat")), _acts, 1 if J.t(R_.get("cleared")) else 0,
-					snappedf(J.n(L_GameData.S.player.hp) / J.n(L_GamePlayer.pMax()), 0.01), J.iter(R_.get("corpses")).size(), J.n(R_.get("room"))] + L_GameWake.seen + low_)
+					snappedf(J.n(L_GameData.S.player.hp) / J.n(L_GamePlayer.pMax()), 0.01), J.iter(R_.get("corpses")).size(), J.n(R_.get("room"))] + L_GameWake.seen + low_ + [_elite, _presses - _at, TurnsBrain.landed, TurnsBrain.stopped])
 			_acts = 0
 			low_ = [1.0, 0]
 			J.mc_push((run_.get("hpEnd") if run_ is Dictionary else J.g(run_, "hpEnd")), J.div(J.n(J.g((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "hp")), J.n(L_GamePlayer.pMax())))
@@ -2595,7 +2624,7 @@ static func climb(B = null, from = null):
 		if not (_c5):
 			break
 		if J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "battle"):
-			L_GameRuns.act(decide(B))
+			play(B)
 			pass
 		else:
 			if J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "raise"):
@@ -2665,7 +2694,7 @@ static func tierProbe(B = null, seed_ = null, out = null):
 					if ((_t5 + 1.0) > 400.0):
 						break
 						pass
-					L_GameRuns.act(decide(B))
+					play(B)
 					continue
 					pass
 				if J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "raise"):
@@ -2722,7 +2751,7 @@ static func fightSiege(B = null):
 		if not ((_t4 < 2000.0)):
 			break
 		if J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "battle"):
-			L_GameRuns.act(decide(B))
+			play(B)
 			continue
 			pass
 		if J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "raise"):
@@ -2781,7 +2810,7 @@ static func playTrial(B = null, out = null):
 		if not (_c5):
 			break
 		if J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "battle"):
-			L_GameRuns.act(decide(B))
+			play(B)
 			pass
 		else:
 			if J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "raise"):
@@ -2831,7 +2860,7 @@ static func playWeek(B = null):
 		if not (_c5):
 			break
 		if J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "battle"):
-			L_GameRuns.act(decide(B))
+			play(B)
 			continue
 			pass
 		if J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "raise"):
@@ -2869,7 +2898,7 @@ static func playTowerWeek(B = null):
 		guard_ += 1
 		var md = L_GameData.S.get("mode")
 		if J.eq(md, "battle"):
-			L_GameRuns.act(decide(B))
+			play(B)
 			continue
 		if J.eq(md, "raise"):
 			playEvent(B)
@@ -2904,7 +2933,7 @@ static func playArc(B = null):
 		if not (_c5):
 			break
 		if J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "battle"):
-			L_GameRuns.act(decide(B))
+			play(B)
 			continue
 			pass
 		if J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "raise"):
@@ -3329,7 +3358,7 @@ static func simBot(seed_ = null, B = null, days = null):
 				if not (_c24):
 					break
 				if J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "battle"):
-					L_GameRuns.act(decide(B))
+					play(B)
 					pass
 				else:
 					if J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "raise"):
@@ -3394,7 +3423,7 @@ static func simBot(seed_ = null, B = null, days = null):
 				if not (_c36):
 					break
 				if J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "battle"):
-					L_GameRuns.act(decide(B))
+					play(B)
 					pass
 				else:
 					if J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "raise"):
@@ -4749,7 +4778,8 @@ static func run(opts_in = null):
 			var _f16 = func(k = null):
 				return [k, 1.0]
 			var B = {"skills": skills, "market": market, "full": full, "push": J.g(opts[0], "push"), "rush": J.g(opts[0], "rush"), "dread": J.g(opts[0], "dread"), "faith": (J.g(opts[0], "faith") if J.t(J.g(opts[0], "faith")) else ((J.gi(L_GamePantheon.GODS, J.mod(b, (float(L_GamePantheon.GODS.size()) if L_GamePantheon.GODS is Array else J.length_(L_GamePantheon.GODS)))) if (not J.eq(J.typeof_(L_GamePantheon.GODS), "undefined")) else ("dis" if J.t(J.mod(b, 2.0)) else "hon")) if (full is Array or full is Dictionary or (full and full == full)) else null)), "ult": J.g(opts[0], "ult"), "heat": (J.g(opts[0], "heat") if (J.g(opts[0], "heat") != null) else (1.0 if (full is Array or full is Dictionary or (full and full == full)) else 0.0)), "tiers": J.g(opts[0], "tiers"), "stats": J.g(opts[0], "stats"), "mods": J.g(opts[0], "mods"), "mod": J.g(opts[0], "mod"), "rival": J.g(opts[0], "rival"), "runes": J.g(opts[0], "runes"), "lean": J.g(opts[0], "lean"), "ngp": J.g(opts[0], "ngp"), "asc": J.g(opts[0], "asc"), "pacts": J.g(opts[0], "pacts"), "siege": J.g(opts[0], "siege"), "custom": J.g(opts[0], "custom"), "iron": J.g(opts[0], "iron"), "villages": J.g(opts[0], "villages"), "form": J.g(opts[0], "form"), "saveAt": J.g(opts[0], "saveAt"), "off": J.call_static("Object", "fromEntries", [J.mc_map((J.g(opts[0], "off") if J.t(J.g(opts[0], "off")) else []), _f16)])}
-			for k_n in ["nights", "again"]:
+			L_GameTurns.want = J.t(J.g(opts[0], "turns"))
+			for k_n in ["nights", "again", "turns"]:
 				if J.g(opts[0], k_n) != null: B[k_n] = J.g(opts[0], k_n)
 			if J.gt(J.g(opts[0], "cycles"), 0.0):
 				J.sk((B.get("off") if B is Dictionary else J.g(B, "off")), "abbeyprobe", 1.0)
@@ -4943,7 +4973,7 @@ static func duel(seed_ = null, days = null, trials = null, opts = null):
 										_c11 = (_t12 < 400.0)
 									if not (_c11):
 										break
-									L_GameRuns.act(decide(B))
+									play(B)
 									turns = J.n(turns) + 1.0
 									pass
 								if J.eq((L_GameData.S.get("mode") if L_GameData.S is Dictionary else J.g(L_GameData.S, "mode")), "raise"):

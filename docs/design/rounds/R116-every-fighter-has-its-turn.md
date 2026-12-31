@@ -1,8 +1,7 @@
 # R116. Every fighter has its turn
 
-**Status** (2026-12-31): decided, the next big round ([05-roadmap](../05-roadmap.md)). Parts 1 to 3 of section 10 are done (#341).
-Mehmet tried part 3 and wants it in every fight. Part 4's motions are done, its sounds are not. Part 5, step A is done: with the switch on, the gates by day, the roads and the nights of all seven
-gates. Step B: the Tower, Rift, Trials, sieges and village raids. Question 1 of section 11 is taken as recommended; 2 and 3 are **open**.
+**Status** (2027-01-01): **done**, all seven parts (#341, #342, #343); what it left open is in the [roadmap](../05-roadmap.md). One thing differs from
+the spec: Tower floors keep their four foes, as a floor of three would pay less. Question 1 of section 11 is taken as recommended; 2 and 3 are **open**.
 
 Design spec, 2026-12-31. Mehmet: "make the game fully turn based"; from three choices, "I command every fighter".
 Numbers marked * are my starting guesses for the Balance Designer. The rest was read in the code or the player's log.
@@ -42,11 +41,17 @@ turn, not yours.
 
 | Role | Strike | Role move (rests one turn) | Elder power |
 |---|---|---|---|
-| Vanguard | front row only, as today | **Taunt**: until its next turn foes must hit it, it takes 30% less*, and Sundering Blow lands on it | Hold the Line |
-| Striker | anyone | **Focus**: a sure crit. It breaks a gathering blow, once a fight for each striker | Execute Order |
-| Mender | a foe, or **mend** the ally you click | **Bone Shield**: a ward of 150% of its attack, on you or any ally | Last Rites |
-| Reaper | cleaves a second foe, as today | **Execute**: double damage under 40% health, no cleave | Collect |
-| Hexer | a blow that leaves its condition | **Curse**: its condition on every foe in the target's row, no damage | Doom |
+| Vanguard | front row only, as today | **Taunt**: until its next turn foes must hit it, it takes half*, and Sundering Blow lands on it | Hold the Line |
+| Striker | anyone | **Focus**: a sure crit on a foe that gathers or carries a condition, else a plain strike. It breaks a gathering blow, once a fight for each striker | Execute Order |
+| Mender | a foe, or **mend** the ally you click | **Bone Shield**: a ward of 150%* of its attack, on you or any ally; 300%* while a foe gathers; at most 60% of its health | Last Rites |
+| Reaper | cleaves a second foe, as today | **Execute**: double damage under 40% health or on a sundered foe, no cleave | Collect |
+| Hexer | a blow that leaves its condition | **Curse**: its condition on every foe in the target's row, a turn longer than a strike's, no damage | Doom |
+
+**Stopping a great blow opens the foe** (added 2026-12-31). When a gathered blow that would cost you health (`L_GameTurns.BLOWS`) is stopped,
+the foe is sundered for 2 rounds (+25% damage taken; the round it happens in counts), and if it falls in that time its body is Clean (+8 to the raise),
+unless it died in a way that raises better (Undone, Preserved).
+A blow counts as stopped when Focus breaks it, when a taunting vanguard takes it (Sundering Blow, or an Edict meant for another), or when it costs your side no
+health: a ward took it whole, or a freeze broke it.
 
 What this does to the things built on "minions act by themselves":
 
@@ -85,6 +90,8 @@ How to get there:
 - **Foe health is set in rounds of your side's damage**, the way `game_wake.gd` does it (`round_of`): ordinary 2.5*, elite
   3.5*, boss 5.5*, counting only the four who fight. Outgrown gates get that health at once, not an added rank; one or two* of
   the foes come up gathering, as their leaders do today.
+- **Bosses by day** (2026-12-31; not climbs, not nights): 5.6* rounds, pulled at most 1.0 to 1.25 times, their blows at 50 to 90%; in an outgrown gate
+  8.5* rounds at 35% weight. Their first move comes a round later, two in an outgrown gate.
 - **Foe attack x1.3*** for fewer rounds. Goal: the same health left after a room as today, and the same win rates. Late
   fights get longer, not harder, until people have played.
 - **Animation**: a blow of yours 0.5 s, a foe's 0.6 s, at speed x1. The next press is taken while a foe is still moving.
@@ -161,17 +168,17 @@ On your own turn the present bar and its keys stay.
 
 ## 10. Steps
 
-Each part merges alone. A switch (`L_GameTurns.on`, off by default, "Every fighter has its turn (trial)" in Options) keeps the game as it is until part 7.
+Each part merges alone. A switch (`L_GameTurns.on`, "Every fighter has its turn" in Options) keeps the old fights. Since part 7 it is on for everybody but who turned it off by hand (`Hud.turns_wanted`).
 
 | # | Part | Role | What could go wrong |
 |---|---|---|---|
 | 1 (done, #341) | Cut `act` in four. Nothing changes for the player; bot games come out identical | Coder | A roll moves by one place and every seed shifts. Check with a bot run before and after |
 | 2 (done, #341) | The round behind the switch: order, waiting for a press, the moves of section 3, `act_round`, tests | Coder | A blow that answers another (thorns, tooth, bursts) ends the fight in the middle of someone's turn: check for the end after every turn |
 | **3** (done, #341) | **The fight screen for it, with rough health numbers. The smallest part Mehmet can play** | UI/UX Designer, Coder for the numbers | Too many signs. A click meant for one fighter reaches the next: each press names whose turn it is for, and a late one is dropped |
-| 4 (motions done, sounds open) | A motion for each role move, a step forward for the one whose turn it is, shorter blows; sounds | Animator, then SFX Designer | Longer clips slow every fight. Hold to 0.5 s |
-| 5 (step A done) | Four on the field, foe ranks, every place in section 6, retry, flight, defeat | Coder | Effects that hit "all your army" reach those behind. One function says who is on the field, and everything asks it |
-| 6 | Bot brain, then the full balance pass: gates, nights, Tower, sieges, rival, records | Balance Designer | Bots take no time to think. The seconds must come from people |
-| 7 | Switch on for everybody; old orders out; guide, Codex, Turkish, design pages; full QA | Coder, UI/UX, Dialogue Writer, Vault Keeper, QA Lead | Old words ("order", "turn") left in the text |
+| 4 (done; motions #342, sounds #343, not yet judged by ear) | A motion for each role move, a step forward for the one whose turn it is, shorter blows; sounds | Animator, then SFX Designer | Longer clips slow every fight. Hold to 0.5 s |
+| 5 (done, #342 and #343) | Four on the field, foe ranks, every place in section 6, retry, flight, defeat | Coder | Effects that hit "all your army" reach those behind. One function says who is on the field, and everything asks it |
+| 6 (done, #343; numbers in [04-balance](../04-balance.md) 4.2) | Bot brain, then the full balance pass: gates, nights, Tower, sieges, rival, records | Balance Designer | Bots take no time to think. The seconds must come from people |
+| 7 (done, #343) | Switch on for everybody; old orders out; guide, Codex, Turkish, design pages; full QA | Coder, UI/UX, Dialogue Writer, Vault Keeper, QA Lead | Old words ("order", "turn") left in the text |
 
 **How Mehmet judges part 3:** the Sunken Crypt trial on the title screen, which has a ready party of four (no Elders) and leaves his game alone. Three questions:
 did you use a move other than Strike because you wanted to? Did you know whose turn it was? Would you fight the same room again tomorrow?

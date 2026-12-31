@@ -41,7 +41,7 @@ extends Node
 ##   --sides=A,B,C    with --shot --at=night: these side rooms for certain (scripts/night_sides.gd)
 ##   --rival          with --shot --at=night --own=SAVE: a night on which the rival is in the gate too
 ##   --night=N        with --smoke: N trial nights through the buttons on the screen; --shot --at=night --steps=W1,C1: a picture of one
-##   --turns          with --smoke, --shot or --hunt, by day and by night: every fighter has its turn (the switch in Options)
+##   --turns          every fighter has its turn, whatever Options says; --turns=off: the old fights
 ##   --pad            with --smoke: the title, every page, a fight, the maps and nights played by controller events alone
 ##   --padbrand=ps    whose signs its buttons wear (xbox, ps, nin), whatever is plugged in
 ##   --padshot=B,B    with --shot: these controller buttons pressed first (A B X Y LB RB LT RT L R U D START BACK, WAIT)
@@ -127,6 +127,7 @@ func _ready() -> void:
 		opts[p[0]] = p[1] if p.size() > 1 else true
 	get_tree().set_auto_accept_quit(false)   # closing the window goes through _leave, which frees what it kept
 	arena = Arena.new()
+	arena.word = T
 	add_child(arena)
 	arena.unit_clicked.connect(_on_unit)
 	arena.inspect.connect(_inspect)
@@ -817,13 +818,13 @@ func _show_options(again := false) -> void:
 		Arena.hitstop_on = v
 		_save_setting("hitstop", v)))
 	# R116: heard when the next fight begins (_want_turns), so never in the middle of one, nor halfway through a run
-	var turns := _opt_seg([[T("Off"), false], [T("On"), true]], bool(_settings().get("turns", false)), func(v):
+	var turns := _opt_seg([[T("Off"), false], [T("On"), true]], Hud.turns_wanted(_settings()), func(v):
 		_save_setting("turns", v)
 		if Bridge.ready_ok: _want_turns())
 	for b in turns.find_children("*", "Button", true, false):
 		b.disabled = in_game and state.get("mode") != "town"
 	row.call("Game", T("Every fighter has its turn"), turns)
-	var where := _para(T("At the gates, on the roads and at night, from the next fight on. Elsewhere the old fight stays."))
+	var where := _para(T("From the next fight on, everywhere but in the Bone Pit."))
 	where.add_theme_font_size_override("font_size", 14)
 	pages["Game"].add_child(Control.new())
 	pages["Game"].add_child(where)
@@ -917,12 +918,12 @@ func _show_options(again := false) -> void:
 	# --- Controls
 	# the keys as key caps, each with what it does
 	pages["Controls"].columns = 4   # B7: two keys to a line
-	for k in PAD_KEYS if _ctl_pad else []:
+	for k in PAD_KEYS + ([[["A", "X", "Y", "B"], "Your dead: Strike, role move, great power, Wait"]] if Hud.turns_wanted(_settings()) else []) if _ctl_pad else []:
 		var kl: Label = row.call("Controls", T(k[1]), PadS.sign_of(k[0]))
 		kl.custom_minimum_size.x = 250
 		kl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	for k in [] if _ctl_pad else [["1 – 3", "Strike, Soul Siphon, Bone Ward"], ["1 – 0", "In town: the ten pages"], ["4 – 9", "Skills"], ["Shift  1 – 9", "In town: the parts of a page"],
-			["A  S  D ...", "The other skills"], ["Enter", "The page's main button"], ["Q  W  E  T", "Potions"], ["Space", "Raise the dead"], ["Z  X  C  V", "Orders"],
+			["A  S  D ...", "The other skills"], ["Enter", "The page's main button"], ["Q  W  E  T", "Potions"], ["Space", "Raise the dead"]] + ([["1 – 3", "Your dead: Strike, role move, great power"], ["W", "Your dead: Wait"]] if Hud.turns_wanted(_settings()) else [["Z  X  C  V", "Orders"]]) + [
 			["R", "Ultimate"], ["G", "Guard"], ["T", "Signature"], ["Tab", "Next target"], ["L", "Fight log"], [T("Mouse wheel"), "Bring the field closer"],
 			[T("Right button"), "Drag: turn the view. Twice: turn it back"],
 			["F11", "Full screen"], ["Esc", "Options"]]:
@@ -1669,7 +1670,7 @@ func _night_end() -> void:
 
 ## The switch in Options, for the rules: with it each fighter has its own turn from the next fight on (L_GameTurns.begin).
 func _want_turns() -> void:
-	load("res://game/game_turns.gd").want = bool(_settings().get("turns", false)) or opts.has("turns")
+	load("res://game/game_turns.gd").want = str(opts.turns) != "off" if opts.has("turns") else Hud.turns_wanted(_settings())
 
 
 func _night_again() -> void:
@@ -3646,6 +3647,8 @@ func _auto() -> void:
 	if n_paint != arena.figures.size() or n_paint != 1 + state.army.size() + state.foes.size():
 		fail.call("switching to the paintings and back lost fighters")
 		return
+	var card := []        # a new game: the guide's first card in a fight, and what it rings
+	var won := false      # the press of the tile below ended the fight
 	if state.get("cmdbar") is Dictionary:   # R58 B: the bar is drawn as tiles, every button has one, its key works and Flee has none
 		var shown := _all_acts().size()
 		var want := 0
@@ -3664,6 +3667,9 @@ func _auto() -> void:
 			var t0 := int(state.run.turn)
 			var f0: Array = state.foes.map(func(f): return [f.key, f.hp])
 			while not _turns.fresh(): await get_tree().process_frame   # a press that comes too soon is not heard there
+			if _turns.on() and str(opts.get("save", "")) == "new":   # the press below is what its card asks for, and puts it away
+				await get_tree().create_timer(0.3).timeout
+				card = [_guide.shown, _guide.ringed()]
 			_hot["1"].pressed.emit()
 			var w := 0
 			while (busy or w < 2) and w < 2000:
@@ -3672,14 +3678,18 @@ func _auto() -> void:
 			if state.get("mode") == "battle" and int(state.run.turn) == t0 and state.foes.map(func(f): return [f.key, f.hp]) == f0:   # a second rank that comes up at once keeps the turn
 				fail.call("pressing the %s tile played no turn" % str(_hot["1"].tooltip_text).get_slice("\n", 0))
 				return
+			won = state.get("mode") != "battle"
 	print("fight: %s, %d foes, music %s" % [state.run.gate, state.foes.size(), Sound.current_scene()])
 	if str(opts.get("save", "")) == "new" and opts.has("smoke"):   # R105: the first fight's card rings a tile of the bar
 		await get_tree().create_timer(0.3).timeout
-		var rung: String = _guide.ringed()
-		if not (_guide.shown in ["tip:battle", "tip:g_siphon"]) or rung != "act:siphon":
-			fail.call("the first fight shows %s and rings %s" % [_guide.shown, rung])
+		if card.is_empty(): card = [_guide.shown, _guide.ringed()]
+		elif _guide.shown == card[0]:
+			fail.call("the strike that the card asks for does not put it away (%s)" % card[0])
 			return
-		print("guide: %s, ring on %s" % [_guide.shown, rung])
+		if card not in ([["tip:g_turns", "act:strike"]] if _turns.on() else [["tip:battle", "act:siphon"], ["tip:g_siphon", "act:siphon"]]):
+			fail.call("the first fight shows %s and rings %s" % card)
+			return
+		print("guide: %s, ring on %s" % card)
 		print("SMOKE OK")   # a fresh game has no army or gear for the checks after the fight
 		_leave(0)
 		return
@@ -3757,7 +3767,7 @@ func _auto() -> void:
 		else: await _press("act", "strike")
 		turns += 1
 	while busy: await get_tree().process_frame   # the last press still plays
-	if opts.has("turns") and turns == 0 or not turn_bad.is_empty():
+	if opts.has("turns") and turns == 0 and not (won and str(opts.turns) == "off") or not turn_bad.is_empty():
 		fail.call("the fight with turns: %s" % [turn_bad])
 		return
 	print("after %d turns: %s, %d sound cues, %d notes made, %d tracks, %d effects drawn" % [turns, state.get("mode"), _sfx_heard, Sound.rendered_notes, Sound.tracks_played, Vfx.made])

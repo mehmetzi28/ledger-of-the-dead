@@ -26,7 +26,31 @@ static func _top() -> void:
 		L_GameGateRules.planFoes()
 		return L_GameData.S.army.map(func(m): return L_GameRuns.fxKey(m))
 	var order := func() -> String: return "".join(T.view().order.map(func(x): return ("p" if x.k == "p" else "y") if x.side == "you" else "f"))
+	var same_ := func(a, b, m := ""): eq.call(str(a), str(b), m)
 	var boss := {"boss": true, "abil": "sunder", "abilT": 9.0, "role": "reaper"}
+
+	test.call("late in a fight a foe's shield is worth nothing, so that no fight is a draw", func():
+		field.call(["striker"], [foe.call()])
+		var e: Dictionary = L_GameData.S.run.enemies[0]
+		var shield := func(turn: float) -> float:
+			L_GameData.S.run.turn = turn
+			e["shield"] = 0.0
+			e["it"] = {"k": "shield", "t": e.id}
+			L_GameKits.kitAct(e, e.it)
+			return e.shield
+		ok.call(shield.call(3.0) > 0.0)
+		eq.call(shield.call(16.0), 0.0))
+
+	test.call("the Hundredth step climbs twice as fast, and no higher", func():
+		field.call(["striker"], [foe.call()])
+		var m: Dictionary = L_GameData.S.army[0]
+		L_GameData.S["keep"] = {"kp_step": 1.0}
+		m["charm"] = {"k": "kp_step"}
+		var plain: float = L_GameKeep.hit_k(m)
+		L_GameData.S.run.turn = 3.0
+		eq.call(snappedf(L_GameKeep.hit_k(m) - plain, 0.001), 0.48)
+		L_GameData.S.run.turn = 99.0
+		eq.call(snappedf(L_GameKeep.hit_k(m) - plain, 0.001), 0.96))
 
 	test.call("you open the round, then the sides mix evenly; nothing of yours acts without a press", func():
 		var k: Array = field.call(["vanguard", "striker", "mender", "reaper"], [foe.call(boss)])
@@ -108,7 +132,7 @@ static func _top() -> void:
 		ok.call(T.press(k[0], "role"))
 		var hits: Array = T.view().beats
 		ok.call(hits[1].fx.has(k[0]) and not hits[1].fx.has("p"), "the blow meant for you lands on it")
-		ok.call(absf(L_GameRuns.blowOn(a[0], 1000.0) - free * 0.7) <= 2.0, "30% less")
+		ok.call(absf(L_GameRuns.blowOn(a[0], 1000.0) - free * 0.5) <= 2.0, "it takes half")
 		eq.call(e.get("it"), null)
 		T.press(k[1], "strike")
 		eq.call(e.it.t, k[0], "the next intent is on it too, not on the other vanguard")
@@ -160,6 +184,86 @@ static func _top() -> void:
 		T.press(k[0], "role")
 		L_Fx.spy = was
 		ok.call(how and seen[0], "the second time it only hurts: the boss still had it when its turn came"))
+	test.call("a great blow that is stopped leaves the foe sundered, and a clean body; one that lands does not, nor does one that never hurts", func():
+		var b: Dictionary = foe.call(boss)
+		# [who presses, the blow, their move, your ward] -> is it open?
+		for x in [["striker", "sunder", "role", 0.0, true], ["striker", "hymn", "role", 0.0, false], ["striker", "sunder", "strike", 0.0, false],
+				["vanguard", "sunder", "role", 0.0, true], ["striker", "wail", "strike", 1e6, true], ["striker", "hymn", "strike", 0.0, false]]:
+			b = foe.call(boss.merged({"atk": 50.0}, true))
+			var k: Array = field.call([x[0]], [b])
+			L_GameRuns.act("strike")
+			b.merge({"charging": true, "move": x[1]}, true)
+			L_GameData.S.player.shield = x[3]
+			ok.call(T.press(k[0], x[2]))
+			ok.call(not b.charging)
+			same_.call([T.opened(b), L_GameGateRules.hasSt(b, "sundered")], [x[4], x[4]], str(x))
+			b["lt"] = null
+			eq.call(L_GameGateRules.deathCond(b, 1.0) == "clean", x[4], str(x))
+			if x[4]:
+				b.merge({"lt": "fire", "res": {"fire": -0.9}}, true)
+				eq.call(L_GameGateRules.deathCond(b, 1.0), "undone", "it raises better than a clean one")
+				b["dots"] = {"blight": {"d": 1.0, "t": 2.0}}
+				eq.call(L_GameGateRules.deathCond(b, 1.0), "clean", "and a rotten one worse")
+				L_GameData.S.run.turn += 2.0
+				ok.call(not T.opened(b), "a later sundering is another"))
+	test.call("an Edict on the vanguard who taunts is not stopped by it; on another it is", func():
+		for own in [true, false]:
+			var b: Dictionary = foe.call(boss.merged({"atk": 50.0}, true))
+			var k: Array = field.call(["vanguard", "striker"], [b])
+			L_GameRuns.act("strike")
+			b.merge({"charging": true, "move": "edict", "edictT": k[0 if own else 1]}, true)
+			ok.call(T.press(k[0], "role"))
+			eq.call(T.opened(b), not own))
+	test.call("Focus crits only a foe that gathers or is afflicted; Curse lasts a turn longer; Execute doubles on the sundered", func():
+		var f: Dictionary = foe.call()
+		var k: Array = field.call(["striker", "striker"], [f])
+		var crits := func(): return L_GameData.S.run.log.filter(func(l): return J.s(J.g(l, "m")).contains("(crit)")).size()
+		L_GameRuns.act("strike")
+		var n: int = crits.call()
+		T.press(k[0], "role")
+		eq.call(crits.call(), n, "a plain strike")
+		L_GameGateRules.addSt(f, "chilled", 3.0)
+		T.press(k[1], "role")
+		eq.call(crits.call(), n + 1)
+		f = foe.call()
+		k = field.call(["hexer", "striker"], [f])
+		L_GameRuns.act("strike")
+		T.press(k[0], "role")
+		eq.call(f.st.hexed, L_GameArmy.HEX_T + 1.0)
+		var took := []
+		for mv in ["strike", "role"]:
+			f = foe.call()
+			k = field.call(["reaper", "striker"], [f])
+			L_GameRuns.act("strike")
+			L_GameGateRules.addSt(f, "sundered", 3.0)
+			var hp: float = f.hp
+			T.press(k[0], mv)
+			took.append(hp - f.hp)
+		ok.call(took[1] >= took[0] * 1.9, str(took)))
+	test.call("Bone Shield is twice as strong while a foe gathers, and its tile answers what a ward can take", func():
+		var b: Dictionary = foe.call(boss)
+		var k: Array = field.call(["mender", "striker"], [b])
+		var m: Dictionary = L_GameData.S.army[0]
+		m.atk = 10.0
+		for mv in ["", "wail", "hymn"]:
+			L_GameData.S.run.erase("rnd")
+			L_GameRuns.act("strike")
+			b.merge({"charging": mv != "", "move": mv if mv else null, "abilT": 9.0}, true)
+			eq.call(T.view().moves[1].answers, mv == "wail", mv)
+			L_GameData.S.army[1]["mw"] = 0.0
+			T._role(L_GameData.S.run, m, L_GameData.S.army[1])
+			eq.call(L_GameData.S.army[1].mw, 15.0 if mv == "" else 30.0, mv))
+	test.call("a boss by day lasts longer and begins later; one on a climb is as it was", func():
+		var on_ := L_GameWake.ON
+		for x in [[{}, 1e9, T.ROUNDS.boss * T.BOSS_SPAN[1], 1.0], [{"di": 1.0}, 1.0, T.BOSS_OLD[0], 2.0], [{"di": 0.0}, 1.0, T.BOSS_OLD[0] * T.BOSS_GATE[0], 2.0], [{"tw": 1.0}, 1e9, T.HARD_BOSS * T.HARD_SPAN[1], 0.0]]:
+			field.call(["vanguard", "striker", "mender", "reaper"], [foe.call()])
+			L_GameWake.ON = true   # (field turned it off)
+			var b: Dictionary = foe.call(boss.merged({"hp": x[1], "maxHp": x[1]}, true))
+			var r: Dictionary = {"di": 6.0, "heat": 0.0}.merged(x[0], true)
+			T.weigh(r, [b])
+			ok.call(absf(b.maxHp / L_GameWake.round_of(1) - x[2]) < 0.1, str(x))
+			eq.call(b.abilT, 9.0 + x[3])
+		L_GameWake.ON = on_)
 	test.call("the other moves: Execute, Curse, Bone Shield, a chosen mend, an Elder's power", func():
 		var f: Array = [foe.call(), foe.call(), foe.call({"role": "mender"})]
 		var k: Array = field.call(["reaper", "hexer", "mender", "striker"], f)
@@ -190,7 +294,12 @@ static func _top() -> void:
 		eq.call(L_GameRuns.act("ma:" + J.s(a[1].uid)), false, "not your turn's to spend")
 		L_GameRuns.act("strike")
 		while T.up() != k[1]: T.press(T.up(), "strike")
+		var was: Callable = L_Scenes.sfx
+		var heard := []
+		L_Scenes.sfx = func(s = null): heard.append(s)
 		ok.call(T.press(k[1], "elder", f[0].id))
+		L_Scenes.sfx = was
+		ok.call(heard.has("elder"), "an Elder's power is heard")
 		ok.call(f[0].has("doom") and T.up() != k[1])
 		eq.call(T.why(a[1], "elder"), "Used up in this fight."))
 	test.call("a fight won in the middle of a round ends there, and the next begins with you", func():
@@ -319,7 +428,7 @@ static func _top() -> void:
 			same.call(uids.call(T.field()), four)
 			same.call([L_GameData.S.army[2].hp, L_GameData.S.army[5].hp, T.up()], [3.0, 4.0, "p"])
 			same.call(L_GameData.S.run.enemies.map(func(e): return [e.id, e.maxHp]), foes))
-	test.call("the switch is heard when a fight begins; the places not weighed yet keep the old fight", func():
+	test.call("the switch is heard when a fight begins, in every place", func():
 		six.call()
 		T.want = false
 		ok.call(T.on and T.view() != null, "not in the middle of one")
@@ -328,10 +437,9 @@ static func _top() -> void:
 		L_GameGateRules.roomStart(L_GameData.S.run.enemies)
 		ok.call(not T.on and T.view() == null and T.field().size() == 6)
 		T.want = true
-		for r in [{"tw": 3.0}, {"rift": 2.0}, {"rift": 2.0, "wk": 1.0}, {"trial": "x"}, {"siege": 1.0}, {"sv": "raid"}, null]:
-			T.begin(r)
-			ok.call(not T.on, str(r))
-		for r in [{}, {"heat": 3.0}, {"rg": 1.0}, {"rk": 1.0}, {"sv": "escort"}, {"sv": "den"}, {"night": true}]:
+		T.begin(null)
+		ok.call(not T.on)
+		for r in [{"tw": 3.0}, {"rift": 2.0}, {"rift": 2.0, "wk": 1.0}, {"trial": 1.0}, {"siege": 1.0}, {"sv": "raid"}, {}, {"heat": 3.0}, {"rg": 1.0}, {"rk": 1.0}, {"sv": "escort"}, {"sv": "den"}, {"night": true}]:
 			T.begin(r)
 			ok.call(T.on, str(r)))
 	test.call("level 3, three of the dead, the Rat Warren: turns from the first room to the last, and no harder", func():
@@ -366,6 +474,139 @@ static func _top() -> void:
 		var all: float = r.enemies.reduce(func(n, e): return n + e.maxHp, 0.0)
 		ok.call(all / L_GameWake.round_of(r.enemies.size()) >= T.ROUNDS.room * 0.9)
 		L_GameWake.ON = false)
+	var at_home := func(lvl: float) -> void:   # six of yours, every place open
+		J.fcall(J.g(h, "fresh"), [lvl])
+		T.want = true
+		for x in ["vanguard", "striker", "mender", "reaper", "striker", "hexer"]: J.fcall(J.g(h, "mkMinion"), [{"role": x, "lvl": lvl}])
+		L_GameData.S.watches = 3.0
+		L_GameData.S["tower"] = {"best": 40.0, "got": {}}
+		L_GameData.S["rift"] = {"best": 5.0}
+		L_GameData.S["ti"] = {"clr": {"0": 1.0, "1": 1.0, "2": 1.0, "3": 1.0, "4": 1.0, "5": 1.0}}
+	test.call("the Tower and the Rift: turns, four foes at most, and a wall that still stands", func():
+		at_home.call(40.0)
+		L_GameRuns.startTower(41.0)
+		ok.call(T.on and T.up() == "p" and T.field().size() == 4 and L_GameData.S.run.enemies.size() <= 4)
+		L_GameData.S.mode = "town"
+		at_home.call(40.0)
+		L_GameSkillsMarket.startRift(3.0)
+		ok.call(T.on and T.up() == "p" and L_GameData.S.run.enemies.size() <= 4)
+		for tw in [1.0, null]:   # far too strong for you: it bites harder there than a gate's would, as it lasts shorter
+			var f: Dictionary = foe.call({"hp": 1e9, "maxHp": 1e9, "atk": 100.0})
+			var r: Dictionary = L_GameData.S.run
+			r.erase("rift")
+			r["tw"] = tw
+			T.weigh(r, [f])
+			ok.call(f.atk > 150.0 if tw else f.atk <= 110.0, str(f.atk)))
+	test.call("a siege: the wall steps up first, a wave past four comes in ranks, and each wave is yours to open", func():
+		at_home.call(40.0)
+		L_GameData.S["reserve"] = []
+		J.fcall(J.g(h, "mkMinion"), [{"role": "striker", "lvl": 40.0}])
+		L_GameData.S.reserve.append(L_GameData.S.army.pop_back())
+		var men: Array = L_GameData.S.army.duplicate()
+		L_GamePhasesTown.startSiege()
+		L_GamePhasesTown.sg()["wall"] = [L_GameData.S.reserve[0].uid]
+		ok.call(L_GamePhasesTown.beginSiege())
+		var r: Dictionary = L_GameData.S.run
+		ok.call(T.on and T.up() == "p" and r.enemies.size() <= 4)
+		same.call(T.behind().map(func(m): return J.t(m.get("wall"))), [true, false, false])
+		r.erase("rank2")
+		for e in r.enemies:
+			e.hp = 1.0
+			e.erase("st")
+		var wave = r.room
+		var guard := 0
+		while L_GameData.S.mode == "battle" and r.room == wave and guard < 80:
+			guard += 1
+			for e in r.enemies: if e.hp > 1.0: e.hp = 1.0
+			L_GameData.S.player.hp = L_GamePlayer.pMax()
+			if T.up() == "p": T.act("strike")
+			else: T.press(T.up(), "strike")
+		same.call([L_GameData.S.mode, r.room, r.turn, T.up()], ["battle", wave + 1.0, 1.0, "p"], "the next wave stands before you, and has not moved")
+		ok.call(not T.view().beats.is_empty(), "the last blow is still shown")
+		ok.call(men.all(func(m): return L_GameData.S.army.has(m))))
+	test.call("a weekly Trial and a raid on a village have turns, and the Trial a par of its own", func():
+		at_home.call(48.0)
+		eq.call(L_GameRivalTrials.par(), T.PAR)
+		T.want = false
+		eq.call(L_GameRivalTrials.par(), L_GameRivalTrials.TRIAL_PAR)
+		T.want = true
+		for r in [{"trial": 1.0}, {"sv": "raid"}]:
+			var f := [foe.call(), foe.call()]
+			T.begin(r)
+			T.weigh(r, f)
+			ok.call(f[0].maxHp < 100000.0, str(r)))
+	test.call("records in turns are measured anew: the old one stays, marked, and neither beats the other", func():
+		at_home.call(30.0)
+		T.on = false
+		L_GameData.S["rec"] = {}
+		L_GameGateRules.recLow("tw10", 20.0)
+		eq.call(T.rec_note(L_GameData.S.rec.tw10, "v"), " &middot; old rules")
+		T.on = true
+		L_GameGateRules.recLow("tw10", 31.0)
+		same.call([L_GameData.S.rec.tw10.v, L_GameData.S.rec.tw10.was.v], [31.0, 20.0])
+		L_GameGateRules.recLow("tw10", 33.0)
+		eq.call(L_GameData.S.rec.tw10.v, 31.0)
+		L_GameGateRules.recLow("tw10", 28.0)
+		same.call([L_GameData.S.rec.tw10.v, L_GameData.S.rec.tw10.was.v], [28.0, 20.0])
+		T.on = false
+		L_GameGateRules.recLow("tw10", 25.0)
+		eq.call(L_GameData.S.rec.tw10.was.v, 20.0)
+		L_GameGateRules.recLow("tw10", 18.0)
+		same.call([L_GameData.S.rec.tw10.v, L_GameData.S.rec.tw10.was.v], [28.0, 18.0])
+		eq.call(T.rec_note(L_GameData.S.rec.tw10, "v"), " &middot; old rules: 18")
+		L_GameData.S["trials"] = {"cur": null, "day": 1.0, "best": {"s": 9.0, "day": 1.0, "w": 1.0, "di": 5.0, "t": 0.0}, "log": [{"w": 1.0, "di": 5.0, "t": 0.0, "s": 9.0, "day": 1.0, "paid": 1.0, "hp": 0.0}]}
+		T.on = true
+		var gold: float = L_GameData.S.gold
+		L_GameRivalTrials.trialCleared({"trial": 1.0, "di": 5.0, "tt": 12.0, "events": []})
+		var back: Dictionary = L_GamePlayer.normalizeSave(J.json_clone(L_GameData.S)).trials
+		for x in [back.best, back.log[0]]: same.call([x.s, x.n, x.was.s], [12.0, 1.0, 9.0])
+		same.call([back.log.size(), L_GameData.S.gold], [1, gold], "the week is paid once"))
+	test.call("the cards in a fight speak of the fight they are in, and in Turkish", func():
+		field.call(["striker"], [foe.call()])
+		L_GameData.S["tips"] = {"nv": 1.0}
+		var c: Dictionary = L_GameGuide.card()
+		eq.call(c.id, "g_turns")
+		L_GameGuide.pressed("act", "strike")
+		L_GameRuns.act("strike")
+		eq.call(L_GameGuide.card().id, "g_yours")
+		var k := T.up()
+		L_GameGuide.pressed("turn", k + "|strike||")
+		var own: Dictionary = L_GameGuide.card()
+		same.call([own.id, own.point], ["g_move", ["tmove:role"]], "a blow learned: now its own move")
+		L_GameGuide.pressed("turn", k + "|strike||")
+		eq.call(L_GameGuide.card().id, "g_move", "only the move itself teaches it")
+		L_GameGuide.pressed("turn", k + "|role||")
+		eq.call(L_GameGuide.card().id, "g_next")
+		for w in L_GameGuide.ROLE_WORDS.values():   # as the card says it
+			w += " The move then rests a turn."
+			ok.call(L_UiView.trText(w) != w, w)
+		for g in L_GameGuide.GTIPS: if g.id in ["g_turns", "g_move", "g_next"]: ok.call(L_UiView.trText(g.t) != g.t, g.t)
+		var said := [c.m, L_GameGuide.card().m]
+		L_GameData.S.tips["g_signs"] = 1.0
+		for g in L_GameGuide.GTIPS: if g.id == "g_power": said.append(g.m.call())
+		for w in said: ok.call(L_UiView.trText(w) != w, w)
+		T.on = false
+		L_GameData.S["tips"] = {"nv": 1.0}
+		eq.call(L_GameGuide.card().id, "battle"))
+	test.call("the switch is on for everybody but who turned it off by hand", func():
+		var M = load("res://scripts/hud.gd")
+		same.call([M.turns_wanted({}), M.turns_wanted({"lang": "tr"}), M.turns_wanted({"turns": true}), M.turns_wanted({"turns": false})], [true, true, true, false]))
+	test.call("the texts tell of the fight the player is in, and in Turkish", func():
+		J.fcall(J.g(h, "fresh"), [30.0])
+		var P = load("res://game/page_reader.gd")
+		var old := "Hasted for the first 2 turns of every fight: strikes again for 50% at the end of each turn."
+		eq.call(P.tx(old), old)
+		T.want = true
+		eq.call(P.tx(old), "Hasted for the first 2 turns of every fight: strikes again for 50% right after its own turn.")
+		var n := 0
+		for w in JSON.parse_string(FileAccess.get_file_as_string("res://data/turn_words.json")).WORDS:
+			var one: String = P.of_turns(str(w[0]).replace("#", "7"))
+			eq.call(one, str(w[1]).replace("#", "7"))
+			n += 1
+		ok.call(n > 25)
+		for s in L_GameFaithStory.CMDS.values() + L_GameArmy.ACTIVES.values() + L_GameSkillsMarket.TRAITS.values():
+			var said: String = P.of_turns(str(s.desc))
+			ok.call(said == str(s.desc) or L_UiView.trText(said) != said, said))
 	test.call("a night at every gate: turns, four at a time, two of light a round, and home with everyone", func():
 		for g in 7:
 			J.fcall(J.g(h, "fresh"), [5.0])
@@ -425,10 +666,44 @@ static func _top() -> void:
 		L_Fx.spy = was[0]
 		L_Scenes.sfx = was[1]
 		f.free())
+	test.call("every move and every blow of your dead has a recorded sound", func():
+		var A: Script = load("res://scripts/arena.gd")
+		var kinds: Array = ["turn", "wait", "elder"] + A.ROLE_MOVE.values()
+		for role in A.ROLE_MOVE:
+			kinds += [A.blow_sound(role, false, ""), A.blow_sound(role, true, "")]
+			eq.call(A.blow_sound(role, false, "focus"), "focus", "a role move sounds like itself")
+		for k in kinds: ok.call(ResourceLoader.exists("res://audio/sfx/%s_1.ogg" % k), "no sound for " + k))
+	test.call("a boss's move has one Turkish name, in the warning and when it lands", func():
+		field.call(["striker"], [foe.call(boss)])
+		var e: Dictionary = L_GameData.S.run.enemies[0]
+		e.charging = true
+		var moves: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/game_gate_rules.json")).BOSS_ABIL
+		for k in moves:
+			e.move = k
+			var c: Dictionary = L_GameGateRules.chargeInfo(e)
+			eq.call(c.name, moves[k].name)
+			for w in [c.name, c.hint]: ok.call(L_UiView.trText(w) != w, w)
+		for x in [["Vol raises a Bone Wall", "bonewall"], ["Vol unleashes a Cinder Wave for 9 damage across your side", "cinder"], ["Vol sings the Hymn of Silence", "hymn"], ["Vol scatters Seedfall. Every foe mends", "seedfall"],
+				["Vol speaks a Royal Decree", "decree"], ["Vol's Grave Wail strikes you for 9", "wail"], ["Vol brings down a Sundering Blow on you for 9", "sunder"]]:
+			ok.call(L_UiView.trText(x[0]).contains(L_UiView.trText(moves[x[1]].name)), L_UiView.trText(x[0]))
+		ok.call(L_UiView.trText("weak") != "weak", "the word on a damage number"))
+	test.call("with every voice taken, what matters is heard and the small sounds give way", func():
+		var V: Script = load("res://scripts/sound.gd")
+		var full := [[2, "curse", 1], [1, "strike", 2], [1, "blade", 3], [0, "click", 4]]
+		ok.call([V.rank("execute"), V.rank("blade", 1.0), V.rank("blade"), V.rank("turn")] == [2, 2, 1, 0], "what ranks above what")
+		eq.call(V.voice_for([[2, "curse", 1], []], "turn", 0), 1, "a free voice")
+		eq.call(V.voice_for(full, "turn", 0), -1, "a small one takes nobody's")
+		eq.call(V.voice_for(full, "death", 2), 3, "the small one first")
+		eq.call(V.voice_for(full.slice(0, 3), "blade", 1), 2, "then a repeat of the same blow")
+		eq.call(V.voice_for(full.slice(0, 3), "death", 2), 1, "then the oldest")
+		eq.call(V.voice_for([[2, "curse", 5], [2, "kill", 2]], "blade", 1), -1)
+		eq.call(V.voice_for([[2, "curse", 5], [2, "kill", 2]], "death", 2), 1, "one that matters is always heard"))
 	test.call("every word of it is in Turkish too", func():
 		var words: Array = T.STRIKE.values() + T.ROLE.values().map(func(x): return x[0]) + T.ROLE.values().map(func(x): return x[1])
 		for w in RegEx.create_from_string("return \"([A-Z][^\"]+)\"|\"([A-Z][^\"]+\\.)\"").search_all(FileAccess.get_file_as_string("res://game/game_turns.gd")):
 			words.append(w.get_string(1) + w.get_string(2))
-		words += ["Wait", "Every fighter has its turn", "At the gates, on the roads and at night, from the next fight on. Elsewhere the old fight stays.", "Bram steps up.", "Taunt: Bram bellows, and every foe turns on it.", "Bone Shield: Wick wards you.", "Bone Shield: Wick wards itself.",
+		words += ["Wait", "Every fighter has its turn", "From the next fight on, everywhere but in the Bone Pit.", "Bram steps up.", "Taunt: Bram bellows, and every foe turns on it.", "Bone Shield: Wick wards you.", "Bone Shield: Wick wards itself.",
 			"Bone Shield: Wick wards Bram.", "Curse: Lull speaks, and the whole row hears it."]
-		for w in words: ok.call(L_UiView.trText(w) != w, w))
+		for w in words: ok.call(L_UiView.trText(w) != w, w)
+		for w in ["day 12 · old rules", "day 12 · old rules: 20", "depth 12 · day 30 · old rules: 44", "day 9 · Hard · old rules: 8"]:
+			ok.call(L_UiView.trText(w).contains("gün") and L_UiView.trText(w).contains("eski kurallar"), w + " => " + L_UiView.trText(w)))

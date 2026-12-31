@@ -621,7 +621,7 @@ static func _top():
 			var b_13 = J.fcall(bossFight_2[0], [5.0])
 			J.fcall(eq_2[0], [L_UiView.trText("Ward or freeze it"), "Kalkan kaldır ya da dondur"])
 			J.fcall(ok_2[0], [(not J.eq(L_UiView.trText("Freeze it or Focus-crit it"), "Freeze it or Focus-crit it"))])
-			J.fcall(ok_2[0], [J.eq(L_UiView.trText("Charging: Royal Decree"), "Güç topluyor: Royal Decree")])
+			J.fcall(ok_2[0], [J.eq(L_UiView.trText("Charging: Royal Decree"), "Güç topluyor: Kraliyet Fermanı")])
 			var c_3 = J.fcall(bossFight_2[0], [5.0])
 			if c_3 is Dictionary: c_3["abilT"] = 1.0
 			else: J.sk(c_3, "abilT", 1.0)
