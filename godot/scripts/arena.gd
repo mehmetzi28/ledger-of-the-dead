@@ -1403,6 +1403,7 @@ func sync(state: Dictionary, animate_new := true) -> void:
 	for fk in figures:
 		figures[fk].visible = not place and fk != intro_key
 	in_battle = str(state.get("mode", "town")) == "battle"
+	_turn_fight = state.get("turns") is Dictionary
 	if sc != _view:
 		_view = sc
 		match sc:
@@ -1772,6 +1773,7 @@ func _frac(k: String, f: Figure) -> float:
 const NUM_TYPE := {"fire": Color("f08a4a"), "frost": Color("dff0ee"), "rot": Color("d8de6a"), "shad": Color("b0a49c")}
 
 func _show_numbers(f: Figure, e: Dictionary) -> void:
+	if _turn_fight: f.bar_by(int(e.get("h", 0)) - int(e.get("d", 0)))   # many turns to a press: the bars go turn by turn
 	var d := int(e.get("d", 0))
 	var theirs := f.side == "foe"
 	if d > 0:
@@ -1875,9 +1877,85 @@ func _hit_feel(from: Vector3, tgt: Figure, frac: float, boss_blow := false, mine
 		hitstop(0.04)   # your own blow always lands with a little weight
 
 
+## R116: every fighter has its turn. on_turn hears each turn of a press begin; hurry: how much faster the rest is played once the
+## next press is in.
+const BEAT := 0.43   # with the stop on a hit, half a second for a blow of yours
+const BEAT_FOE := 0.53   # and 0.6 for one of theirs
+const SEEN := ["strike", "spear", "siphon", "ult", "burst", "mhit", "hurt", "kit", "ward", "mend", "death", "boss", "phase", "charge"]
+var on_turn := Callable()
+var hurry := 1.0
+var _turn_fight := false   # the fight on the field is one of those
+var _actor: Node3D   # the light and the ring on the one whose turn it is
+var _actor_key := ""
+var _lit: Array[MeshInstance3D] = []   # rings under those of yours a move can go to
+
+func set_actor(k: String) -> void:
+	_actor_key = k
+	var f: Figure = figures.get(k)
+	if _actor == null:
+		if f == null:
+			return
+		_actor = Node3D.new()
+		add_child(_actor)
+		var ring := _ground_ring(Color("ffe9a8"), 0.62, 0.74, 3.0)
+		_actor.add_child(ring)
+		var l := SpotLight3D.new()
+		l.position = Vector3(0, 4.6, 0.9)
+		l.rotation_degrees = Vector3(-79, 0, 0)
+		l.spot_range = 7.0
+		l.spot_angle = 15.0
+		l.spot_attenuation = 0.4
+		l.light_energy = 4.5
+		l.light_color = Color("ffe2a6")
+		_actor.add_child(l)
+	_actor.visible = f != null and not f.down
+	if _actor.visible:
+		_actor.position = f.home + Vector3(0, 0.05, 0)
+		_actor.get_child(0).scale = Vector3.ONE * (1.7 if f.data.get("boss", false) else 1.0)
+
+
+static func _silent(events: Array, i: int) -> bool:   # nothing to see between this turn and the next
+	for j in range(i + 1, events.size()):
+		if str(events[j].get("kind", "")) == "turn": return true
+		if SEEN.has(str(events[j].get("kind", ""))): return false
+	return true
+
+
+func _ground_ring(c: Color, inner: float, outer: float, glow: float) -> MeshInstance3D:
+	var t := TorusMesh.new()
+	t.inner_radius = inner
+	t.outer_radius = outer
+	t.rings = 32
+	t.ring_segments = 6
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = c
+	m.emission_enabled = true
+	m.emission = c
+	m.emission_energy_multiplier = glow
+	var n := MeshInstance3D.new()
+	n.mesh = t
+	n.material_override = m
+	return n
+
+
+## Those a move cannot reach go dark; those of yours it can go to get a green ring.
+func dim(out: Array, mine: Array = []) -> void:
+	for k in figures:
+		figures[k].set_dim(out.has(k))
+	while _lit.size() < mine.size():
+		_lit.append(_ground_ring(Color("9fe07a"), 0.56, 0.64, 2.0))
+		add_child(_lit[-1])
+	for i in _lit.size():
+		_lit[i].visible = i < mine.size() and figures.has(mine[i])
+		if _lit[i].visible: _lit[i].position = figures[mine[i]].home + Vector3(0, 0.08, 0)
+
+
 func play(events: Array, speed := 1.0, on_log: Callable = Callable()) -> void:
-	var beat := 0.3 / speed
-	for ev in events:
+	var foe_up := false
+	for i in events.size():
+		var ev: Dictionary = events[i]
+		var beat := (0.3 if not _turn_fight else (BEAT_FOE if foe_up else BEAT)) / speed / hurry
 		if ev.get("t") == "log":
 			if on_log.is_valid():
 				on_log.call(ev)
@@ -1893,6 +1971,15 @@ func play(events: Array, speed := 1.0, on_log: Callable = Callable()) -> void:
 			by = str(o.by)
 		var tgt: Figure = figures.get(k)
 		match kind:
+			"turn":
+				if on_turn.is_valid():
+					on_turn.call(k if ev.get("k") != null else "")
+				foe_up = tgt != null and tgt.side == "foe"
+				if tgt and not tgt.down and _turn_fight and _silent(events, i):   # a move without a blow (a taunt, a curse) is still seen
+					tgt.rim_flash()
+					tgt.cast()
+					_ring_pulse(tgt.global_position, Color("ffe2a6"), 1.2, 0.4)
+					await get_tree().create_timer(beat).timeout
 			"strike", "spear", "siphon", "ult", "burst":
 				var hero: Figure = figures.get("p")
 				if hero and tgt:

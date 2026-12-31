@@ -41,6 +41,7 @@ extends Node
 ##   --sides=A,B,C    with --shot --at=night: these side rooms for certain (scripts/night_sides.gd)
 ##   --rival          with --shot --at=night --own=SAVE: a night on which the rival is in the gate too
 ##   --night=N        with --smoke: N trial nights through the buttons on the screen; --shot --at=night --steps=W1,C1: a picture of one
+##   --turns          with --smoke or --shot, at night: every fighter has its turn (the switch in Options)
 ##   --pad            with --smoke: the title, every page, a fight, the maps and nights played by controller events alone
 ##   --padbrand=ps    whose signs its buttons wear (xbox, ps, nin), whatever is plugged in
 ##   --padshot=B,B    with --shot: these controller buttons pressed first (A B X Y LB RB LT RT L R U D START BACK, WAIT)
@@ -57,6 +58,7 @@ const SoundS = preload("res://scripts/sound.gd")
 const PicsS = preload("res://scripts/pics.gd")
 const GuideS = preload("res://scripts/guide.gd")
 const NightS = preload("res://scripts/night.gd")
+const TurnsS = preload("res://scripts/turns_hud.gd")   # R116: the fight in which every fighter has its turn
 const NightPick = preload("res://scripts/night_pick.gd")
 const EndingS = preload("res://scripts/ending.gd")
 const TaleS = preload("res://scripts/tale.gd")
@@ -114,6 +116,7 @@ var _veil_tw: Tween
 var _banner: Label
 var _banner_tw: Tween
 var _pad: PadS
+var _turns: TurnsS
 var _check: RefCounted   # dev: what plays the controller in a test
 var _guide   # R105: the first hour's card and pointer (scripts/guide.gd)
 
@@ -127,6 +130,7 @@ func _ready() -> void:
 	add_child(arena)
 	arena.unit_clicked.connect(_on_unit)
 	arena.inspect.connect(_inspect)
+	arena.inspect.connect(func(k, on): _turns.over(k, on))
 	arena.world.picked.connect(func(a, k): _press(a, k))
 	_build_ui()
 	_pad = PadS.new(self)
@@ -417,6 +421,8 @@ func _build_ui() -> void:
 	_page = PageView.new(self)
 	_sel_box = _ui.theme.get_stylebox("hover", "Button").duplicate()   # the chosen tab wears the gold edge
 
+	_turns = TurnsS.new(self)
+	_ui.add_child(_turns)
 	_toast = Label.new()
 	_toast.anchor_left = 0.5
 	_toast.anchor_right = 0.5
@@ -1537,7 +1543,7 @@ func _night_begin(gate := 1, seed_ := -1, nights := -1) -> void:
 	_night_ui()
 	arena.set_theme(gate)
 	arena.sync({"mode": "town"}, false)
-	load("res://game/game_turns.gd").on = gate == 1 and bool(_settings().get("turns", false))   # the Crypt alone is weighed for it
+	load("res://game/game_turns.gd").on = gate == 1 and (bool(_settings().get("turns", false)) or opts.has("turns"))   # the Crypt alone is weighed for it
 	_night = NightS.new(self, gate, nights, seed_)
 	add_child(_night)
 	Bridge.keep_log(_night_notes)
@@ -1878,8 +1884,18 @@ func _load_text(txt: String, other := true, loud := true) -> bool:
 
 
 # ======================================================================= the flow
+## A click or a key on the fight's bar: in the turn-based fight one that comes too soon was meant for the fighter before.
+func _tile_press(a: String, k = null) -> void:
+	if _turns.fresh():
+		await _press(a, k)
+
+
 func _press(a: String, k = null) -> void:
+	if a == _turns.ACT:
+		_turns.tile(str(k))
+		return
 	if busy:
+		_turns.keep(a, k)
 		return
 	if a == "keys":   # the page's "?": the keys are listed on the Options panel (the web game's list was never drawn here)
 		_opts_tab = "Controls"
@@ -1908,6 +1924,9 @@ func _press(a: String, k = null) -> void:
 		_at = ""
 		_log.clear()
 	await _apply(res)
+	while not busy and not _turns.late.is_empty():   # what was pressed while the foes still moved
+		var l: Array = _turns.late.pop_front()
+		await _press(l[0], l[1])
 
 
 ## The play log as a file to share, where the player will find it (the web page downloaded it).
@@ -1959,6 +1978,7 @@ func _apply(res: Dictionary) -> void:
 	Sound.set_music(state.get("music", {}))
 	busy = true
 	_set_acts_enabled(false)
+	_turns.begin(state)
 	if mode == "night" and _night == null:   # down into a gate, or a save written there
 		busy = false
 		_night_walk()
@@ -1972,6 +1992,7 @@ func _apply(res: Dictionary) -> void:
 			f.clear_intent()
 		arena.set_target("")
 		busy = false
+		_turns.settled()
 		_set_battle_ui(false)
 		_night_ui()
 		_hide_banner()
@@ -2044,6 +2065,7 @@ func _apply(res: Dictionary) -> void:
 			_show_banner(T("Defeat"), BAD)
 			Sound.sting("defeat")
 	busy = false
+	_turns.settled()
 	if (mode == "town" or state.get("keep", false)) and prev_mode != mode:
 		_autosave()
 	elif mode == "town":
@@ -2569,6 +2591,8 @@ func _autosave() -> void:
 
 
 func _on_unit(key: String) -> void:
+	if _turns.unit(key):
+		return
 	if busy or state.get("mode") != "battle":
 		return
 	for f in state.get("foes", []):
@@ -2615,11 +2639,14 @@ func _unhandled_input(e: InputEvent) -> void:
 		_open_tray("")
 		get_viewport().set_input_as_handled()
 		return
+	if e is InputEventKey and e.pressed and (_turns.mine() and e.echo or not e.echo and _turns.key(e)):   # a key held down does nothing
+		get_viewport().set_input_as_handled()
+		return
 	if e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_ESCAPE:
 		_show_options()   # R87: Esc opens the Options panel and closes it again
 		get_viewport().set_input_as_handled()
 		return
-	if busy or not (e is InputEventKey) or not e.pressed or e.echo:
+	if (busy and not _turns.early) or not (e is InputEventKey) or not e.pressed or e.echo:
 		return
 	if _opts_layer and is_instance_valid(_opts_layer):
 		return
@@ -2963,7 +2990,8 @@ func _draw_hud() -> void:
 	_keep_scroll()
 	match mode:
 		"battle":
-			_draw_actions()
+			if not _turns.drawn():   # (a new bar under a pressed button would swallow the press)
+				_draw_actions()
 		"town":
 			_draw_town()
 		_:
@@ -3005,6 +3033,11 @@ func _draw_actions() -> void:
 		t.queue_free()
 	_trays = {}
 	_powers = {}
+	if _turns.on() and _turns.up not in ["", "p"]:
+		_turns.bar(_acts, 84.0)
+		arena.set_powers({})
+		_fit_actions.call_deferred()
+		return
 	if state.get("cmdbar") is Dictionary:   # R58 B: the bar as tiles in groups
 		var room := minf(_ui.size.x - 24.0, 1360.0) - ACTS_PAD * 2.0
 		_hot = _page.screens.cmdbar(_acts, state.cmdbar, _page.screens.cb_size(state.cmdbar, room), _trays)
@@ -4377,6 +4410,8 @@ func _night_smoke() -> void:
 		var presses := 0
 		while _night.rules.over == "" and presses < 400 and bad.is_empty():
 			await get_tree().process_frame
+			if _night.rules.over != "":   # it ended in that frame
+				break
 			if busy or _night.busy or _night.place.walking:
 				idle += 1
 				if idle > 2000:
@@ -4387,6 +4422,8 @@ func _night_smoke() -> void:
 			if state.get("mode") == "battle":
 				if rnd.randf() < 0.12:
 					await _apply(Bridge.call_cmd({"cmd": "night", "do": ["win", "win", "flee"][rnd.randi() % 3]}))
+				elif _turns.on():
+					await _turns.check(rnd, bad)
 				else:
 					await _press("act", "strike")
 				continue

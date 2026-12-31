@@ -110,7 +110,7 @@ static func press(who: String, move: String, target = null, by = null) -> bool:
 				o.done = false   # the kill gives its turn back
 	L_GameRuns.HITTER = null
 	if move != "role":
-		d.rest.erase(m.uid)
+		d.rest.erase(J.key(m.uid))
 	if not _goes_on(r):
 		return true
 	if o.done and J.n(m.hp) > 0.0 and L_GameGateRules.hasSt(m, "hasted"):
@@ -185,7 +185,7 @@ static func why(m: Dictionary, move: String) -> String:
 		"role":
 			if not ROLE.has(m.role): return "It has none."
 			if J.t(L_GameValley.silentNow()): return "No order is heard here."
-			if d.rest.has(m.uid) and _extra() == "": return "It rests: ready again next turn."
+			if d.rest.has(J.key(m.uid)) and _extra() == "": return "It rests: ready again next turn."
 			if m.role == "hexer" and not J.t(L_GameArmy.hexOn(m)): return "Another hexer holds the curse."
 			return "" if m.role == "vanguard" or not reach(m, move).is_empty() else "Nobody it can reach."
 		"elder":
@@ -252,7 +252,7 @@ static func view():
 				["wait", "Wait", "It acts at the end of the round."]]:
 			var no := why(m, q[0])
 			moves.append({"id": q[0], "name": L_Inside.tx(q[1]), "desc": L_Inside.tx(q[2]), "can": no == "", "why": L_Inside.tx(no) if no else "",
-				"rests": q[0] == "role" and d.rest.has(m.uid), "answers": no == "" and q[0] == "role" and _answers(d, m), "reach": reach(m, q[0])})
+				"rests": q[0] == "role" and d.rest.has(J.key(m.uid)), "answers": no == "" and q[0] == "role" and _answers(d, m), "reach": reach(m, q[0])})
 	return {"up": now, "round": J.n(r.turn), "order": order, "moves": moves, "by": lenders(m) if m is Dictionary else [], "beats": d.beats}
 
 
@@ -260,20 +260,20 @@ static func view():
 
 ## Does vanguard a draw the blows while r.taunt runs? All of them do, by the old order.
 static func takes(a) -> bool:
-	return not on or _rnd(L_GameData.S.run).taunt.has(a.get("uid"))
+	return not on or _rnd(L_GameData.S.run).taunt.has(J.key(a.get("uid")))
 
 
 static func taunting(a) -> bool:
 	var r = L_GameData.S.get("run")
-	return on and r is Dictionary and a.get("uid") != null and _rnd(r).taunt.has(a.uid)
+	return on and r is Dictionary and a.get("uid") != null and _rnd(r).taunt.has(J.key(a.uid))
 
 
 ## May this striker's Focus break a great blow? Once a fight.
 static func breaks(m) -> bool:
 	if not on: return true
 	var d := _rnd(L_GameData.S.run)
-	if d.broke.has(m.uid): return false
-	d.broke[m.uid] = true
+	if d.broke.has(J.key(m.uid)): return false
+	d.broke[J.key(m.uid)] = true
 	return true
 
 
@@ -386,7 +386,7 @@ static func _go(r: Dictionary) -> void:
 			o.lost = true
 			u.erase("lock")
 			u.erase("root")
-			d.rest.erase(u.uid)
+			d.rest.erase(J.key(u.uid))
 			_beat(r, o.k)
 		else:
 			o.done = true
@@ -411,9 +411,9 @@ static func _go(r: Dictionary) -> void:
 ## One of yours is up: what it did until its next turn is over.
 static func _begins(r: Dictionary, m: Dictionary) -> void:
 	var t: Dictionary = _rnd(r).taunt
-	if t.has(m.uid):
-		t[m.uid] -= 1.0
-		if t[m.uid] <= 0.0: t.erase(m.uid)
+	if t.has(J.key(m.uid)):
+		t[J.key(m.uid)] -= 1.0
+		if t[J.key(m.uid)] <= 0.0: t.erase(J.key(m.uid))
 	if r.get("hold") is Dictionary and J.eq(r.hold.get("uid"), m.uid): r.erase("hold")
 	_goes_on(r)
 
@@ -421,21 +421,21 @@ static func _begins(r: Dictionary, m: Dictionary) -> void:
 ## r.taunt, which the rest of the rules read: is anybody taunting?
 static func _taunts(r: Dictionary) -> void:
 	var t: Dictionary = _rnd(r).taunt
-	r["taunt"] = 1.0 if L_GameData.S.army.any(func(m): return t.has(m.uid) and J.n(m.hp) > 0.0) else 0.0
+	r["taunt"] = 1.0 if L_GameData.S.army.any(func(m): return t.has(J.key(m.uid)) and J.n(m.hp) > 0.0) else 0.0
 
 
 ## The role's own move.
 static func _role(r: Dictionary, m: Dictionary, tg) -> void:
 	var d := _rnd(r)
-	if d.rest.has(m.uid): d.extra[_extra()] = true
-	d.rest[m.uid] = true
+	if d.rest.has(J.key(m.uid)): d.extra[_extra()] = true
+	d.rest[J.key(m.uid)] = true
 	if not J.t(r.get("cmd")): r["cmd"] = {}
 	var first := not J.t(r.cmd.get(m.role))
 	r.cmd[m.role] = true
 	if first: L_GamePlayer.tally("commands")   # titles count a role's first in a fight, as they counted the orders
 	match m.role:
 		"vanguard":
-			d.taunt[m.uid] = 1.0 + (1.0 if J.t(L_GameExp.elderCmdr()) else 0.0) + (1.0 if J.eq(m.get("spec"), "bastion") else 0.0)
+			d.taunt[J.key(m.uid)] = 1.0 + (1.0 if J.t(L_GameExp.elderCmdr()) else 0.0) + (1.0 if J.eq(m.get("spec"), "bastion") else 0.0)
 			J.fcall(L_GameRuns.log_, ["Taunt: " + J.s(m.nick) + " bellows, and every foe turns on it.", "ok"])
 		"striker":
 			r["focus"] = true
@@ -478,7 +478,7 @@ static func _extra() -> String:
 
 ## Does its role move stop a great blow that is being gathered?
 static func _answers(d: Dictionary, m: Dictionary) -> bool:
-	return L_GameRuns.liveFoes().any(func(e): return J.t(e.get("charging")) and ((m.role == "striker" and not d.broke.has(m.uid))
+	return L_GameRuns.liveFoes().any(func(e): return J.t(e.get("charging")) and ((m.role == "striker" and not d.broke.has(J.key(m.uid)))
 		or (m.role == "vanguard" and (e.get("move") if e.get("move") else e.get("abil")) in ["sunder", "edict"])))
 
 
