@@ -130,7 +130,7 @@ func _open() -> void:
 	armed = ""
 	look = ""
 	_pick = ""
-	if not _idle: _since = Time.get_ticks_msec()
+	if not _idle or up != _by: _since = Time.get_ticks_msec()   # a Wait plays no turn either, but the next one is up
 	_drawn = {}
 	main._draw_actions()
 	main._set_acts_enabled(true)
