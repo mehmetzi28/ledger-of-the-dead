@@ -1328,7 +1328,7 @@ func layout(units: Array) -> Dictionary:
 		fm = FILE_MAX + 1
 	var nf := _files(front.size(), fm).size()
 	var few := units.size() <= 8 and maxi(1, nf) + _files(back.size(), fm).size() <= 3   # you, six dead and one called up
-	var wide := WIDE if few and not units.is_empty() and str(units[0].get("side", "ally")) != "foe" else 1.0
+	var wide := WIDE if few and not units.is_empty() and (_turn_fight or str(units[0].get("side", "ally")) != "foe") else 1.0
 	for i in front.size():
 		out[str(front[i].key)] = slot_pos(str(front[i].get("side", "ally")), "f", i, front.size(), 0, fm, wide)
 	for i in back.size():   # the back row stands behind the front row's files (or at the front, if nobody is there)

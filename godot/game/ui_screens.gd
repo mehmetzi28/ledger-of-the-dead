@@ -40,6 +40,7 @@ const L_GameSkillsMarket = preload("res://game/game_skills_market.gd")
 const L_GameSpirit = preload("res://game/game_spirit.gd")
 const L_GameStory = preload("res://game/game_story.gd")
 const L_GameTown2 = preload("res://game/game_town2.gd")
+const L_GameTurns = preload("res://game/game_turns.gd")
 const L_GameWorkshop = preload("res://game/game_workshop.gd")
 const L_Screens = preload("res://game/screens.gd")
 const L_ScreensArmy = preload("res://game/screens_army.gd")
@@ -473,6 +474,8 @@ static func cmdHTML():
 		return (("+" + J.s(n_1)) + " ward")
 	var OH = {"vanguard": _f3, "mender": _f4}
 	var _f5 = func(k_1 = null):
+		if L_GameTurns.on:   # the orders are the fighters' own moves there
+			return guardBtn() if J.eq(k_1, "vanguard") else ""
 		var used = (J.gi(J.g(L_GameData.S.get("run"), "cmd"), k_1) if J.t(J.g(L_GameData.S.get("run"), "cmd")) else J.g(L_GameData.S.get("run"), "cmd"))
 		var an = (J.mc_includes(ans, k_1) if J.t((not (used is Array or used is Dictionary or (used and used == used)))) else (not (used is Array or used is Dictionary or (used and used == used))))
 		return ((((((((((((((((("<button class=\"btn small" + (" answer" if (an is Array or an is Dictionary or (an and an == an)) else "")) + "\" data-a=\"cmd\" data-k=\"") + J.s(k_1)) + "\" title=\"") + J.s(J.g(J.gi(L_GameFaithStory.CMDS, k_1), "desc"))) + "\"") + (" disabled" if (used is Array or used is Dictionary or (used and used == used)) else "")) + ">") + J.s((ANS_M if (an is Array or an is Dictionary or (an and an == an)) else ""))) + J.s(J.g(J.gi(L_GameFaithStory.CMDS, k_1), "name"))) + (" &middot; given" if (used is Array or used is Dictionary or (used and used == used)) else "")) + ((("<span class=\"ord-h\">" + J.s(J.mcall(OH, J.key(k_1), [J.gi(oh, k_1)]))) + "</span>") if (J.gi(oh, k_1) != null) else "")) + J.s((ANS_S if (an is Array or an is Dictionary or (an and an == an)) else ""))) + "<kbd>") + J.s(J.gi(ORDER_KEY, k_1))) + "</kbd></button>") + J.s((guardBtn() if (k_1 is String and k_1 == "vanguard") else "")))

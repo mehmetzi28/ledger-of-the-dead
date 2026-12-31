@@ -254,6 +254,16 @@ static func _top() -> void:
 		ok.call(absf(L_GameData.S.run.enemies[0].maxHp / L_GameWake.round_of(1) - T.TRIAL.boss[0]) < 0.1)
 		L_GameRuns.flee()
 		L_GameNight.end())
+	test.call("the old orders are off the bar and refused; Guard stays", func():
+		field.call(["vanguard", "striker", "mender"], [foe.call()])
+		var html: String = L_UiScreens.cmdHTML()
+		ok.call(not html.contains("data-a=\"cmd\"") and html.contains("data-k=\"guard\""))
+		for x in ["vanguard", "striker", "mender"]:
+			L_Inside.press("cmd", x)
+			eq.call(L_GameFaithStory.command(x), false)
+		ok.call(not J.t(J.gi(J.bor(L_GameData.S.run.get("cmd"), {}), "vanguard")) and T.up() == "p")
+		T.on = false
+		ok.call(L_UiScreens.cmdHTML().contains("data-a=\"cmd\"")))
 	test.call("a fight in which role moves were made can be written down", func():
 		var k: Array = field.call(["vanguard", "striker"], [foe.call(), foe.call()])
 		L_GameRuns.act("strike")
