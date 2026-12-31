@@ -1609,7 +1609,7 @@ func _fallen_turn(k: String, res: String) -> void:
 			_sink(n)
 
 
-## The raise: a column of green light, the body swings up to its feet and turns to its new master.
+## The raise: green light behind the body, which swings up to its feet and turns to its new master.
 func _stand(e: Dictionary, shown: bool) -> void:
 	var n: Node3D = e.n
 	var lie: Node3D = e.lie
@@ -1621,20 +1621,27 @@ func _stand(e: Dictionary, shown: bool) -> void:
 		rig.set_process(true)
 		return
 	var at := n.global_position
-	var col := MeshInstance3D.new()
-	var cy := CylinderMesh.new()
-	cy.top_radius = 0.5
-	cy.bottom_radius = 0.6
-	cy.height = 4.0
-	col.mesh = cy
-	var cm := _fxmat(Color("7dff9a"), 2.5, 0.0)
-	col.material_override = cm
-	add_child(col)
-	col.global_position = at + Vector3(0, 2.0, 0)
+	var shaft := QuadMesh.new()   # behind the body, and hidden by whatever stands before it: the body is seen to rise
+	shaft.size = Vector2(1.7, 4.4)
+	var cm := _glow(Color(Color("7dff9a"), 0.0), 1.0)
+	cm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	cm.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
+	cm.albedo_texture = _soft_dot(Color.WHITE)
+	cm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	var back := -cam.global_transform.basis.z * Vector3(1, 0, 1)
+	var col := _mesh(shaft, cm, at + back.normalized() * 0.6 + Vector3(0, 1.3, 0), Vector3.ZERO, self)
+	var lamp := OmniLight3D.new()   # and the light falls on it
+	lamp.light_color = Color("7dff9a")
+	lamp.omni_range = 2.4
+	lamp.light_energy = 0.0
+	col.add_child(lamp)
+	lamp.global_position = at + Vector3(0, 1.6, 0) - back.normalized() * 0.7
 	var tc := col.create_tween()
 	tc.tween_property(cm, "albedo_color:a", 0.45, 0.25)
+	tc.parallel().tween_property(lamp, "light_energy", 1.6, 0.25)
 	tc.tween_interval(0.5)
 	tc.tween_property(cm, "albedo_color:a", 0.0, 0.6)
+	tc.parallel().tween_property(lamp, "light_energy", 0.0, 0.6)
 	tc.tween_callback(col.queue_free)
 	_ring_pulse(at + Vector3(0, 0.08, 0), Color("7dff9a"), 1.4, 0.5)
 	_sparks(at + Vector3(0, 0.2, 0), Color("9dff8a"), 18, 2.4)
