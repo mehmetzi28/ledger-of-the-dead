@@ -255,9 +255,9 @@ static func _top() -> void:
 			eq.call(L_GameData.S.army[1].mw, 15.0 if mv == "" else 30.0, mv))
 	test.call("a boss by day lasts longer and begins later; one on a climb is as it was", func():
 		var on_ := L_GameWake.ON
-		L_GameWake.ON = true
-		for x in [[{}, 1e9, T.ROUNDS.boss * T.BOSS_SPAN[1], 1.0], [{"di": 0.0, "heat": 0.0}, 1.0, T.BOSS_OLD[0], 2.0], [{"tw": 1.0}, 1e9, T.HARD_BOSS * T.HARD_SPAN[1], 0.0]]:
+		for x in [[{}, 1e9, T.ROUNDS.boss * T.BOSS_SPAN[1], 1.0], [{"di": 1.0}, 1.0, T.BOSS_OLD[0], 2.0], [{"di": 0.0}, 1.0, T.BOSS_OLD[0] * T.BOSS_GATE[0], 2.0], [{"tw": 1.0}, 1e9, T.HARD_BOSS * T.HARD_SPAN[1], 0.0]]:
 			field.call(["vanguard", "striker", "mender", "reaper"], [foe.call()])
+			L_GameWake.ON = true   # (field turned it off)
 			var b: Dictionary = foe.call(boss.merged({"hp": x[1], "maxHp": x[1]}, true))
 			var r: Dictionary = {"di": 6.0, "heat": 0.0}.merged(x[0], true)
 			T.weigh(r, [b])
@@ -572,7 +572,9 @@ static func _top() -> void:
 		eq.call(L_GameGuide.card().id, "g_move", "only the move itself teaches it")
 		L_GameGuide.pressed("turn", k + "|role||")
 		eq.call(L_GameGuide.card().id, "g_next")
-		for w in L_GameGuide.ROLE_WORDS.values(): ok.call(L_UiView.trText(w) != w, w)
+		for w in L_GameGuide.ROLE_WORDS.values():   # as the card says it
+			w += " The move then rests a turn."
+			ok.call(L_UiView.trText(w) != w, w)
 		for g in L_GameGuide.GTIPS: if g.id in ["g_turns", "g_move", "g_next"]: ok.call(L_UiView.trText(g.t) != g.t, g.t)
 		var said := [c.m, L_GameGuide.card().m]
 		L_GameData.S.tips["g_signs"] = 1.0

@@ -3673,12 +3673,13 @@ func _trialb(d: Dictionary) -> Control:   # the week's best and the best ever, a
 		var h := HBoxContainer.new()
 		h.add_theme_constant_override("separation", 10)
 		box.add_child(h)
-		var l := _label(str(r.get("t", "")), Gothic.DIM, Gothic.NOTE, null, false)
+		var l := VBoxContainer.new()   # its day below it: with a score of the old rules both do not fit on one line
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		l.add_theme_constant_override("separation", 0)
+		for k in ["t", "sub"]: l.add_child(_label(str(r.get(k, "")), Gothic.DIM, Gothic.NOTE, null, false))
 		h.add_child(l)
 		if str(r.get("v", "")) != "":
 			h.add_child(_label(str(r.v), Gothic.GOLD, Gothic.NAME, Gothic.heading_font(), false))
-		h.add_child(_label(str(r.get("sub", "")), Gothic.DIM, Gothic.NOTE, null, false))
 		row.add_child(box)
 	return row
 
