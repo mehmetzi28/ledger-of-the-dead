@@ -6,10 +6,10 @@ rework; small fixes ride along inside one. A round names the gaps it closes (G-n
 [04-balance.md](04-balance.md)). The full text of every round from R0 to R99, with its "done when" line, is in
 [history/roadmap-r0-r99.md](history/roadmap-r0-r99.md); the design spec of R1-R46 is in [rounds/](rounds/).
 
-## Where the game is (2026-12-31)
+## Where the game is (2027-01-01)
 
 Phase 11 and the deeper gates are done: nights at all seven gates, the story, the trailer, the first hours and the
-credits. Fights are becoming fully turn based (R116, below); the .exe 2026.12.31.3 has the turns in day runs and nights.
+credits. Every fight but the Bone Pit's goes turn by turn, and you command each fighter (R116, version 2027.1.1).
 A first friend has played and sent five reports, all answered in #340. Never tried: a real weak PC, a real controller.
 
 ### The road here, up to 2026-12-22
@@ -134,31 +134,15 @@ remembers: wings you hold, your fallen waiting below, safe doors, minions who ea
 Abbey (done). 7. A soul: the rival's race (done), voices (done), endings (the music stays as it is). 8. Whole game check: bots balance it (done, 4.2 of [04-balance](04-balance.md)), a bug hunt and polish (#269, #270).
 9. Ready to show, all kept private (done: weaker PCs, [07-godot](07-godot.md)).
 
-## Now: every fighter has its turn (R116)
+## Now: Mehmet plays the turns (R116 is done)
 
-Decided by Mehmet, 2026-12-31: "make the game fully turn based", and from three choices "I command every fighter". Each of
-your dead gets its own turn, move and target, foes act in between, and rooms are weighed anew so that fights stay short.
-Spec: [R116](rounds/R116-every-fighter-has-its-turn.md), seven parts behind a switch in Options.
+Every fighter has its turn, in every fight but the Bone Pit's ([R116](rounds/R116-every-fighter-has-its-turn.md), #343). What it left open:
 
-| Part | What | State |
-|---|---|---|
-| 1-3 | the round, its rules, the fight screen, a trial night | merged (#341) |
-| 4 | a motion for each move | merged (#342) |
-| 4 | a sound for each move | made; nobody has listened yet |
-| 5A | turns in day runs, on the roads and in all seven nights | merged (#342), in the .exe 2026.12.31.3 |
-| 5B | turns in the Tower, Rift, Trials, sieges and village raids | made |
-| 6 | the numbers for the whole game | made; two goals missed, see below |
-| 7 | on for everybody, the guide, texts and Turkish | made |
-
-**Left to do, in this order** (all the work, then one test, then the fixes: Mehmet, 2026-12-31):
-
-1. Join the parts that are made.
-2. Missed goals: boss rooms last 4.5 rounds (goal 5 to 6; only 3.4 from day 40), and choosing well saves about 8 points
-   of health over plain strikes (goal 10 to 20). Game Designer looks at stronger role moves, with what Mehmet says of them.
-3. One test of everything, the fixes, and the final .exe.
-
-**Small things to take along**: a night's winning blow shows no number; raising by day hides the body behind a green
-pillar for a second; what does not fit a full bag is lost; some refusals still answer only in a notice.
+- **Late bosses** last 4.6 rounds from day 40 (goal 5 to 6): the last gates that are not outgrown are short, and one number for every gate cannot fix them.
+- **"Fight him"** at night takes about 100 presses.
+- **Turkish**: about 45 names of boss moves are still in English.
+- **By hand and by ear**: a real controller, and the sounds of the moves.
+- Small: what does not fit a full bag is lost; some refusals still answer only in a notice.
 
 **Open, for Mehmet**: does a day run go from four rooms to three for the same pay? May the old fights go for good? Do you
 command each fighter in the Bone Pit too, as a later round?
@@ -269,6 +253,7 @@ Phase 11 rounds join this table as they merge.
 | Small visual fixes | - | #338 | what the two rounds before it saw and left: no wall corner hides the Warren's, the Crypt's and the Cathedral's night bosses when the last room has a door in its back wall; no river water inside the boat in the story scenes; the lines quoted in the endings have their quote marks; no fight numbers or banners ("Victory", "Room 1/4") hang over the yard or the title; the Abbey's fog in its boss's second phase is a duller red |
 | Ready for friends | round 1 | #339 | what a friend's PC can tell us, before friends play. **Report a problem** in Options writes one zip to Documents (note, picture, saves, settings, play log, game logs, the machine) with the player's and the PC's names taken out of the notes and logs; nothing is sent. The game's log is written line by line, so a crash no longer leaves it empty. A **version** stands on the title, in Options and in the report. The **play log** has a record for each night, and a first new game asks once whether to keep it. Also: a night's walk is silent (the last track used to play on), and the fight's band and hover card show no foe's name or health numbers |
 | First reports from a player | - | #340 | **By day first, then by night** (Mehmet): a new gate opens for runs at once, one cleared run opens its night, and only the night fells the keeper and opens the next gate ([18-one-night.md](systems/18-one-night.md); first bot figures in [04-balance.md](04-balance.md) 4.2). Fog in night fights too, and they stand in different rooms. Bodies no longer slide off their rings, a boss no longer hides its guard, and the camera finds its place again after a boss's entrance and in later rooms. A full bag says so at the button and offers its weakest piece to throw away. The gear card's words are no longer squeezed into a column of letters. New checks for each: "thin" text in `textcheck`, places and the boss's guard in the smoke test |
+| Every fighter has its turn | R116 | #341, #342, #343 | Mehmet: "make the game fully turn based", you command every fighter. Each of your dead has its own turn, move and target, and foes act in between; four of a side stand at once. In every fight but the Bone Pit's, on for everybody, with a switch back in Options. Five role moves, and a great blow that is stopped opens the foe; a motion and a sound for each move. All numbers weighed anew ([04-balance.md](04-balance.md) 4.2): bosses by day last 5.5 rounds, sieges are shorter, no fight is a draw, and choosing well saves 11 points of health over plain strikes. The bots play the turns; guide, Codex and Turkish speak of them |
 
 ## Ride-alongs
 
