@@ -5,7 +5,7 @@ extends SceneTree
 ## You strike, siphon when low, ward against a great blow and spend mana on skills; each of your dead strikes the weakest foe
 ## it can reach. "role":1 has them use their role move whenever it is ready instead. "off":1 plays the same fights by today's round;
 ## "trial":{"boss":[5.5,2.6]} tries other numbers.
-## With "save" (day26, day101 or a path) and "gate" it plays day runs of that save instead, "n" of them, and sums them up by the kind
+## With "save" (day26, day101, "new" for a new game, a path, or a list of these) and "gate" it plays day runs of that save instead, "n" of them, and sums them up by the kind
 ## of room; "place" plays another place instead of a gate: "tower" or "rift" (from "gate" on, until you fall or "rooms" are done), "trial",
 ## "siege", "raid". "off":1 for today's fight. "set":{"PULL":0.4} tries other numbers there. "rooms":1 stops after that many. "style":"plain" has your dead only strike (dev/turns_brain.gd).
 const Bridge := preload("res://scripts/bridge.gd")
@@ -33,7 +33,9 @@ func go() -> void:
 	T.want = not a.get("off", 0)
 	for k in a.get("set", {}): T.set(k, a.set[k])
 	if a.has("save"):
-		days(B, D, T, R, P, a, n)
+		for save in a.save if a.save is Array else [a.save]:   # several, one after another in this one Godot
+			if a.save is Array: print("## ", str(save).get_file())
+			days(B, D, T, R, P, a.merged({"save": save}, true), n)
 		load("res://game/j.gd").release()
 		B.queue_free()
 		await process_frame
@@ -82,12 +84,12 @@ func go() -> void:
 
 func days(B, D, T, R, P, a: Dictionary, n: int) -> void:
 	var file := str(a.save) if str(a.save).contains("/") else "res://tests/fixtures/saves/%s.json" % a.save
-	var text := FileAccess.get_file_as_string(file)
+	var text := FileAccess.get_file_as_string(file) if a.save != "new" else ""
 	var sums := {}
 	var ends := {"cleared": 0, "fell": 0}
 	var deep := 0
 	for i in n:
-		B.call_cmd({"cmd": "load_json", "save": JSON.parse_string(text)})
+		B.call_cmd({"cmd": "new_game"} if a.save == "new" else {"cmd": "load_json", "save": JSON.parse_string(text)})
 		seed(int(a.get("seed", 1)) * 1000 + i)
 		B.call_cmd({"cmd": "seed", "n": int(a.get("seed", 1)) * 1000 + i})
 		D.S.watches = 3.0

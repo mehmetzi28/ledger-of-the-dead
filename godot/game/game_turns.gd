@@ -69,6 +69,8 @@ static var BOSS_SPAN := [1.0, 1.25]
 static var BOSS_BITE := [0.5, 0.9]
 static var BOSS_OLD := [8.5, 0.35]   # in a gate you have outgrown: rounds, and in place of EASE
 static var BOSS_LATE := [1.0, 2.0]  # its first move comes so many rounds later; the second for an outgrown gate
+## And by gate, its rounds times this. The first boss anybody meets stands before one or two of yours.
+static var BOSS_GATE := {0: 0.5}
 ## Where a player goes as deep as they can (CLIMBS), the wall has to stand where it stood: more of what a foe was stays.
 const CLIMBS := ["tw", "rift", "trial", "siege"]
 static var HARD_PULL := 0.4
@@ -420,6 +422,7 @@ static func weigh(r: Dictionary, list: Array) -> void:
 		bite = (BOSS_OLD[1] if top else EASE) if easy else clampf(was / rounds, bites[0], bites[1]) * (HARD_HIT.tw if J.t(r.get("tw")) else 1.0)
 		bite *= (1.0 + field().size()) / (1.0 + L_GameData.S.army.size())   # those behind take none of the blows, so more of them find you
 		if top:
+			rounds *= BOSS_GATE.get(int(J.n(r.di)), 1.0)
 			for e in list:
 				if lord.call(e) and J.t(e.get("abil")): e["abilT"] = J.n(e.get("abilT")) + BOSS_LATE[int(easy)]
 	rounds *= pow(minf(1.0, (1.0 + FIELD) / (1.0 + field().size())), CROWD)
