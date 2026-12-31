@@ -118,7 +118,11 @@ The numbers cannot widen that much; stronger role moves could.
 | Runs cleared | 93% | 91% | 93% | 91% | |
 
 "Longer still" (`ROUNDS.boss` 6, `BOSS_BITE` .5-.85, `BOSS_OLD` [9, .35]) reaches 5 rounds from day 40 but costs 4 to 5 points of health, so it was left. The gap is the last gates that are not
-outgrown: a gate 5 boss lasts 3.9 rounds, while the first gate's already lasts 8.8 (6.9 before). One number for every gate cannot fix both; a number by gate could.
+outgrown: a gate 5 boss lasts 3.9 rounds, while the first gate's already lasts 8.8 (6.9 before). One number for every gate cannot fix both.
+
+**The Rat Warren's boss has a number of its own** (`BOSS_GATE` {0: .5}: half the rounds, blows as they were). The average hid that the first meeting took 10 to 19 rounds, with one or two dead beside you. Boss rounds, before | after:
+level 1 14.3 | 5.8, level 2 11.3 | 4.7 (day one of 6 bots, 6 fights each); levels 2 to 5 on the saves of days 1 to 4 of two bots 12.0 | 6.8 (6 fights each of 8 saves; without the slowest, a mender and a vanguard alone, 23.5 | 14.5, it is 10.3 | 5.7).
+You lose less health there too: 12% before, 2% after. In an outgrown Warren (days 26 and 101) it took 5.0 and 6.5 rounds; after was measured only at .42, 2.0 and 2.8. Gate 5 is left alone: longer and lighter (1.35, .75) cost no more health on three saves and more on a fourth.
 
 Boss fights, fair against plain (`dev/turns_bot.gd`, 12 to 14 runs a gate): own health lost 2 | 31% (day 26, Ashen Barrow), 6 | 14% (day 26, Hollow Cathedral), 5 | 5% (day 101, Hollow Cathedral),
 4 | 12% (day 101, Throne of Ash): 11 points on average, goal 10: met. From "now" on the fair bot saves Focus for a boss's great blow; without that it was resting when the Ember Knight's came
