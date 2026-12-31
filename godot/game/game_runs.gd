@@ -1223,7 +1223,7 @@ static func foe_turn(e) -> int:
 			return J.eq((x_2.get("id") if x_2 is Dictionary else J.g(x_2, "id")), (it.get("t") if it is Dictionary else J.g(it, "t")))
 		var hurt_1 = J.mc_find((r.get("enemies") if r is Dictionary else J.g(r, "enemies")), _f14)
 		if (hurt_1 is Array or hurt_1 is Dictionary or (hurt_1 and hurt_1 == hurt_1)):
-			var h_3 = J.m_min_v([J.m_round((((J.n((e.get("atk") if e is Dictionary else J.g(e, "atk"))) * 0.9) * (1.0 - J.n(L_GameData.foeArmor()))) * J.n(L_GameGateRules.blightK(hurt_1)))), (J.n((hurt_1.get("maxHp") if hurt_1 is Dictionary else J.g(hurt_1, "maxHp"))) - J.n((hurt_1.get("hp") if hurt_1 is Dictionary else J.g(hurt_1, "hp"))))])
+			var h_3 = J.m_min_v([J.m_round((((J.n((e.get("atk") if e is Dictionary else J.g(e, "atk"))) * 0.9) * (1.0 - J.n(L_GameData.foeArmor()))) * J.n(L_GameGateRules.blightK(hurt_1))) * L_GameTurns.weary()), (J.n((hurt_1.get("maxHp") if hurt_1 is Dictionary else J.g(hurt_1, "maxHp"))) - J.n((hurt_1.get("hp") if hurt_1 is Dictionary else J.g(hurt_1, "hp"))))])
 			var _o15 = hurt_1
 			var _t16 = J.add((_o15.get("hp") if _o15 is Dictionary else J.g(_o15, "hp")), h_3)
 			if _o15 is Dictionary: _o15["hp"] = _t16

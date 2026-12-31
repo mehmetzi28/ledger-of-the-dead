@@ -74,7 +74,7 @@ stronger, twice (I, II, III). The Charms page shows the ones you have not yet, a
 | Iron root | the Orchard Mother | roots 1, 2, 3 foes a fight: they lose their next turn |
 | Pale circlet | the Pale Sovereign | does not strike: the strongest of the others strikes once more (150, 180, 210%) |
 | Blank mask | the Hunger | mends a quarter when another of yours falls and takes on 60, 80, 100% of their attack for the fight |
-| Hundredth step | the Hell Tower: warden of floor 20, 50, 80 | hits 12, 15, 18% harder every turn, eight times at most |
+| Hundredth step | the Hell Tower: warden of floor 20, 50, 80 | hits 12, 15, 18% harder every turn, eight times at most (where every fighter has its turn: twice that, four times) |
 | Torn edge | the Rift: depth 3, 10, 18 | cuts every foe at once, each for 60, 75, 90% of its blow |
 | Pit collar | the Bone Pit: 5, 15, 30 bouts won | the hardest hitting foe can strike nobody else, and hits it 25, 35, 45% lighter |
 | Judge's hourglass | Weekly Trials: 1, 5, 10 hearts | strikes twice on the first turn (80, 100, 125%) |

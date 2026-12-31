@@ -3,17 +3,19 @@ extends SceneTree
 ##   godot --headless --path godot -s res://dev/night_bot.gd -- '{"n":20,"plans":["story","brute"],"gate":1,"nights":1,"seed":1}'
 ## With "save":"day26" the nights are walked in that saved game (tests/fixtures/saves), and it prints what they bring home;
 ## "pack":["coal","rope"] go down too (game/game_pack.gd). "sides":1 opens the side rooms (scripts/night_sides.gd), and they are visited while the lantern is over 60.
-## "turns":1: every fighter has its turn (game/game_turns.gd); your dead do what they would by themselves.
+## "turns":"fair" or "plain": every fighter has its turn (game/game_turns.gd), your dead played by dev/turns_brain.gd.
 ## Plans: story (does what your dead ask for), two (learns two things), brute (fights everything, never talks), thief
 ## (loot and out), peek (two rooms and home), wander (any choice at all). Prints how the nights end and what fights cost.
 const Rules := preload("res://scripts/night_rules.gd")
 const GATES := {0: preload("res://scripts/night_rules_warren.gd"), 1: preload("res://scripts/night_rules_crypt.gd"), 2: preload("res://scripts/night_rules_barrow.gd"), 3: preload("res://scripts/night_rules_cathedral.gd"), 4: preload("res://scripts/night_rules_orchard.gd"), 5: preload("res://scripts/night_rules_throne.gd"), 6: preload("res://scripts/night_rules_abbey.gd")}
+const Brain := preload("res://dev/turns_brain.gd")
 const Bridge := preload("res://scripts/bridge.gd")
 
 var N; var G; var D; var R; var SK; var PL; var K; var T
 var rnd := RandomNumberGenerator.new()
 var turns := {}
 var B: Node
+var style := ""
 
 
 func _init() -> void:
@@ -28,7 +30,8 @@ func go() -> void:
 	SK = load("res://game/game_skills_market.gd"); PL = load("res://game/game_player.gd"); K = load("res://game/game_kits.gd"); T = load("res://game/game_turns.gd")
 	var a: Dictionary = JSON.parse_string(OS.get_cmdline_user_args()[0]) if OS.get_cmdline_user_args().size() else {}
 	var n := int(a.get("n", 20))
-	T.want = a.get("turns", 0) != 0
+	style = str(a.get("turns", ""))
+	T.want = style != ""
 	for plan in a.get("plans", ["story", "two", "brute", "thief", "peek", "wander"]):
 		var ends := {}
 		var loot := 0.0
@@ -205,6 +208,11 @@ func way(s: Rules, plan: String) -> int:
 	return best
 
 
+func _round(kind: String) -> void:
+	if not R.act(kind) and T.on and T.up() == "p": R.act("strike")
+	while T.on and T.up() not in ["", "p"]: Brain.minion(style)
+
+
 func battle(f: Dictionary, _plan: String) -> void:
 	var S: Dictionary = D.S
 	var t := 0
@@ -225,12 +233,12 @@ func battle(f: Dictionary, _plan: String) -> void:
 		if S.player.hp < PL.pMax() * .35 and S.belt.hp > 0:
 			SK.drink("hp")
 		elif S.army.size() and hurt / S.army.size() > .3 and SK.canUse("mend"):
-			T.act_round("sk:mend")
+			_round("sk:mend")
 		elif SK.canUse("curse") and t == 1:
-			T.act_round("sk:curse")
+			_round("sk:curse")
 		elif SK.canUse("spear"):
-			T.act_round("sk:spear")
+			_round("sk:spear")
 		else:
-			T.act_round("strike")
+			_round("strike")
 	if S.mode == "battle":
 		G.over("fled")

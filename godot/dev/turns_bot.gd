@@ -7,8 +7,9 @@ extends SceneTree
 ## "trial":{"boss":[5.5,2.6]} tries other numbers.
 ## With "save" (day26, day101 or a path) and "gate" it plays day runs of that save instead, "n" of them, and sums them up by the kind
 ## of room; "place" plays another place instead of a gate: "tower" or "rift" (from "gate" on, until you fall or "rooms" are done), "trial",
-## "siege", "raid". "off":1 for today's fight. "set":{"PULL":0.4} tries other numbers there. "rooms":1 stops after that many.
+## "siege", "raid". "off":1 for today's fight. "set":{"PULL":0.4} tries other numbers there. "rooms":1 stops after that many. "style":"plain" has your dead only strike (dev/turns_brain.gd).
 const Bridge := preload("res://scripts/bridge.gd")
+const Brain := preload("res://dev/turns_brain.gd")
 const Rules := preload("res://scripts/night_rules_crypt.gd")
 
 
@@ -113,10 +114,12 @@ func days(B, D, T, R, P, a: Dictionary, n: int) -> void:
 			while S.mode == "battle" and r.room == wave and guard < 900:
 				guard += 1
 				rounds = r.turn
-				if T.on and T.up() != "p": theirs(S, T)
+				if T.on and T.up() != "p": Brain.minion(str(a.get("style", "fair")))
 				else: yours(S, R, P, T)
 			if guard >= 900:
-				printerr("a fight that does not end: ", kind)
+				printerr("a fight that does not end: ", kind, ", round ", rounds, ", up ", T.up(), ", you ", S.player.hp, " of ", P.pMax(), "\n  foes ",
+					S.run.enemies.map(func(e): return [e.name, e.role, e.hp, e.maxHp, e.get("shield"), e.get("kit"), e.get("st")]), "\n  yours ", T.field().map(func(m): return [m.role, m.hp, m.maxHp, m.atk]),
+					"\n  ", S.run.log.slice(-14))
 				return
 			s.n += 1
 			s.won += 1 if S.mode != "defeat" else 0
@@ -170,22 +173,6 @@ func _enter(D, R, place: String, at: float) -> void:
 
 func _health(list: Array) -> float:
 	return list.reduce(func(x, m): return x + maxf(0.0, m.hp) / m.maxHp, 0.0)
-
-
-## One of your dead: the answer to a great blow if it has one, else a blow on the weakest.
-func theirs(S: Dictionary, T) -> void:
-	var m: Dictionary = T.fighter(T.up())
-	var role: Dictionary = T.view().moves[1]
-	if role.can and (role.answers or m.role == "hexer"):
-		var aim = null
-		for k in role.reach:
-			if aim == null or T.fighter(k).get("charging"): aim = k
-		if T.press(T.up(), "role", aim): return
-	var weak = null
-	for k in T.reach(m, "strike"):
-		var e: Dictionary = T.fighter(k)
-		if S.run.enemies.has(e) and (weak == null or e.hp < weak.hp): weak = e
-	T.press(T.up(), "strike", weak.id if weak else null)
 
 
 func yours(S: Dictionary, R, P, T) -> void:

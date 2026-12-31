@@ -235,7 +235,7 @@ static func kitAct(e = null, it = null) -> bool:   # a foe's kit move; false whe
 		"shield":
 			if on == null or not _alive(on): return true
 			var cap := J.m_round(J.n(on.get("maxHp")) * KIT_SHIELD_CAP)
-			on["shield"] = minf(cap, _num(on.get("shield")) + J.m_round(J.n(e.get("maxHp")) * KIT_SHIELD))
+			on["shield"] = minf(cap, _num(on.get("shield")) + J.m_round(J.n(e.get("maxHp")) * KIT_SHIELD * L_GameTurns.weary()))
 			L_Fx.fxe("ward", on)
 			_say(name + " raises a shield over " + ("itself" if is_same(on, e) else J.s(on.get("name"))) + ".", "bad")
 		"mark":
