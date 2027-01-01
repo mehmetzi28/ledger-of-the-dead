@@ -106,6 +106,7 @@ func has_samples(kind: String) -> bool:
 
 func _buses() -> void:
 	# Music (the volume slider) <- MusicPad (the breathing low-pass) and MusicLead (the echo); SFX beside it
+	AudioServer.lock()   # a bus is added without it, while the audio thread walks the list
 	for nm in ["SFX", "Music", "MusicPad", "MusicLead", "Ambience"]:
 		if AudioServer.get_bus_index(nm) == -1:
 			AudioServer.add_bus()
@@ -129,6 +130,7 @@ func _buses() -> void:
 	var lim := AudioEffectHardLimiter.new()
 	lim.ceiling_db = -1.0
 	AudioServer.add_bus_effect(0, lim)
+	AudioServer.unlock()
 	_apply_volumes()
 
 
@@ -600,7 +602,7 @@ func _process(dt: float) -> void:
 				if th.wait <= 0.0 and not th.fading:
 					th.players[0].play()
 				continue
-			th.players[0].volume_db = float(th.get("db", TRACK_DB)) + linear_to_db(maxf(0.00001, float(th.fade)))
+			loud(float(th.get("db", TRACK_DB)) + linear_to_db(maxf(0.00001, float(th.fade))), th.players[0])
 			continue
 		var g: float = float(th.P.vol) * float(th.fade)
 		for p in th.players:
@@ -608,11 +610,22 @@ func _process(dt: float) -> void:
 			var amp: float = g * float(p.get_meta("scale"))
 			if part == "noise" and th.water:
 				amp *= (8.0 + 5.0 * sin(TAU * 0.13 * _t)) / 8.0   # water laps
-			p.volume_db = linear_to_db(maxf(0.00001, amp))
+			loud(linear_to_db(maxf(0.00001, amp)), p)
 		if not th.fading:
 			_lp.cutoff_hz = th.cut + th.cut * 0.4 * sin(TAU * 0.06 * _t)
 			_tick(th)
 	_themes = keep
+
+
+## Gives a playing voice its loudness, under the audio lock. Godot 4.8 puts the new loudness in a new record and frees the old one
+## a frame later, even if the audio thread is still copying it (AudioServer._mix_step): without the lock, a rare crash.
+## Not needed right after .stream is given: that stops the voice and lets go of what it played.
+func loud(db: float, p: AudioStreamPlayer) -> void:
+	if is_equal_approx(p.volume_db, db):
+		return
+	AudioServer.lock()
+	p.volume_db = db
+	AudioServer.unlock()
 
 
 ## musicTick: the motif, a varied answer that leans on it, then a wandering line with rests; a pulse under it.
@@ -819,13 +832,13 @@ func _amb_sync() -> void:
 			p.play(randf() * maxf(0.0, p.stream.get_length() - 0.5))
 			_amb[n] = p
 		var tw := p.create_tween()
-		tw.tween_property(p, "volume_db", linear_to_db(maxf(0.001, float(_amb_want[n]))), 1.6)
+		tw.tween_method(loud.bind(p), p.volume_db, linear_to_db(maxf(0.001, float(_amb_want[n]))), 1.6)
 	for n in _amb.keys():
 		if not _amb_want.has(n):
 			var p: AudioStreamPlayer = _amb[n]
 			_amb.erase(n)
 			var tw := p.create_tween()
-			tw.tween_property(p, "volume_db", -60.0, 1.4)
+			tw.tween_method(loud.bind(p), p.volume_db, -60.0, 1.4)
 			tw.tween_callback(p.queue_free)
 
 

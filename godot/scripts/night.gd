@@ -408,7 +408,7 @@ func _process(dt: float) -> void:
 	if far <= 1 and _heart_in <= 0.0:
 		_heart_in = 0.85 if far == 0 else 1.25
 		if Sound.sfx_on:
-			_heart.volume_db = -3.0 if far == 0 else -9.0
+			Sound.loud(-3.0 if far == 0 else -9.0, _heart)   # the last beat may still sound
 			_heart.play()
 	hud.hunted([1.0, 0.55, 0.12][far] if far < 3 else 0.0)
 

@@ -743,6 +743,23 @@ static func _top() -> void:
 		eq.call(V.voice_for(full.slice(0, 3), "death", 2), 1, "then the oldest")
 		eq.call(V.voice_for([[2, "curse", 5], [2, "kill", 2]], "blade", 1), -1)
 		eq.call(V.voice_for([[2, "curse", 5], [2, "kill", 2]], "death", 2), 1, "one that matters is always heard"))
+	test.call("no sound fades past the audio lock: a rare crash in the engine (Sound.loud)", func():
+		var s: Node = load("res://scripts/sound.gd").new()
+		var p := AudioStreamPlayer.new()
+		s.loud(-12.0, p)
+		eq.call(p.volume_db, -12.0)
+		p.free()
+		s.free()
+		var given := RegEx.create_from_string("(\\S+)\\.volume_(db|linear) = ")
+		for f in DirAccess.get_files_at("res://scripts"):
+			if not f.ends_with(".gd"): continue
+			var lines := FileAccess.get_file_as_string("res://scripts/" + f).split("\n")
+			for i in lines.size():
+				ok.call(not lines[i].contains(', "volume_'), "%s:%d fades a voice itself" % [f, i + 1])
+				var m := given.search(lines[i])
+				if m == null or m.get_string(1) in ["_keys", "_noise"]: continue   # the two 3D voices: the engine gives theirs itself
+				var before := "\n".join(lines.slice(maxi(0, i - 2), i))   # its stream just given (that stops it), or the lock
+				ok.call(before.contains(m.get_string(1) + ".stream = ") or before.contains("AudioServer.lock()"), "%s:%d gives a voice its loudness without Sound.loud" % [f, i + 1]))
 	test.call("the hunter who has never lost gets back no more of his blow than a share of the health it found, and only in his shortened fight", func():
 		var back := func(never) -> Array:   # what an avenger with 10 HP left returns (30%), and what that share of 10 does to him
 			var k: String = field.call(["striker"], [foe.call({"boss": true, "role": "reaper", "atk": 50000.0})])[0]

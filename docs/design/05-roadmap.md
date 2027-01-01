@@ -158,6 +158,7 @@ move has its Turkish name, what does not fit a full bag waits in town, and refus
   - On the valley map a click on Furrow Cross picks Iron Orchard, and the feet of The Crossroads and of Ashen Barrow's place pick a neighbour
     (old round click areas).
   - An elite's role badge is tinted with the face.
+  - The rare audio crash (`Sound.loud`) has a smaller exposure left: the 3D voices (the hunter's keys, the rival's noise), whose loudness the engine gives itself.
 
 **Open, for Mehmet**: does a day run go from four rooms to three for the same pay? May the old fights go for good? Do you
 command each fighter in the Bone Pit too, as a later round?

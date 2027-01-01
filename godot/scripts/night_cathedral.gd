@@ -69,7 +69,7 @@ func build(rules: RefCounted) -> void:
 ## The bell was rung.
 func changed(rules: RefCounted, _now := false) -> void:
 	if rules.tolled > _tolled:
-		_bell.volume_db = 0.0 if rules.heard == rules.at else -9.0   # loud for everyone, or for one who wished for it
+		Sound.loud(0.0 if rules.heard == rules.at else -9.0, _bell)   # loud for everyone, or for one who wished for it
 		if Sound.sfx_on:
 			_bell.play()
 	_tolled = rules.tolled

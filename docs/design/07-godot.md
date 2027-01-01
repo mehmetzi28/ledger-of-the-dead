@@ -56,7 +56,7 @@ flowchart LR
 | The hero plate, top chips, weather sign | `hud.gd` | |
 | The title screen, the Options panel, banners, the inspect card | `main.gd` | |
 | The theme: panels, buttons, frames, fonts | `gothic.gd` | Plates are generated at start-up (cut corners, hairlines, brackets); no UI images are shipped. Fonts: Cinzel and EB Garamond (OFL). |
-| Sound, music and ambience | `sound.gd` | Recorded CC0 tracks, effects and loops (`godot/audio`, A6) where they exist; everything else synthesized at start-up or on a worker thread. |
+| Sound, music and ambience | `sound.gd` | Recorded CC0 tracks, effects and loops (`godot/audio`, A6) where they exist; everything else synthesized at start-up or on a worker thread. A playing voice gets its loudness only through `Sound.loud`, under the audio lock: Godot 4.8 frees the old one while the audio thread may be copying it. |
 | Flipbook effects on hits, wards, deaths, bosses, raises | `vfx.gd` | CC0 sprite sheets in `godot/art/vfx` (A6). |
 
 ## Speed
