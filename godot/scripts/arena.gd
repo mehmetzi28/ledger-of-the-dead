@@ -482,6 +482,8 @@ func _process(dt: float) -> void:
 		_bank.step(dt, _env.fog_light_color - _fog_base, _lair_state == "wrath", _sides[0][2], _sides[1][2])
 	if _lair_runes and is_instance_valid(_lair_runes):   # R111: the boss's ring of runes turns slowly
 		_lair_runes.rotation.y += dt * float(_lair_runes.get_meta("spin", 0.25))
+	if _view == "valley":
+		world.mist.air(_sun.light_color * _sun.light_energy, _env.ambient_light_color * _env.ambient_light_energy, _env.background_color)
 	_critters_step()
 	if _view == "yard" and not _duty.is_empty():
 		_yard_step(dt)

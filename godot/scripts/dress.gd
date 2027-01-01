@@ -279,20 +279,20 @@ static func place(w, p: Node3D, n: Dictionary) -> void:
 	match str(n.k):
 		"gate":
 			if st.get("clear", false):   # broken once: your banner stands by it, bones on its step
-				banner(w, p, front(-0.55, 0.15), 0.85)
-				w._kit_h(p, "skull", front(0.4, 0.3), 0.6, 0.1)
-				w._kit_h(p, "bone_A", front(0.28, 0.42), 1.9, 0.04)
+				banner(w, p, front(-0.76, 0.15), 0.85)
+				w._kit_h(p, "skull", front(0.45, 0.42), 0.6, 0.1)
+				w._kit_h(p, "bone_A", front(0.3, 0.5), 1.9, 0.04)
 			if st.get("curse", false):   # today's cursed gate: sick green light creeping out over the ground
 				var c := Color("a8c840")
 				for i in 5:
 					var a := TAU * i / 5.0 + 0.4
-					fire(w, p, Vector3(cos(a) * 0.62, 0.0, sin(a) * 0.62), 0.17, c)
-				w._smoke(p, front(0, 0.2) + Vector3(0, 0.25, 0), Color(0.5, 0.62, 0.2, 1.0), 8)
+					fire(w, p, front(cos(a) * 0.85, sin(a) * 0.85 - 0.27), 0.17, c)
+				w._smoke(p, front(0, 0.42) + Vector3(0, 0.15, 0), Color(0.5, 0.62, 0.2, 1.0), 8)
 				w._light(p, c, front(0, 0.6) + Vector3(0, 0.4, 0), 1.0, 2.0)
 			if st.get("fold", false):   # a fold of the Rift stands over it: broken pieces hanging in the air
 				for i in 7:
 					var a := TAU * i / 7.0
-					var s: MeshInstance3D = w._box(p, Vector3(0.09, 0.14, 0.05), Vector3(cos(a) * 0.62, 1.05 + 0.18 * sin(i * 2.4), sin(a) * 0.62), Color("8fd8c0"), Vector3(30 * i, 50 * i, 0))
+					var s: MeshInstance3D = w._box(p, Vector3(0.09, 0.14, 0.05), front(cos(a) * 0.85, sin(a) * 0.85 - 0.27) + Vector3(0, 1.05 + 0.18 * sin(i * 2.4), 0), Color("8fd8c0"), Vector3(30 * i, 50 * i, 0))
 					s.material_override = w._mat("fold", Color("4f9a86"), 0.5)
 					s.set_meta("y0", s.position.y)
 					w._bob.append(s)

@@ -11,6 +11,7 @@ const L_GameDread = preload("res://game/game_dread.gd")
 const L_GameGarden = preload("res://game/game_garden.gd")
 const L_GameGateRules = preload("res://game/game_gate_rules.gd")
 const L_GameMap = preload("res://game/game_map.gd")
+const L_GameNights = preload("res://game/game_nights.gd")
 const L_GamePhasesTown = preload("res://game/game_phases_town.gd")
 const L_GameRoads = preload("res://game/game_roads.gd")
 const L_GameRuns = preload("res://game/game_runs.gd")
@@ -127,6 +128,7 @@ static func place(id: String) -> Dictionary:
 		"gate":
 			var g = n.get("g")
 			out["clear"] = J.t(J.gi(_d(_d(S.get("ti")).get("clr")), g))
+			out["fell"] = L_GameNights.kept(g) if L_GameNights.leads() else out["clear"]   # its keeper: only a night fells him, and Ironman has none
 			out["curse"] = J.t(L_GameGateRules.gateMod(g))
 			var f := _d(_d(S.get("dp")).get("fold"))
 			out["fold"] = not f.is_empty() and J.eq(f.get("g"), g) and J.n(f.get("until")) >= J.n(S.get("day"))

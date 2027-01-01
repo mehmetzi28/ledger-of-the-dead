@@ -184,7 +184,8 @@ nothing there rolls, spends or changes the save (`L_Living` in `game/living.gd` 
 - **The siege.** From the day you are warned, the living camp outside the gate they will come by, and on the valley
   map they march toward you along that road.
 - **The valley.** Raiding squads sit at their fires, nemeses wait where they were last seen (hooded in fog), and a
-  village looks open, shut, allied or gone. Gates show if they are cleared, cursed or folding.
+  village looks open, shut, allied or gone. Gates show if they are cleared, cursed or folding, and by
+  their landmark whether the keeper still stands (R120).
 - **The camp.** Some of the dead pace a watch, dig at the open grave or spar; the rest keep to the fire.
 
 **The valley pages (B1).** Built like the fight screen: pictures first, the words on hover, rules behind *How it works*.

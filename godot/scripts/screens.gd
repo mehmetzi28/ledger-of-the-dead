@@ -1669,62 +1669,80 @@ func _gpan(d: Dictionary, width: float) -> Control:   # the gate you look at: wh
 	return box
 
 
-## The ways into a gate, side by side: the run by day and the walk by night, and the sweep; what the campaign waits for in gold.
+## The ways into a gate: the run by day and the walk by night, and the sweep; what the campaign waits for in gold.
+## Side by side while every name has its line. If not, the one that leads on gets a row to itself, over the others.
 func _ways_in(d: Dictionary, w: float) -> Control:
 	var ways := []
 	for k in ["enter", "night", "sweep"]:
 		if d.has(k):
 			ways.append([d[k], "moon" if str(d[k].a) in ["nightpick", "nightshut"] else ("sun" if k == "enter" else "")])
-	var row: BoxContainer = HBoxContainer.new() if w >= 420.0 or ways.size() < 3 else VBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
-	for x in ways:
-		var b: Dictionary = x[0]
-		var on := bool(b.get("on", true))
-		var hot := on and bool(b.get("primary", false))
-		var btn := Button.new()
-		btn.focus_mode = Control.FOCUS_NONE
-		btn.disabled = not on
-		var brings := _brings_of(b)
-		btn.tooltip_text = Gothic.wrap_tip("\n".join([str(b.get("tip", ""))] + brings.map(func(s): return s.tip)).strip_edges())
-		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		btn.custom_minimum_size.y = 54
-		if hot:
-			btn.add_theme_stylebox_override("normal", main._sel_box)
-		var a := str(b.a)
-		var k = b.get("k")
-		btn.pressed.connect(func(): main._press(a, k))
-		main.tag_ak(btn, a, k)
-		btn.set_meta("night", true)
-		var h := HBoxContainer.new()
-		h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		h.offset_left = 10
-		h.offset_right = -10
-		h.alignment = BoxContainer.ALIGNMENT_CENTER
-		h.add_theme_constant_override("separation", 10)
-		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		btn.add_child(h)
-		var col: Color = Gothic.OFF if not on else (Gothic.GOLD if hot else Gothic.BONE)
-		if x[1] != "":
-			var g := Control.new()
-			g.custom_minimum_size = Vector2(28, 28)
-			g.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-			g.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			g.draw.connect(func(): _day_night(g, str(x[1]), Vector2(14, 14), 12.0, col))
-			h.add_child(g)
-		var l := _label(str(b.label), col, Gothic.NAME, Gothic.strong_font(), true)
-		l.size_flags_horizontal = Control.SIZE_SHRINK_CENTER if x[1] == "" else Control.SIZE_FILL
-		l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var room := (w - 8.0 * (ways.size() - 1)) / ways.size() - (62.0 if x[1] != "" else 24.0) - (brings.size() * NIGHT_W + 10.0 if not brings.is_empty() else 0.0)
-		var long := Gothic.strong_font().get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.NAME).x + 2.0
-		l.custom_minimum_size.x = minf(room, long)
-		if long > room:   # two lines
-			btn.custom_minimum_size.y = 68
-		h.add_child(l)
-		if not brings.is_empty():
-			h.add_child(_night_strip(brings, not on))
-		row.add_child(btn)
-	return row
+	var long := func(x: Array) -> float: return Gothic.strong_font().get_string_size(str(x[0].label), HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.NAME).x + 2.0
+	var room := func(x: Array, n: int) -> float:   # for the name, with n in the row
+		var signs := _brings_of(x[0]).size()
+		return (w - 8.0 * (n - 1)) / n - (62.0 if x[1] != "" else 24.0) - (signs * NIGHT_W + 10.0 if signs > 0 else 0.0)
+	var rows := [ways]
+	if ways.size() > 1 and ways.any(func(x): return long.call(x) > room.call(x, ways.size())):
+		var first: Array = ways.filter(func(x): return x[0].get("primary", false)).slice(0, 1)
+		if first.is_empty():
+			first = ways.slice(0, 1)
+		rows = [first, ways.filter(func(x): return x != first[0])]
+	var all := VBoxContainer.new()
+	all.add_theme_constant_override("separation", 8)
+	for line: Array in rows:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 8)
+		all.add_child(row)
+		for x in line:
+			row.add_child(_way_in(x, room.call(x, line.size()), long.call(x)))
+	return all
+
+
+## One of them: [what the rules say of it, its sign], and the room its name has and wants.
+func _way_in(x: Array, room: float, long: float) -> Button:
+	var b: Dictionary = x[0]
+	var on := bool(b.get("on", true))
+	var hot := on and bool(b.get("primary", false))
+	var btn := Button.new()
+	btn.focus_mode = Control.FOCUS_NONE
+	btn.disabled = not on
+	var brings := _brings_of(b)
+	btn.tooltip_text = Gothic.wrap_tip("\n".join([str(b.get("tip", ""))] + brings.map(func(s): return s.tip)).strip_edges())
+	btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	btn.custom_minimum_size.y = 54
+	if hot:
+		btn.add_theme_stylebox_override("normal", main._sel_box)
+	var a := str(b.a)
+	var k = b.get("k")
+	btn.pressed.connect(func(): main._press(a, k))
+	main.tag_ak(btn, a, k)
+	btn.set_meta("night", true)
+	var h := HBoxContainer.new()
+	h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	h.offset_left = 10
+	h.offset_right = -10
+	h.alignment = BoxContainer.ALIGNMENT_CENTER
+	h.add_theme_constant_override("separation", 10)
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	btn.add_child(h)
+	var col: Color = Gothic.OFF if not on else (Gothic.GOLD if hot else Gothic.BONE)
+	if x[1] != "":
+		var g := Control.new()
+		g.custom_minimum_size = Vector2(28, 28)
+		g.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		g.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		g.draw.connect(func(): _day_night(g, str(x[1]), Vector2(14, 14), 12.0, col))
+		h.add_child(g)
+	var l := _label(str(b.label), col, Gothic.NAME, Gothic.strong_font(), true)
+	l.size_flags_horizontal = Control.SIZE_SHRINK_CENTER if x[1] == "" else Control.SIZE_FILL
+	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.custom_minimum_size.x = minf(room, long)
+	if long > room:   # two lines
+		btn.custom_minimum_size.y = 68
+	h.add_child(l)
+	if not brings.is_empty():
+		h.add_child(_night_strip(brings, not on))
+	return btn
 
 
 # ------------------------------------------------------------------ what a press of the day brings for the night (R119)

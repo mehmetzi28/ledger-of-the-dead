@@ -28,7 +28,7 @@ const OWN_OF := {"Tree_4_A_Color1": "fir", "Tree_4_B_Color1": "fir_b", "Tree_4_C
 	"kn/gravestone-roof": "roofed", "kn/gravestone-broken": "broken", "kn/cross": "ring_cross", "kn/cross-wood": "wood_cross",
 	"kn/cross-column": "calvary", "kn/pillar-obelisk": "obelisk", "kn/urn": "urn", "kn/iron-fence": "fence_short",
 	"kn/iron-fence-border-gate": "gate", "kn/lightpost-single": "lamp", "kn/coffin-old": "coffin",
-	"kn/stone-wall": "wall", "kn/stone-wall-damaged": "wall_broken", "kn/stone-wall-column": "wall_tower", "arch_gate": "gate_arch",
+	"kn/stone-wall": "wall", "kn/stone-wall-damaged": "wall_broken", "kn/stone-wall-column": "wall_tower",
 	"banner_red": "banner_great", "barrel_large": "cask", "barrel_small": "keg", "bench": "bench",
 	"bone_A": "bone_long", "bone_B": "bone_bits", "bone_C": "bone_long", "box_small": "box", "candle_lit": "candle",
 	"candle_melted": "candle_low", "candle_thin": "taper", "candle_triple": "candles", "chest": "chest_great",

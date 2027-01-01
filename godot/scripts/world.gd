@@ -5,7 +5,9 @@ extends Node3D
 
 signal picked(a: String, k: String)
 
-const GATE_LIGHT := [Color("d9a050"), Color("c9b080"), Color("ff7a30"), Color("ffd890"), Color("e08a40"), Color("ffcf70"), Color("b0ff90")]
+const GATE_LIGHT := [Color("d9a050"), Color("c9b080"), Color("ff7a30"), Color("ffd890"), Color("e08a40"), Color("ffcf70"), Color("e2dac6")]   # a standing keeper's light
+const GATE_LAMP := [1.03, 0.94, 0.93, 0.96, 0.97, 0.98, 0.95]   # how strong: none alike, so Low and Medium, which light only a few, always choose the same (the dark Warren, your party's lamp at 1.0, then the rest)
+const LANDMARK := ["warren", "crypt", "barrow", "cathedral", "orchard", "throne", "abbey"]   # R120: gate -> its model, own/lm_<name>, and _fallen once its keeper fell
 const SHRINE_LIGHT := Color("e8d27a")
 
 var scene := ""
@@ -26,6 +28,7 @@ const Batch = preload("res://scripts/batch.gd")
 const Dress = preload("res://scripts/dress.gd")   # R112: what a place shows of its state
 const Vfx = preload("res://scripts/vfx.gd")
 const Folk = preload("res://scripts/folk.gd")   # R112: who moves about on both maps
+const ValleyMist = preload("res://scripts/valley_mist.gd")   # R120: what the valley fades into
 var _land_sig := ""
 var _live: Node3D
 var _live_bob: Array[Node3D] = []
@@ -38,6 +41,7 @@ var _dots: Array[Node3D] = []
 # R95, R112: the necropolis at work: your dead at their trades and on its roads (folk.gd)
 var _town_at := {}       # building key -> where it stands
 var _folk: Folk
+var mist: ValleyMist
 var _flick: Array[Node3D] = []   # R112: flames that lick (dress.gd fire)
 var _sway: Array[Node3D] = []    # R112: cloth on a pole
 var _framed := false     # R118: the view stands as a siege night wants it
@@ -81,6 +85,9 @@ func _ready() -> void:
 	_folk = Folk.new()
 	_folk.world = self
 	add_child(_folk)
+	mist = ValleyMist.new()
+	mist.visible = false
+	add_child(mist)
 
 
 func _process(dt: float) -> void:
@@ -115,7 +122,7 @@ func _part_names() -> void:
 	_names_seen = cam.global_basis
 	var boxes := []
 	for l in _names:
-		l.get_meta("area").transform = Transform3D(_names_seen, _names_seen.z * -30.0)   # behind every building: a name lying over one does not take its click
+		l.get_meta("area").transform = Transform3D(_names_seen, _names_seen.z * (-30.0 if l.has_meta("home") else 25.0))   # in the town behind every building: a name lying over one does not take its click; in the valley, where names cannot make way, before everything: what you read opens
 		if not l.has_meta("home"):   # the valley's stay where they are
 			continue
 		var home: Vector3 = l.get_meta("home")
@@ -288,6 +295,7 @@ func _clickable_as_seen(p: Node3D, a: String, k: String, body: Array, nl: Label3
 func show_world(w: Dictionary, party := {}) -> void:
 	scene = str(w.get("scene", ""))
 	visible = scene == "valley" or scene == "town"
+	mist.visible = scene == "valley"
 	if not visible:
 		_sig = ""
 		_land_sig = ""
@@ -362,9 +370,9 @@ func vpos(x: float, y: float) -> Vector3:
 
 
 # ---------------------------------------------------------------- O5: the valley's land, one skin
-const LAND_STEP := 0.3
-const LAND_W := 74
-const LAND_D := 64
+const LAND_STEP := ValleyMist.STEP
+const LAND_W := ValleyMist.W
+const LAND_D := ValleyMist.D
 ## The river from the east bank down to the south-west, bent smoothly through these.
 const RIVER := [Vector2(112, 42), Vector2(100, 44), Vector2(88, 46), Vector2(80, 52), Vector2(70, 56), Vector2(60, 63), Vector2(50, 70), Vector2(35, 79), Vector2(20, 88), Vector2(8, 93)]
 static var _lands := {}   # what the land was built for, its ground mesh, and on its grid "h" the height, "road" and "river" how far each lies
@@ -412,6 +420,8 @@ func _valley_ground(w: Dictionary) -> void:
 	var key := [at, roads.map(func(r): return [r[0], r[1]])].hash()
 	if _lands.get("key") != key:
 		_land_build(key, at, roads, river)
+		_lands["dice"] = _rng.state
+	_rng.state = _lands.dice   # building the land throws dice of its own: without this the woods moved the second time the map was drawn
 	var ground := MeshInstance3D.new()
 	ground.mesh = _lands.mesh
 	var gm := _mat("land", Color(1.2, 1.2, 1.2))
@@ -436,7 +446,7 @@ func _valley_ground(w: Dictionary) -> void:
 			var p := river[j].lerp(river[j + 1], _rng.randf()) + _across(river, j) * _rng.randf_range(0.36, 0.5) * (1.0 if k else -1.0)
 			if _rng.randf() < 0.7 and absf(p.x) < 10.8 and _land("road", p.x, p.z) > 0.25:
 				p.y = _land("h", p.x, p.z) - 0.02
-				_kit_h(_root, "own/reeds", p, _rng.randf_range(0, TAU), _rng.randf_range(0.26, 0.42))
+				_clear_of_mist(_kit_h(_root, "own/reeds", p, _rng.randf_range(0, TAU), _rng.randf_range(0.26, 0.42)))
 	_valley_roads(roads, at, river)
 
 
@@ -455,6 +465,10 @@ func _land_build(key: int, at: Dictionary, roads: Array, river: Array[Vector3]) 
 		_stamp(road, at[str(r[0])], at[str(r[1])], 1.2)
 	for p in at.values():
 		_stamp(road, p + Vector3(-0.3, 0, 0), p + Vector3(0.3, 0, 0), 1.5)
+	for g in LANDMARK.size():   # R120: level under a gate's landmark too, all of it nearer than any tree may stand
+		if at.has("g%d" % g):
+			var p: Vector3 = at["g%d" % g]
+			_stamp(road, p + Dress.front(-0.28, -0.55), p + Dress.front(0.28, -0.55), 1.5)
 	for j in river.size() - 1:
 		_stamp(riv, river[j], river[j + 1], 1.5)
 	var noise := FastNoiseLite.new()
@@ -562,6 +576,7 @@ func _valley_roads(roads: Array, at: Dictionary, river: Array[Vector3]) -> void:
 func _valley(w: Dictionary) -> void:
 	_rng.seed = 1719
 	_valley_ground(w)
+	mist.build(_lands)
 	_valley_dress(w)
 
 	var nodes := {}
@@ -576,16 +591,17 @@ func _valley(w: Dictionary) -> void:
 			var fog := SphereMesh.new()
 			fog.radius = 0.6
 			fog.height = 0.5
-			var fm := _mat("fog", Color(0.55, 0.55, 0.5, 0.35))
-			fm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-			var cloud := _mesh(place, fog, Vector3(0, 0.25, 0), fm)
+			var cloud := _mesh(place, fog, Vector3(0, 0.25, 0), ValleyMist.soft())
 			if n.scout:
 				_clickable_as_seen(place, "vnode", str(n.id), [cloud], _label(place, "?", Vector3(0, 0.9, 0), Color("c9a24a"), 44), 1.5)
 			continue
 		_landmark(place, n)
 		var body := place.get_children()
 		Dress.place(self, place, n)
-		var nl := _label(place, str(n.name) + (("  · %d" % int(n.steps)) if int(n.steps) > 0 else ""), Vector3(0, 1.9 if n.k in ["tower", "town"] else 1.3, 0))
+		var high := 1.9 if n.k in ["tower", "town"] else 1.3
+		if n.k == "gate" and KayKit.tall(_landmark_kit(n)) * 0.25 > 1.2:   # a tall landmark: its name clears its top
+			high = 2.05
+		var nl := _label(place, str(n.name) + (("  · %d" % int(n.steps)) if int(n.steps) > 0 else ""), Vector3(0, high, 0))
 		_clickable_as_seen(place, "vnode", str(n.id), body, nl, 1.5)
 
 
@@ -598,7 +614,7 @@ func _valley_live(w: Dictionary, party: Dictionary) -> void:
 	var pos := str(w.get("pos", "T"))
 	_build_party(party)
 	if nodes.has(pos):
-		var to := vpos(nodes[pos].x, nodes[pos].y) + Vector3(0.6, 0, 0.75)
+		var to := vpos(nodes[pos].x, nodes[pos].y) + (Dress.front(-0.2, 1.35) if nodes[pos].k == "gate" else Vector3(0.6, 0, 0.75))   # (the last of them clear of a landmark)
 		var walked := false
 		if _pos_id != "" and _pos_id != pos and nodes.has(_pos_id) and _party.visible:
 			var way := route(w, _pos_id, pos)
@@ -623,7 +639,9 @@ func _valley_live(w: Dictionary, party: Dictionary) -> void:
 	var sid := str(w.get("sel", ""))
 	var sel: Dictionary = nodes.get(sid, {})
 	if sel.size():
-		_ring.position = vpos(sel.x, sel.y) + Vector3(0, 0.06, 0)
+		var gate := str(sel.k) == "gate"   # its landmark stands behind the road's end: the ring goes round both
+		_ring.position = vpos(sel.x, sel.y) + Vector3(0, 0.06, 0) + (Dress.front(0, -0.27) if gate else Vector3.ZERO)
+		_ring.scale = Vector3.ONE * (1.4 if gate else 1.0)
 		_ring.visible = true
 		if sid != pos and nodes.has(pos):
 			_road_dots(route(w, pos, sid), nodes)
@@ -1110,53 +1128,18 @@ func _valley_dress(w: Dictionary) -> void:
 		at.y = _land("h", at.x, at.z)
 		var k: String = tufts[_rng.randi() % tufts.size()]
 		var hh := 0.28 if k == "Bush_Common" else (0.16 if k.begins_with("Grass") else 0.1)
-		if _q_h(_root, k, at, _rng.randf_range(0, TAU), hh * _rng.randf_range(0.7, 1.3)) != null:
+		var tuft := _q_h(_root, k, at, _rng.randf_range(0, TAU), hh * _rng.randf_range(0.7, 1.3))
+		if tuft != null:
 			put += 1
+			_clear_of_mist(tuft)
 	_a9_valley(w, clear, noise)
-	# mist: soft pale puffs drifting slowly over the low ground
-	var mist := CPUParticles3D.new()
-	mist.amount = 60
-	mist.lifetime = 14.0
-	mist.preprocess = 14.0
-	mist.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-	mist.emission_box_extents = Vector3(10.5, 0.1, 9.0)
-	mist.position = Vector3(0, 0.25, 1.0)
-	mist.direction = Vector3(1, 0, 0.2)
-	mist.spread = 30.0
-	mist.gravity = Vector3.ZERO
-	mist.initial_velocity_min = 0.08
-	mist.initial_velocity_max = 0.18
-	mist.scale_amount_min = 0.8
-	mist.scale_amount_max = 1.8
-	var q := QuadMesh.new()
-	q.size = Vector2(1.4, 0.5)
-	var qm := StandardMaterial3D.new()
-	qm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	qm.albedo_color = Color(0.62, 0.66, 0.64, 0.16)
-	var soft := GradientTexture2D.new()   # a soft round puff, clear at its edge
-	soft.fill = GradientTexture2D.FILL_RADIAL
-	soft.fill_from = Vector2(0.5, 0.5)
-	soft.fill_to = Vector2(1.0, 0.5)
-	soft.width = 64
-	soft.height = 64
-	var sg := Gradient.new()
-	sg.set_color(0, Color(1, 1, 1, 1))
-	sg.set_color(sg.get_point_count() - 1, Color(1, 1, 1, 0))
-	soft.gradient = sg
-	qm.albedo_texture = soft
-	qm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	qm.vertex_color_use_as_albedo = true
-	qm.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	qm.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
-	q.material = qm
-	mist.mesh = q
-	var fade := Gradient.new()
-	fade.set_color(0, Color(1, 1, 1, 0))
-	fade.add_point(0.3, Color(1, 1, 1, 1))
-	fade.add_point(0.7, Color(1, 1, 1, 1))
-	fade.set_color(fade.get_point_count() - 1, Color(1, 1, 1, 0))
-	mist.color_ramp = fade
-	_root.add_child(mist)
+
+
+## R120: takes a low piece away again where the mist lies thick, or it would stand sharp on top of it. (Taken away, not
+## skipped: its dice are thrown, so nothing else moves.)
+func _clear_of_mist(n: Node3D) -> void:
+	if n != null and (absf(n.position.x) > ValleyMist.INNER.x + 0.5 or absf(n.position.z) > ValleyMist.INNER.y + 0.4):
+		n.free()
 
 
 # ---------------------------------------------------------------- A3: the packs' buildings, trees and stones
@@ -1203,6 +1186,10 @@ func _kit_building(p: Node3D, k: String, lv: int, lit: bool) -> float:
 	return h + 0.15
 
 
+static func _landmark_kit(n: Dictionary) -> String:
+	return "own/lm_" + LANDMARK[clampi(int(n.g), 0, 6)] + ("_fallen" if (n.get("st", {}) as Dictionary).get("fell", false) else "")
+
+
 ## The valley's places: a stone arch over each gate's glow, houses for hamlets, a mine, a ring of
 ## stones, a battlefield, the gallows, the Hell Tower.
 func _landmark(p: Node3D, n: Dictionary) -> void:
@@ -1213,13 +1200,17 @@ func _landmark(p: Node3D, n: Dictionary) -> void:
 			_kit_h(p, "own/bell_tower", Vector3(0.55, 0, 0.2), PI / 4.0, 1.25)
 			_light(p, Color("ffb060"), Vector3(0, 1.0, 0.5), 1.2, 3.0)
 		"gate":
-			var c: Color = GATE_LIGHT[clampi(int(n.g), 0, 6)]
-			_kit_h(p, "arch_gate", Vector3.ZERO, PI / 4.0, 1.05)
-			var glow := QuadMesh.new()
-			glow.size = Vector2(0.42, 0.72)
-			for yaw in [45, 225]:   # lit from behind too, for a map that turns
-				_mesh(p, glow, Vector3(0, 0.38, 0), _mat("gglow", c, 2.0, true), Vector3(0, yaw, 0))
-			_light(p, c, Vector3(0, 0.6, 0.3), 1.0, 2.5)
+			var g := clampi(int(n.g), 0, 6)
+			var kit := _landmark_kit(n)
+			_kit_h(p, kit, Vector3.ZERO, PI / 4.0, KayKit.tall(kit) * 0.25)   # built four to one
+			if not kit.ends_with("_fallen"):
+				if g in [2, 3, 4]:   # an ember's dark red is lost among lit bark and stone at its own strength
+					(KayKit.prop_mesh(kit).surface_get_material(1) as StandardMaterial3D).emission_energy_multiplier = [1.5, 1.25, 2.4][g - 2]
+				_light(p, GATE_LIGHT[g], Dress.front(0, 0.4) + Vector3(0, 0.6, 0), GATE_LAMP[g], 2.5)
+				if g == 0:   # the chimney draws
+					_smoke(p, Dress.front(-0.29, -0.55) + Vector3(0, 1.42, 0), Color(0.3, 0.28, 0.25, 1.0), 8)
+				elif g == 2:   # the split crown smoulders
+					_smoke(p, Dress.front(0, -0.27) + Vector3(0, 0.58, 0), Color(0.24, 0.21, 0.2, 1.0), 8)
 		"grave":
 			for j in 3:
 				_kit_h(p, ["gravestone", "gravemarker_A", "grave_A"][j], Vector3(-0.28 + j * 0.28, 0, 0.1 * (j % 2)), PI / 4.0 + (j - 1) * 0.1, 0.32)
@@ -1404,7 +1395,7 @@ func _a9_valley(w: Dictionary, clear: Callable, noise: FastNoiseLite) -> void:
 				var mark: String = ["kn/cross", "kn/gravestone-cross", "kn/cross-wood", "kn/gravestone-round", "kn/gravestone-broken"][r.randi() % 5]
 				_kit_h(_root, mark, at, PI / 4.0 + r.randf_range(-0.3, 0.3), r.randf_range(0.22, 0.32) * (0.6 if mark.ends_with("broken") else 1.0))
 		if int(count.get(str(n.id), 0)) >= 3 and k not in ["town", "tower"]:   # a crossroads: a lamp post
-			var at2 := p + Vector3(-0.55, 0, 0.3)
+			var at2 := p + (Dress.front(-0.76, -0.3) if k == "gate" else Vector3(-0.55, 0, 0.3))
 			var yaw := PI / 4.0
 			if _kit_h(_root, "kn/lightpost-single", at2, yaw, 0.62) != null:
 				_box(_root, Vector3(0.05, 0.06, 0.05), at2 + Vector3(0, 0.52, 0.11).rotated(Vector3.UP, yaw), Color("ffc070")).material_override = _mat("lamp", Color("ffc070"), 2.4, true)
@@ -1421,7 +1412,7 @@ func _a9_valley(w: Dictionary, clear: Callable, noise: FastNoiseLite) -> void:
 		at.y = _land("h", at.x, at.z)
 		var k: String = ["kn/trunk", "kn/rocks-tall", "kn/rocks", "own/log_hollow"][r.randi() % 4]
 		var h: float = {"kn/trunk": 0.12, "kn/rocks-tall": 0.26, "kn/rocks": 0.18, "own/log_hollow": 0.19}[k]
-		_kit_h(_root, k, at, r.randf() * TAU, h * r.randf_range(0.8, 1.25))
+		_clear_of_mist(_kit_h(_root, k, at, r.randf() * TAU, h * r.randf_range(0.8, 1.25)))
 		put += 1
 	put = 0
 	for j in 200:   # ruins: a broken wall, a column and its rubble

@@ -13,6 +13,8 @@ the nearest gate's kinds (-10% to raise), then rests 5 days; a battlefield fills
 of the fallen living (+10% to raise) and empties once walked. A site needs a watch in hand but none left over. Dug
 bodies wait in the valley view until dawn and rise in town at no mana, into the army or the Reserve; at dawn the rest
 crumble. Two titles: Grave Digger (dig 100) and Wayfarer (300 steps). The Gates list still starts every gate.
+**How it looks** (R120, [spec](../rounds/R120-the-valley.md)): the land fades into mist (`scripts/valley_mist.gd`), a place not found yet is a patch of it, and each gate has a landmark of its own
+that is lit while its keeper stands and dark and broken once he has fallen ([07-gates](07-gates.md)).
 **Roads and sites** (R19 PR B, `godot/game/game_roads.gd`): the map grows to 27 nodes. A **shrine** to each of the five gods
 (swear, pray for devotion, convert, or desecrate it for the Dissonance), a **crossroads** with a daily offer from
 `dayHash` (a pedlar's potion at half price, a bounty-man buying trophies, a stranger's raven, a map of two unknown

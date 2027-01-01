@@ -147,7 +147,8 @@ R40 gave each home its own page file:
 - `raising.gd`: one of the dead gets up (R117), by day for `arena.gd` and at night for `night_place.gd`: its beats, what is seen and heard of each.
 - `report.gd`: "Report a problem": what goes into the zip, and the names taken out of it.
 - `fog_bank.gd`: the fog round a fight, over the empty space beyond its floor.
-- `world.gd`: the valley map and the town plan in 3D, daylight by the watches.
+- `world.gd`: the valley map and the town plan in 3D, daylight by the watches; `LANDMARK`/`_landmark_kit`: each gate's model, standing or fallen (R120, made in `godot/dev/blender/landmarks.py`).
+- `valley_mist.gd`: R120: the mist the valley fades into, and the patch over a place not found yet.
 - `pad.gd`: the controller: what can be chosen, the way from one to the next, its buttons, the letters on the screen and the signs it draws (tested by `dev/padcheck.gd`)
 - `folk.gd`, `dress.gd`: R112: who moves about on those two maps, and the still pieces that show level, damage and trade.
 - `tale.gd`, `tale_place.gd`, `tale_body.gd`: the scenes of your own story (opening, a memory for each gate, the red book): words, places, people. `night_small.gd`: Linnet in the nights.

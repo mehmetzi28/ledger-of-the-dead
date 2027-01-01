@@ -37,6 +37,10 @@ ending: **the Quiet Valley** (foes x0.85, no raising until the cycle's first gat
 Keeper's Cycle** (one random gate boss in Ledger form: phase two from the start, heart x2; a third abbey key, the
 remembered way: the Throne and any one other key part).
 
+**Its landmark on the valley map** (R120). The Warren is a crooked tannery chimney, the Crypt a vault sunk in its pool, the Barrow a split mound in a ring of eleven stones, the Cathedral two gables with
+nothing between, the Orchard three propped iron trees, the Throne a chained chair, the Abbey a leaning tower in one great chain. Its light burns while the keeper stands. Once he
+has fallen by night (in Ironman, by a won run) it is dark and broken (`fell` in `game/living.gd`); New Game+ stands it up again.
+
 **What a run brings for the night** (R119). Each of the seven gates has a supply of its own, one for a run cleared by day at any difficulty, and the
 button to go in shows its sign: [18-one-night](18-one-night.md), "What the day brings". A sweep brings none.
 

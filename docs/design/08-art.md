@@ -43,6 +43,7 @@ Built from code with Blender's Python module, no Blender window needed. `godot/d
 triangles a stone, cutting one shape from another); `make.py`, `arms.py` and `town.py` hold the models; the results are `godot/art/own/NAME.glb`.
 
 - **Python for it**: `bpy` installs only on the one Python version it was built for (5.1.2: Python 3.13), not on a newer one; make the venv with that.
+  On Mehmet's PC it is ready in `AppData/Local/lotd-bpy`: Python 3.13 in `python/`, the venv with bpy 5.1.2 in `v/` (`v/Scripts/python.exe`).
 - **Make them**: `python3 -m venv v && v/bin/pip install bpy==5.1.2`, then
   `v/bin/python godot/dev/blender/make.py godot/art/own [function ...]` (all of them take under half a minute), then `--import`.
 - **Kin** (`kin_rooms.py`, `kin_land.py`): the pieces used often have siblings of the same footing, front and scale, listed in
@@ -68,7 +69,7 @@ triangles a stone, cutting one shape from another); `make.py`, `arms.py` and `to
 |---|---|---|
 | O1 | Graveyard: crypt, vault, nine kinds of grave, calvary cross, obelisk, urn, fence, gate, lamp post, coffins, shrine; the skeletons' bone-hilted blade | done |
 | O2 | Weapons and shields (`dev/blender/arms.py`): swords, axes, dagger, staffs, wand, grimoire, six shields, bow, crossbows, quiver, arrows. The packs' weapons and the graveyard pieces O1 replaced are deleted | done |
-| O3 | Town (`dev/blender/town.py`): a building for each of the twelve trades, the market, the Pit, the crypt stair, a scaffold for unbuilt plots, the wall (whole, breached, tower) and gate posts; in the valley the houses, well, ruin, mine and the arch over each gate. The Medieval Hexagon pack and Kenney's walls are deleted. The siege camp and the stores standing about the streets move to O4, which makes the same barrels, crates and tools | done |
+| O3 | Town (`dev/blender/town.py`): a building for each of the twelve trades, the market, the Pit, the crypt stair, a scaffold for unbuilt plots, the wall (whole, breached, tower) and gate posts; in the valley the houses, well, ruin and mine (the arch over each gate made way for O20). The Medieval Hexagon pack and Kenney's walls are deleted. The siege camp and the stores standing about the streets move to O4, which makes the same barrels, crates and tools | done |
 | O4 | Gate rooms (`dev/blender/rooms.py`: floors, walls, pillars, furniture, lights, stores, bones, clutter; `sets.py`: each room's own pieces, the bosses' lairs, the Hell Tower, the Rift, the siege wall and gatehouse, the besiegers' camp, the yard's fire and open grave). The floor runs on under the walls and out into the dark (`arena._apron`). The Dungeon Pack, Kenney's kit and Quaternius' props are deleted | done |
 | O5 | Nature (`dev/blender/nature.py`): firs, bare, twisted and gallows trees, thorn, grass, reeds, fern, toadstools, boulders and crags; in the valley one skin of land with hills and a cut river bed, trodden roads and plank bridges (`world._valley_ground`), the Hell Tower, battlefields, the gallows, the den and the ring of stones. The Forest, Halloween and Stylized Nature packs are deleted | done |
 | O6 | Bodies (`dev/blender/bodies.py`): skeleton warrior, minion, guard, rogue and mage (two bodies since O19), the necromancer, shade, cutpurse, acolyte, knight, ghoul, scarecrow, a boss's crown and an elite's torc. Drawn at a man's proportions, then `squat` broadens head, hands and frame (Mehmet's pick, "in between"). They keep the shared rig's bone names, so the clips still play (`KayKit._fit` moves them onto longer legs) | done |
@@ -87,6 +88,7 @@ triangles a stone, cutting one shape from another); `make.py`, `arms.py` and `to
 | O17 | Walls and doorways of each gate (`dev/blender/night_walls.py`, 32 models): pale tracery, glass, tombs and curtains for the Cathedral, black panels and gold for the Throne, plaster, oak and books for the Abbey, small red brick for the Warren, great stones and cells for the Barrow, dry stone and hedge for the Orchard, a doorway for all seven; a floor step and the sides of a drop | done |
 | O18 | Your own story (`dev/blender/tale.py`, 10 models): the stand the Ledger lies on (`_ledger_on` in `ending_place.gd`), Linnet, the ferryman, the boat with its oar, the landing, her lantern, her stone, and the poses they stand, sit and point in | done |
 | O19 | The dead rise (R117): a body each for the mender and the hexer in place of the shared `skeleton_mage` (`bodies.py`), eight signs of who they were (`people.py`, `chest_*`), the reaper's hood and cape in purple (`reap` in `kit.COL`) | done |
+| O20 | The valley (R120): a landmark for each gate in place of the one arch over all of them (`dev/blender/landmarks.py`, 14 models `lm_*`: each standing and fallen; the arch, `gate_arch`, is deleted), and the mist the land fades into (`scripts/valley_mist.gd`, a shader, no model). What each is: [R120](rounds/R120-the-valley.md) | done |
 
 ## Who wears what (`scripts/kaykit.gd`)
 
@@ -166,6 +168,11 @@ The empty space round a fight's floor is fog, not void (Mehmet, 2026-12-26; sinc
 `TINT` in `scripts/fog_bank.gd`, the fog and what the torches add to it: the Crypt cold and drowned, the Cathedral plain grey with a little
 candle in it, the Throne ash with gold in it, the Abbey ink and its green candles. A place with no row there takes the
 colours of its own floor and lights. A boss's second phase turns it the red of dried blood.
+
+## Mist round the valley (R120)
+
+The valley map fades into mist at its edge. It takes its colour from the hour: a dull warm grey by day, brown-red at dusk, near black at night, never clear blue. On this map a gate's own light (amber,
+ember, pale gold, bone) means that its keeper stands, and green means yours.
 
 ## Soul-light: the effects of a raising (R117)
 

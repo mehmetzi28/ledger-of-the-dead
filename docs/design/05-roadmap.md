@@ -13,6 +13,7 @@ credits. Every fight but the Bone Pit's goes turn by turn, and you command each 
 Your dead are seen getting up, and show who they were (R117, version 2027.1.2).
 The page after a won room, the siege night and the guide are read by their pictures (R118).
 A day run, a held room and your god each bring something to the night (R119, version 2027.1.4).
+The valley fades into mist, and each gate has a landmark that breaks when its keeper falls (R120, version 2027.1.5).
 A first friend has played and sent five reports, all answered in #340. Never tried: a real weak PC, a real controller.
 
 ### The road here, up to 2026-12-22
@@ -137,7 +138,7 @@ remembers: wings you hold, your fallen waiting below, safe doors, minions who ea
 Abbey (done). 7. A soul: the rival's race (done), voices (done), endings (the music stays as it is). 8. Whole game check: bots balance it (done, 4.2 of [04-balance](04-balance.md)), a bug hunt and polish (#269, #270).
 9. Ready to show, all kept private (done: weaker PCs, [07-godot](07-godot.md)).
 
-## Now: Mehmet plays the turns, the risen dead, the simple pages and the fed nights (R116 to R119 are done)
+## Now: Mehmet plays the turns, the risen dead, the simple pages, the fed nights and the valley (R116 to R120 are done)
 
 Every fighter has its turn, in every fight but the Bone Pit's ([R116](rounds/R116-every-fighter-has-its-turn.md), #343), and raising is a scene of its own
 ([R117](rounds/R117-the-dead-rise.md), #344). R117 closed four things R116 had left: "Fight him" at night is a shorter fight in which he strikes more often ([04-balance](04-balance.md)), every boss
@@ -155,6 +156,12 @@ move has its Turkish name, what does not fit a full bag waits in town, and refus
 - **Nights cost people more than they did**: until R119 whoever was burnt or lost at night came home on the screen, and mending healed nobody. The bots always counted both,
   so the targets hold for them; watch how it feels to people.
 - **Campaigns with R119's last rules** (the rats without a head start and only when he is out, the Profane once a night, Vesh never cut short) are not measured.
+- **Place names on Low are hard to read** on the valley map: they are drawn in the 3D picture, which Low draws at 67%. Draw them on the screen instead, which also changes how a name is clicked.
+  First item of the next UI round.
+- **The valley's speed**: one run before R120 gave about 104 frames a second on High where C4 had 277 ([07-godot](07-godot.md)). R120 itself cost 2 to 3% a frame, measured while
+  another game ran, so its limit of 5% is not proven. Measure the old and the new build in turn on a quiet PC, then look for the reason.
+- **Show the seven landmarks without names** to somebody who has never seen them: can they tell the gates apart, and which keepers have fallen?
+- **Your party on the valley map**: at Vane Abbey it stands off the road beside a bush, and at the end of every walk it turns round in one frame (`world.gd` `_walk` sets `rotation.y`; older than R120).
 - **For the Art Director**: the spirit of *Release its spirit* (`arena._ghost_up`) is a plain flat ball up close.
 - **A small one, to ride along with the next round** (found in R118's test): the rare audio crash (`Sound.loud`) has a smaller exposure left: the 3D voices (the hunter's keys, the rival's noise), whose loudness the engine gives itself.
 
@@ -163,27 +170,27 @@ command each fighter in the Bone Pit too, as a later round?
 
 ## Proposed after it (not decided)
 
-From the ideas of all the roles (2026-12-26). Round 1, *Ready for friends*, is done (#339), and so are round 2, *The dead rise* (R117), round 3, *Simple pages* ([R118](rounds/R118-simple-pages.md)), and round 4, *Days feed nights* ([R119](rounds/R119-days-feed-nights.md)). What Mehmet and friends find
-in play comes before this.
+From the ideas of all the roles (2026-12-26). Round 1, *Ready for friends*, is done (#339), and so are round 2, *The dead rise* (R117), round 3, *Simple pages* ([R118](rounds/R118-simple-pages.md)), round 4, *Days feed nights* ([R119](rounds/R119-days-feed-nights.md)), and round 5, *The valley* ([R120](rounds/R120-the-valley.md)). What Mehmet and friends find
+in play comes first.
 
-5. **The valley**: mist at the edges, a landmark for each gate.
+No further round is proposed yet. The next one comes from their reports, the open list above and the ideas below.
 
 ## Ideas from all 18 roles (2026-12-26)
 
-Added at Mehmet's word, 2026-12-31. Three from each role, best first; S small, M medium, L large. **(5)** is the
-proposed round above that takes the idea in; an idea without a number has no round yet. Nothing here is decided until its
+Added at Mehmet's word, 2026-12-31. Three from each role, best first; S small, M medium, L large. An idea that
+is not marked done has no round yet. Nothing here is decided until its
 round is. What most roles agreed on: nights and bosses are the best of the game, your own army and the pages between
 fights the weakest.
 
 | Role | First | Second | Third |
 |---|---|---|---|
 | Game Designer | old companions do more at night: evolving deepens a night gift (M) | a wish belongs to one minion, lasts, and leaves a mark when kept (M) | daytime buttons show what they bring tonight: **done** (R119) |
-| Level Designer | a night fight stays in the room you stand in, by lantern light (L) | one room per gate that breaks the form, played by clicking things in it (M) | each gate has its own landmark, changed once its keeper falls (S-M) **(5)** |
+| Level Designer | a night fight stays in the room you stand in, by lantern light (L) | one room per gate that breaks the form, played by clicking things in it (M) | each gate has its own landmark, changed once its keeper falls: **done** (R120) |
 | Balance Designer | each gate's day run brings its own night supply: **done** (R119) | a held room helps your next night there: **done** (R119) | stopping a great blow earns a better body to raise (S); would also make choosing well count for more in R116 |
 | Dialogue Writer | Linnet comes home: each memory leaves one more trace of her in town (M) | the last word of a night fits that night (S) | one rule for keepers' names in Turkish (S); Mehmet's rule: title names stay English |
 | Animator | the dead claw, gather their bones and stand: **done** (R117) | heavy blows look heavy (M) | each gate boss gets its own stance and great move (L) |
 | Sound Designer | nights get their own sound: silence is **done** (#339), a swell is open (M) | the music dips under victory and defeat (S) | every gate keeps its own air in fights (S) |
-| Art Director | light the fighters, not the floor; try the Cathedral first (M) | a lower, closer fight camera, two angles for Mehmet to choose from (M) | a valley that looks like a cursed land, not a board (L; the mist alone S) **(5)** |
+| Art Director | light the fighters, not the floor; try the Cathedral first (M) | a lower, closer fight camera, two angles for Mehmet to choose from (M) | a valley that looks like a cursed land, not a board (L); the mist and the landmarks are **done** (R120) |
 | Integrator | "Report a problem" in Options: **done** (#339) | a version on the title: **done** (#339); one command that builds (S) | ask once whether to keep a play log: **done** (#339) |
 | Technical Artist | contact shadows on Low (S-M) | set the graphics at first start (M) | rest the 3D behind pages (M) |
 | UI/UX Designer | walk the town, not the tabs: click the Forge and its page opens (L) | a fight told by signs (M); foes' names are gone from it: **done** (#339) | guide cards become pictures: **done** (R118) |
@@ -268,6 +275,7 @@ Phase 11 rounds join this table as they merge.
 | The dead rise | R117 | #344 | version 2027.1.2: each of the dead is seen getting up, by day and at night: light runs to the body, its living shape falls to dust, the bones gather and take their place; nothing waits for it. The mender and the hexer have a body each, eight signs show who your dead were, and bones, ember and sign show their age. Gear that does not fit the bag waits in town, a press turned down answers at its button, boss moves have Turkish names, and the fight with the hunter who has never lost is shorter and denser ([spec](rounds/R117-the-dead-rise.md)) |
 | Simple pages | R118 | (#345) | the page after a won room, the night of a siege and the guide's cards are read by their pictures, with the rest on hover; a siege night shows your town from above with their camp on the chosen road; stopping a gathering blow has its banner ([spec](rounds/R118-simple-pages.md)) |
 | Days feed nights | R119 | #346 | version 2027.1.4: each gate's run by day brings a supply of its own, whoever holds a room has something ready, and your god gives the night one rule; the day's buttons show it as signs. A night loaded from a save no longer lays the raised and burnt down again, and whoever is lost at night no longer comes home ([spec](rounds/R119-days-feed-nights.md)) |
+| The valley | R120 | #347 | version 2027.1.5: the valley map fades into mist instead of ending at a cut edge, and each gate has a landmark of its own, lit while its keeper stands, dark and broken once he has fallen by night. The woods no longer move the second time the map is drawn ([spec](rounds/R120-the-valley.md)) |
 
 ## Ride-alongs
 
