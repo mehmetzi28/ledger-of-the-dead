@@ -1344,9 +1344,10 @@ static func doors_place() -> Variant:
 						"row": tx("Front row" if J.eq(L_GameGateRules.rowOf(e), "f") else "Back row") if J.gt(sight, 1.0) else "",
 						"lvl": int(J.n(J.g(e, "lvl"))) if J.gt(sight, 1.0) else 0})
 		doors.append(o)
+	var full: bool = L_GamePacing.learning() and J.mc_includes(J.g(r, "doors"), "boss")   # breath(): the first boss, always the only door, is met rested
 	_lists["doors"] = {"k": "doors", "doors": doors, "l_behind": tx("Behind it"), "l_lv": tx("Lv"), "leave": _btn("town", null, "Leave with spoils", true, false),
-		"rest": [_stat("hp", J.m_round(J.n(L_GameData.DIFF.get("heal")) * 100.0), null, tx("HP"), "%"), _stat("mana", J.m_round(J.n(L_GameData.DIFF.get("mana")) * 100.0), null, tx("Mana"), "%")], "l_next": tx("Next room"),
-		"way": tx("Next room · heal " + J.s(J.m_round(J.n(L_GameData.DIFF.get("heal")) * 100.0)) + "%, mana +" + J.s(J.m_round(J.n(L_GameData.DIFF.get("mana")) * 100.0)) + "% · keys 1–" + str(doors.size()))}
+		"rest": [_stat("hp", 100.0 if full else J.m_round(J.n(L_GameData.DIFF.get("heal")) * 100.0), null, tx("HP"), "%"), _stat("mana", 100.0 if full else J.m_round(J.n(L_GameData.DIFF.get("mana")) * 100.0), null, tx("Mana"), "%")], "l_next": tx("Next room"),
+		"way": tx("You meet the boss rested") if full else tx("Next room · heal " + J.s(J.m_round(J.n(L_GameData.DIFF.get("heal")) * 100.0)) + "%, mana +" + J.s(J.m_round(J.n(L_GameData.DIFF.get("mana")) * 100.0)) + "% · keys 1–" + str(doors.size()))}
 	return _place("doors")
 
 # ------------------------------------------------------------------ the fight's command bar (R58 B)
@@ -1790,25 +1791,28 @@ static func event_place(ev, html) -> String:
 		"g": ["crypt", "room:shrine"] if id.contains("shrine") or id in ["oldgods", "defiled"] else ({"pedlar": ["cb", "pot_hp"], "coffer": ["crypt", "room:treasure"]}.get(id, ["cb", "soul"]))}
 	return _place("event")
 
-# a piece won in this room, on one line: better or worse than the one worn by its tier, as the "better gear" tips judge it
+const SPOIL_SG := {"hpp": "hp", "manap": "mana", "dmgp": "atk", "drp": "dr", "goldp": "", "xpp": "", "studyp": ""}   # a set bonus that borrows a sign, or is said in words
+# a piece won in this room, on one line; its button is gold when it is of a higher tier and costs you nothing
 static func spoil_place(it) -> String:
 	var d = J.gi(L_GameData.ITEM, J.g(it, "id"))
 	var cur = J.gi(J.g(S(), "equip"), J.g(d, "slot"))
 	var gap := 1.0 if not J.t(cur) else J.n(J.g(d, "tier")) - J.n(J.g(J.gi(L_GameData.ITEM, J.g(cur, "id")), "tier"))
-	var a = L_GameData.itStats(it)
-	var b = L_GameData.itStats(cur) if J.t(cur) else {}
+	var ch := L_UiPanels.swap(it)
 	var stats := []
-	for k in J.keys(a) + J.keys(b).filter(func(x): return not J.t(J.gi(a, x))):
-		if not J.t(J.gi(a, k)) and not J.t(J.gi(b, k)): continue
-		var L_ = J.gi(L_GameData.STATL, k)
-		stats.append(_stat(J.s(k), J.gi(a, k) if J.t(J.gi(a, k)) else 0.0, null if not J.t(cur) else (J.gi(b, k) if J.t(J.gi(b, k)) else 0.0), tx(J.gi(L_, 0.0)), J.s(J.gi(L_, 1.0))))
+	for q in ch.rows:
+		var x := _stat(SPOIL_SG.get(q.k, q.k), q.own if J.t(cur) else q.d, null, tx(q.name), q.unit)   # an empty slot: all it gives is the change
+		x.k = q.k
+		if SPOIL_SG.get(q.k, q.k) == "": x.word = x.tip
+		if J.t(cur): x.d = int(q.d)
+		stats.append(x)
+	var worse: bool = ch.rows.any(func(q): return q.d < 0.0) or ch.sets.any(func(q): return not q.up)
 	var pow_ := ""   # the one thing it does besides its numbers
 	if J.t(J.g(d, "flag")): pow_ = J.s(J.gi(L_GameData.FLAGS, J.g(d, "flag")))
 	elif J.t(J.g(it, "rb")) and J.t(J.gi(L_GameRift.RB_POW, J.g(J.g(it, "rb"), "p"))): pow_ = J.s(J.g(J.gi(L_GameRift.RB_POW, J.g(J.g(it, "rb"), "p")), "name")) + ": " + J.s(L_GameRift.rbDesc(it))
 	elif J.t(J.g(it, "pw")): pow_ = J.s(J.g(J.gi(L_GameForge.HF_POW, J.g(it, "pw")), "name")) + ": " + J.s(J.g(J.gi(L_GameForge.HF_POW, J.g(it, "pw")), "desc"))
 	else: pow_ = L_GameMakes.text(d)
 	var worn := int(J.n(L_GameGateRules.setCount(J.g(d, "set")))) if not J.t(J.g(d, "uq")) and not J.t(J.g(d, "tower")) else 0
-	_items.append({"it": it, "acts": "", "cmp": true, "spoil": {"stats": stats, "pow": tx(_plain(pow_)) if pow_ != "" else "", "set": " %d/3" % worn if worn > 0 else "", "up": int(signf(gap)), "btn": _btn("equip", J.g(it, "u"), "Swap in" if J.t(cur) else "Equip", true, gap > 0.0)}})
+	_items.append({"it": it, "acts": "", "cmp": true, "spoil": {"stats": stats, "sets": ch.sets, "pow": tx(_plain(pow_)) if pow_ != "" else "", "set": " %d/3" % worn if worn > 0 else "", "btn": _btn("equip", J.g(it, "u"), "Swap in" if J.t(cur) else "Equip", true, gap > 0.0 and not worse)}})
 	return _place("it" + str(_items.size() - 1))
 
 # The Board (the Ledger's orders, the bounties, the commissions, the villages' favours), which no Godot page drew: opened

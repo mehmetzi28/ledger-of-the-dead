@@ -2608,20 +2608,22 @@ func _numb(x: Dictionary, plus := false) -> Control:   # one number: its sign, h
 	h.add_theme_constant_override("separation", 4)
 	h.tooltip_text = Gothic.wrap_tip(str(x.get("tip", "")))
 	h.mouse_filter = Control.MOUSE_FILTER_PASS
-	var g := TextureRect.new()
-	g.texture = main._pic(x.get("ic", {}))
-	g.custom_minimum_size = Vector2(15, 15)
-	g.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	g.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	g.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	g.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	h.add_child(g)
+	if not x.has("word"):
+		var g := TextureRect.new()
+		g.texture = main._pic(x.get("ic", {}))
+		g.custom_minimum_size = Vector2(15, 15)
+		g.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		g.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		g.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		g.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		h.add_child(g)
 	var n := int(x.get("n", 0))
 	var d := int(x.get("d", 0))
 	if n != 0 or d == 0:
 		h.add_child(_label((_signed(n, str(x.get("u", ""))) if plus else num(n)) + ("/" + num(x.of) if x.has("of") else ""), Gothic.BONE, Gothic.NOTE, null, false))
 	if d != 0:
 		h.add_child(_label(_signed(d, str(x.get("u", ""))) if n == 0 or not plus else "(" + _signed(d, str(x.get("u", ""))) + ")", main.OK if d > 0 else main.BAD, Gothic.NOTE, null, false))
+	if x.has("word"): h.add_child(_label(str(x.word), Gothic.DIM, Gothic.NOTE, null, false))
 	return h
 
 
@@ -2897,17 +2899,6 @@ func _spoil(c: Dictionary) -> Control:   # a piece won in this room: its picture
 	names.add_child(nm)
 	names.add_child(_label(" · ".join(PackedStringArray(c.get("tags", []))) + str(c.spoil.get("set", "")), Gothic.DIM, Gothic.NOTE))
 	row.add_child(names)
-	var up := int(c.spoil.up)
-	if up != 0:
-		var g := Control.new()
-		g.custom_minimum_size = Vector2(22, 22)
-		g.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		g.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		g.draw.connect(func():
-			var col: Color = main.OK if up > 0 else main.BAD
-			g.draw_line(Vector2(11, 11 + 8 * up), Vector2(11, 11 - 6 * up), col, 3.0)
-			g.draw_polyline(PackedVector2Array([Vector2(4, 11 - up), Vector2(11, 11 - 8 * up), Vector2(18, 11 - up)]), col, 3.0))
-		row.add_child(g)
 	row.add_child(_low(_btn(c.spoil.btn)))
 	var f := HFlowContainer.new()
 	f.add_theme_constant_override("h_separation", 12)
@@ -2915,6 +2906,8 @@ func _spoil(c: Dictionary) -> Control:   # a piece won in this room: its picture
 	for x in c.spoil.get("stats", []):
 		f.add_child(_numb(x, true))
 	v.add_child(f)
+	for x in c.spoil.get("sets", []):
+		v.add_child(_label(str(x.t), main.OK if x.up else main.BAD, Gothic.NOTE))
 	if str(c.spoil.get("pow", "")) != "":
 		v.add_child(_label(str(c.spoil.pow), Color("c9a24a"), Gothic.NOTE))
 	return card

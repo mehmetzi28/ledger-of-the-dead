@@ -1586,24 +1586,105 @@ static func _behind() -> void:
 			J.fcall(J.g(h, "fix"), [0.5])
 			from[k].call()
 			J.fcall(eq, [L_GameData.S.behind.size(), 1, k])])
-	J.fcall(test, ["A piece won shows each of its numbers and the difference to the one worn, lost ones too", func():
+	J.fcall(test, ["A piece won, in the bag or on sale shows what wearing it would change, to the number, sets and lost ones too", func():
 		J.fcall(J.g(h, "fresh"), [20.0])
 		var S_: Dictionary = L_GameData.S
 		S_.equip.weapon = {"u": 801.0, "id": "1-wa", "ro": [["will", 3.0]]}
-		var it := {"u": 802.0, "id": "3-wa", "ro": [["crit", 4.0]]}
 		L_Screens.reset()
-		L_Screens.spoil_place(it)
+		L_Screens.spoil_place({"u": 802.0, "id": "3-wa", "ro": [["crit", 4.0], ["will", 0.0]]})
 		var sp: Dictionary = L_Screens.item_card(0).spoil
-		var a = L_GameData.itStats(it)
-		var b = L_GameData.itStats(S_.equip.weapon)
-		var all := {}
-		for k in a.keys() + b.keys(): all[k] = int(J.n(a.get(k, 0.0)) - J.n(b.get(k, 0.0)))
-		J.fcall(eq, [sp.stats.map(func(x): return x.d).reduce(func(x, y): return x + y, 0), all.values().reduce(func(x, y): return x + y, 0)])
-		J.fcall(ok, [sp.stats.size() == all.size() and sp.stats.any(func(x): return x.n == 0 and x.d == -3) and sp.pow.begins_with("Blade")])
-		S_.equip.weapon = null
-		L_Screens.reset()
-		L_Screens.spoil_place(it)
-		J.fcall(ok, [L_Screens.item_card(0).spoil.stats.all(func(x): return x.d == 0), "nothing worn, nothing to hold it against"])])
+		J.fcall(ok, [sp.stats.filter(func(x): return x.k == "will" and x.d == -3).size() == 1 and sp.pow.begins_with("Blade"), "a lost number once"])
+		var every := {}   # every number an item or a set gives
+		var ids := {}   # slot: a piece of each set in it
+		for id in L_GameData.ITEM:
+			var d: Dictionary = L_GameData.ITEM[id]
+			for k in d.stats: every[k] = true
+			if not ids.has(d.slot): ids[d.slot] = {}
+			for s in [["g", d.get("set")], ["u", d.get("uset")]]:
+				if s[1] != null and not (s[0] == "g" and (J.t(d.get("tower")) or J.t(d.get("rival")))): ids[d.slot][s[0] + str(s[1])] = id
+		for B in L_GameGateRules.SET_BONUS + L_GameGateRules.USET.map(func(u): return u.b):
+			for p in B:
+				for k in B[p]: every[k] = true
+		every.erase("margin")
+		var bad := []
+		var said := 0
+		var words := {"Less damage taken": "drp"}
+		for k in L_GamePlayer.TBUFF_L:
+			if k != "drp": words[L_GamePlayer.TBUFF_L[k][0]] = k
+		var num_ := RegEx.create_from_string("<span class=\"(up|down)\"><span class=\"sv\">(?:<span class=\"sg sg-(\\w+)\".*?</svg></span>)?(\\+|&minus;)([0-9.]+)%?</span>(?: ([^<]+))?</span>")
+		for id in L_GameData.ITEM:
+			var d: Dictionary = L_GameData.ITEM[id]
+			var it := {"u": 803.0, "id": id}
+			var own := "u" + str(d.uset) if d.get("uset") != null else "g" + str(d.get("set"))
+			var wears := [{}]   # nothing; its own set in the other slots; another set whole; its own set but for this slot
+			for w in [[own, null], ["g3", "g3"], [own, "g3"], ["u0", "u0"]]:
+				var e := {}
+				for sl in L_GameData.GEAR_SLOTS:
+					var of = w[1] if sl == d.slot else w[0]
+					if of != null and ids.get(sl, {}).has(of): e[sl] = {"u": 804.0, "id": ids[sl][of]}
+				wears.append(e)
+			for e in wears:
+				for sl in L_GameData.GEAR_SLOTS: S_.equip[sl] = e.get(sl)
+				var was := {}
+				for k in every: was[k] = J.n(L_GameData.G__f(k))
+				var sets := _sets_on()
+				var before := str(S_.equip)
+				L_Screens.reset()
+				L_Screens.spoil_place(it)
+				var c: Dictionary = L_Screens.item_card(0).spoil
+				var cmp_ := J.s(L_UiPanels.cmpHTML(it))
+				if str(S_.equip) != before: bad.append(id + " changed what is worn")
+				S_.equip[d.slot] = it
+				var shown := {}
+				for x in c.stats:
+					if shown.has(x.k): bad.append("%s lists %s twice" % [id, x.k])
+					shown[x.k] = x.d if e.get(d.slot) != null else x.n
+				var listed := {}   # the bag's and the market's line; in an empty slot it adds to the piece's own numbers
+				if e.get(d.slot) == null:
+					for k in d.stats: listed[k] = int(d.stats[k])
+				var seen := {}
+				for x in num_.search_all(cmp_):
+					var k: String = x.get_string(2) if x.get_string(2) != "" else words.get(x.get_string(5), "?")
+					if seen.has(k) or (x.get_string(1) == "up") != (x.get_string(3) == "+"): bad.append("bag: %s lists %s twice or in the wrong colour" % [id, k])
+					seen[k] = true
+					listed[k] = listed.get(k, 0) + int(x.get_string(4)) * (1 if x.get_string(3) == "+" else -1)
+				for x in c.sets:
+					if not cmp_.contains(x.t): bad.append("bag: %s does not say %s" % [id, x.t])
+				for k in every:
+					if int(J.n(L_GameData.G__f(k)) - was[k]) != listed.get(k, 0): bad.append("bag: %s over %s: %s shown %s, is %s" % [id, e, k, listed.get(k, 0), J.n(L_GameData.G__f(k)) - was[k]])
+					if int(J.n(L_GameData.G__f(k)) - was[k]) != shown.get(k, 0): bad.append("%s over %s: %s shown %s, is %s" % [id, e, k, shown.get(k, 0), J.n(L_GameData.G__f(k)) - was[k]])
+				if (sets != _sets_on()) != (not c.sets.is_empty()): bad.append("%s over %s: its sets are not said" % [id, e])
+				said += c.sets.size()
+		J.fcall(eq, [bad.slice(0, 5), []])
+		J.fcall(ok, [said > 100])])
+	J.fcall(test, ["The boss door says what you get back at it, before the first gate is won and after", func():
+		for clr in [{}, {"0": 1.0}]:
+			J.fcall(J.g(h, "fresh"), [20.0])
+			var S_: Dictionary = L_GameData.S
+			L_GameRuns.startRun(0.0)
+			S_["slow"] = {}
+			J.si(S_.ti, "clr", clr)
+			S_.mode = "raise"
+			S_.run.doors = ["boss"]
+			S_.player.hp = 1.0
+			S_.player.mana = 0.0
+			L_Screens.reset()
+			L_Screens.doors_place()
+			var rest: Array = L_Screens._lists.doors.rest
+			L_GameRuns.descend("boss")
+			J.fcall(eq, [rest.map(func(x): return x.n), [100, 100] if clr.is_empty() else [15, 25]])
+			var hp := J.n(L_GamePlayer.pMax())
+			J.fcall(eq, [J.n(S_.player.hp), minf(hp, 1.0 + roundf(hp * 0.15)) if rest[0].n == 15 else hp])])
+	J.fcall(test, ["Every trophy has a Turkish name", func():
+		J.fcall(J.g(h, "fresh"), [1.0])
+		var bad = L_GameSkillsMarket.TROPHY.values().map(func(t): return t.name).filter(func(n): return L_UiView.trText(n) == n)
+		J.fcall(eq, [bad, []])])
+
+static func _sets_on() -> Array:   # how far each set is on: 0, 2 or 3
+	var out := []
+	for i in L_GameGateRules.SET_BONUS.size(): out.append(int(L_GameGateRules.setCount(float(i))))
+	for i in L_GameGateRules.USET.size(): out.append(int(L_GameGateRules.usetCount(float(i))))
+	return out.map(func(n): return n if n > 1 else 0)
 
 static var _RE0 = J.re("bag is full", "")
 static var _RE1 = J.re("class=\"up\"", "")

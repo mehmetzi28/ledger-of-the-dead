@@ -137,22 +137,55 @@ static func detl(k = null, sum = null, body = null, cls = null, keep = null):
 static func brief(k = null, t = null, cls = null):
 	return (((((((((("<details class=\"more brief " + J.s((cls if (cls is Array or cls is Dictionary or (cls and cls == cls)) else "q-note"))) + "\" data-det=\"") + J.s(k)) + "\"") + (" open" if (J.t(L_UiIcons.ui.get("det")) and J.t(J.gi(L_UiIcons.ui.get("det"), k))) else "")) + "><summary title=\"") + J.mc_replace(J.mc_replace(t, J.re("<[^>]+>", "g"), ""), J.re("\"", "g"), "&quot;")) + "\"><span class=\"more-l\">How it works</span><span class=\"more-h\">Hide</span></summary><div class=\"more-b\">") + J.s(t)) + "</div></details>")
 
-static func cmpHTML(it = null):
-	var d = J.gi(L_GameData.ITEM, (it.get("id") if it is Dictionary else J.g(it, "id")))
-	var cur = J.gi(L_GameData.S.get("equip"), (d.get("slot") if d is Dictionary else J.g(d, "slot")))
-	if ((cur is Array or cur is Dictionary or (cur and cur == cur)) and J.eq((cur.get("u") if cur is Dictionary else J.g(cur, "u")), (it.get("u") if it is Dictionary else J.g(it, "u")))):
-		return ""
-	if not (cur is Array or cur is Dictionary or (cur and cur == cur)):
-		return (("<div class=\"cmp\">Your " + J.mc_toLowerCase(J.gi(L_GameData.SLOTS, (d.get("slot") if d is Dictionary else J.g(d, "slot"))))) + " slot is empty.</div>")
+## What wearing it would change: {rows: [{k, name, unit, own (what the piece itself gives), d (the change)}], sets: [{up, t}]},
+## set bonuses in, worked out from a copy of what is worn. The won room, the bag and the market all show this one.
+static func swap(it) -> Dictionary:
+	var d = J.gi(L_GameData.ITEM, J.g(it, "id"))
+	var cur = J.gi(L_GameData.S.get("equip"), J.g(d, "slot"))
 	var a = L_GameData.itStats(it)
-	var b = L_GameData.itStats(cur)
-	var _f1 = func(k = null):
-		return (not J.eq((J.gi(a, k) if J.t(J.gi(a, k)) else 0.0), (J.gi(b, k) if J.t(J.gi(b, k)) else 0.0)))
-	var keys = J.mc_filter(J.concat_all([J.to_array(J.new_obj("Set", [J.mc_concat(J.call_static("Object", "keys", [a]), J.call_static("Object", "keys", [b]))]))]), _f1)
-	var _f2 = func(k_1 = null):
-		var v = (J.n((J.gi(a, k_1) if J.t(J.gi(a, k_1)) else 0.0)) - J.n((J.gi(b, k_1) if J.t(J.gi(b, k_1)) else 0.0)))
-		return (((("<span class=\"" + ("up" if J.gt(v, 0.0) else "down")) + "\">") + J.s(L_UiIcons.statG(k_1, v))) + "</span>")
-	return (((("<div class=\"cmp\">vs " + J.s(J.g(J.gi(L_GameData.ITEM, (cur.get("id") if cur is Dictionary else J.g(cur, "id"))), "name"))) + ": ") + (J.mc_join(J.mc_map(keys, _f2), "") if J.t((float(keys.size()) if keys is Array else J.length_(keys))) else "<span>same stats</span>")) + "</div>")
+	var b = L_GameData.itStats(cur) if J.t(cur) else {}
+	var now = L_GameGateRules._worn()
+	if now == null: now = L_GameData.GEAR_SLOTS.map(func(_x): return null)
+	var then: Array = now.duplicate()
+	then[J.to_array(L_GameData.GEAR_SLOTS).find(J.g(d, "slot"))] = J.g(it, "id")
+	var keys := {}
+	for k in J.keys(a) + J.keys(b): keys[J.s(k)] = true
+	var sets := []   # the set bonuses the swap wins or loses
+	for g in [[L_GameGateRules.SET_BONUS, L_GameGateRules._set_n], [L_GameGateRules.USET, L_GameGateRules._uset_n]]:
+		for i in g[0].size():
+			var n0 := int(g[1].call(now, float(i)))
+			var n1 := int(g[1].call(then, float(i)))
+			if n0 == n1 or maxi(n0, n1) < 2: continue
+			var uq: bool = is_same(g[0], L_GameGateRules.USET)
+			sets.append({"up": n1 > n0, "t": L_Screens.tx("Set bonus won" if n1 > n0 else "Set bonus lost") + ": " + L_Screens.tx(J.g(g[0][i], "name") if uq else L_GameGateRules.SET_NAMES[i]) + " %d/3" % maxi(n0, n1)})
+			var B = J.g(g[0][i], "b") if uq else g[0][i]
+			for p in J.keys(B):
+				for k in J.keys(J.gi(B, p)): keys[J.s(k)] = true
+	keys.erase("margin")   # a rule, not a number: its set's line says it
+	var rows := []
+	for k in keys:
+		var own := J.n(J.gi(a, k)) if J.t(J.gi(a, k)) else 0.0
+		var was := J.n(J.gi(b, k)) if J.t(J.gi(b, k)) else 0.0
+		var dif: float = own - was + J.n(L_GameGateRules._setB(then, k)) + J.n(L_GameGateRules._usetB(then, k)) - J.n(L_GameGateRules._setB(now, k)) - J.n(L_GameGateRules._usetB(now, k))
+		if own == 0.0 and dif == 0.0: continue
+		var L_ = ["Less damage taken", "%"] if k == "drp" else (J.gi(L_GameData.STATL, k) if J.t(J.gi(L_GameData.STATL, k)) else J.gi(L_GamePlayer.TBUFF_L, k))
+		rows.append({"k": k, "name": J.s(J.gi(L_, 0.0)), "unit": J.s(J.gi(L_, 1.0)), "own": own, "d": dif})
+	return {"rows": rows, "sets": sets}
+
+static func cmpHTML(it = null):
+	var d = J.gi(L_GameData.ITEM, J.g(it, "id"))
+	var cur = J.gi(L_GameData.S.get("equip"), J.g(d, "slot"))
+	if J.t(cur) and J.eq(J.g(cur, "u"), J.g(it, "u")): return ""
+	var ch := swap(it)
+	var h := ""
+	for q in ch.rows:
+		var v: float = q.d if J.t(cur) else q.d - q.own   # an empty slot: the piece's own numbers stand above, here only what a set adds
+		if v == 0.0: continue
+		h += "<span class=\"" + ("up" if v > 0.0 else "down") + "\">" + (J.s(L_UiIcons.statG(q.k, v)) if J.t(J.gi(L_GameData.STATL, q.k))
+			else "<span class=\"sv\">" + ("+" if v > 0.0 else "&minus;") + J.s(absf(v)) + q.unit + "</span> " + L_Screens.tx(q.name)) + "</span>"
+	for x in ch.sets: h += "<span class=\"" + ("up" if x.up else "down") + "\">" + x.t + "</span>"
+	if not J.t(cur): return "<div class=\"cmp\">Your " + J.s(J.gi(L_GameData.SLOTS, J.g(d, "slot"))).to_lower() + " slot is empty." + h + "</div>"
+	return "<div class=\"cmp\">vs " + J.s(J.g(J.gi(L_GameData.ITEM, J.g(cur, "id")), "name")) + ": " + (h if h != "" else "<span>same stats</span>") + "</div>"
 
 static func usetLine(d = null):
 	if ((d.get("uset") if d is Dictionary else J.g(d, "uset")) == null):
