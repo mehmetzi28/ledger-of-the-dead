@@ -1086,6 +1086,9 @@ def net():
         a = math.radians(4 + 100 * u)
         return Vector((-.1 - (.17 + .2 * v ** .6 + d) * cos(a), .13 + (.05 + .2 * v ** .6 + d) * sin(a), 1.66 - (.6 + .07 * cos(u * 9)) * v))
     ball("weed", .14, T(-.25, .1, 1.6), 1, (1.15, 1.25, .72), .014)
+    for q in (-1, 1):   # the mesh over the shoulder
+        for o in (-.065, .065):
+            tube("hide", [(-.25 + .16 * (t * .7 - q * o * 5), .1 + .175 * (q * t * .7 + o * 5), 1.61 + .1 * math.sqrt(max(0, 1 - t * t * .98 - 50 * o * o))) for t in (-.85, -.45, 0, .45, .85)], .019, 3)
     n, m = 4, 3
     rings("weed", [[at(i / n, k / m) for i in range(n + 1)] + [at(i / n, k / m, -.05) for i in range(n, -1, -1)] for k in range(m + 1)], None, 0, .006)
     for k in range(m):   # the mesh: few knots, thick cord
@@ -1104,7 +1107,7 @@ def net():
 @chest
 def stake():
     """The burnt: still tied to it. It leans back and out past the shoulder (straight out to the side the camera looks
-    down its length), burnt black, split pale where it broke."""
+    down its length), burnt black, split grey where it broke."""
     a, d = Vector((.03, .26, 1.08)), Vector((-.3, .33, .85)).normalized()
     q = Vector((1, 0, 0)) - d * d.x
     q.normalize()
@@ -1113,7 +1116,7 @@ def stake():
     tube("soot", [a + d * .48, a + d * .58, a + d * .69], [.114, .118, .104], 7, None, .01)
     for (u, v), (r, l, t) in zip(((.045, .01), (-.045, .02), (.0, -.05)), ((.07, .33, .08), (.068, .24, -.1), (.055, .17, .0))):   # the split top
         b, e = a + d * .62 + q * u + w * v, (d + q * t + w * v * 2).normalized()
-        tube("pale", [b, b + e * l * .55, b + e * l], [r, r * .9, r * .3], 4, None, .006)
+        tube("stone2", [b, b + e * l * .55, b + e * l], [r, r * .9, r * .3], 4, None, .006)
     c = a + d * .44   # one heavy loop of chain slung round it, its end hanging
     n = 8
     P = [c + (q * cos(i * TAU / n) + w * sin(i * TAU / n)) * .155 + d * .05 * cos(i * TAU / n) for i in range(n)]
@@ -1121,7 +1124,7 @@ def stake():
     e = min((x for x, _ in P), key=lambda x: x.z) + Vector((-.02, 0, -.02))
     P += [(e, e + Vector((-.01, .0, -.13))), (e + Vector((-.01, 0, -.12)), e + Vector((.0, .01, -.25)))]
     for i, (x, y) in enumerate(P):
-        box("stone", (y - x).length * 1.15, .08 if i % 2 else .036, .036 if i % 2 else .08, Matrix.Translation((x + y) / 2) @ (y - x).to_track_quat('X', 'Z').to_matrix().to_4x4(), 0)
+        box("stone2", (y - x).length * 1.15, .08 if i % 2 else .036, .036 if i % 2 else .08, Matrix.Translation((x + y) / 2) @ (y - x).to_track_quat('X', 'Z').to_matrix().to_4x4(), 0)
     tube("leather", [(-.12, .24, 1.4), (-.25, .05, 1.56), (-.14, -.165, 1.49), (.06, -.155, 1.35), (.18, .0, 1.27), (.08, .22, 1.2)], .026, 4)
 
 
