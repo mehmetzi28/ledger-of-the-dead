@@ -90,7 +90,7 @@ func _ready() -> void:
 func _process(dt: float) -> void:
 	if _done:
 		return
-	if not is_instance_valid(body):
+	if not is_instance_valid(rig):   # its figure is gone, or has a new shape
 		end()
 		return
 	_t += minf(dt, 0.05)   # the press that raised it also drew a page: that long frame is not taken from the scene
@@ -141,6 +141,7 @@ func _finish(cut: bool) -> void:
 		corpse.visible = false
 	if is_instance_valid(body):
 		body.visible = how == "raised"
+	if is_instance_valid(rig):
 		rig.scale = Vector3.ONE
 		if rig.j.has("ember"):
 			rig.j.ember.visible = true

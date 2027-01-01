@@ -2544,7 +2544,7 @@ static func _top():
 	J.fcall(_a10.test, ["Art A10: a fighter's arms come from its key, the same every time, and each piece is a file", func():
 		var KK = load("res://scripts/kaykit.gd")
 		var seen := {}
-		for body in ["skeleton_warrior", "skeleton_minion", "skeleton_guard", "skeleton_rogue", "skeleton_mage", "necromancer", "knight", "ghoul", "scarecrow", "cutpurse", "shade", "acolyte"]:
+		for body in ["skeleton_warrior", "skeleton_minion", "skeleton_guard", "skeleton_rogue", "skeleton_hexer", "skeleton_mender", "necromancer", "knight", "ghoul", "scarecrow", "cutpurse", "shade", "acolyte"]:
 			J.fcall(_a10.ok, [ResourceLoader.exists("res://art/own/%s.glb" % body), body])
 			for role in ["vanguard", "striker", "reaper", "hexer", "mender", "hero"]:
 				for i in 12:
@@ -2558,6 +2558,33 @@ static func _top():
 		J.fcall(_a10.ok, [seen.has("Skeleton_Shield_Large_B") and seen.has("Skeleton_Quiver") and seen.has("axe_2handed"), "the sets are used"])
 		J.fcall(_a10.ok, [KK.arms_of("skeleton_warrior", "vanguard", "a") != KK.arms_of("skeleton_warrior", "vanguard", "b") or KK.arms_of("skeleton_warrior", "vanguard", "c") != KK.arms_of("skeleton_warrior", "vanguard", "d"), "a row is not armed alike"])
 	])
+	LT_GameTests.test("The dead rise (R117): who they were shows, and a body with little known of it is drawn all the same", func():
+		var G = LT_GameTests
+		var KK = load("res://scripts/kaykit.gd")
+		var MD = load("res://scripts/model.gd")
+		var body := func(kind: String, role := "striker") -> String:
+			var boss: bool = not KK.boss_of(kind).is_empty()
+			return KK.body_of(MD.plan_of(kind, str(L_UiIcons.matOf(kind)[0]), role), role, false, kind, "m1") if not boss else KK.boss_of(kind)[0]
+		for k in KK.WHO.keys() + ["skeleton guard", "thorn troll", "imp", "chain devil", "infernal duelist"]:
+			var kind: String = k.capitalize() if not k.contains("-") else k   # (the tables of the rules know them by their own spelling)
+			for name in L_UiIcons.MAT:
+				if name.to_lower() == k: kind = name
+			var b: String = body.call(kind)
+			if k == "rival necromancer" or b == "shade":
+				G.ok(not KK.SIGNS.has(k), k + " wears no sign")
+				continue
+			G.ok(b.begins_with("skeleton_"), "%s rises as bones, not as %s" % [k, b])
+			G.ok(ResourceLoader.exists("res://art/own/chest_%s.glb" % KK.SIGNS.get(k, "none")), "the sign of " + k)
+		G.eq(KK.SIGNS.size(), KK.SIGNS.keys().filter(func(k): return KK.WHO.has(k) or k in ["skeleton guard", "thorn troll", "imp", "chain devil", "infernal duelist"]).size(), "no sign for a kind nobody knows")
+		for x in [["Tunnel Rat", "rat"], ["Hellhound", "hound"], ["Ash Husk", "golem"], ["Glass Sentinel", "crystal"], ["Barrow Wight", "shade"], ["The Rat King", "rat_king"]]:
+			G.eq(body.call(x[0]), x[1], x[0] + " keeps its body")
+		G.eq(str([body.call("Hound Master", "hexer"), body.call("Soul Tender", "mender")]), str(["skeleton_hexer", "skeleton_mender"]), "people rise as people")
+		for u in [{}, {"kind": "Nobody At All"}, {"kind": "Crypt Ghoul", "role": "mender", "stage": 4.0, "elite": true}]:
+			var m = MD.new()
+			m.build(u, Color("7a6a5a"), false)
+			G.ok(m.boned() and m.j.has("ember"), "drawn: %s" % [u])
+			m.free()
+	)
 	LT_GameTests.test("Page reader (C5): text, styles, buttons and boxes read from HTML", func():
 		var G = LT_GameTests
 		var read := func(html: String) -> Array: return L_PageReader.view0(html)

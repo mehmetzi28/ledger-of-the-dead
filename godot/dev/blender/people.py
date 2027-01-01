@@ -1107,15 +1107,17 @@ def net():
 @chest
 def stake():
     """The burnt: still tied to it."""
-    tube("bark", [(.01, .32, .96), (-.01, .325, 1.2), (.01, .33, 1.45)], [.052, .068, .07], 7, None, .007)
-    tube("soot", [(.01, .33, 1.43), (0, .33, 1.62), (0, .335, 1.72)], [.074, .072, .064], 7, None, .008)
-    tube("soot", [(-.026, .335, 1.7), (-.05, .345, 1.83), (-.075, .35, 1.95)], [.044, .034, .004], 5, None, .005)
-    tube("soot", [(.03, .335, 1.7), (.052, .345, 1.79), (.05, .35, 1.86)], [.038, .028, .004], 5, None, .005)
-    prism("bark2", [(-.012, 1.5), (.012, 1.5), (.004, 1.72), (-.006, 1.74)], .392, .41, None, 0)
+    # it leans out past the head on the side the camera sees, its black top split wide
+    tube("bark2", [(.07, .32, .96), (.03, .325, 1.2), (-.05, .33, 1.46)], [.056, .072, .078], 7, None, .007)
+    tube("bark", [(-.045, .33, 1.44), (-.1, .335, 1.6), (-.14, .335, 1.7)], [.083, .084, .078], 7, None, .008)
+    tube("soot", [(-.16, .335, 1.67), (-.25, .345, 1.8), (-.36, .35, 1.93)], [.058, .05, .004], 5, None, .005)
+    tube("soot", [(-.115, .335, 1.67), (-.13, .345, 1.82), (-.11, .35, 1.94)], [.05, .04, .004], 5, None, .005)
+    for a, b in (((-.17, .28, 1.68), (-.3, .32, 1.85)), ((-.1, .28, 1.68), (-.12, .31, 1.84))):   # pale heartwood in the split
+        tube("canvas", [a, b], [.03, .006], 4)
     n = 14
     P = [Vector((.265 * cos(i * TAU / n), .02 + (.215 if sin(i * TAU / n) < .9 else .385) * sin(i * TAU / n), 1.36 + .06 * cos(i * TAU / n))) for i in range(n)]
     for i, (a, b) in enumerate(zip(P, P[1:] + P[:1])):   # one turn of chain round the ribs
-        box("rust" if i % 4 == 0 else "iron", (b - a).length * 1.12, .058 if i % 2 else .026, .026 if i % 2 else .058, Matrix.Translation((a + b) / 2) @ (b - a).to_track_quat('X', 'Z').to_matrix().to_4x4(), 0)
+        box("rust" if i % 5 == 0 else "steel", (b - a).length * 1.12, .07 if i % 2 else .03, .03 if i % 2 else .07, Matrix.Translation((a + b) / 2) @ (b - a).to_track_quat('X', 'Z').to_matrix().to_4x4(), 0)
 
 
 @chest
@@ -1136,10 +1138,12 @@ def branch():
 @chest
 def wing():
     """Hell: one wing left, broken at the wrist and hanging."""
-    _wings("devil2", "bone2", "membrane", (.12, .2, 1.5), (.4, .26, 1.76), [(.48, .08, 1.3), (.48, .21, 1.03), (.41, .35, .95), (.18, .38, 1.06)], .05, None, .86, (-1,))
+    _wings("devil", "bone2", "membrane", (.19, .13, 1.56), (.4, .26, 1.76), [(.48, .08, 1.3), (.48, .21, 1.03), (.41, .35, .95), (.18, .38, 1.06)], .05, None, .86, (-1,))
     tube("bone2", [(-.4, .26, 1.74), (-.46, .24, 1.84)], [.036, .006], 4)   # the break
     ball("maw", .05, T(-.4, .265, 1.75), 0)
-    ball("devil2", .075, T(-.12, .2, 1.47), 1, (1.1, .8, 1.2), .006)
+    ball("devil", .115, T(-.2, .13, 1.55), 1, (1.15, 1.1, .95), .008)   # grown into the shoulder
+    tube("devil", [(-.2, .15, 1.56), (-.29, .2, 1.67), (-.4, .26, 1.75)], [.088, .066, .05], 6, None, .005)
+    tube("devil", [(-.2, .14, 1.53), (-.08, .22, 1.44), (.03, .21, 1.34)], [.07, .045, .01], 5, None, .004)
 
 
 DYES = {"wine": "dyed", "wine2": "dyed2", "leaf": "dyed", "leaf2": "dyed2", "cloth": "dyed"}

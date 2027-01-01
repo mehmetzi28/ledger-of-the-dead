@@ -529,46 +529,6 @@ def _candle(x, y, z, h, M=None, r=.016):
     ball("glow", r * .8, M @ T(x, y, z + h + r * 1.1), 0, (1, 1, 1.9))
 
 
-def skeleton_mage(out):
-    """A dead priest: candles burning on the skull, a collar of ribs, a robe worn to strips, a book chained to the hip."""
-    def make():
-        bones()
-        H = T(0, .015, 1.66)
-        rings("iron", [[Vector((r * math.cos(i * math.tau / 12), r * 1.08 * math.sin(i * math.tau / 12), z)) for i in range(12)] for z, r in ((.265, .168), (.27, .178), (.3, .174), (.302, .16))], H)
-        for i in range(7):
-            a = i * math.tau / 7 + .25
-            _candle(.155 * math.cos(a), .165 * math.sin(a), .3, (.1, .06, .13, .08, .11, .05, .09)[i], H)
-            tube("page", [(.17 * math.cos(a), .18 * math.sin(a), .31), (.176 * math.cos(a), .19 * math.sin(a), .22)], [.014, .006], 4, H)
-        on("head")
-        skin("leaf2", [(1.4, .21, .16, .012), (1.5, .235, .165, .01), (1.57, .17, .13, .01), (1.62, .1, .105, .01)], 12, None, .005, .05, (.012, .01, .004))
-        for i in range(9):   # the collar of ribs, open at the throat
-            a = math.radians(-60 + i * 37.5)
-            d = Vector((math.cos(a), math.sin(a), 0))
-            tube("bone" if i % 2 else "bone2", [d * .13 + Vector((0, .02, 1.55)), d * .23 + Vector((0, .02, 1.6)), d * .27 + Vector((0, .02, 1.73 - .02 * (i % 2)))], [.02, .018, .004], 5)
-        on("chest")
-        skin("leaf", [(.98, .165, .13, .01), (1.12, .15, .12, .01), (1.3, .182, .15, 0), (1.47, .19, .15, .005)], 14, None, .004, 0, (.008, .006, .006, .004))
-        rag("gold", [(-.075, 1.5), (-.025, 1.5), (-.03, 1.02), (-.08, 1.02)], -.172, -.155)
-        rag("gold", [(.075, 1.5), (.025, 1.5), (.03, 1.02), (.08, 1.02)], -.172, -.155)
-        on(trunk)
-        skin("leaf", [(.1, .25, .23, .02), (.4, .225, .2, .015), (.75, .195, .16, .01), (1.04, .165, .13, .01)], 16, None, .005, .2, (.022, .02, .012, .006))
-        for x in (-1, 1):
-            rag("gold", [(x * .035, 1.04), (x * .085, 1.04), (x * .1, .56), (x * .07, .5), (x * .045, .57)], -.2, -.184, T(0, .02, 0))
-        on(drape(.8))
-        for x, s in ((-1, "r"), (1, "l")):
-            sleeve("leaf", x, [(.17, .08, .085), (.3, .082, .09, .01), (.42, .082, .1, .02), (.55, .08, .11, .03)], 9, .005)
-            on("upperarm." + s)
-            sleeve("leaf", x, [(.52, .078, .105, .028), (.64, .09, .15, .07), (.74, .1, .2, .12)], 9, .005, .03)
-            sleeve("leaf2", x, [(.68, .098, .178, .096), (.72, .104, .198, .114)], 9)
-            on("lowerarm." + s)
-        belt("string", 1.02, .182, .142, .03, None)
-        box("leather", .05, .13, .17, T(.21, -.02, .78, ry=-.08), .01)
-        box("page", .036, .115, .15, T(.212, -.034, .79, ry=-.08), 0)
-        _chain([(.19, -.02, 1.03), (.2, -.02, .99), (.205, -.02, .95)])
-        ball("bone", .036, T(-.17, -.09, .96), 1)
-        on("hips")
-    body("skeleton_mage", out, 341, make)
-
-
 def skeleton_mender(out):
     """The wake-keeper: a wheel of candles lying on her linen wimple, a wide pleated robe, a stained apron, bandages at the hip."""
     def make():
@@ -1353,4 +1313,4 @@ def torc(out):
     finish("torc", out + "/torc.glb", grime=0, dist=.2, shade=.5, gain=1.6)
 
 
-ALL = (crown, torc, devil, troll, golem, crystal, skeleton_warrior, skeleton_minion, skeleton_guard, skeleton_rogue, skeleton_mage, skeleton_mender, skeleton_hexer, necromancer, shade, cutpurse, acolyte, knight, ghoul, scarecrow)
+ALL = (crown, torc, devil, troll, golem, crystal, skeleton_warrior, skeleton_minion, skeleton_guard, skeleton_rogue, skeleton_mender, skeleton_hexer, necromancer, shade, cutpurse, acolyte, knight, ghoul, scarecrow)

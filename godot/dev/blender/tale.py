@@ -119,8 +119,8 @@ def hand_lantern(out):
         tube("rust" if i == 2 else "iron", [(.125 * cos(a), .125 * sin(a), .06), (.145 * k * cos(a), .145 * k * sin(a), .2), (.125 * cos(a), .125 * sin(a), .345)], .011, 4, H)
     turned("iron", [(.19, .146), (.205, .15), (.22, .146)], 12, H)
     turned("page", [(.07, .05), (.17, .045), (.18, .02)], 7, H)
-    ball("window", .05, H @ T(0, 0, .235), 1, (1, 1, 1.7))
-    done("hand_lantern", out, dist=.25, sink=None)
+    ball("window", .1, H @ T(0, 0, .2), 1, (1, 1, 1.25))   # big enough to be seen from above, under the roof
+    done("hand_lantern", out, dist=.25, sink=None, grime=0)   # it hangs below its origin, where grime would paint it black
 
 
 HOLD = P(LOW, rh=(-.34, -.44, 1.3), rt=(0, -1, .05), re=(-.7, .3, -.8), hd=(-.05, 0, .1))
