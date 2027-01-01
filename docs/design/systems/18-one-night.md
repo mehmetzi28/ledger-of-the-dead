@@ -173,7 +173,8 @@ nothing to press: it fades by itself. It keeps clear of the map, the signs under
   its turn, `RAGE_AT`); the log says so once. Leave, or learn. Where every fighter has its turn (R117) his health
   shrinks, the more the longer the fight was; for it he **strikes more than once a round**, each strike a turn of its own in the row, and his rage
   counts faster, while his blows start no heavier. What returns to him from his own blow (thorns and the like) counts at most the health the
-  struck one had left. It is meant to be the same fight in fewer presses, not an easier one; all numbers: [04-balance](../04-balance.md).
+  struck one had left. It is the same fight in far fewer presses, for now easier at
+  levels 20 to 49 on purpose; all numbers: [04-balance](../04-balance.md).
 - **Home**: a point of loot is worth 0.065 gold times your level squared (`WORTH`, soft after the gold cap), as the pay of runs grows; a night that settles the hunter
   pays three tenths of a level (`DAY_XP`) and three of his drops. Fights teach at once. Whoever was burnt or broken is on the Memorial.
   Gear dropped in the fights you win comes home with the loot; what your bag has no room for waits in town ([05](05-loot-and-gear.md)).

@@ -9,8 +9,8 @@ rework; small fixes ride along inside one. A round names the gaps it closes (G-n
 ## Where the game is (2027-01-01)
 
 Phase 11 and the deeper gates are done: nights at all seven gates, the story, the trailer, the first hours and the
-credits. Every fight but the Bone Pit's goes turn by turn, and you command each fighter (R116, version 2027.1.1).
-Your dead are seen getting up, and show who they were (R117).
+credits. Every fight but the Bone Pit's goes turn by turn, and you command each fighter (R116).
+Your dead are seen getting up, and show who they were (R117, version 2027.1.2).
 A first friend has played and sent five reports, all answered in #340. Never tried: a real weak PC, a real controller.
 
 ### The road here, up to 2026-12-22
@@ -138,11 +138,14 @@ Abbey (done). 7. A soul: the rival's race (done), voices (done), endings (the mu
 ## Now: Mehmet plays the turns and the risen dead (R116 and R117 are done)
 
 Every fighter has its turn, in every fight but the Bone Pit's ([R116](rounds/R116-every-fighter-has-its-turn.md), #343), and raising is a scene of its own
-([R117](rounds/R117-the-dead-rise.md), this PR). R117 closed four things R116 had left: "Fight him" at night is a shorter fight in which he strikes more often ([04-balance](04-balance.md)), every boss
+([R117](rounds/R117-the-dead-rise.md), #344). R117 closed four things R116 had left: "Fight him" at night is a shorter fight in which he strikes more often ([04-balance](04-balance.md)), every boss
 move has its Turkish name, what does not fit a full bag waits in town, and refusals answer at their button. Still open:
 
 - **Late bosses** last 4.6 rounds from day 40 (goal 5 to 6): the last gates that are not outgrown are short, and one number for every gate cannot fix them.
-- **"Fight him"**: its numbers are still being tuned ([04-balance](04-balance.md)).
+- **"Fight him"**: make him harder again for levels 20 to 49 once people have played; they win 20 to 23 points more than before, on purpose. First
+  place to do it: `NEVER_GATE` ([04-balance](04-balance.md)).
+- **For the Balance Designer**: Avenger says it hits back 30%, but the return is taken from the blow before armour and Taunt reduce it (a log: hits
+  for 34,179, avenges 22,786). Older than R117.
 - **By hand and by ear**: a real controller, and the sounds of the moves and of a raising.
 - **A night loaded from a save** seems to lay bodies down again that were raised or burnt (read in the code, not seen; older than R117).
 - **The "focus broken" banner** (`L_GamePlayer.moment`, `MOMENTS`) has never had a place on the screen that shows it.
@@ -257,7 +260,7 @@ Phase 11 rounds join this table as they merge.
 | Ready for friends | round 1 | #339 | what a friend's PC can tell us, before friends play. **Report a problem** in Options writes one zip to Documents (note, picture, saves, settings, play log, game logs, the machine) with the player's and the PC's names taken out of the notes and logs; nothing is sent. The game's log is written line by line, so a crash no longer leaves it empty. A **version** stands on the title, in Options and in the report. The **play log** has a record for each night, and a first new game asks once whether to keep it. Also: a night's walk is silent (the last track used to play on), and the fight's band and hover card show no foe's name or health numbers |
 | First reports from a player | - | #340 | **By day first, then by night** (Mehmet): a new gate opens for runs at once, one cleared run opens its night, and only the night fells the keeper and opens the next gate ([18-one-night.md](systems/18-one-night.md); first bot figures in [04-balance.md](04-balance.md) 4.2). Fog in night fights too, and they stand in different rooms. Bodies no longer slide off their rings, a boss no longer hides its guard, and the camera finds its place again after a boss's entrance and in later rooms. A full bag says so at the button and offers its weakest piece to throw away. The gear card's words are no longer squeezed into a column of letters. New checks for each: "thin" text in `textcheck`, places and the boss's guard in the smoke test |
 | Every fighter has its turn | R116 | #341, #342, #343 | Mehmet: "make the game fully turn based", you command every fighter. Each of your dead has its own turn, move and target, and foes act in between; four of a side stand at once. In every fight but the Bone Pit's, on for everybody, with a switch back in Options. Five role moves, and a great blow that is stopped opens the foe; a motion and a sound for each move. All numbers weighed anew ([04-balance.md](04-balance.md) 4.2): bosses by day last 5.5 rounds, sieges are shorter, no fight is a draw, and choosing well saves 11 points of health over plain strikes. The bots play the turns; guide, Codex and Turkish speak of them |
-| The dead rise | R117 | (this PR) | each of the dead is seen getting up, by day and at night: light runs to the body, its living shape falls to dust, the bones gather and take their place; nothing waits for it. The mender and the hexer have a body each, eight signs show who your dead were, and bones, ember and sign show their age. Gear that does not fit the bag waits in town, a press turned down answers at its button, boss moves have Turkish names, and the fight with the hunter who has never lost is shorter and denser ([spec](rounds/R117-the-dead-rise.md)) |
+| The dead rise | R117 | #344 | version 2027.1.2: each of the dead is seen getting up, by day and at night: light runs to the body, its living shape falls to dust, the bones gather and take their place; nothing waits for it. The mender and the hexer have a body each, eight signs show who your dead were, and bones, ember and sign show their age. Gear that does not fit the bag waits in town, a press turned down answers at its button, boss moves have Turkish names, and the fight with the hunter who has never lost is shorter and denser ([spec](rounds/R117-the-dead-rise.md)) |
 
 ## Ride-alongs
 

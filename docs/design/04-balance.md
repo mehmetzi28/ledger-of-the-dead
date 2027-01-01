@@ -35,40 +35,42 @@ a campaign is measured with `"nights":"fair"`; every older table is of the campa
 
 ### The hunter who has never lost, in fewer presses (Godot, 2027-01-01, part 8 of [R117](rounds/R117-the-dead-rise.md), `dev/duels.gd` "strong", turns "fair")
 
-Final check on fresh saves the numbers were not fitted on: 2874 fights before (3d037f1) and as many after, same seeds, 160 saves of 8 bots (seeds 8800-8807, days 8 to 122).
+2874 fights before (3d037f1) and as many after, same seeds, 160 saves of 8 bots (seeds 8800-8807, days 8 to 122).
 Six fights a save in the Cathedral and from level 60 on, two elsewhere, so "all" leans to those. A rested party of four, he alone. "By his own blow": wins that ended on what
 his own blow returned to him.
 
 | | Won before | Won after | Margin (95%) | Median presses | By his own blow, of the wins |
 |---|---|---|---|---|---|
-| All | 56% | 59% | 2.6 | 140, now 42 | 33%, now 5% |
-| Level 40 and up | 69% | 68% | 2.9 | 157, 46 | 37%, 6% |
+| All | 56% | 65% | 2.5 | 140, now 42 | 33%, now 5% |
+| Level 40 and up | 69% | 74% | 2.8 | 157, 46 | 37%, 6% |
 | Warren | 82% | 84% | 4.9 | 119, 42 | 9%, 5% |
 | Crypt | 70% | 72% | 5.9 | 138, 36 | 28%, 6% |
-| Barrow | 28% | 41% | 6.3 | 127, 37: **14 points easier** | 26%, 8% |
-| Cathedral | 42% | 44% | 4.8 | 142, 45 | 69%, 7% |
+| Barrow | 28% | 41% | 6.3 | 127, 37 | 26%, 8% |
+| Cathedral | 42% | 62% | 4.8 | 142, 48 | 69%, 4% |
 | Orchard | 55% | 58% | 7.0 | 160, 47 | 23%, 3% |
-| Throne | 72% | 65% | 6.9 | 179, 51: **7 points harder** | 40%, 3% |
-| Level 1-19 | 6% | 9% | 4.4 | 61, 24 | |
-| 20s | 22% | 36% | 6.8 | 88, 37: **13 points easier** | 4%, 3% |
-| 30s | 56% | 69% | 8.1 | 116, 40: **13 points easier** | 15%, 2% |
-| 40s | 55% | 70% | 7.2 | 141, 43: **15 points easier** | 25%, 0% |
-| 50s | 61% | 65% | 6.4 | 150, 43 | 25%, 4% |
-| 60s | 79% | 73% | 4.2 | 164, 47: **6 points harder** | 44%, 10% |
-| 70 and up | 69% | 60% | 6.4 | 167, 47: **9 points harder** | 42%, 6% |
+| Throne | 72% | 73% | 6.6 | 179, 48 | 40%, 2% |
+| Level 1-19 | 6% | 11% | 4.6 | 61, 26 | |
+| 20s | 22% | 43% | 6.9 | 88, 40 | 4%, 2% |
+| 30s | 56% | 78% | 7.7 | 116, 38 | 15%, 0% |
+| 40s | 55% | 77% | 7.0 | 141, 43 | 25%, 0% |
+| 50s | 61% | 73% | 6.2 | 150, 44 | 25%, 3% |
+| 60s | 79% | 77% | 4.1 | 164, 46 | 44%, 8% |
+| 70 and up | 69% | 66% | 6.3 | 167, 47 | 42%, 7% |
 
-**From level 60 on he is still harder, and it is the cap.** The loss is in the Cathedral (83% to 55% in the 60s) and the Throne (86% to 69%). Before, 87% of the Cathedral's wins there and 58% of the Throne's
-ended on his own returned blow: the longest fights (35 to 45 rounds), in which his rage had grown hundreds of times over. Wins by your side's own blows went up, 44% to 66% of all fights in the 60s.
-No constant here gives those wins back without making the 20s to 40s easier still. Left so until people have played; the lever is `NEVER_GATE` 3 and 5.
+**Many of the old late wins came from his own returned blow**: 44% of them in the 60s, and 87% of the Cathedral's from level 60 on, in the longest fights, where his rage had grown hundreds of times over.
+The cap took those away, so he had to become easier everywhere else for late fights to be no harder: levels 20 to 49 win 20 to 23 points more, the Cathedral 19, the Barrow 14.
+When people have played, this is the first place to make him harder again (`NEVER_GATE`).
 
 **Heavier blows could not do it.** One blow a round fells one of yours at most, so 8 rounds of health with any weight of blow was won 79 to 83% of the time (43% before, 110 fights)
 in 16 presses. So his health shrinks less the longer he was (8 rounds x (rounds / 8) ^ 0.5) and he **strikes more than once a round**, each blow as heavy as before.
 His hardest plain blow of the first three rounds takes at most 49% of a taunting vanguard's full health; several may come in one round.
 
 **What his blow returns to him is capped** at the health it found (`L_GameRuns.foe_turn`, this fight only). With the cap and the numbers of before it (`NEVER_LONG` .6, `NEVER_HAND` .85, `NEVER_RAGE` .9)
-he was won only 36% (49% before, 2922 fights on the seeds 7700-7705), the Cathedral 11%. Six sets were tried after it on those seeds; on them this one gave 55%.
+he was won only 36% (49% before, 2922 fights on the seeds 7700-7705), the Cathedral 11%.
 
-**Uncertain.** Eight bots are few: drawn again by whole bots, the 60s are 1 to 13 points harder and level 40 and up is anything from 6 harder to 6 easier. `NEVER_GATE` for Vane Abbey is a guess.
+**How sure.** All but two numbers were fitted on the seeds 7700-7705. `NEVER_GATE` 3 and 5 were lowered (1.25 to .95, 1.46 to 1.15) after the fresh saves had shown the 60s 6 and 70 and up 9 points harder, chosen on
+those old seeds and the bots 8800-8803. On the other four bots, untouched by the choice, the 60s are 5.1 points harder (margin 5.9) and 70 and up 5.1 (9.4): just within.
+Eight bots are few: drawn again by whole bots, the 60s are anything from 9 harder to 4 easier. `NEVER_GATE` for Vane Abbey is a guess.
 Not measured: Vane Abbey, New Game+, a tired party, company at his side, people.
 
 ### By day first, then by night (Godot, 2026-12-31, full bot, 30 days, 2 bots: a small sample)

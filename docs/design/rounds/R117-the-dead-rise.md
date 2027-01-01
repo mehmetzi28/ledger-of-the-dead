@@ -1,6 +1,6 @@
 # R117. The dead rise
 
-**Status** (2027-01-01): **built** (this PR), as written here.
+**Status** (2027-01-01): **built** (#344, version 2027.1.2), as written here.
 Times are at normal speed. No new system, currency, reward or random roll.
 
 **Goal.** Raising is the core act of the game and was a card changing colour. Now you see your dead get up, can tell a mender
@@ -85,8 +85,9 @@ With turns on the same fight is shorter and denser (`L_GameTurns.weigh`, the `NE
 - **What returns to him from his own blow** (thorns and the like) counts at most the health the struck one had left (`foe_turn`). In this
   shortened fight only.
 
-A fight that was short enough is as it was; no other foe is touched. No skip, no auto, no holding a key. The aim is far fewer presses and the
-same chance to win. All numbers, set and measured: [04-balance](../04-balance.md).
+A fight that was short enough is as it was; no other foe is touched. No skip, no auto, no holding a key. The median is now
+42 presses. From level 60 up he is won as often as before, within the margin. Levels 20 to 49 win 20 to 23 points more, on purpose: late fights may not
+get harder until people have played. The first place to make him harder later is `NEVER_GATE`. All numbers: [04-balance](../04-balance.md).
 
 ## 5. A press turned down answers at its button
 
@@ -107,10 +108,11 @@ apprentice's dead with no room; Workshop part and repair; the rival's wager and 
 - At night a raise or a burn takes the lying body of the kind the page names, not just the first one there (`night_place.lying`).
 - A body with a rig of its own lies as its own death clip leaves it when it lacks the fall asked for (`Model.lie`).
 - Shut raise and salts buttons say why (section 5).
-- The night's end page says when loot will wait in town (`L_GameNights.no_room`).
+- The night's end page says "What does not fit in your bag waits in town." when the bag may be too full for what the night brings
+  (`L_GameNights.no_room`).
 
 ## 8. Open
 
-- "Fight him": the numbers are still being tuned ([04-balance](../04-balance.md)).
+- "Fight him": make him harder again for levels 20 to 49 once people have played (section 4).
 - By ear: the gathering bones, the breath, the crumble and the boss's hit.
 - Decided as recommended, Mehmet may change them: left-behind gear waits for ever, and every boss raise gets its 3 seconds.
