@@ -1080,7 +1080,7 @@ static func _top():
 					J.fcall(eq_3, [L_GameTown2.embRaise(0.0), null, "a full army waits"])
 					J.fcall(eq_3, [J.length_((L_GameData.S.get("embalm") if L_GameData.S is Dictionary else J.g(L_GameData.S, "embalm"))), 1.0])
 					J.mcall(L_UiInput.ACTIONS, "embraise", ["0"])
-					J.fcall(ok_3, [(J.mc_test(_RE25, J.g((L_UiIcons.ui.get("msg") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "msg")), "m")) if J.t((L_UiIcons.ui.get("msg") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "msg"))) else (L_UiIcons.ui.get("msg") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "msg")))])
+					J.fcall(ok_3, [L_GamePlayer.refused != null and J.mc_test(_RE25, L_GamePlayer.refused.m)])
 					pass
 				if L_GameData.S is Dictionary: L_GameData.S["army"] = []
 				else: J.sk(L_GameData.S, "army", [])

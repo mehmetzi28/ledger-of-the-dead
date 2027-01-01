@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://dhk1tolclt4p8"
-path="res://.godot/imported/skeleton_mage.glb-9c8a077b8935e99f4fbe555f4464c1c9.scn"
+uid="uid://dpfa26gliem2t"
+path="res://.godot/imported/chest_stake.glb-0afdc58507482434f0c139af9d76b373.scn"
 
 [deps]
 
-source_file="res://art/own/skeleton_mage.glb"
-dest_files=["res://.godot/imported/skeleton_mage.glb-9c8a077b8935e99f4fbe555f4464c1c9.scn"]
+source_file="res://art/own/chest_stake.glb"
+dest_files=["res://.godot/imported/chest_stake.glb-0afdc58507482434f0c139af9d76b373.scn"]
 
 [params]
 

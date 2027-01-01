@@ -12,6 +12,7 @@ const Figure = preload("res://scripts/figure.gd")
 const Batch = preload("res://scripts/batch.gd")
 const Pics = preload("res://scripts/pics.gd")
 const Sides = preload("res://scripts/night_sides.gd")
+const Raising = preload("res://scripts/raising.gd")
 
 const BAY := 2.48        # a bay of our room walls at the rooms' own scale
 const S := 0.62
@@ -92,7 +93,6 @@ var _guards := {}        # the same for those who hold a room
 var _line: Array = []    # the order they walk in
 var _path: Array = []    # the points still to walk
 var _trail: Array = []   # where you have been, newest first
-var _turn := 0.0
 var _hunter: Node3D
 var _hunter_lamp: OmniLight3D
 var _w_at := 8
@@ -691,6 +691,7 @@ func changed(_rules: RefCounted, _now := false) -> void:
 func _body(u: Dictionary, foe: bool, pos: Vector3, yaw: float, parent: Node3D, col = null) -> Node3D:
 	var m := Model.new()
 	m.build(u, col if col is Color else Figure.kind_color(str(u.kind), foe), foe)
+	m.set_meta("kind", str(u.kind))
 	m.position = pos
 	m.ground = maxf(0.0, pos.y)
 	m.rotation.y = yaw
@@ -727,7 +728,7 @@ func change(i: int, how: String, keep := 0) -> void:
 		"fallen", "away":
 			var folk: Array = _folk[i]
 			while folk.size() > keep:
-				var m: Node3D = folk.pop_back()
+				var m: Node3D = folk.pop_at(keep)
 				if how == "fallen":
 					m.collapse()
 					_lying[i].append(m)
@@ -749,9 +750,69 @@ func change(i: int, how: String, keep := 0) -> void:
 				_light_on(put(i, Vector3(2.2 + k * 1.5, 0.7, -1.6), "br"), Color("ffc890"), 5.0, 1.3, r)
 
 
-## One of the lying goes: raised (it walks with you now) or burnt.
-func taken(i: int) -> void:
-	var m = _lying[i].pop_front()
+## One of the lying is raised: whoever joins you next (party) gets up from there. The lantern dips.
+var _grave: Node3D
+var _raised := false      # that one is still to come
+var _raisings: Array = []
+
+## The rules name a body by its kind, and not always the first one there: that one is taken from the lying ("": whoever).
+## Null when none of them lies there to be seen.
+func lying(i: int, kind := "") -> Node3D:
+	for k in _lying[i].size():
+		if kind == "" or _lying[i][k].get_meta("kind") == kind:
+			return _lying[i].pop_at(k)
+	return null
+
+
+func raise_up(i: int, kind: String) -> void:
+	_grave = lying(i, kind)
+	_raised = true
+	_light = maxf(4.0, _light - 30.0)
+	_hero.raise_arms()
+
+
+## R117: the new one's own body gets up where the dead one lay; from then on it follows you like the others.
+func _rises(id: String, u: Dictionary) -> void:
+	_raised = false
+	var m: Model = _dead[id]
+	var r := Raising.new()
+	r.body = m
+	r.rig = m
+	r.from = _hero.global_position
+	r.run = FLAME
+	r.secs = Raising.SECS.night
+	if u.get("elite", false):   # a great one: it burns white
+		r.great = "elite"
+		r.glow = Raising.WHITE
+		r.run = Raising.WHITE
+		r.secs = Raising.SECS.elite
+	m.position = _hero.position + Vector3(1.6, 0, -1.0)
+	if _grave:
+		r.corpse = _grave
+		r.old = _grave
+		m.position = _grave.global_position
+		m.rotation.y = _grave.global_rotation.y
+	m.ground = maxf(0.0, ground_y(m.position))
+	var was := _grave
+	_grave = null
+	r.over = func(cut: bool) -> void:
+		_raisings.erase(r)
+		if was:
+			was.queue_free()
+		if cut and is_instance_valid(m) and _line.has(id):
+			m.position = _hero.position + _rest_spot(_line.find(id))
+	_raisings.append(r)
+	add_child(r)
+
+
+func end_raisings() -> void:
+	for r in _raisings.duplicate():
+		r.end()
+
+
+## One of the lying goes: burnt.
+func taken(i: int, kind := "") -> void:
+	var m := lying(i, kind)
 	if m != null:
 		m.queue_free()
 
@@ -863,6 +924,8 @@ func _room_side_altar(r: Node3D, i: int) -> void:
 ## led: those the hunter took away: they are simply not here any more.
 ## Puts your party where it stands: hero and dead are the rules' units ({id: unit}), order: who walks behind whom.
 func party(hero: Dictionary, units: Dictionary, order: Array, room: int, led: Array = []) -> void:
+	if _raisings.any(func(r): return _dead.values().has(r.body) and not order.has(_dead.find_key(r.body))):
+		end_raisings()   # burnt or sent to its post before it was up
 	if _hero == null:
 		_hero = _body(hero, false, room_at(room) + HERO_AT, 0.0, self, Color("6a5a48"))
 		_trail = [_hero.position]
@@ -882,6 +945,8 @@ func party(hero: Dictionary, units: Dictionary, order: Array, room: int, led: Ar
 		if not _dead.has(id) and units.has(id):
 			var u: Dictionary = units[id]
 			_dead[id] = _body(u, false, _hero.position + _rest_spot(order.find(id)), 0.0, self, Figure.kind_color(str(u.kind), false).lerp(Figure.BONE, 0.35))
+			if _raised:
+				_rises(id, u)
 
 
 ## Those who hold a room: each stands at its wall. hold: room -> member.
@@ -907,6 +972,7 @@ func _rest_spot(n: int) -> Vector3:
 
 ## Sets off from one room to the next; `arrived` says when you are there.
 func walk(a: int, b: int) -> void:
+	end_raisings()
 	_path = way(a, b).slice(1)
 	_path[-1] = _path[-1] + HERO_AT
 	_path.push_front(room_at(a) + Vector3(0, 0, 0) if absf(_path[0].z - _hero.position.z) > 2.0 else Vector3(_hero.position.x + signf(_path[0].x - _hero.position.x) * 1.0, 0, room_at(a).z))
@@ -919,6 +985,7 @@ func walk(a: int, b: int) -> void:
 
 ## Everyone in a room at once (the start, a run through the dark).
 func stand(room: int) -> void:
+	end_raisings()
 	_path = []
 	walking = false
 	_hero.position = room_at(room) + HERO_AT
@@ -1008,6 +1075,7 @@ func light(n: float, now := false) -> void:
 
 ## The camera is ours while you walk; a fight takes it for its own field.
 func show_place(on: bool) -> void:
+	end_raisings()
 	visible = on
 	set_process(on)
 	if on:
@@ -1090,7 +1158,7 @@ func _process(dt: float) -> void:
 	_lamp.light_energy = lerpf(0.6, 3.4, f) * flick
 	_lamp.light_color = Color("d86a3a").lerp(FLAME, clampf(f * 2.0, 0.0, 1.0))
 	_focus = _focus.lerp(_look_at(), 1.0 - exp(-dt * 3.5))
-	_far = lerpf(_far, _far_to, 1.0 - exp(-dt * 2.5))
+	_far = lerpf(_far, _far_to * (0.88 if _raisings.any(func(r): return r.great != "") else 1.0), 1.0 - exp(-dt * 2.5))
 	cam.position = _focus + cam.basis.z * _far * zoom
 	_ear.position = _hero.position
 
@@ -1139,7 +1207,7 @@ func _follow(dt: float) -> void:
 	var pace := PACE * rush * (HURRY if hurry and walking else 1.0) * 1.12
 	for k in _line.size():
 		var m: Node3D = _dead.get(_line[k])
-		if m == null:
+		if m == null or _raisings.any(func(r): return r.body == m):
 			continue
 		var goal: Vector3
 		if walking:

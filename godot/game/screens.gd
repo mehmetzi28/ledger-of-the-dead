@@ -1175,11 +1175,17 @@ static func corpse_wrap(c, html, ch, _cost) -> Variant:
 				if bs.is_empty(): acts.append(x)
 				else: acts.append_array(bs)
 	var key := "corpse:" + str(active.size())
+	var mu = J.g(c, "mu")
+	var m = L_GamePhasesTown.findMinion(mu) if mu != null else null
 	_lists[key] = {"k": "corpse", "ic": head.get("ic", {}), "name": tx(J.g(c, "name")), "rank": J.s(J.gi(L_GameData.RANKS, J.g(c, "rankI"))),
 		"ri": int(J.n(J.g(c, "rankI"))), "role": tx(J.g(J.gi(L_GameData.ROLES, J.g(c, "role")), "label")), "elite": J.t(J.g(c, "elite")),
 		"boss": J.t(J.g(c, "boss")), "armed": J.t(J.g(c, "armed")), "tried": J.t(J.g(c, "tried")), "result": J.s(J.g(c, "result")) if J.g(c, "result") != null else "",
 		"ch": J.n(ch), "lines": lines, "acts": acts,
-		"fallen": {"key": key, "id": J.s(J.g(c, "id")), "kind": J.s(J.g(c, "base")), "mat": L_UiIcons.matOf(J.g(c, "base")), "role": J.s(J.g(c, "role")), "elite": J.t(J.g(c, "elite")), "boss": J.t(J.g(c, "boss"))},   # R93: for its 3D body
+		"fallen": {"key": key if mu == null else "m" + J.s(mu), "id": J.s(J.g(c, "id")), "kind": J.s(J.g(c, "base")), "mat": L_UiIcons.matOf(J.g(c, "base")), "role": J.s(J.g(c, "role")), "elite": J.t(J.g(c, "elite")), "boss": J.t(J.g(c, "boss")),   # R93: for its 3D body
+			# R117: once raised, key is the fighter's own on the field, mu the same ("" before). res: it went to the Reserve;
+			# val: how good a body it is, the order Raise the best tries them in
+			"mu": "" if mu == null else "m" + J.s(mu), "first": J.t(J.g(c, "first")), "stage": J.n(J.g(m, "stage")) if J.t(m) else 0.0,
+			"cd": J.s(J.g(c, "cd")) if J.t(J.g(c, "cd")) else "", "res": J.t(J.g(c, "res")), "val": J.n(L_GameRuns.bodyValue(c))},
 		"l_elite": tx("Elite"), "l_boss": tx("Boss"), "l_armed": tx("Armed"), "l_chance": tx("raise chance")}
 	return _place(key)
 
@@ -1608,11 +1614,14 @@ static func raise_reserve_n() -> int:
 static func raise_reserve() -> void:   # as Raise the best does for the army: salts on bosses and elites
 	var P_ = J.g(S(), "player")
 	var first := true
+	var rose := false
 	for c in _reserve_bodies():
 		if not J.t(L_GamePhasesTown.reserveRoom()) or (not first and J.t(L_GamePantheon.vowWarn("raise"))): break   # a vow asks again before it is broken
 		if J.n(J.g(P_, "mana")) < J.n(L_GameRuns.raiseCost(c)): continue
 		first = false
 		L_GameRuns.tryRaise(J.g(c, "id"), J.n(J.g(S(), "salts")) > 0.0 and (J.t(J.g(c, "boss")) or J.t(J.g(c, "elite"))), true)
+		rose = rose or J.eq(J.g(c, "result"), "raised")
+	if rose: L_GamePlayer.refused = null
 
 static func raise_all_btn() -> String:
 	return "<div class=\"btns\"><button class=\"btn small primary\" data-a=\"raisebest\" title=\"Tries every body, most valuable first; uses salts on bosses and elites\">Raise all to the Reserve</button></div>" if raise_reserve_n() >= 2 else ""

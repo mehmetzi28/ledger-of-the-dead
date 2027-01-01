@@ -887,7 +887,7 @@ static func notify(m = null, c = null):
 static func freshState():
 	var _f1 = func(k = null):
 		return [k, 0.0]
-	return {"v": 2.0, "day": 1.0, "watches": L_GameData.WATCHES, "uid": 0.0, "mode": "town", "run": null, "notices": [], "runs": 0.0, "kills": {}, "tower": {"best": 0.0, "got": {}}, "inv": [], "equip": {"weapon": null, "armor": null, "relic": null}, "player": {"id": "p", "name": "You", "lvl": 1.0, "xp": 0.0, "pts": 3.0, "hp": 0.0, "mana": 0.0, "shield": 0.0, "stats": {"strength": 4.0, "constitution": 4.0, "intelligence": 4.0, "will": 4.0}, "sp": 0.0, "skills": {}, "skMod": {}, "cmd": {"a": 0.0, "h": 0.0}}, "army": [], "quest": {"kills": 0.0, "rooms": 0.0, "clears": 0.0, "claimed": false}, "gold": 0.0, "trophies": {}, "belt": {"hp": 0.0, "mp": 0.0}, "stash": {}, "prep": {}, "comm": null, "bm": null, "spec": {}, "embalm": [], "dread": L_GameDread.DREAD_START, "orders": null, "unpaid": {}, "shop": null, "bagLv": 0.0, "salts": 0.0, "tips": {}, "ngp": 0.0, "firstRaise": 1.0, "few": 1.0, "mod": null, "hist": [], "story": {}, "life": J.call_static("Object", "fromEntries", [J.mc_map(L_GameGateRules.LIFE_KEYS, _f1)]), "build": {}, "dust": 0.0, "bounty": null, "heat": {}, "heatMax": {}, "raids": [], "raidOrders": [], "raidLog": [], "abbey": L_GameAbbey.abbeyFix(null), "inscriptions": [], "endHist": [], "ending": null, "lastPage": 0.0, "cycle": null, "rift": {"best": 0.0}, "siege": {"next": 0.0, "pending": false, "dmg": null, "warned": 0.0}, "reserve": [], "waiting": [], "memorial": [], "honor": null, "loadouts": [{"n": "", "s": null}, {"n": "", "s": null}, {"n": "", "s": null}], "rival": L_GameRivalTrials.rivalDef(), "trials": L_GameRivalTrials.trialDef(), "pacts": [], "ally": null}
+	return {"v": 2.0, "day": 1.0, "watches": L_GameData.WATCHES, "uid": 0.0, "mode": "town", "run": null, "notices": [], "runs": 0.0, "kills": {}, "tower": {"best": 0.0, "got": {}}, "inv": [], "behind": [], "equip": {"weapon": null, "armor": null, "relic": null}, "player": {"id": "p", "name": "You", "lvl": 1.0, "xp": 0.0, "pts": 3.0, "hp": 0.0, "mana": 0.0, "shield": 0.0, "stats": {"strength": 4.0, "constitution": 4.0, "intelligence": 4.0, "will": 4.0}, "sp": 0.0, "skills": {}, "skMod": {}, "cmd": {"a": 0.0, "h": 0.0}}, "army": [], "quest": {"kills": 0.0, "rooms": 0.0, "clears": 0.0, "claimed": false}, "gold": 0.0, "trophies": {}, "belt": {"hp": 0.0, "mp": 0.0}, "stash": {}, "prep": {}, "comm": null, "bm": null, "spec": {}, "embalm": [], "dread": L_GameDread.DREAD_START, "orders": null, "unpaid": {}, "shop": null, "bagLv": 0.0, "salts": 0.0, "tips": {}, "ngp": 0.0, "firstRaise": 1.0, "few": 1.0, "mod": null, "hist": [], "story": {}, "life": J.call_static("Object", "fromEntries", [J.mc_map(L_GameGateRules.LIFE_KEYS, _f1)]), "build": {}, "dust": 0.0, "bounty": null, "heat": {}, "heatMax": {}, "raids": [], "raidOrders": [], "raidLog": [], "abbey": L_GameAbbey.abbeyFix(null), "inscriptions": [], "endHist": [], "ending": null, "lastPage": 0.0, "cycle": null, "rift": {"best": 0.0}, "siege": {"next": 0.0, "pending": false, "dmg": null, "warned": 0.0}, "reserve": [], "waiting": [], "memorial": [], "honor": null, "loadouts": [{"n": "", "s": null}, {"n": "", "s": null}, {"n": "", "s": null}], "rival": L_GameRivalTrials.rivalDef(), "trials": L_GameRivalTrials.trialDef(), "pacts": [], "ally": null}
 
 static func newGame():
 	L_GameData.S = freshState()
@@ -1134,6 +1134,7 @@ static func normalizeSave(src = null):
 		return (not not (((it is Array or it is Dictionary or (it and it == it)) and J.t(J.gi(L_GameData.ITEM, (it.get("id") if it is Dictionary else J.g(it, "id"))))) and J.eq(J.typeof_((it.get("u") if it is Dictionary else J.g(it, "u"))), "number")))
 	var okItem = _f7
 	J.sk(g[0], "inv", J.mc_filter(J.g(g[0], "inv"), okItem))
+	g[0]["behind"] = L_GameRuns.behind_fix(g[0].get("behind"))
 	for k_6 in J.keys(J.g(g[0], "equip")):
 		if not J.mc_includes(L_GameData.GEAR_SLOTS, k_6):
 			J.del(J.g(g[0], "equip"), k_6)
@@ -1385,6 +1386,8 @@ static func normalizeSave(src = null):
 	var _f54 = func(m_12 = null):
 		return (J.call_static("Object", "values", [(m_12.get("eq") if m_12 is Dictionary else J.g(m_12, "eq"))]) if J.t((m_12.get("eq") if m_12 is Dictionary else J.g(m_12, "eq"))) else [])
 	J.mc_forEach(J.mcall(J.g(g[0], "inv"), "concat", J.concat_all([[J.call_static("Object", "values", [J.g(g[0], "equip")])], J.to_array(J.mc_map(J.mcall(J.g(g[0], "army"), "concat", J.concat_all([[J.g(g[0], "reserve"), J.g(g[0], "waiting")], J.to_array(J.mc_map(J.g(g[0], "raids"), _f53))])), _f54)), [(J.g(J.g(g[0], "shop"), "stock") if J.t(J.g(g[0], "shop")) else [])]])), fixRo)
+	for e in g[0]["behind"]:
+		if e.has("ro"): J.fcall(fixRo, [e])
 	J.del(P_, "dots")
 	J.del(P_, "st")
 	J.del(P_, "debuff")

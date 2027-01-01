@@ -48,6 +48,15 @@ static var on := false      # is this fight one with turns? (begin)
 const FIELD := 4            # those who stand at once, of yours and of theirs; the rest wait and fill the gaps at the start of a round
 const BURN := 2.0           # a round of a night takes this much light, and counts so often for the rival who walks below
 const RAGE_AT := 5.0        # from the round after this one the hunter who has never lost hits harder (L_GameNights.rage)
+## The hunter who has never lost: his health past NEVER_ROUNDS rounds counts only to the power NEVER_LONG, and s is how many times shorter that
+## makes the fight (kept in his mark, e.never; 1: as he was). He strikes s ^ NEVER_HAND times a round for it (_again), and each round counts as
+## s ^ NEVER_RAGE for his rage: keep that under RAGE_AT, or it grows before the log has said so. Each
+## blow stays as heavy as it was: one heavier blow a round fells one of yours at most, so that alone made him easier.
+static var NEVER_ROUNDS := 8.0
+static var NEVER_LONG := 0.5
+static var NEVER_HAND := 0.45
+static var NEVER_GATE := {0: 1.52, 1: 1.68, 2: 2.32, 3: 0.95, 4: 1.78, 5: 1.15, 6: 1.7}   # and by gate, his strikes times this
+static var NEVER_RAGE := 0.5
 const TAUNT_LESS := 0.5     # what a taunting vanguard does not take
 const SHIELD := 1.5         # Bone Shield, of the mender's attack; twice that while a foe gathers
 ## The great blows that cost your side health. One that is stopped (_held) leaves the foe open: sundered, and a clean body if it falls so.
@@ -195,7 +204,9 @@ static func line_up() -> Array:
 	var f := []
 	for b in [true, false]:
 		for e in L_GameRuns.liveFoes():
-			if J.t(e.get("boss")) == b: f.append(_turn(e, "foe"))
+			if J.t(e.get("boss")) == b:
+				f.append(_turn(e, "foe"))
+				for i in _again(e): f.append(_turn(e, "foe").merged({"again": true}))
 	var out := []
 	var i := 0
 	var k := 0
@@ -207,6 +218,15 @@ static func line_up() -> Array:
 			out.append(f[k])
 			k += 1
 	return out
+
+
+## How many strikes more the hunter who has never lost has this round: together about what the longer fight would have had.
+static func _again(e: Dictionary) -> int:
+	var s := J.n(e.get("never", 1.0))
+	if s <= 1.0: return 0
+	var n: float = pow(s, NEVER_HAND) * NEVER_GATE.get(int(J.n(L_GameData.S.run.di)), 1.0)
+	var t := J.n(L_GameData.S.run.turn)
+	return maxi(0, int(floorf(t * n) - floorf((t - 1.0) * n)) - 1)
 
 
 ## Why this fighter can not do that now, or "".
@@ -275,11 +295,14 @@ static func view():
 	var d := _rnd(r)
 	var now := up()
 	var order := [{"k": "p", "side": "you", "done": now != "p", "lost": false, "waited": false}]
+	var ahead := {}   # a foe's turns still to come before this one: a stun takes only so many of them
 	for x in (line_up() if now == "p" else d.ord):
 		var u = fighter(x.k)
 		if u == null or (J.n(u.hp) <= 0.0 and not x.done): continue
 		var o: Dictionary = x.duplicate()
-		if not o.done: o.lost = J.t(u.get("stun")) if x.side == "foe" else J.t(L_GameBossKits.lockedNow(u))
+		if not o.done:
+			o.lost = _num(u.get("stun")) > ahead.get(x.k, 0.0) if x.side == "foe" else J.t(L_GameBossKits.lockedNow(u))
+			ahead[x.k] = ahead.get(x.k, 0.0) + 1.0
 		order.append(o)
 	var moves := []
 	var m = fighter(now) if now != "p" else null
@@ -427,10 +450,15 @@ static func weigh(r: Dictionary, list: Array) -> void:
 			for e in list:
 				if lord.call(e) and J.t(e.get("abil")): e["abilT"] = J.n(e.get("abilT")) + BOSS_LATE[int(easy)]
 	rounds *= pow(minf(1.0, (1.0 + FIELD) / (1.0 + field().size())), CROWD)
+	var s := 1.0
+	if rounds > NEVER_ROUNDS and list.any(func(e): return e.has("never")):
+		s = pow(rounds / NEVER_ROUNDS, 1.0 - NEVER_LONG)
+		rounds /= s
 	var k := rounds * L_GameWake.round_of(1) * maxf(1.0, float(list.size()) / FIELD) / maxf(1.0, all)
 	for e in list:
 		var part := J.n(e.hp) / maxf(1.0, J.n(e.maxHp))   # one that comes in wounded stays so
 		L_GameNight._scale(e, k, bite)
+		if e.has("never"): e["never"] = s
 		if part < 1.0: e["hp"] = maxf(1.0, J.m_round(J.n(e.maxHp) * part))
 	L_GameWake.seen = [snappedf(was, 0.01), int(easy)]
 	if easy: L_GameWake.rouse(r, list, bite)
@@ -550,6 +578,7 @@ static func _go(r: Dictionary) -> void:
 			_beat(r, o.k)
 		else:
 			o.done = true
+			if o.get("again") and J.t(u.get("charging")): continue   # he gathers
 			o.lost = J.t(u.get("stun"))
 			_beat(r, o.k)
 			var hp := J.n(L_GameData.S.player.hp)
@@ -557,7 +586,12 @@ static func _go(r: Dictionary) -> void:
 			var mv := _gathers(u)
 			var named = u.get("edictT")
 			var side := L_GameRuns.allies().filter(func(a): return J.n(a.hp) > 0.0).map(func(a): return [a, J.n(a.hp)]) if mv != "" else []
-			if L_GameRuns.foe_turn(u) == L_GameRuns.OVER:
+			var he: Dictionary = u
+			var abil = he.get("abil")
+			if o.get("again"): he["abil"] = null   # a strike, and no step nearer to his great blow
+			var how := L_GameRuns.foe_turn(he)
+			if o.get("again"): he["abil"] = abil
+			if how == L_GameRuns.OVER:
 				return
 			if mv != "" and _held(r, u, mv, named, side): _open(r, u)
 			if _goes_on(r) and J.n(u.hp) > 0.0:

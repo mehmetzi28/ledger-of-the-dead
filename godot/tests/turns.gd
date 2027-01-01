@@ -626,6 +626,37 @@ static func _top() -> void:
 		eq.call(L_GameNights.rage_at(), 5.0)
 		T.on = false
 		eq.call(L_GameNights.rage_at(), 8.0))
+	test.call("the hunter who has never lost: past NEVER_ROUNDS his health shrinks, and for it he strikes more often and his rage comes sooner", func():
+		field.call(["vanguard", "striker", "mender"], [foe.call()])
+		T.on = true
+		var hunter := func(rounds: float) -> Dictionary:
+			var hp: float = rounds * L_GameWake.round_of(1)
+			var e: Dictionary = foe.call({"boss": true, "never": 1.0, "hp": hp, "maxHp": hp, "atk": 100.0})
+			T.weigh({"di": 1.0, "weigh": ["boss"]}, [e])
+			return e
+		var short: Dictionary = hunter.call(T.NEVER_ROUNDS - 1.0)
+		same_.call(short.never, 1.0, "a short fight is as it was")
+		eq.call(L_GameNights.rage_from(1.0), T.RAGE_AT + 1.0)
+		var long: Dictionary = hunter.call(T.NEVER_ROUNDS * 2.4)
+		ok.call(absf(long.never - pow(2.4, 1.0 - T.NEVER_LONG)) < 0.01, str(long.never))
+		ok.call(absf(long.maxHp / L_GameWake.round_of(1) - T.NEVER_ROUNDS * pow(2.4, T.NEVER_LONG)) < 0.1)
+		eq.call(long.atk, short.atk, "his blows start no heavier")
+		var r: Dictionary = L_GameData.S.run
+		r.turn = L_GameNights.rage_from(long.never) - 1.0
+		eq.call(L_GameData.enrage(long), 1.0)
+		r.turn += 1.0
+		ok.call(L_GameData.enrage(long) > 1.0, "the round the log warns of")
+		ok.call(is_equal_approx(L_GameData.enrage(long), pow(L_GameNights.RAGE, r.turn * pow(long.never, T.NEVER_RAGE) - T.RAGE_AT)), "his rounds count for more")
+		r.di = 1.0
+		r.enemies = [long]
+		var strikes := 0
+		for t in range(1, 21):
+			r.turn = float(t)
+			strikes += 1 + T._again(long)
+			eq.call(T._again(short) + T._again(foe.call({"boss": true})), 0, "nobody else")
+			eq.call(T.line_up().filter(func(x): return x.side == "foe").size(), 1 + T._again(long), "each a turn of its own")
+		eq.call(strikes, maxi(20, int(20.0 * pow(long.never, T.NEVER_HAND) * T.NEVER_GATE.get(1, 1.0))), "they add up over the rounds, one a round at least")
+		eq.call(",".join(load("res://scripts/turns_hud.gd").ids([{"k": "e1"}, {"k": "m1"}, {"k": "e1"}])), "e1/1,m1/0,e1/0", "and a face of its own"))
 	test.call("the old orders are off the bar and refused; Guard stays", func():
 		field.call(["vanguard", "striker", "mender"], [foe.call()])
 		var html: String = L_UiScreens.cmdHTML()
@@ -698,6 +729,23 @@ static func _top() -> void:
 		eq.call(V.voice_for(full.slice(0, 3), "death", 2), 1, "then the oldest")
 		eq.call(V.voice_for([[2, "curse", 5], [2, "kill", 2]], "blade", 1), -1)
 		eq.call(V.voice_for([[2, "curse", 5], [2, "kill", 2]], "death", 2), 1, "one that matters is always heard"))
+	test.call("the hunter who has never lost gets back no more of his blow than a share of the health it found, and only in his shortened fight", func():
+		var back := func(never) -> Array:   # what an avenger with 10 HP left returns (30%), and what that share of 10 does to him
+			var k: String = field.call(["striker"], [foe.call({"boss": true, "role": "reaper", "atk": 50000.0})])[0]
+			var m: Dictionary = L_GameData.S.army[0]
+			var e: Dictionary = L_GameData.S.run.enemies[0]
+			m.merge({"spec": "avenger", "hp": 10.0}, true)
+			if never != null: e["never"] = never
+			e["it"] = {"k": "atk", "t": k}
+			L_GameRuns.foe_turn(e)
+			var lost: float = e.maxHp - e.hp
+			L_GameRuns.hurtFoe(e, 3.0, "phys")
+			return [lost, e.maxHp - e.hp - lost]
+		var his: Array = back.call(3.0)
+		ok.call(his[0] > 0.0, "something returns")
+		eq.call(his[0], his[1])
+		ok.call(back.call(null)[0] > 1000.0, "any other fight: of the whole blow")
+		eq.call(back.call(1.0)[0], back.call(null)[0], "and his own when it was not shortened"))
 	test.call("every word of it is in Turkish too", func():
 		var words: Array = T.STRIKE.values() + T.ROLE.values().map(func(x): return x[0]) + T.ROLE.values().map(func(x): return x[1])
 		for w in RegEx.create_from_string("return \"([A-Z][^\"]+)\"|\"([A-Z][^\"]+\\.)\"").search_all(FileAccess.get_file_as_string("res://game/game_turns.gd")):

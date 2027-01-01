@@ -265,7 +265,7 @@ static func _top():
 		L_GameCuts.cutRelease(k_30)
 	var _f52 = func(k_31 = null):
 		var r_1 = L_GameTown2.embRaise(J.n(k_31))
-		L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": ((("The kept body rises: " + J.s((r_1.get("minion") if r_1 is Dictionary else J.g(r_1, "minion")))) + ".") if J.t((r_1.get("ok") if r_1 is Dictionary else J.g(r_1, "ok"))) else ((r_1.get("m") if r_1 is Dictionary else J.g(r_1, "m")) if J.t((r_1.get("m") if r_1 is Dictionary else J.g(r_1, "m"))) else "The kept body does not answer. It is gone.")), "c": ("ok" if J.t((r_1.get("ok") if r_1 is Dictionary else J.g(r_1, "ok"))) else "bad")} if (r_1 is Array or r_1 is Dictionary or (r_1 and r_1 == r_1)) else {"mk": 1.0, "m": "Your army and the Reserve are full.", "c": "bad"})
+		L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": ((("The kept body rises: " + J.s((r_1.get("minion") if r_1 is Dictionary else J.g(r_1, "minion")))) + ".") if J.t((r_1.get("ok") if r_1 is Dictionary else J.g(r_1, "ok"))) else ((r_1.get("m") if r_1 is Dictionary else J.g(r_1, "m")) if J.t((r_1.get("m") if r_1 is Dictionary else J.g(r_1, "m"))) else "The kept body does not answer. It is gone.")), "c": ("ok" if J.t((r_1.get("ok") if r_1 is Dictionary else J.g(r_1, "ok"))) else "bad")} if (r_1 is Array or r_1 is Dictionary or (r_1 and r_1 == r_1)) else null)   # turned down: tryRaise has said why
 	var _f53 = func(k_32 = null):
 		var g_3 = L_GameTown2.yardSell(J.n(k_32))
 		L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": (("Sold at the Grave Market for " + J.s(g_3)) + " gold."), "c": "ok"} if (g_3 is Array or g_3 is Dictionary or (g_3 and g_3 == g_3)) else null)
@@ -316,7 +316,7 @@ static func _top():
 			L_UiIcons.ui["msg"] = {"mk": 1.0, "m": (("The body takes a graft of " + J.s(n_2)) + "."), "c": "ok"}
 	var _f71 = func(k_42 = null):
 		var r_2 = L_GameGarden.gardenRaise(J.n(k_42))
-		L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": ((("The garden gives it back: " + J.s((r_2.get("minion") if r_2 is Dictionary else J.g(r_2, "minion")))) + ".") if J.t((r_2.get("ok") if r_2 is Dictionary else J.g(r_2, "ok"))) else ((r_2.get("m") if r_2 is Dictionary else J.g(r_2, "m")) if J.t((r_2.get("m") if r_2 is Dictionary else J.g(r_2, "m"))) else "It does not answer. The plot is empty.")), "c": ("ok" if J.t((r_2.get("ok") if r_2 is Dictionary else J.g(r_2, "ok"))) else "bad")} if (r_2 is Array or r_2 is Dictionary or (r_2 and r_2 == r_2)) else {"mk": 1.0, "m": "Your army and the Reserve are full.", "c": "bad"})
+		L_UiIcons.ui["msg"] = ({"mk": 1.0, "m": ((("The garden gives it back: " + J.s((r_2.get("minion") if r_2 is Dictionary else J.g(r_2, "minion")))) + ".") if J.t((r_2.get("ok") if r_2 is Dictionary else J.g(r_2, "ok"))) else ((r_2.get("m") if r_2 is Dictionary else J.g(r_2, "m")) if J.t((r_2.get("m") if r_2 is Dictionary else J.g(r_2, "m"))) else "It does not answer. The plot is empty.")), "c": ("ok" if J.t((r_2.get("ok") if r_2 is Dictionary else J.g(r_2, "ok"))) else "bad")} if (r_2 is Array or r_2 is Dictionary or (r_2 and r_2 == r_2)) else null)   # turned down: tryRaise has said why
 	var _f72 = func():
 		var c_6 = L_GameData.S.get("apprCand")
 		if ((c_6 is Array or c_6 is Dictionary or (c_6 and c_6 == c_6)) and J.t(L_GameAppr.apprRecruit())):
@@ -516,7 +516,7 @@ static func _top():
 		var i_14 = (_d146[0] if _d146 is Array and _d146.size() > 0 else J.gi(_d146, 0.0))
 		var u_5 = (_d146[1] if _d146 is Array and _d146.size() > 1 else J.gi(_d146, 1.0))
 		if not J.t(L_GameAppr.apprTake(J.n(i_14), J.n(u_5))):
-			L_UiIcons.ui["msg"] = {"mk": 1.0, "m": "Your army and the Reserve are full.", "c": "bad"}
+			_refuse("Your army and the Reserve are full.")
 	var _f147 = func(k_90 = null):
 		var a_6 = J.gi(L_GameAppr.apprL(), J.n(k_90))
 		if ((a_6 is Array or a_6 is Dictionary or (a_6 and a_6 == a_6)) and J.t(L_GameAppr.apprGift(J.n(k_90)))):
@@ -553,7 +553,7 @@ static func _top():
 			if ((m_6 is Array or m_6 is Dictionary or (m_6 and m_6 == m_6)) and J.t(L_GameWorkshop.replacePart((m_6.get("uid") if m_6 is Dictionary else J.g(m_6, "uid")), s_1, k_94))):
 				L_UiIcons.ui["msg"] = {"mk": 1.0, "m": (J.s((m_6.get("nick") if m_6 is Dictionary else J.g(m_6, "nick"))) + " takes the new part."), "c": "ok"}
 			else:
-				L_UiIcons.ui["msg"] = {"mk": 1.0, "m": "That part cannot go in now.", "c": "bad"}
+				_refuse("That part cannot go in now.")
 			return null
 		J.si(W, s_1, ("" if J.eq(J.gi(W, s_1), k_94) else k_94))
 		var i_15 = J.mc_indexOf(L_GameWorkshop.CONS_SLOTS, s_1)
@@ -582,7 +582,7 @@ static func _top():
 		if J.t(L_GameWorkshop.repairCons(J.n((a_7[0] if a_7 is Array and a_7.size() > 0 else J.gi(a_7, 0.0))), J.eq((a_7[1] if a_7 is Array and a_7.size() > 1 else J.gi(a_7, 1.0)), "o"))):
 			L_UiIcons.ui["msg"] = {"mk": 1.0, "m": (J.s((m_8.get("nick") if m_8 is Dictionary else J.g(m_8, "nick"))) + " is mended."), "c": "ok"}
 		else:
-			L_UiIcons.ui["msg"] = {"mk": 1.0, "m": "Not now: the gold, the dust or a place for it is missing.", "c": "bad"}
+			_refuse("Not now: the gold, the dust or a place for it is missing.")
 	var _f160 = func(k_98 = null):
 		var W_2 = L_UiArmy.wsSt()
 		if ((k_98 is String and k_98 == "") or J.eq((W_2.get("r") if W_2 is Dictionary else J.g(W_2, "r")), J.n(k_98))):
@@ -697,7 +697,7 @@ static func _top():
 		L_GameBuilds.useSgn()
 	var _f196 = func(k_124 = null):
 		if not J.t(L_GameRivalArc.wager((null if (k_124 is String and k_124 == "none") else J.n(k_124)))):
-			L_UiIcons.ui["msg"] = {"m": "They will not take that one.", "c": "bad"}
+			_refuse("They will not take that one.")
 	var _f197 = func():
 		L_GameRivalArc.startRivalGate()
 	var _f198 = func():
@@ -706,7 +706,7 @@ static func _top():
 		L_GameRivalArc.arcEnd(k_125)
 	var _f200 = func(k_126 = null):
 		if not J.t(L_GameRivalArc.allyTrade(J.n(k_126))):
-			L_UiIcons.ui["msg"] = {"m": "They will not take that one.", "c": "bad"}
+			_refuse("They will not take that one.")
 	var _f201 = func(k_127 = null):
 		var a_15 = J.mc_split(k_127, "|")
 		L_GameFaithStory.chooseMod((a_15[0] if a_15 is Array and a_15.size() > 0 else J.gi(a_15, 0.0)), (a_15[1] if a_15 is Array and a_15.size() > 1 else J.gi(a_15, 1.0)))
@@ -1238,7 +1238,7 @@ static func _top():
 		if not J.t(L_GameCollection.titleInscribe(k_213)):
 			var w = L_GameCollection.inscWhy(k_213)
 			if (w is Array or w is Dictionary or (w and w == w)):
-				L_UiIcons.ui["msg"] = {"m": (("Cannot inscribe: " + J.s(w)) + "."), "c": "bad"}
+				_refuse("Cannot inscribe: " + J.s(w) + ".")
 	var _f343 = func(k_214 = null):
 		L_UiIcons.ui["coll"] = (k_214 if ((k_214 is String and k_214 == "ms") or (k_214 is String and k_214 == "cos")) else "tt")
 	var _f344 = func(k_215 = null):
@@ -1370,7 +1370,7 @@ static func _top():
 			L_UiIcons.ui["msg"] = null
 		else:
 			L_UiIcons.ui["confirm"] = "new"
-	ACTIONS = {"equip": _f1, "unequip": _f2, "tab": _f3, "bes": _f4, "ttfam": _f5, "besg": _f6, "discard": _f7, "alloc": _f8, "learn": _f9, "ngppick": _f10, "rune": _f11, "ascpick": _f13, "carrypick": _f14, "ngppact": _f15, "cappath": _f16, "ngp": _f17, "tip": _f18, "tipsoff": _f19, "tipson": _f20, "tipsreset": _f21, "sound": _f22, "buypot": _f24, "buyitem": _f25, "selltro": _f26, "selltroall": _f27, "sellalltro": _f28, "buysalt": _f29, "buysaltmax": _f30, "buybag": _f31, "empower": _f32, "forge": _f33, "hfb": _f34, "hfs": _f35, "hfl": _f36, "hforge": _f41, "twforge": _f45, "hfsw": _f46, "hfswap": _f47, "spec": _f48, "respec": _f49, "embkeep": _f50, "cutrel": _f51, "release": _f362, "embraise": _f52, "yardsell": _f53, "ord": _f54, "dawn": _f57, "dawnx": _f58, "plan": _f59, "tithe": _f61, "standwatch": _f62, "gcall": _f63, "gward": _f64, "form": _f65, "plant": _f66, "fert": _f67, "gsel": _f69, "graft": _f70, "gdnraise": _f71, "aprec": _f72, "pstake": _f73, "apset": _f74, "apord": _f76, "apheir": _f78, "spell": _f79, "spslot": _f80, "spun": _f81, "wisp": _f82, "bcall": _f83, "pitpick": _f84, "pittac": _f88, "pitstep": _f89, "pitturn": _f90, "pitall": _f91, "pitbet": _f92, "pitex": _f93, "pitdecl": _f94, "rsstudy": _f95, "runeto": _f96, "rslearn": _f97, "pslens": _f98, "psdrill": _f99, "pssalt": _f101, "pstrap": _f102, "psdoor": _f104, "psrest": _f105, "psrub": _f106, "pscloth": _f107, "pscv": _f108, "psab": _f109, "psdv": _f111, "pscut": _f112, "pshf": _f113, "pshfsel": _f115, "crsel": _f116, "cradd": _f117, "crtype": _f118, "crpost": _f120, "crtrap": _f122, "cruntrap": _f124, "crshare": _f126, "crdef": _f127, "crwatch": _f128, "schl": _f129, "scdp": _f130, "scrt": _f131, "scrp": _f132, "scfd": _f133, "pitgo": _f134, "pitrr": _f135, "pitbody": _f137, "spk": _f138, "sobind": _f139, "soemp": _f140, "wxcall": _f141, "apsel": _f142, "apgive": _f143, "aptake": _f145, "apgift": _f147, "apdis": _f148, "retire": _f149, "wsslot": _f150, "wspick": _f153, "wssew": _f155, "wscut": _f156, "wsbuild": _f157, "wsfix": _f158, "wsrep": _f160, "phylbind": _f165, "phylshatter": _f166, "hunger": _f167, "callomen": _f168, "brewx": _f169, "prep": _f170, "burn": _f171, "comm": _f172, "bmt": _f173, "brew": _f174, "raisesalt": _f175, "raisebest": _f176, "raiseres": _f177, "raiseressalt": _f178, "mark": _f179, "tores": _f180, "toarmy": _f181, "swapo": _f182, "swap": _f183, "rsort": _f184, "gatearmy": _f185, "gateres": _f186, "event": _f187, "door": _f188, "cmd": _f189, "rally": _f190, "craftc": _f191, "mspec": _f192, "charm": _f194, "sgn": _f195, "wager": _f196, "rgate": _f285, "reck": _f198, "rend": _f199, "atrade": _f200, "skmod": _f201, "build": _f202, "claimb": _f203, "fusepick": _f204, "fuse": _f205, "salvage": _f208, "sjunk": _f210, "ench": _f211, "cx": _f212, "cxpath": _f213, "enchadd": _f216, "temper": _f217, "enchline": _f218, "music": _f219, "mvol": _f221, "view": _f225, "dlsave": _f226, "loadfile": _f227, "dropfile": _f228, "goal": _f229, "fold": _f230, "sort": _f231, "mk": _f232, "lock": _f234, "asort": _f235, "mdet": _f236, "mtab": _f237, "mrow": _f238, "afr": _f239, "agb": _f240, "asv": _f241, "aqt": _f242, "war": _f243, "gdet": _f244, "gpick": pick_gate, "apick": pick_minion, "agoto": goto_minion, "fuse2": pick_second, "wsopen": pick_cons, "gplot": pick_plot, "mkpick": pick_good, "sgopen": open_siege, "tsel": _f245, "tmap": _f246, "bsel": _f247, "keys": _f248, "renameo": _f249, "renamex": _f250, "rename": _f251, "honour": _f252, "memall": _f253, "wagain": _f254, "dmrest": _f255, "maus": _f256, "head": _f257, "losave": _f258, "louse": _f259, "loreno": _f260, "lorenx": _f261, "loren": _f262, "awaken": _f263, "reforge": _f264, "rift": _f265, "gsub": _f266, "vnode": _f267, "vpick": _f268, "vvil": _f270, "vbury": _f272, "vscout": _f273, "venc": _f274, "vsite": _f275, "vraise": _f276, "trial": _f277, "rsig": _f278, "attune": _f279, "wdive": _f280, "rheart": _f281, "runlock": _f282, "rdep": _f283, "rcmd": _f284, "rtgt": _f286, "rnight": _f287, "expc": _f288, "rsq": _f290, "raid": _f292, "recall": _f302, "siegego": _f303, "sguard": _f304, "swall": _f305, "sroad": _f306, "swork": _f307, "cxgo": _f308, "repair": _f309, "selltier": _f310, "salvtier": _f311, "junk": _f312, "sellitem": _f313, "skreset": _f315, "claim": _f316, "notesall": _f317, "dismiss": _f318, "enter": _f320, "sweep": _f321, "pick": _f322, "give": _f323, "take": _f324, "settings": _f325, "ult": _f328, "swear": _f329, "renounce": _f330, "heat": _f331, "mkcode": _f334, "copycode": _f335, "loadcode": _f340, "wear": _f341, "insc": _f342, "collsub": _f343, "coswear": _f344, "cxq": _f347, "ttf": _f348, "tower": _f349, "act": _f350, "turn": _f350t, "target": _f351, "bagsl": _f354, "lostv": _f355, "flee": _f356, "raise": _f357, "descend": _f358, "town": _f359, "retry": _f360, "rest": _f361, "ending": _f363, "inscribe": _f364, "lplater": _f365, "lpopen": _f366, "lpseen": _f367, "cross": _f368, "ngmode": _f369, "ngstep": _f370, "ngcode": _f372, "plogon": _f373, "plogoff": _f374, "plogexp": _f375, "plogclr": _f376, "newgame": _f377}
+	ACTIONS = {"equip": _f1, "unequip": _f2, "tab": _f3, "bes": _f4, "ttfam": _f5, "besg": _f6, "discard": _f7, "alloc": _f8, "learn": _f9, "ngppick": _f10, "rune": _f11, "ascpick": _f13, "carrypick": _f14, "ngppact": _f15, "cappath": _f16, "ngp": _f17, "tip": _f18, "tipsoff": _f19, "tipson": _f20, "tipsreset": _f21, "sound": _f22, "buypot": _f24, "buyitem": _f25, "selltro": _f26, "selltroall": _f27, "sellalltro": _f28, "buysalt": _f29, "buysaltmax": _f30, "buybag": _f31, "empower": _f32, "forge": _f33, "hfb": _f34, "hfs": _f35, "hfl": _f36, "hforge": _f41, "twforge": _f45, "hfsw": _f46, "hfswap": _f47, "spec": _f48, "respec": _f49, "embkeep": _f50, "cutrel": _f51, "release": _f362, "embraise": _f52, "yardsell": _f53, "ord": _f54, "dawn": _f57, "dawnx": _f58, "plan": _f59, "tithe": _f61, "standwatch": _f62, "gcall": _f63, "gward": _f64, "form": _f65, "plant": _f66, "fert": _f67, "gsel": _f69, "graft": _f70, "gdnraise": _f71, "aprec": _f72, "pstake": _f73, "apset": _f74, "apord": _f76, "apheir": _f78, "spell": _f79, "spslot": _f80, "spun": _f81, "wisp": _f82, "bcall": _f83, "pitpick": _f84, "pittac": _f88, "pitstep": _f89, "pitturn": _f90, "pitall": _f91, "pitbet": _f92, "pitex": _f93, "pitdecl": _f94, "rsstudy": _f95, "runeto": _f96, "rslearn": _f97, "pslens": _f98, "psdrill": _f99, "pssalt": _f101, "pstrap": _f102, "psdoor": _f104, "psrest": _f105, "psrub": _f106, "pscloth": _f107, "pscv": _f108, "psab": _f109, "psdv": _f111, "pscut": _f112, "pshf": _f113, "pshfsel": _f115, "crsel": _f116, "cradd": _f117, "crtype": _f118, "crpost": _f120, "crtrap": _f122, "cruntrap": _f124, "crshare": _f126, "crdef": _f127, "crwatch": _f128, "schl": _f129, "scdp": _f130, "scrt": _f131, "scrp": _f132, "scfd": _f133, "pitgo": _f134, "pitrr": _f135, "pitbody": _f137, "spk": _f138, "sobind": _f139, "soemp": _f140, "wxcall": _f141, "apsel": _f142, "apgive": _f143, "aptake": _f145, "apgift": _f147, "apdis": _f148, "retire": _f149, "wsslot": _f150, "wspick": _f153, "wssew": _f155, "wscut": _f156, "wsbuild": _f157, "wsfix": _f158, "wsrep": _f160, "phylbind": _f165, "phylshatter": _f166, "hunger": _f167, "callomen": _f168, "brewx": _f169, "prep": _f170, "burn": _f171, "comm": _f172, "bmt": _f173, "brew": _f174, "raisesalt": _f175, "raisebest": _f176, "raiseres": _f177, "raiseressalt": _f178, "mark": _f179, "tores": _f180, "toarmy": _f181, "swapo": _f182, "swap": _f183, "rsort": _f184, "gatearmy": _f185, "gateres": _f186, "event": _f187, "door": _f188, "cmd": _f189, "rally": _f190, "craftc": _f191, "mspec": _f192, "charm": _f194, "sgn": _f195, "wager": _f196, "rgate": _f285, "reck": _f198, "rend": _f199, "atrade": _f200, "skmod": _f201, "build": _f202, "claimb": _f203, "fusepick": _f204, "fuse": _f205, "salvage": _f208, "sjunk": _f210, "ench": _f211, "cx": _f212, "cxpath": _f213, "enchadd": _f216, "temper": _f217, "enchline": _f218, "music": _f219, "mvol": _f221, "view": _f225, "dlsave": _f226, "loadfile": _f227, "dropfile": _f228, "goal": _f229, "fold": _f230, "sort": _f231, "mk": _f232, "lock": _f234, "asort": _f235, "mdet": _f236, "mtab": _f237, "mrow": _f238, "afr": _f239, "agb": _f240, "asv": _f241, "aqt": _f242, "war": _f243, "gdet": _f244, "gpick": pick_gate, "apick": pick_minion, "agoto": goto_minion, "fuse2": pick_second, "wsopen": pick_cons, "gplot": pick_plot, "mkpick": pick_good, "sgopen": open_siege, "tsel": _f245, "tmap": _f246, "bsel": _f247, "keys": _f248, "renameo": _f249, "renamex": _f250, "rename": _f251, "honour": _f252, "memall": _f253, "wagain": _f254, "dmrest": _f255, "maus": _f256, "head": _f257, "losave": _f258, "louse": _f259, "loreno": _f260, "lorenx": _f261, "loren": _f262, "awaken": _f263, "reforge": _f264, "rift": _f265, "gsub": _f266, "vnode": _f267, "vpick": _f268, "vvil": _f270, "vbury": _f272, "vscout": _f273, "venc": _f274, "vsite": _f275, "vraise": _f276, "trial": _f277, "rsig": _f278, "attune": _f279, "wdive": _f280, "rheart": _f281, "runlock": _f282, "rdep": _f283, "rcmd": _f284, "rtgt": _f286, "rnight": _f287, "expc": _f288, "rsq": _f290, "raid": _f292, "recall": _f302, "siegego": _f303, "sguard": _f304, "swall": _f305, "sroad": _f306, "swork": _f307, "cxgo": _f308, "repair": _f309, "selltier": _f310, "salvtier": _f311, "junk": _f312, "sellitem": _f313, "skreset": _f315, "claim": _f316, "notesall": _f317, "dismiss": _f318, "enter": _f320, "sweep": _f321, "pick": _f322, "give": _f323, "take": _f324, "takeleft": func(k = null): L_GameRuns.take_behind(k), "settings": _f325, "ult": _f328, "swear": _f329, "renounce": _f330, "heat": _f331, "mkcode": _f334, "copycode": _f335, "loadcode": _f340, "wear": _f341, "insc": _f342, "collsub": _f343, "coswear": _f344, "cxq": _f347, "ttf": _f348, "tower": _f349, "act": _f350, "turn": _f350t, "target": _f351, "bagsl": _f354, "lostv": _f355, "flee": _f356, "raise": _f357, "descend": _f358, "town": _f359, "retry": _f360, "rest": _f361, "ending": _f363, "inscribe": _f364, "lplater": _f365, "lpopen": _f366, "lpseen": _f367, "cross": _f368, "ngmode": _f369, "ngstep": _f370, "ngcode": _f372, "plogon": _f373, "plogoff": _f374, "plogexp": _f375, "plogclr": _f376, "newgame": _f377}
 	CONFIRM_ACTS = J.data("ui_input", "CONFIRM_ACTS")
 	L_GamePlayer.loadGame()
 	if J.t((L_GamePlayer.OPEN_HELP.get("on") if L_GamePlayer.OPEN_HELP is Dictionary else J.g(L_GamePlayer.OPEN_HELP, "on"))):
@@ -1392,11 +1392,15 @@ static func settled():
 	J.exc_restore(_xs1)
 	render()
 
+static func _refuse(m: String) -> void:   # said at the button; an older answer leaves the page
+	L_UiIcons.ui["msg"] = null
+	L_GamePlayer.refuse(m)
+
 static func vowAsk(k = null):
 	if (not J.t(L_GamePantheon.vowWarn(k)) or J.eq(L_UiIcons.ui.get("vowOk"), J.add(k, L_GameData.S.get("day")))):
 		return false
 	L_UiIcons.ui["vowOk"] = J.add(k, L_GameData.S.get("day"))
-	L_UiIcons.ui["msg"] = {"m": ((("Raising another body breaks your vow to Morrow (no more than " + J.s(L_GamePantheon.MORROW_RAISE)) + " in a run). Press again to raise anyway.") if (k is String and k == "raise") else "Selling a trophy breaks your vow to Ulm. Press again to sell anyway."), "c": "bad"}
+	_refuse(((("Raising another body breaks your vow to Morrow (no more than " + J.s(L_GamePantheon.MORROW_RAISE)) + " in a run). Press again to raise anyway.") if (k is String and k == "raise") else "Selling a trophy breaks your vow to Ulm. Press again to sell anyway."))
 	return true
 
 static var _RE0 = J.re("^r[0-5]$", "")

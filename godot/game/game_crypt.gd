@@ -743,7 +743,11 @@ static func crRepelled(C = null, L_ = null, band = null, res = null):
 				J.si(L_GameData.S.get("trophies"), k_2, J.add((J.gi(L_GameData.S.get("trophies"), k_2) if J.t(J.gi(L_GameData.S.get("trophies"), k_2)) else 0.0), 1.0))
 	L_GamePurse.psRepelled(L_, band, res)
 	var role = (J.g(J.gi((res.get("fallen") if res is Dictionary else J.g(res, "fallen")), 0.0), "role") if J.t(J.length_((res.get("fallen") if res is Dictionary else J.g(res, "fallen")))) else "vanguard")
-	var it = L_GameRuns.addItem(L_GameData.pickRow(L_GameData.tableFor(rk, ("striker" if (role is String and role == "hexer") else role), (band is String and band == "delvers"), true)))
+	var id = L_GameData.pickRow(L_GameData.tableFor(rk, ("striker" if (role is String and role == "hexer") else role), (band is String and band == "delvers"), true))
+	var it = L_GameRuns.addItem(id)
+	if not J.t(it):
+		L_GameRuns.leave_behind(id)
+		L_GamePlayer.notify("Your bag is full." + L_GameRuns.WAITS, "bad")
 	if (it is Array or it is Dictionary or (it and it == it)):
 		if L_ is Dictionary: L_["item"] = J.g(J.gi(L_GameData.ITEM, (it.get("id") if it is Dictionary else J.g(it, "id"))), "name")
 		else: J.sk(L_, "item", J.g(J.gi(L_GameData.ITEM, (it.get("id") if it is Dictionary else J.g(it, "id"))), "name"))

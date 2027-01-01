@@ -1977,7 +1977,11 @@ func _apply(res: Dictionary) -> void:
 	var prev_mode := str(state.get("mode", ""))
 	var prev_room := int(state.get("run", {}).get("room", -1)) if state.has("run") else -1
 	var prev_turn := int(state.get("run", {}).get("turn", -1)) if state.has("run") else -1
+	var was := _where()
 	state = res.get("state", {})
+	if _where() != was and _say_tw:   # what was said belonged to the page before
+		_say_tw.kill()
+		_toast.modulate.a = 0.0
 	_sync_locale(str(state.get("lang", _menu_lang)))
 	if opts.has("wx") and state.get("wx") is Dictionary:   # R88: --wx=KIND[,SEASON] shows that weather (for shots)
 		var wk := str(opts.wx).split(",")
@@ -2652,6 +2656,8 @@ func _unhandled_input(e: InputEvent) -> void:
 	if state.get("mode") == "night" and e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
 		_night.click()
 		return
+	if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+		arena.end_raisings()   # R117
 	if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and _tray_open != "":
 		_open_tray("")
 	if e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_ESCAPE and _tray_open != "" and _opts_layer == null:
@@ -2687,6 +2693,8 @@ func _unhandled_input(e: InputEvent) -> void:
 		var i := int(key) - 1 if key.is_valid_int() else -1
 		if i >= 0 and i < doors.size():
 			_press("door", str(doors[i].get_meta("ak")).trim_prefix("door:"))
+		else:
+			arena.end_raisings()   # R117: a key with nothing else to do
 		return
 	if state.get("mode") != "battle":
 		return
@@ -4176,6 +4184,7 @@ func _perf(secs: float) -> void:
 			if mesh == null:
 				continue
 			var k := "%s %s" % [mesh.get_class(), mesh.resource_path.get_file() if mesh.resource_path != "" else str(nd.name)]
+			@warning_ignore("integer_division")
 			tri[k] = tri.get(k, 0) + mesh.get_faces().size() / 3 * times
 		var tk := tri.keys()
 		tk.sort_custom(func(a, b): return tri[a] > tri[b])

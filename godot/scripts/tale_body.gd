@@ -97,6 +97,16 @@ func take_lamp(lit := 1.6, reach := 5.0) -> void:
 	_hang()
 
 
+## The raised lantern goes out before the face instead of over the head (radians): seen from the side it would hide it.
+func reach_out(by: float, t: float) -> void:
+	var sk: Skeleton3D = _kit.find_child("Skeleton3D", true, false)
+	var b := Bend.new()
+	b.influence = 0.0
+	b.how = func(s: Skeleton3D) -> void: Bend.turn(s, s.find_bone("upperarm.r"), Quaternion(Vector3.RIGHT, by))
+	sk.add_child(b)
+	b.create_tween().tween_property(b, "influence", 1.0, t)
+
+
 func drop_lamp() -> void:
 	if lamp:
 		lamp.queue_free()

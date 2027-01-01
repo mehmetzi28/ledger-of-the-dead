@@ -81,6 +81,8 @@ Crow Shade's music is CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); 
 | hex, curse, execute, shield, taunt (R116) | our own skill, reads, hurt, kill and death files, cut and pitched down, low tones added by us | see those rows above | |
 | elder (R116, the Elders' powers) | our own phase and skill files, cut and pitched down, low tones and a thump added by us | see those rows above | |
 | turn, wait (R116) | made by us from tones and noise | | |
+| bones, bonefall (R117, the dead rise) | made by us from tones and noise, with short splinters of our own kill and hurt files | see those rows above | |
+| breath (R117) | made by us from tones and noise | | |
 
-Since A7 (Dec 17) no sound in the game is made in code any more except the music themes for places without a track;
+Since A7 (Dec 17) most sounds are recordings; those made by us in code are named in the table, as are the music themes for places without a track;
 the made effects stay as a fallback if a file goes missing.

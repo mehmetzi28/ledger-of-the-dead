@@ -17,7 +17,14 @@ rolls: base 18% + 1.1% per Will + gear + 4% per Master of Bones rank + 3% per Os
 stand above the body - the gate's rank penalty (0 to 20), -10% for an elite, -15% for a boss and -10% more per boss you
 already own, + bestiary mastery + the corpse condition; clamped 1-80% (Grave Salts add 20%, up to 95%). **One soul per
 boss**: while a body of a boss serves you anywhere, another of that boss will not rise. Bodies can also go straight to the
-Reserve when the army is full. "Raise best" tries every body in value order.
+Reserve when the army is full. "Raise best" tries every body in value order. A raise that is turned down (soul already bound,
+quiet Ledger, full army, Deaf Graves, no mana) says why at its button. You see each of them get up: [16](16-presentation.md).
+
+**Who they were** (R117). Your dead show on their bodies what they are: the role by head, stance and weapons (each of the five has its own
+body), the origin by one sign on chest, shoulder or back (`KayKit.SIGNS`, eight of them by kind: a bedroll for townsfolk and thieves, a hump
+of ribs for ghouls, a great pauldron for soldiers, a broken halo for clergy, a net for the drowned, a stake for the burnt, a branch for the
+Orchard, a wing for hell), and the age by cleaner bones, a larger ember in the ribs and a larger sign. Beasts, insects, stone, glass,
+spirits and bosses keep the body they had alive, without a sign. Looks only: no rule reads them. Shapes: [08-art](../08-art.md).
 
 **Roles** (`ROLES`): Vanguard (draws blows, sometimes sunders), Striker (25% crit for 1.8x), Mender (heals instead of
 striking), Reaper (cleaves a second foe for half). Minion stats follow `mobStats` at their level, times Will, minion

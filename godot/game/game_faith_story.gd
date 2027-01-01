@@ -820,7 +820,9 @@ static func chainHp(f = null):
 
 static func chainGear():
 	var r = L_GameData.S.get("run")
-	var it = L_GameRuns.addItem(L_GameData.pickRow(L_GameData.tableFor((r.get("di") if r is Dictionary else J.g(r, "di")), "vanguard", false, true)))
+	var id = L_GameData.pickRow(L_GameData.tableFor((r.get("di") if r is Dictionary else J.g(r, "di")), "vanguard", false, true))
+	var it = L_GameRuns.addItem(id)
+	if not J.t(it): L_GameRuns.leave_behind(id)
 	if (it is Array or it is Dictionary or (it and it == it)):
 		J.mc_push((r.get("spoils") if r is Dictionary else J.g(r, "spoils")), (it.get("u") if it is Dictionary else J.g(it, "u")))
 		if r is Dictionary: r["items"] = J.add(((r.get("items") if r is Dictionary else J.g(r, "items")) if J.t((r.get("items") if r is Dictionary else J.g(r, "items"))) else 0.0), 1.0)
@@ -849,7 +851,7 @@ static func chainXp():
 	return xp
 
 static func chainLoot(g = null, it = null):
-	return ((J.s(g) + " gold. ") + ((("Gear: " + J.s(J.g(J.gi(L_GameData.ITEM, (it.get("id") if it is Dictionary else J.g(it, "id"))), "name"))) + ".") if (it is Array or it is Dictionary or (it and it == it)) else "There was gear too, but your bag is full."))
+	return ((J.s(g) + " gold. ") + ((("Gear: " + J.s(J.g(J.gi(L_GameData.ITEM, (it.get("id") if it is Dictionary else J.g(it, "id"))), "name"))) + ".") if (it is Array or it is Dictionary or (it and it == it)) else "There was gear too, but your bag is full." + L_GameRuns.WAITS))
 
 static func chainSt(id = null):
 	var _t1 = (J.gi(L_GameData.S.get("chains"), id) if J.t(L_GameData.S.get("chains")) else L_GameData.S.get("chains"))

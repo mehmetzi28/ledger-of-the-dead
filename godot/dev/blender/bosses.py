@@ -735,9 +735,9 @@ def grand_inquisitor(out):
 
 # ---------------------------------------------------------------- the Hell Tower
 
-def _wings(col, bonec, mem, root, top, tips, r=.034, bone_="chest", torn=.72):
+def _wings(col, bonec, mem, root, top, tips, r=.034, bone_="chest", torn=.72, sides=(-1, 1)):
     """A pair of spread wings held to one bone: an arm to `top`, fingers to the tips, skin between."""
-    for x in (-1, 1):
+    for x in sides:
         f = lambda p: Vector((x * p[0], p[1], p[2]))
         a, t, P = f(root), f(top), [f(p) for p in tips]
         tube(col, [a, a.lerp(t, .5) + Vector((x * .03, .02, .02)), t], [r, r * .85, r * .75], 5)

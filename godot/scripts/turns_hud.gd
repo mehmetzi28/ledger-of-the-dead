@@ -32,7 +32,8 @@ var _idle := false          # the press played no turn (a target chosen): no new
 var _by := ""               # who made the press being played
 var _base := []             # this round's order while it is played
 var _row: Control
-var _faces := {}            # key -> {x, size, a, u, o}
+var _begun := false         # the first of _base has had its turn
+var _faces := {}            # a turn (ids) -> {x, size, a, u, o}
 
 
 func _init(m: Node) -> void:
@@ -58,6 +59,7 @@ func begin(state: Dictionary, events := []) -> void:
 	_view = v if v is Dictionary else {}
 	_beats = _view.get("beats", []) if not was.is_empty() else []
 	_base = was.get("order", []).filter(func(o): return not o.done or o.k == was.up)
+	_begun = false
 	_idle = not was.is_empty() and on() and not events.any(func(e): return str(e.get("kind", "")) == "turn")
 	_by = up if up != "" else str(was.get("up", ""))
 	early = false
@@ -93,13 +95,14 @@ func _turn(k: String) -> void:
 	if _view.is_empty():
 		return
 	a.set_actor(k)
-	var at := _base.find_custom(func(o): return str(o.k) == k)
+	var at := _base.find_custom(func(o): return str(o.k) == k, int(_begun))   # (one who strikes twice running: the second of them)
 	if k == "":
 		_base = _view.order
 	elif at >= 0:
 		_base = _base.slice(at)
 	else:   # one that waited: it stands at the end of the new order
 		_base = _view.order.filter(func(o): return not o.done or str(o.k) == k)
+	_begun = not _base.is_empty() and str(_base[0].k) == k
 	_show_row(_base)
 	if k != _by and up == "":
 		early = true
@@ -367,12 +370,25 @@ func _tex(u: Dictionary) -> Texture2D:
 	return main.arena._tex.get(main.arena.icon_key(u))
 
 
+## A name for each turn of the row: whose it is and how many of theirs come after it, so that it keeps its name as the row moves up.
+static func ids(order: Array) -> Array:
+	var after := {}
+	var out := []
+	for i in range(order.size() - 1, -1, -1):
+		var k := str(order[i].k)
+		out.push_front("%s/%d" % [k, after.get(k, 0)])
+		after[k] = after.get(k, 0) + 1
+	return out
+
+
 func _show_row(order: Array) -> void:
 	var seen := {}
 	var n := 0
-	for o in order:
-		var k := str(o.k)
-		var u: Dictionary = main._unit_of(k)
+	var names := ids(order)
+	for i in order.size():
+		var o: Dictionary = order[i]
+		var k: String = names[i]
+		var u: Dictionary = main._unit_of(str(o.k))
 		if u.is_empty(): continue
 		seen[k] = true
 		if not _faces.has(k): _faces[k] = {"at": float(n) + 1.0, "size": SMALL, "a": 0.0, "tex": _tex(u)}

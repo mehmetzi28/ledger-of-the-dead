@@ -44,6 +44,7 @@ front in a fight) and drawn panels on the right. The look is set in
   Every pressable control wears its press as meta `"ak"` (`main.tag_ak`), which is how the guide finds it. Tabs of
   systems just opened wear a small gold "New" seal. On an enlarged interface the town's page narrows while a card shows.
   In a fight the card stands small in the top left corner, and points at the fold when its button is folded away.
+  A new card waits while one of the dead is still getting up (R117).
 - **Keys** (`L_Screens.cmdbar` gives each tile its key, `main._unhandled_input` presses it): 1 to 3 the blows, 4 to 9
   the skills, Q W E T the drinks, Z X C V the orders, R the ultimate, G guard, T the signature; an elder or a rally
   takes a number no skill uses; L the log; Flee has no key. Between rooms the numbers pick a door. The page's "?" opens Options,
@@ -86,7 +87,7 @@ front in a fight) and drawn panels on the right. The look is set in
 
 ## Fighters (`figure.gd`, `model.gd`, `kaykit.gd`)
 
-- **Bodies**: your raised dead are KayKit skeletons by role; living foes wear KayKit adventurers by material; imps and
+- **Bodies**: your raised dead are skeletons, a body for each role, with a sign of who they were (R117, [04](04-army.md)); living foes wear KayKit adventurers by material; imps and
   the lords of Hell are the Quaternius winged devil, the Stone Gargoyle the bat, The Hunger the slime; golems,
   crystals, insects and beasts are built in code in the packs' chunky shape. Bosses wear a crown, elites a torc.
   Options can show the game's paintings instead (`figure_style`).
@@ -129,8 +130,9 @@ something now wear their sign (Xbox, PlayStation or Nintendo), and the keys' own
 The mouse or a key takes over at once. The list is on Options, Controls. Opening a save file still needs the system's
 own window.
 
-**A press that is refused** says why at its button (`main._say_at`): a full bag when gear is to come off
-(`L_GamePlayer.refuse`), or any greyed button that has a reason on hover. A minion's gear card then also names the bag's
+**A press that is refused** says why at its button (`main._say_at`): whatever the rules turn down (`L_GamePlayer.refuse`: a full
+bag, a raise, a wager, a repair, a vow's "press again"), or any greyed button that has a reason on hover. A notice is only for news you
+did not ask for. A minion's gear card then also names the bag's
 weakest piece, never a locked one or a unique, with a button to throw it away.
 
 **Turning the view.** The right mouse button held and dragged turns the camera round the fight, the yard, the valley and
@@ -141,7 +143,18 @@ closed (`arena.gd` `turn_by`, `_turns`). The tall things on the side of the room
 **Big moments.** The camera comes down onto each new room; it closes on a boss as it enters (R97), leans in when your
 strongest spell lands, and stops the world and leans in when a boss falls. A move comes back only if the view did not
 change meanwhile, and always to the fight's own view, not to where the camera happened to be. A room fades between rooms with a banner (Room, Boss, Victory, Defeat), coins fly from fallen foes to
-the gold chip, and the dead lie where they fell until raised (a green column) or released.
+the gold chip, and the dead lie where they fell until raised or released.
+
+**The dead rise (R117, `raising.gd`).** Each raise is a short scene on the field. Light runs from your staff through the joints of the floor
+to the body, its living shape falls to dust, and the bones left there gather, stand, light their ember and run to their place. It is the
+minion's own figure from the start, so there is never a second body. An ordinary one takes 1.4 s; a failed one falls apart halfway (0.9);
+an elite has a ring of old signs in the floor (2.0); a boss, and the first raise of a game, is slow with the camera close (3.0), and your line
+turns to a boss. One for the Reserve stands and sinks again. *Raise the best* starts them one after another, best first, all up within 2.5 s (3.5 with a
+slow one). A body that keeps its shape just gets up.
+
+Nothing waits for it: every button works meanwhile, and leaving, a click on the field or an idle key puts everyone in place at once. At night
+the same scene starts from the lantern ([18](18-one-night.md)). Bodies raised in town (embalmery, garden and so on) have no scene, nor do
+fighters shown as paintings. All timings are at the top of the file; each beat has one `fx_` and one `snd_` call at its end.
 
 **Boss rooms (R111).** A boss stands in a lair of its own: a ring of runes under it, two tall fires in its place's
 colour, a shaft of light, and a set piece behind it by gate (a bone heap, a drowned iron gate, a forge-altar, a high
@@ -233,7 +246,8 @@ The rules side is `game/screens_army.gd`, the drawing `scripts/screens_army.gd`.
 - **Gear.** Your figure (one body, handed from page to page by `main.gd` `seat_hero_figure`), your three pieces, the
   sets they wake and three banners for the loadouts. The bag is pictures; name, numbers and stats are on hover. The card
   compares with what you wear and holds every deed; Enchant and the heart swap turn it into its bonus lines, each with
-  its own buttons. Dragging a piece onto the figure is `equip`, off it `unequip`.
+  its own buttons. Dragging a piece onto the figure is `equip`, off it `unequip`. What a full bag left behind is one row of tiles over
+  the bag, in town and only when there is any; a press takes a piece, the tile at its end turns to the next rowful (`_behind`, R117).
 - **Heartforge.** Heart, slot, lines on the left; the piece they make, its sockets and its price on the right. The
   abyssal and Delver forges appear once you hold what they take.
 - **Brewing.** A row of vessels a kind, a pip for each one held, "+" when it can be brewed.
@@ -301,6 +315,10 @@ sound (`taunt`, `focus`, `shield`, `execute`, `curse`) in place of the rules' `s
 An Elder's power has one sound, `elder`, heavier than the role moves and pitched a little differently for each role
 (`ELDER_PITCH`). Twelve effects can sound at once; when all are taken, `Sound.voice_for` lets the small ones (`click`,
 `turn`, `wait`) give way, then repeats of the same blow, and role moves, heavy blows and deaths are always heard.
+
+**A raising (R117)** has the rules' `raise` or `fail` at the press, `bones` as they gather and lock, `breath` as the ember lights, `bonefall`
+when a failed one drops, and one low `boss` hit for a boss. Of several at once only the first is heard gathering; the others have a softer
+`breath` or `bonefall` each. A scene cut short stops its sounds (`Sound.cut`). Not yet judged by ear.
 
 ## Numbers
 

@@ -1195,7 +1195,7 @@
   "Second phases and hazards": "İkinci evreler ve tehlikeler",
   "Hazard": "Tehlike",
   "Telegraphed": "Önceden belli",
-  "Royal Decree, and a second move shaped by the bodies they stole: mostly vanguards bring Bone Rampart, strikers Called Shot, menders Black Mass, reapers Harvest": "Kraliyet Fermanı ve çaldıkları bedenlerin biçimlendirdiği ikinci bir hamle: çoğu öncüyse Bone Rampart, vurucuysa Called Shot, şifacıysa Black Mass, biçiciyse Harvest",
+  "Royal Decree, and a second move shaped by the bodies they stole: mostly vanguards bring Bone Rampart, strikers Called Shot, menders Black Mass, reapers Harvest": "Kraliyet Fermanı ve çaldıkları bedenlerin biçimlendirdiği ikinci bir hamle: çoğu öncüyse Kemik Sur, vurucuysa Keskin Atış, şifacıysa Kara Ayin, biçiciyse Hasat",
   "Every # turns": "Her # turda bir",
   "Bites the sturdiest unit of your front row (you, if none) for #% of its attack, and the wound bleeds": "Ön sıranın en dayanıklı birimini (yoksa seni) saldırısının %#'i kadar ısırır ve yara kanar",
   "Locks your strongest minion away for # turns: it cannot act and cannot be hit": "En güçlü hizmetkârını # tur kilitler: hareket edemez ve vurulamaz",
@@ -2803,6 +2803,7 @@
   "Win a room with #% of your HP or less": "Canının %#'i ya da daha azıyla bir oda kazan",
   "Your first raise always answers": "İlk diriltmen her zaman karşılık bulur",
   "With salts · #%": "Tuzla · %#",
+  "Uses one Grave Salts (# left)": "Bir Mezar Tuzu harcar (# kaldı)",
   "Working on gear": "Teçhizat üzerinde çalışmak",
   "Workshop": "Atölye",
   "Worn": "Giyili",
@@ -11225,10 +11226,6 @@
    "Kendini daha ince hissediyorsun ve Yarık daha çok ödüyor"
   ],
   [
-   "Your bag is full: the weekly dive's Riftborn piece was lost",
-   "Çantan dolu: haftalık dalışın Yarıkdoğan parçası kayboldu"
-  ],
-  [
    "a Riftborn piece",
    "bir Yarıkdoğan parça"
   ],
@@ -13380,7 +13377,7 @@
   ],
   [
    "Once a wave, a Royal Decree, Hymn of Silence, Verse of Binding or Decree of Nothing breaks on the stones",
-   "Her dalgada bir kez, bir Kraliyet Fermanı, Sessizlik İlahisi, Verse of Binding ya da Decree of Nothing taşlarda kırılır"
+   "Her dalgada bir kez, bir Kraliyet Fermanı, Sessizlik İlahisi, Bağlama Dizesi ya da Hiçlik Fermanı taşlarda kırılır"
   ],
   [
    "The Inquisition",
@@ -23605,10 +23602,6 @@
    "Burada 3. güne kadar bir kıvrım kapısı açık. İçinden geçmek için kapıyı temizle."
   ],
   [
-   "Your bag is full: the fold door's Riftborn piece was lost.",
-   "Çantan dolu: kıvrım kapısının Yarıkdoğan parçası kayboldu."
-  ],
-  [
    "Floor 25 of the Hell Tower: the town hears of it and pays your costliest building's upkeep for a week.",
    "Cehennem Kulesi'nin 25. katı: kasaba bunu duyar ve en pahalı binanın bakımını bir hafta öder."
   ],
@@ -26777,8 +26770,212 @@
    "Parçalayan Darbe"
   ],
   [
+   "Hollow Hymn",
+   "Kof İlahi"
+  ],
+  [
+   "Call the Fallen",
+   "Düşenleri Çağır"
+  ],
+  [
+   "Read Aloud",
+   "Yüksek Sesle Oku"
+  ],
+  [
+   "Write Your Name",
+   "Adını Yaz"
+  ],
+  [
+   "Devour the Margin",
+   "Kenarı Yut"
+  ],
+  [
+   "Gnaw",
+   "Kemirme"
+  ],
+  [
+   "Keymaster's Lock",
+   "Anahtarcının Kilidi"
+  ],
+  [
+   "Shield Bash",
+   "Kalkan Darbesi"
+  ],
+  [
+   "Burning Ground",
+   "Yanan Toprak"
+  ],
+  [
+   "Ember Lance",
+   "Kor Mızrağı"
+  ],
+  [
+   "Tithe of Teeth",
+   "Diş Öşrü"
+  ],
+  [
+   "Bite of Faith",
+   "İnancın Isırığı"
+  ],
+  [
+   "Iron Thorns",
+   "Demir Dikenler"
+  ],
+  [
+   "Court Summons",
+   "Saray Çağrısı"
+  ],
+  [
+   "Edict of Ash",
+   "Kül Fermanı"
+  ],
+  [
+   "Bone Rampart",
+   "Kemik Sur"
+  ],
+  [
+   "Called Shot",
+   "Keskin Atış"
+  ],
+  [
+   "Black Mass",
+   "Kara Ayin"
+  ],
+  [
+   "Plague Breath",
+   "Veba Nefesi"
+  ],
+  [
+   "Feed",
+   "Beslenme"
+  ],
+  [
+   "Drown",
+   "Boğma"
+  ],
+  [
+   "Litany",
+   "Yakarış"
+  ],
+  [
+   "Breath Line",
+   "Ateş Nefesi"
+  ],
+  [
+   "Molten Scales",
+   "Erimiş Pullar"
+  ],
+  [
+   "Tail Sweep",
+   "Kuyruk Süpürüşü"
+  ],
+  [
+   "Verse of Binding",
+   "Bağlama Dizesi"
+  ],
+  [
+   "Crescendo",
+   "Kreşendo"
+  ],
+  [
+   "Echoes",
+   "Yankılar"
+  ],
+  [
+   "Spreading Roots",
+   "Yayılan Kökler"
+  ],
+  [
+   "Unwriting",
+   "Yazıdan Silme"
+  ],
+  [
+   "Decree of Nothing",
+   "Hiçlik Fermanı"
+  ],
+  [
+   "Three Heads",
+   "Üç Baş"
+  ],
+  [
+   "Moth Light",
+   "Güve Işığı"
+  ],
+  [
+   "Confession",
+   "İtiraf"
+  ],
+  [
+   "Swarm Cloud",
+   "Sürü Bulutu"
+  ],
+  [
+   "Dirge",
+   "Ölü Ağıdı"
+  ],
+  [
+   "Mark for the Block",
+   "Cellat Kütüğü"
+  ],
+  [
+   "Infernal Bargain",
+   "Cehennem Pazarlığı"
+  ],
+  [
+   "The Other Half",
+   "Öbür Yarı"
+  ],
+  [
+   "Mark of the Witch",
+   "Cadı Damgası"
+  ],
+  [
+   "Pyre Sentence",
+   "Odun Yığını Hükmü"
+  ],
+  [
+   "Pillar of Fire",
+   "Ateş Sütunu"
+  ],
+  [
+   "Sermon",
+   "Vaaz"
+  ],
+  [
    "weak",
    "zayıf"
+  ],
+  [
+   "What did not fit waits in town",
+   "Sığmayanlar kasabada bekliyor"
+  ],
+  [
+   "What does not fit in your bag waits in town",
+   "Çantana sığmayanlar kasabada bekler"
+  ],
+  [
+   "Left behind",
+   "Geride kalanlar"
+  ],
+  [
+   "Press to put it in your bag",
+   "Çantana koymak için bas"
+  ],
+  [
+   "Bag full",
+   "Çanta dolu"
+  ],
+  [
+   "You need #",
+   "# gerekiyor"
+  ],
+  [
+   "not earned",
+   "henüz kazanılmadı"
+  ],
+  [
+   "Inside",
+   "İçinde"
   ]
  ]
 }

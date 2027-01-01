@@ -6,7 +6,7 @@
 Prints the share won by the hardest gate open, by the gate the rival waited in, by day, and by siege tier. "short" fights
 never reached the rival (the bot fell or turned back in the gate's earlier rooms) and are left out of the rate.
 """
-import json, os, subprocess, sys
+import json, os, statistics, subprocess, sys
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 
@@ -51,7 +51,7 @@ for kind in ("rival", "siege"):
     table(k, "day", lambda r: r["day"])
 nights = [r for r in rows if r["kind"] == "night"]
 if nights:
-    print("night: won, turns, of yours who fall, your health at the end")
+    print("night: won, turns, of yours who fall, your health at the end, median presses")
     for what in ("few", "weak", "strong"):
         for name, key in (("gate", lambda r: r["gate"]), ("level", lambda r: 10 * (r["lvl"] // 10)), ("gate and level", lambda r: f"{r['gate']}/{10 * (r['lvl'] // 10)}")):
             by = defaultdict(list)
@@ -59,4 +59,4 @@ if nights:
                 if r["what"] == what:
                     by[key(r)].append(r)
             print(f"  {what} by {name}: " + " | ".join(f"{k} {100 * sum(r['res'] == 'won' for r in v) / len(v):.0f}% {sum(r['turns'] for r in v) / len(v):.1f}t "
-                  f"{sum(r['fall'] for r in v) / len(v):.1f}f {100 * sum(r['hero'] for r in v) / len(v):.0f}h ({len(v)})" for k, v in sorted(by.items())))
+                  f"{sum(r['fall'] for r in v) / len(v):.1f}f {100 * sum(r['hero'] for r in v) / len(v):.0f}h {statistics.median(r['presses'] for r in v):.0f}p ({len(v)})" for k, v in sorted(by.items())))

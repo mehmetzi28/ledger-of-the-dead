@@ -1806,12 +1806,14 @@ static func siegeWon(r = null):
 	var _f9 = func(x = null):
 		return (J.gt(J.gi((J.gi(L_GameData.ROLL_LINES, J.g(J.gi(L_GameData.ITEM, (x.get("id") if x is Dictionary else J.g(x, "id"))), "tier")) if J.t(J.gi(L_GameData.ROLL_LINES, J.g(J.gi(L_GameData.ITEM, (x.get("id") if x is Dictionary else J.g(x, "id"))), "tier"))) else [0.0]), 0.0), 0.0) if J.t((not J.t(J.g(J.gi(L_GameData.ITEM, (x.get("id") if x is Dictionary else J.g(x, "id"))), "uq")))) else (not J.t(J.g(J.gi(L_GameData.ITEM, (x.get("id") if x is Dictionary else J.g(x, "id"))), "uq"))))
 	var id = L_GameData.pickNorm(J.mc_filter(L_GameData.tableFor(di, "reaper", true, false), _f9))
-	var it = L_GameRuns.addItem(id, L_GameData.rollItem(id, true))
+	var ro = L_GameData.rollItem(id, true)
+	var it = L_GameRuns.addItem(id, ro)
 	if (it is Array or it is Dictionary or (it and it == it)):
 		J.mc_push((r.get("spoils") if r is Dictionary else J.g(r, "spoils")), (it.get("u") if it is Dictionary else J.g(it, "u")))
 		if r is Dictionary: r["items"] = J.add(((r.get("items") if r is Dictionary else J.g(r, "items")) if J.t((r.get("items") if r is Dictionary else J.g(r, "items"))) else 0.0), 1.0)
 		else: J.sk(r, "items", J.add(((r.get("items") if r is Dictionary else J.g(r, "items")) if J.t((r.get("items") if r is Dictionary else J.g(r, "items"))) else 0.0), 1.0))
 	else:
+		L_GameRuns.leave_behind(id, ro)
 		J.mc_push((r.get("lostLoot") if r is Dictionary else J.g(r, "lostLoot")), J.g(J.gi(L_GameData.ITEM, id), "name"))
 	if r is Dictionary: r["siegePay"] = {"g": g, "d": d, "item": (J.g(J.gi(L_GameData.ITEM, id), "name") if (it is Array or it is Dictionary or (it and it == it)) else null)}
 	else: J.sk(r, "siegePay", {"g": g, "d": d, "item": (J.g(J.gi(L_GameData.ITEM, id), "name") if (it is Array or it is Dictionary or (it and it == it)) else null)})

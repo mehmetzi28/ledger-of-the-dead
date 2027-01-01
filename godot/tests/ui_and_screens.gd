@@ -33,7 +33,7 @@ static func _top():
 		var TABS = (_d2.get("TABS") if _d2 is Dictionary else J.g(_d2, "TABS"))
 		var richState = (_d2.get("richState") if _d2 is Dictionary else J.g(_d2, "richState"))
 		var _invariants = (_d2.get("invariants") if _d2 is Dictionary else J.g(_d2, "invariants"))
-		var NODE = (_d2.get("NODE") if _d2 is Dictionary else J.g(_d2, "NODE"))
+		var _NODE = (_d2.get("NODE") if _d2 is Dictionary else J.g(_d2, "NODE"))
 		var _bossFight = (_d2.get("bossFight") if _d2 is Dictionary else J.g(_d2, "bossFight"))
 		var _earn = (_d2.get("earn") if _d2 is Dictionary else J.g(_d2, "earn"))
 		var _eventScene = (_d2.get("eventScene") if _d2 is Dictionary else J.g(_d2, "eventScene"))
@@ -873,7 +873,7 @@ static func _top():
 			var d_3 = J.gi(L_GameData.ITEM, "2-wa")
 			var _f116 = func(k_6 = null):
 				return J.gi((d_3.get("stats") if d_3 is Dictionary else J.g(d_3, "stats")), k_6)
-			var _f117 = func(k_7 = null):
+			var _f117 = func(_k_7 = null):
 				pass
 			J.mc_forEach(J.mc_filter(J.call_static("Object", "keys", [(d_3.get("stats") if d_3 is Dictionary else J.g(d_3, "stats"))]), _f116), _f117)
 			J.fcall(ok_3, [(not J.mc_test(_RE64, J.mc_replace(J.mc_replace(h_14, J.re("<[^>]+>", "g"), " "), J.re("title=\"[^\"]*\"", "g"), ""))), "no stat words after numbers"])
@@ -903,7 +903,7 @@ static func _top():
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["det"] = {}
 			else: J.sk(L_UiIcons.ui, "det", {})
 			var it_1 = J.fcall(give_3, ["w1"])
-			var c_4 = LT_GameTests.shown(L_UiPanels.itemCard(it_1, ""))
+			var _c_4 = LT_GameTests.shown(L_UiPanels.itemCard(it_1, ""))
 			J.fcall(setLvl_3, [10.0])
 			J.sk((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "pts", 1.0)
 			var st = LT_GameTests.shown(L_UiPanels.statusHTML())
@@ -961,8 +961,8 @@ static func _top():
 		var _H_4 = (_d137.get("H") if _d137 is Dictionary else J.g(_d137, "H"))
 		var _fresh_4 = (_d137.get("fresh") if _d137 is Dictionary else J.g(_d137, "fresh"))
 		var _setLvl_4 = (_d137.get("setLvl") if _d137 is Dictionary else J.g(_d137, "setLvl"))
-		var foe_4 = (_d137.get("foe") if _d137 is Dictionary else J.g(_d137, "foe"))
-		var arena_4 = (_d137.get("arena") if _d137 is Dictionary else J.g(_d137, "arena"))
+		var _foe_4 = (_d137.get("foe") if _d137 is Dictionary else J.g(_d137, "foe"))
+		var _arena_4 = (_d137.get("arena") if _d137 is Dictionary else J.g(_d137, "arena"))
 		var mkMinion_4 = (_d137.get("mkMinion") if _d137 is Dictionary else J.g(_d137, "mkMinion"))
 		var corpse_4 = (_d137.get("corpse") if _d137 is Dictionary else J.g(_d137, "corpse"))
 		var raiseScene_4 = (_d137.get("raiseScene") if _d137 is Dictionary else J.g(_d137, "raiseScene"))
@@ -974,7 +974,7 @@ static func _top():
 		var _TABS_4 = (_d137.get("TABS") if _d137 is Dictionary else J.g(_d137, "TABS"))
 		var _richState_4 = (_d137.get("richState") if _d137 is Dictionary else J.g(_d137, "richState"))
 		var _invariants_4 = (_d137.get("invariants") if _d137 is Dictionary else J.g(_d137, "invariants"))
-		var NODE_4 = (_d137.get("NODE") if _d137 is Dictionary else J.g(_d137, "NODE"))
+		var _NODE_4 = (_d137.get("NODE") if _d137 is Dictionary else J.g(_d137, "NODE"))
 		var bossFight_4 = (_d137.get("bossFight") if _d137 is Dictionary else J.g(_d137, "bossFight"))
 		var _earn_4 = (_d137.get("earn") if _d137 is Dictionary else J.g(_d137, "earn"))
 		var _eventScene_4 = (_d137.get("eventScene") if _d137 is Dictionary else J.g(_d137, "eventScene"))
@@ -991,7 +991,7 @@ static func _top():
 					var _t141 = J.mc_test(_RE77, (x_2.get("t") if x_2 is Dictionary else J.g(x_2, "t")))
 					return (J.eq((x_2.get("c") if x_2 is Dictionary else J.g(x_2, "c")), "gold") if (_t141 is Array or _t141 is Dictionary or (_t141 and _t141 == _t141)) else _t141)
 				J.fcall(ok_4, [J.mc_some(L_GamePlayer.MOMENTS, _f140)])
-				var h_17 = J.fcall(renderAll_4, ["banner"])
+				var _h_17 = J.fcall(renderAll_4, ["banner"])
 				J.fcall(eq_4, [(float(L_GamePlayer.MOMENTS.size()) if L_GamePlayer.MOMENTS is Array else J.length_(L_GamePlayer.MOMENTS)), 0.0, "cleared after showing"])
 				J.fcall(ok_4, [(not J.mc_test(_RE78, J.fcall(renderAll_4, ["gone"])))])
 				var b_6 = J.fcall(bossFight_4, [1.0])
@@ -1347,7 +1347,7 @@ static func _top():
 				return J.mc_test(_RE77, (x_8.get("t") if x_8 is Dictionary else J.g(x_8, "t")))
 			var m_12 = J.mc_find(L_GamePlayer.MOMENTS, _f237)
 			J.fcall(ok_5[0], [(J.eq((m_12.get("k") if m_12 is Dictionary else J.g(m_12, "k")), "lvl") if (m_12 is Array or m_12 is Dictionary or (m_12 and m_12 == m_12)) else m_12), "level-up banner"])
-			var h_27 = J.fcall(renderAll_5[0], ["lvl banner"])
+			var _h_27 = J.fcall(renderAll_5[0], ["lvl banner"])
 			J.set_len(L_GamePlayer.MOMENTS, 0.0)
 			if L_GameData.S is Dictionary: L_GameData.S["ti"] = ((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")) if J.t((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti"))) else {})
 			else: J.sk(L_GameData.S, "ti", ((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti")) if J.t((L_GameData.S.get("ti") if L_GameData.S is Dictionary else J.g(L_GameData.S, "ti"))) else {}))
@@ -1360,7 +1360,7 @@ static func _top():
 			J.set_len(L_GamePlayer.MOMENTS, 0.0)
 			L_GamePlayer.moment("Grace", "gold")
 			J.fcall(ok_5[0], [(not J.t(J.g((L_GamePlayer.MOMENTS[0] if L_GamePlayer.MOMENTS is Array and L_GamePlayer.MOMENTS.size() > 0 else J.gi(L_GamePlayer.MOMENTS, 0.0)), "k")))])
-			h_27 = J.fcall(renderAll_5[0], ["small"])
+			_h_27 = J.fcall(renderAll_5[0], ["small"])
 		J.fcall(test_5[0], ["Moments: a level-up and a new title are queued as big framed banners; other moments stay small", _f236])
 	J.fcall(_f152, [])
 	var _f239 = func():
@@ -1655,10 +1655,10 @@ static func _top():
 			else: J.sk(L_UiIcons.ui, "tab", "army")
 			var _f293 = func(d_5 = null):
 				return (d_5.get("uq") if d_5 is Dictionary else J.g(d_5, "uq"))
-			var uq = J.mc_find(J.call_static("Object", "values", [L_GameData.ITEM]), _f293)
+			var _uq = J.mc_find(J.call_static("Object", "values", [L_GameData.ITEM]), _f293)
 			var _f294 = func(d_6 = null):
 				return ((not J.t((d_6.get("tower") if d_6 is Dictionary else J.g(d_6, "tower")))) if J.t((not J.t((d_6.get("uq") if d_6 is Dictionary else J.g(d_6, "uq"))))) else (not J.t((d_6.get("uq") if d_6 is Dictionary else J.g(d_6, "uq")))))
-			var any = J.mc_find(J.call_static("Object", "values", [L_GameData.ITEM]), _f294)
+			var _any = J.mc_find(J.call_static("Object", "values", [L_GameData.ITEM]), _f294)
 		J.fcall(test_6, ["Evolution looks: outline, role glow, larger with motes, halo; the hero and foes stay as drawn; item frames", _f285])
 	J.fcall(_f239, [])
 	var _f296 = func():
@@ -1698,8 +1698,8 @@ static func _top():
 					return J.fcall(ok_7, [J.gi(L_UiScreens.HOME_PANEL, k_17), (J.s(k_17) + " draws")])
 				J.mc_forEach(subs, _f304)
 				var _f305 = func(_p0 = null):
-					var f_3 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
-					var k_18 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
+					var _f_3 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
+					var _k_18 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
 				J.mc_forEach(OLD, _f305)
 				J.fcall(rich, [])
 				for H_7 in J.iter(L_UiScreens.HOMES):
@@ -1713,7 +1713,7 @@ static func _top():
 						J.fcall(ok_7, [(_t306 if (_t306 is Array or _t306 is Dictionary or (_t306 and _t306 == _t306)) else J.eq(J.length_(L_UiScreens.homeSubs(H_7)), 1.0)), ("its page button: " + J.s((x_16[0] if x_16 is Array and x_16.size() > 0 else J.gi(x_16, 0.0))))])
 						J.mcall(L_UiInput.ACTIONS, "tab", [(x_16[0] if x_16 is Array and x_16.size() > 0 else J.gi(x_16, 0.0))])
 						J.fcall(eq_7, [(L_UiIcons.ui.get("tab") if L_UiIcons.ui is Dictionary else J.g(L_UiIcons.ui, "tab")), (x_16[0] if x_16 is Array and x_16.size() > 0 else J.gi(x_16, 0.0)), ("two clicks: " + J.s((x_16[0] if x_16 is Array and x_16.size() > 0 else J.gi(x_16, 0.0))))])
-						var p_1 = J.fcall(renderAll_7, [(x_16[0] if x_16 is Array and x_16.size() > 0 else J.gi(x_16, 0.0))])
+						var _p_1 = J.fcall(renderAll_7, [(x_16[0] if x_16 is Array and x_16.size() > 0 else J.gi(x_16, 0.0))])
 						pass
 					pass
 				if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "gates"
@@ -1763,7 +1763,7 @@ static func _top():
 			if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["tmap"] = "plan"
 			else: J.sk(L_Scenes.VIEW, "tmap", "plan")
 			var h_34 = J.fcall(renderAll_7, ["plan"])
-			var places = J.concat_all([J.to_array(J.mc_matchAll(h_34, J.re("<g class=\"tp-p[^\"]*\" data-a=\"tsel\" data-k=\"([a-z]+)\" tabindex=\"0\" role=\"button\" aria-label=\"([^\"]+)\"", "g")))])
+			var _places = J.concat_all([J.to_array(J.mc_matchAll(h_34, J.re("<g class=\"tp-p[^\"]*\" data-a=\"tsel\" data-k=\"([a-z]+)\" tabindex=\"0\" role=\"button\" aria-label=\"([^\"]+)\"", "g")))])
 			var want = J.mc_filter(J.call_static("Object", "keys", [L_UiTown.TOWN_PLAN]), J.fv(L_UiTown.tpOpen))
 			var _f316 = func(m_16 = null):
 				return (m_16[1] if m_16 is Array and m_16.size() > 1 else J.gi(m_16, 1.0))
@@ -2097,7 +2097,7 @@ static func _top():
 			var _f383 = func(h_40 = null):
 				var _t384 = J.mc_match(h_40, J.re("data-a=\"equip\"", "g"))
 				return J.length_((_t384 if (_t384 is Array or _t384 is Dictionary or (_t384 and _t384 == _t384)) else []))
-			var eqN = _f383
+			var _eqN = _f383
 			var h_41 = J.fcall(renderAll_8[0], ["bag"])
 			if L_UiIcons.ui is Dictionary: L_UiIcons.ui["bagN"] = 10000.0
 			else: J.sk(L_UiIcons.ui, "bagN", 10000.0)
@@ -2544,7 +2544,7 @@ static func _top():
 	J.fcall(_a10.test, ["Art A10: a fighter's arms come from its key, the same every time, and each piece is a file", func():
 		var KK = load("res://scripts/kaykit.gd")
 		var seen := {}
-		for body in ["skeleton_warrior", "skeleton_minion", "skeleton_guard", "skeleton_rogue", "skeleton_mage", "necromancer", "knight", "ghoul", "scarecrow", "cutpurse", "shade", "acolyte"]:
+		for body in ["skeleton_warrior", "skeleton_minion", "skeleton_guard", "skeleton_rogue", "skeleton_hexer", "skeleton_mender", "necromancer", "knight", "ghoul", "scarecrow", "cutpurse", "shade", "acolyte"]:
 			J.fcall(_a10.ok, [ResourceLoader.exists("res://art/own/%s.glb" % body), body])
 			for role in ["vanguard", "striker", "reaper", "hexer", "mender", "hero"]:
 				for i in 12:
@@ -2558,6 +2558,33 @@ static func _top():
 		J.fcall(_a10.ok, [seen.has("Skeleton_Shield_Large_B") and seen.has("Skeleton_Quiver") and seen.has("axe_2handed"), "the sets are used"])
 		J.fcall(_a10.ok, [KK.arms_of("skeleton_warrior", "vanguard", "a") != KK.arms_of("skeleton_warrior", "vanguard", "b") or KK.arms_of("skeleton_warrior", "vanguard", "c") != KK.arms_of("skeleton_warrior", "vanguard", "d"), "a row is not armed alike"])
 	])
+	LT_GameTests.test("The dead rise (R117): who they were shows, and a body with little known of it is drawn all the same", func():
+		var G = LT_GameTests
+		var KK = load("res://scripts/kaykit.gd")
+		var MD = load("res://scripts/model.gd")
+		var body := func(kind: String, role := "striker") -> String:
+			var boss: bool = not KK.boss_of(kind).is_empty()
+			return KK.body_of(MD.plan_of(kind, str(L_UiIcons.matOf(kind)[0]), role), role, false, kind, "m1") if not boss else KK.boss_of(kind)[0]
+		for k in KK.WHO.keys() + ["skeleton guard", "thorn troll", "imp", "chain devil", "infernal duelist"]:
+			var kind: String = k.capitalize() if not k.contains("-") else k   # (the tables of the rules know them by their own spelling)
+			for name in L_UiIcons.MAT:
+				if name.to_lower() == k: kind = name
+			var b: String = body.call(kind)
+			if k == "rival necromancer" or b == "shade":
+				G.ok(not KK.SIGNS.has(k), k + " wears no sign")
+				continue
+			G.ok(b.begins_with("skeleton_"), "%s rises as bones, not as %s" % [k, b])
+			G.ok(ResourceLoader.exists("res://art/own/chest_%s.glb" % KK.SIGNS.get(k, "none")), "the sign of " + k)
+		G.eq(KK.SIGNS.size(), KK.SIGNS.keys().filter(func(k): return KK.WHO.has(k) or k in ["skeleton guard", "thorn troll", "imp", "chain devil", "infernal duelist"]).size(), "no sign for a kind nobody knows")
+		for x in [["Tunnel Rat", "rat"], ["Hellhound", "hound"], ["Ash Husk", "golem"], ["Glass Sentinel", "crystal"], ["Barrow Wight", "shade"], ["The Rat King", "rat_king"]]:
+			G.eq(body.call(x[0]), x[1], x[0] + " keeps its body")
+		G.eq(str([body.call("Hound Master", "hexer"), body.call("Soul Tender", "mender")]), str(["skeleton_hexer", "skeleton_mender"]), "people rise as people")
+		for u in [{}, {"kind": "Nobody At All"}, {"kind": "Crypt Ghoul", "role": "mender", "stage": 4.0, "elite": true}]:
+			var m = MD.new()
+			m.build(u, Color("7a6a5a"), false)
+			G.ok(m.boned() and m.j.has("ember"), "drawn: %s" % [u])
+			m.free()
+	)
 	LT_GameTests.test("Page reader (C5): text, styles, buttons and boxes read from HTML", func():
 		var G = LT_GameTests
 		var read := func(html: String) -> Array: return L_PageReader.view0(html)

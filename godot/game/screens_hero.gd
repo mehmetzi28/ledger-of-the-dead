@@ -21,6 +21,7 @@ const L_GamePhasesTown = preload("res://game/game_phases_town.gd")
 const L_GamePlayer = preload("res://game/game_player.gd")
 const L_GameProgression = preload("res://game/game_progression.gd")
 const L_GamePurse = preload("res://game/game_purse.gd")
+const L_GameRift = preload("res://game/game_rift.gd")
 const L_GameRoads = preload("res://game/game_roads.gd")
 const L_GameScars = preload("res://game/game_scars.gd")
 const L_GameSkillsMarket = preload("res://game/game_skills_market.gd")
@@ -295,6 +296,15 @@ static func gear_html() -> String:
 		t["slot"] = sl
 		t["u"] = J.s(J.g(it, "u"))
 		o.bag.append(t)
+	if _town() and S_.get("behind") is Array and not S_.behind.is_empty():   # what the bag had no room for: tiles as in the bag, each pressed to take it
+		o["behind_h"] = tx("Left behind")
+		o["behind"] = []
+		for i in S_.behind.size():
+			var e: Dictionary = S_.behind[i]
+			var t := _tile(e if e.has("id") else {"id": L_GameRift.rb_id(e.rb[1])}, str(i))
+			t.merge({"a": "takeleft", "sel": false}, true)
+			t["tip"] += "\n" + (tx("Riftborn") + "\n" if e.has("rb") else "") + tx("Press to put it in your bag")
+			o.behind.append(t)
 	if waits != "": first = waits   # something to wear where nothing is worn
 	if first == "" and not keys.is_empty(): first = keys[0]
 	if o.bag.is_empty(): o["none"] = tx("Empty. Kill things and clear rooms to fill it.") if inv.is_empty() else tx("No " + J.s(J.gi(L_GameData.SLOTS, only)).to_lower() + " pieces in the bag.")

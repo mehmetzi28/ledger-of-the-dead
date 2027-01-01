@@ -99,14 +99,14 @@ static func begin(who: Array, gate := 1.0) -> void:
 		L_GamePlaylog.night_add(_log.p, _log.night)
 
 
-## Someone comes to your side: {id, n, k, lvl}.
+## Someone comes to your side: {id, n, k, lvl, elite}.
 static func join(w: Dictionary) -> void:
 	var S_: Dictionary = L_GameData.S
 	var kind: Array = KINDS[str(w.k)]
 	S_["uid"] = J.n(S_.uid) + 1.0
 	var lvl := float(w.get("lvl", _late("dead", 5.0)))
 	var m := {"uid": S_.uid, "armed": false, "eq": null, "nick": str(w.n), "name": str(w.k), "kind": str(w.k), "role": kind[0], "rankI": di,
-		"lvl": lvl, "lvl0": lvl, "xp": 0.0, "boss": false, "elite": false, "hf": kind[1], "af": kind[2], "hp": 1.0, "maxHp": null, "atk": 0.0,
+		"lvl": lvl, "lvl0": lvl, "xp": 0.0, "boss": false, "elite": bool(w.get("elite", false)), "hf": kind[1], "af": kind[2], "hp": 1.0, "maxHp": null, "atk": 0.0,
 		"stage": 0.0, "traits": []}
 	L_GamePlayer.syncMinion(m)
 	m["hp"] = J.m_ceil(m.maxHp * float(w.get("hp", 1.0)))

@@ -58,4 +58,10 @@ takes 25% less for 2 turns, key E), Bloodwine (your side mends 15%, key T). Brew
 tab you arm one oil, incense and charm (each gate run takes one of each) and a banner (each raid ordered takes one).
 **Belt**: 3 of each drinkable, +1 at Forge 2 and Forge 3 (cap 5).
 
-**Bag**: 30 slots, +5 per upgrade (four upgrades, 250 to 3500 gold).
+**Bag**: 30 slots, +5 per upgrade (four upgrades, 250 to 3500 gold). Uniques always fit.
+
+**Left behind** (R117, `S.behind`; `leave_behind`, `take_behind` in `game_runs.gd`). Gear you win with a full bag is not lost: it waits in
+town, for as long as it takes, in a row over the bag on the Gear page. A press takes a piece once there is room. It cannot be worn, sold
+or salvaged from there. Its lines are rolled when you take it, unless they already were; a Riftborn piece comes back as the same piece.
+New Game+ empties it. What you lose by fleeing or an Ironman fall is still lost. The forges, the black market and bounties that pay gear ask for
+room first. **A new place that gives gear** calls `leave_behind` when `addItem` comes back empty.

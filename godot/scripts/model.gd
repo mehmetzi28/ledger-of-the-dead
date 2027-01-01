@@ -16,7 +16,9 @@ var _phase := 0.0
 var _float := 0.0      # spirits hover this high
 var ground := 0.0      # the floor under it, where a place has steps (night_place.gd)
 var _scattered := false
+var _fell := ""         # how it lies: the clip it fell in
 var _stride := false   # R94: walking the valley roads
+var _hung: Node3D      # a lantern in the hand: it hangs straight down whatever the hand does
 var _gear := {}        # R92: the hero's worn pieces: slot -> {t: tier, name}
 const TIER_COL := [Color("b4ab9d"), Color("7fd35a"), Color("5fa8f0"), Color("b684ec"), Color("f2902e"), Color("f6e8b4")]
 
@@ -150,6 +152,8 @@ func _process(dt: float) -> void:
 		return
 	_t += dt
 	position.y = ground + _float + (0.06 * sin(_t * 1.3 + _phase) if _float > 0 else 0.0)
+	if _hung:
+		_hung.global_rotation = Vector3(0, global_rotation.y, 0)
 	_drive()
 
 
@@ -190,15 +194,50 @@ func collapse() -> bool:
 		return false
 	_scattered = true
 	_act = ""
-	var d := "fall_bones" if _kit.has_meta("bones") else ("fall_back" if _backwards() else "fall_front")
-	if _qa.has("death"):
-		d = _qa.death
+	var d := _fall_of()
+	_fell = d
 	if _float > 0.0:
 		_float = 0.0
 		create_tween().tween_property(self, "position:y", ground, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	_ap.speed_scale = 1.15 if d == "fall_front" else 1.0
 	_ap.play(d, 0.1)
 	return true
+
+
+func _fall_of() -> String:
+	return _qa.death if _qa.has("death") else ("fall_bones" if _kit.has_meta("bones") else ("fall_back" if _backwards() else "fall_front"))
+
+
+## Whether it is one of the skeletons (the others keep the shape they had alive).
+func boned() -> bool:
+	return _kit != null and _kit.has_meta("bones")
+
+
+## Lies there at once, as its own fall leaves it, or as the fall named does (in the tree: no clip moves a bone before).
+func lie(fall := "") -> void:
+	_scattered = true
+	_act = ""
+	_fell = fall if _ap.has_animation(fall) else _fall_of()   # (a rig of its own knows only its own death)
+	position.y = ground
+	_ap.play(_fell, 0.0)
+	_ap.seek(_ap.get_animation(_fell).length - 0.01, true)
+	_ap.pause()
+
+
+## On its way up it falls back again, and stays down.
+func drop() -> void:
+	_scattered = true
+	_act = ""
+	_ap.speed_scale *= -1.7
+
+
+## On its feet at once, whatever it was doing.
+func on_feet() -> void:
+	_scattered = false
+	_act = ""
+	_stride = false
+	_ap.play(_idle, 0.0)
+	_ap.speed_scale = _rate
 
 
 ## Which way this one falls: on its back, or to its knees and on its face.
@@ -236,7 +275,12 @@ func scattered() -> bool:
 
 # ---------------------------------------------------------------- our bodies on the shared rig
 const PAINT := 2.3   # our paint carries its own shade, and the game's nights eat what is left
-const SIZE := {"troll": 1.12, "golem": 1.12, "devil": 1.06}
+const SIZE := {"troll": 1.12, "golem": 1.12, "devil": 1.06, "skeleton_mender": 0.95, "skeleton_hexer": 1.05}
+## How your dead show their age, by stage (plain, Greater, Elder, Ancient, Eternal): how much of the grave's dirt is off
+## the bones, the ember in the ribs, the sign they wear.
+const CLEAN := [0.0, 0.0, 0.375, 0.375, 0.75]   # never all of it: bare pale bone looks like plaster
+const EMBER := [0.065, 0.08, 0.08, 0.105, 0.13]
+const SIGN := [1.0, 1.0, 1.1, 1.1, 1.2]
 const GEAR := 0.8   # weapons were drawn for shorter, broader bodies
 
 
@@ -261,15 +305,15 @@ func _build_kit(body: String, role: String, col: Color, foe: bool, u: Dictionary
 	elif plan == "hero":
 		tint = Color.WHITE
 	var h := absi(str(u.get("key", "")).hash())   # A10: per-fighter looks from its key, never the rules' dice
+	var mine := bones and not foe
+	var stage := clampi(int(u.get("stage", 0)), 0, 4)
 	if plan != "hero" and not ghost:
-		if bones and not foe:
-			tint = tint * Color(0.7, 0.68, 0.58)   # your dead come up grimy, earth in the bones
+		if mine:
+			tint = tint * Color(0.7, 0.68, 0.58).lerp(Color(0.92, 0.9, 0.83), CLEAN[stage])   # your dead come up grimy, earth in the bones
 		elif bool(u.get("elite", false)) and not own:
 			tint = tint * Color(0.74, 0.66, 0.64)   # an elite is darker, a little blood in it
 	if head != "":   # the undyed cloth of a shared body takes its kind's colour whole
-		var dye := col / maxf(maxf(col.r, col.g), maxf(col.b, 0.01))
-		dye.s = minf(1.0, dye.s * (1.5 if dye.h < 0.5 or dye.h > 0.95 else 0.4))   # blue and purple stay with Rare and Epic
-		tint = Color(tint.r, tint.g, tint.b).lerp(dye, 0.75) * (0.8 if bool(u.get("elite", false)) else 0.95)
+		tint = Color(tint.r, tint.g, tint.b).lerp(_dye(col), 0.75) * (0.8 if bool(u.get("elite", false)) else 0.95)
 		tint.a = 0.7 if ghost else 1.0
 	var skin := _skin(tint, h if plan != "hero" else 0)
 	if ghost:
@@ -280,6 +324,7 @@ func _build_kit(body: String, role: String, col: Color, foe: bool, u: Dictionary
 	_dress(n, skin, foe)
 	add_child(n)
 	var sk: Skeleton3D = n.find_child("Skeleton3D", true, false)
+	var sign_: String = KayKit.SIGNS.get(str(u.get("kind", "")).to_lower(), "") if mine else ""
 	var arms := KayKit.arms_of(body, "hero" if plan == "hero" else role, str(u.get("key", "")))
 	if plan == "hero" and _gear.has("staff"):
 		arms[0] = "staff_" + str(_gear.staff)
@@ -293,6 +338,10 @@ func _build_kit(body: String, role: String, col: Color, foe: bool, u: Dictionary
 		for mi in g.find_children("*", "MeshInstance3D", true, false):
 			mi.layers = 3
 		g.basis = KayKit.grip(arms[side]) * Basis.from_scale(Vector3.ONE * GEAR)
+		if arms[side] == "hand_lantern":   # it burns with the grave's own light, and lights nothing
+			_hung = g
+			for mi in g.find_children("*", "MeshInstance3D", true, false):
+				mi.set_surface_override_material(1, _eye(foe))
 	if sk:
 		j["head"] = _on_bone(sk, "head")
 		j["torso"] = _on_bone(sk, "chest")
@@ -301,7 +350,9 @@ func _build_kit(body: String, role: String, col: Color, foe: bool, u: Dictionary
 			_kit_piece(j.head, "head_" + head, paint, foe)
 			if str(who[2]) != "":
 				_kit_piece(j.torso, "chest_" + str(who[2]), paint, foe)
-		_kit_wear(arms[2], h, bones and not foe and plan != "hero", plan != "hero" and not ghost and not own and h % 3 == 0)
+		if sign_ != "":   # brighter than the bones it hangs on
+			_kit_piece(j.torso, "chest_" + sign_, _skin(Color.WHITE.lerp(_dye(col), 0.35).darkened(0.15), h), foe, SIGN[stage])
+		_kit_wear(arms[2] if sign_ == "" else "", h, EMBER[stage] if mine else 0.0, plan != "hero" and not ghost and not own and h % 3 == 0)
 	# scale to the field's height: our bodies stand about 2.05 units tall
 	height = 1.5 if plan == "hero" else 1.35
 	n.scale = Vector3.ONE * (height / 2.05) * float(SIZE.get(body, 1.0)) * (1.0 if plan == "hero" else 0.95 + 0.1 * float((h >> 16) % 100) / 100.0)
@@ -326,16 +377,24 @@ func _build_kit(body: String, role: String, col: Color, foe: bool, u: Dictionary
 	return true
 
 
-func _kit_piece(at: Node3D, piece: String, paint: Material, foe: bool) -> void:
+## A kind's own colour at its brightest, blue and purple kept faint: they stay with Rare and Epic.
+func _dye(col: Color) -> Color:
+	var dye := col / maxf(maxf(col.r, col.g), maxf(col.b, 0.01))
+	dye.s = minf(1.0, dye.s * (1.5 if dye.h < 0.5 or dye.h > 0.95 else 0.4))
+	return dye
+
+
+func _kit_piece(at: Node3D, piece: String, paint: Material, foe: bool, s := 1.0) -> void:
 	var g := KayKit.prop("own/" + piece)
 	if g:
+		g.scale = Vector3.ONE * s
 		_dress(g, paint, foe)
 		at.add_child(g)
 
 
 ## A10: what a body wears on its chest: a quiver on the back, arrow stubs from old fights, and in your raised
 ## dead a green ember where the heart was (no light of its own: a row of them would cost a light each).
-func _kit_wear(back: String, h: int, ember: bool, stuck: bool) -> void:
+func _kit_wear(back: String, h: int, ember: float, stuck: bool) -> void:
 	var chest: Node3D = j.torso
 	var q := KayKit.gear(back)
 	if q:
@@ -353,12 +412,12 @@ func _kit_wear(back: String, h: int, ember: bool, stuck: bool) -> void:
 			a.position = Vector3(x, -0.3 + 0.14 * i, 0.16 if front else -0.2)
 			a.rotation = Vector3((1.0 if front else -1.0) * (PI / 2.0 - 0.35), 0.3 * x, 0.25 * (float(i) - 0.5))
 			a.scale = Vector3.ONE * 0.8
-	if ember:
+	if ember > 0.0:
 		var e := mat(Color("5fd070"), 1.1)
 		e.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		e.albedo_color.a = 0.85
 		mats.erase(e)   # a hit's flash lights the bones, not the ember
-		ball(chest, 0.065, e, Vector3(0, -0.06, 0.0), Vector3(1.0, 1.3, 1.0), 8)
+		j["ember"] = ball(chest, ember, e, Vector3(0, -0.06, 0.0), Vector3(1.0, 1.3, 1.0), 8)
 
 
 ## The creatures with a rig and clips of their own. h: how tall the field takes it to be; s: its scale; crown and torc:
@@ -429,10 +488,15 @@ func _skin(tint: Color, h: int) -> StandardMaterial3D:
 	return skin
 
 
-## The second paint of a body is what gives light: eyes, candles, a furnace crack.
-func _dress(n: Node3D, skin: Material, foe: bool) -> void:
+func _eye(foe: bool) -> StandardMaterial3D:
 	var eye := mat(Color("ff3a1c") if foe else Color("8be87a"), 1.3)
 	eye.albedo_color = Color.BLACK   # its own light is all of it, or it washes out to yellow
+	return eye
+
+
+## The second paint of a body is what gives light: eyes, candles, a furnace crack.
+func _dress(n: Node3D, skin: Material, foe: bool) -> void:
+	var eye := _eye(foe)
 	for mi in n.find_children("*", "MeshInstance3D", true, false):
 		mi.layers = 3   # 2: the fill light of the field
 		for i in mi.mesh.get_surface_count():
@@ -569,7 +633,7 @@ func _drive() -> void:
 	var pos := _ap.current_animation_position
 	if pos >= _act_land and _ap.speed_scale != _act_rate:
 		_ap.speed_scale = _act_rate
-	if pos >= _ap.current_animation_length - 0.2 * _act_rate:
+	if pos >= _ap.current_animation_length - 0.2 * _act_rate and _ap.get_playing_speed() > 0.0:
 		_settle()
 
 
@@ -597,22 +661,79 @@ func _attack_anim() -> String:
 
 
 ## A body that fell gets up where it lies (a skeleton pulls its bones back together); false if it cannot (a
-## monster with a rig of its own: the figure builds it anew).
-func get_up() -> bool:
-	if _ap == null or not _qa.is_empty() or not _scattered:
+## monster with a rig of its own: the figure builds it anew). secs: in just that long, and then such a monster can too, its
+## death played backwards.
+func get_up(secs := 0.0) -> bool:
+	if _ap == null or not _scattered or (not _qa.is_empty() and secs <= 0.0):
 		return false
-	var bones := _kit.has_meta("bones")
-	var a := "rise_bones" if bones else ("get_up" if _backwards() else "push_up")
-	var rate := 1.4 if bones else 1.35
-	if not _ap.has_animation(a):
-		return false
+	if not _qa.is_empty():
+		_scattered = false
+		_act = _fell
+		_act_land = INF
+		_ap.play(_fell, 0.0, -1.0, true)
+		_ap.speed_scale = _ap.get_animation(_fell).length / secs
+		return true
+	var a: String = {"fall_bones": "rise_bones", "fall_back": "get_up", "fall_front": "push_up"}[_fell]
+	var length := _ap.get_animation(a).length
+	var rate := length * 0.77 / secs if secs > 0.0 else (1.4 if a == "rise_bones" else 1.35)   # (it lies still for the first 8% and stands from 85% on)
 	_scattered = false
-	_ap.play(a, 0.2)
+	_ap.play(a, 0.2 if secs <= 0.0 else 0.08)
+	if secs > 0.0:
+		_ap.seek(length * 0.08, true)
 	_ap.speed_scale = rate
 	_act = a
 	_act_land = 0.0
 	_act_rate = rate
 	return true
+
+
+## Turns bones over whatever clip plays. how.call(skeleton) does it; its influence is how much of that is seen.
+class Bend extends SkeletonModifier3D:
+	var how: Callable
+
+	func _process_modification_with_delta(_dt: float) -> void:
+		how.call(get_skeleton())
+
+	static func turn(sk: Skeleton3D, bone: int, by: Quaternion) -> void:
+		var g := sk.get_bone_global_pose(bone)
+		sk.set_bone_global_pose(bone, Transform3D(Basis(by) * g.basis, g.origin))
+
+
+var _gaze: Bend
+
+## Chest and head turn after something for a while, as far as a neck goes; null: eyes front at once.
+func gaze(at: Node3D, t := 0.0) -> void:
+	if is_instance_valid(_gaze):
+		_gaze.queue_free()
+		_gaze.active = false
+	var sk: Skeleton3D = _kit.find_child("Skeleton3D", true, false) if at and _kit else null
+	if sk == null:
+		return
+	_gaze = Bend.new()
+	_gaze.influence = 0.0
+	_gaze.how = func(s: Skeleton3D) -> void:
+		if not is_instance_valid(at):
+			return
+		for part in [["chest", 0.7, 0.8], ["head", 1.0, 1.1]]:   # bone, how much of the way, and at most (radians)
+			var b: int = s.find_bone(part[0])
+			if b < 0:
+				continue
+			var g := s.get_bone_global_pose(b)
+			var now: Vector3 = g.basis * (s.get_bone_global_rest(b).basis.inverse() * Vector3.BACK)
+			var to: Vector3 = s.to_local(at.global_position) - g.origin
+			if part[0] == "chest":   # it turns, it does not bow
+				now.y = 0.0
+				to.y = 0.0
+			if now.length() < 0.05 or to.length() < 0.05:
+				continue
+			var q := Quaternion(now.normalized(), to.normalized())
+			Bend.turn(s, b, Quaternion.IDENTITY.slerp(q, minf(part[1], part[2] / maxf(q.get_angle(), 0.01))))
+	sk.add_child(_gaze)
+	var tw := _gaze.create_tween()
+	tw.tween_property(_gaze, "influence", 1.0, 0.35).set_trans(Tween.TRANS_SINE)
+	tw.tween_interval(t)
+	tw.tween_property(_gaze, "influence", 0.0, 0.5).set_trans(Tween.TRANS_SINE)
+	tw.tween_callback(_gaze.queue_free)
 
 
 ## A body that comes into the field climbs up out of the ground; false if it has no such clip (the figure lifts it).

@@ -13,6 +13,7 @@ COL = {
     "fur": "6a5c4e", "fur2": "4c4239", "hide": "6e6350", "ratskin": "8d6a5c", "chitin": "655b49", "chitin2": "4a4038", "devil": "6b3a30", "devil2": "4a2a26", "troll": "6a6d52", "troll2": "525541", "gem": "8da89e", "gem2": "5f7a74", "maw": "6e2f33", "membrane": "5a3a35",
     "weed": "4c5145", "verdigris": "6b736b", "dyed": "565250", "dyed2": "3f3c3a", "robe": "a8a4a2",
     "flesh": "877f6a", "pallor": "9c8f7c", "tan": "8a6b52", "shroud": "8b8c83", "shroud2": "6d6e68", "wine": "6e3531", "wine2": "55302c",
+    "hex": "5f6c7a", "hex2": "444e5a", "reap": "5d4764", "brass": "736749",
 }
 parts = []
 

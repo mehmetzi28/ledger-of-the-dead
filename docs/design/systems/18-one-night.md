@@ -23,6 +23,9 @@ who the Warden was?
 - **Your dead**: Bram, Oda, Father Lorn and Wick. Each can do one thing nobody else can, has a wish and a friend. Give
   one up and the friend will not help you any more. Who falls in a fight gets up once, cracked; the second fall is the
   last. Bodies are raised (up to eight), burnt, or left, and those left stand again when you come back.
+- **Raising is seen** (R117, `night_place.raise_up`): the lantern dips (5 light) and its light runs to the body the page names, which gathers its bones where it
+  lay and falls in behind you, in 1.6 s. A great one (Black salt, or the champion of the bone ring) takes 2 s in white light, and is an elite in the
+  night's fights too. Nothing waits for it: take a step and it stands in its place. More: [16](16-presentation.md).
 - **Rooms** are a line or two and two or three choices; three of the eight can be fights (guard post, supper, vault),
   the rest are light, loot and what you learn. From the second night on rooms 2 to 6 change places and one passage has
   fallen in; every room can always be reached.
@@ -166,10 +169,15 @@ nothing to press: it fades by itself. It keeps clear of the map, the signs under
   blows and health compare with the trial's party. So the Crypt is still a night on day 100, and whoever you burn you
   miss in the next fight. What that does not see (gear, skills, tired legs) is in `RISE`, `WEAK` and `NEVER`.
 - **The hunter who has never lost is no fight for strength** (your own game only): several times the health of the one who doubts,
-  and from turn 9 on every turn makes his blows a fifth harder (`RAGE`, `RAGE_AT`); the log says so once. Leave, or learn.
+  and after a while every turn makes his blows a fifth harder (`RAGE`; from turn 9 in the old fights, from round 6 where every fighter has
+  its turn, `RAGE_AT`); the log says so once. Leave, or learn. Where every fighter has its turn (R117) his health
+  shrinks, the more the longer the fight was; for it he **strikes more than once a round**, each strike a turn of its own in the row, and his rage
+  counts faster, while his blows start no heavier. What returns to him from his own blow (thorns and the like) counts at most the health the
+  struck one had left. It is the same fight in far fewer presses, for now easier at
+  levels 20 to 49 on purpose; all numbers: [04-balance](../04-balance.md).
 - **Home**: a point of loot is worth 0.065 gold times your level squared (`WORTH`, soft after the gold cap), as the pay of runs grows; a night that settles the hunter
   pays three tenths of a level (`DAY_XP`) and three of his drops. Fights teach at once. Whoever was burnt or broken is on the Memorial.
-  Gear dropped in the fights you win comes home with the loot, if your bag has room.
+  Gear dropped in the fights you win comes home with the loot; what your bag has no room for waits in town ([05](05-loot-and-gear.md)).
 - **A room won by night counts as one won by day** for titles, bonds and the orders of the day (`_deeds`), and the god who
   asks for no losses counts whom you burnt or left. Only records of speed leave nights out: they have fewer turns.
 - **A room can be held** (`hold`, `can_hold`, `post`, `relieve`): leave one of yours in a quiet room (from its card) and no

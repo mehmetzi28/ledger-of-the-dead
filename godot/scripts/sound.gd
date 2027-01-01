@@ -49,7 +49,7 @@ const SFX_DIR := "res://audio/sfx/"
 const MUSIC_DIR := "res://audio/music/"
 const AMB_DIR := "res://audio/amb/"
 ## How loud each recorded effect plays against the others (dB).
-const SAMPLE_DB := {"click": -6.0, "coin": -3.0, "raise": -4.0, "phase": -3.0, "boss": -2.0, "heal": -1.0, "death": -3.0, "skill": -2.0, "fail": -4.0, "level": -5.0, "warn": -3.0, "thunder": 0.0}
+const SAMPLE_DB := {"click": -6.0, "coin": -3.0, "raise": -8.0, "phase": -3.0, "boss": -2.0, "heal": -1.0, "death": -3.0, "skill": -2.0, "fail": -4.0, "level": -5.0, "warn": -3.0, "thunder": 0.0}
 ## When every voice is taken: these are always heard (a heavy blow too, play()'s db), and the small ones give way.
 const VOICES := 12
 const GREAT := ["taunt", "focus", "shield", "execute", "curse", "elder", "kill", "death", "boss", "phase", "warn"]
@@ -241,6 +241,14 @@ func play(kind: String, db := 0.0, pitch := 1.0) -> void:
 		p.pitch_scale = 1.0
 		p.volume_db = 0.0
 	p.play()
+
+
+## Stops what still sounds of these kinds (a raising skipped), but not what this very press began.
+func cut(kinds: Array) -> void:
+	for i in _heard.size():
+		var kind: String = _heard[i][1]
+		if kind in kinds and Time.get_ticks_msec() - int(_sfx_last.get(kind, -1000)) > 100:
+			_sfx_players[i].stop()
 
 
 func has_sfx(kind: String) -> bool:
@@ -821,9 +829,13 @@ func _amb_sync() -> void:
 			tw.tween_callback(p.queue_free)
 
 
-## At quitting: the air's players stopped and let go with their loops. Quitting while a layer was still fading in
+## At quitting: every player stopped, the air's let go with their loops. Quitting while a layer was still fading in
 ## left its Ogg playbacks alive past the engine's clean-up (leaked instances on the title screen's shot).
 func release() -> void:
+	for p in get_children():   # an effect or a track still sounding leaks the same way
+		if p is AudioStreamPlayer:
+			p.stop()
+			p.stream = null
 	for p in _amb.values():
 		if is_instance_valid(p):
 			p.stop()

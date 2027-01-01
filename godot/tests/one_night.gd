@@ -40,6 +40,8 @@ static func _top() -> void:
 		J.fcall(eq, [L_GameData.S.gold, gold, "no gold"])
 		J.fcall(eq, [L_GameData.S.player.lvl, 9.0, "no levels"])
 		J.fcall(ok, [st.night.dead.has("wick"), "those who stayed out are still there"])
+		for e in [false, true]: L_GameNight.cmd({"do": "join", "who": {"id": "x%d" % int(e), "n": "The tall one", "k": "Skeleton Guard", "hp": 0.6, "elite": e}})
+		J.fcall(ok, [L_GameNight.dead.x1.elite and L_GameNight.dead.x1.maxHp > L_GameNight.dead.x0.maxHp, "a great one is great here too"])
 		L_GameNight.fight([], ["wick"], Rules.new().hunter.strong)
 		J.fcall(ok, [L_GameData.S.run.enemies[0].boss, "the Warden himself"])
 		L_GameRuns.flee()
@@ -658,6 +660,26 @@ static func _top() -> void:
 			L_GameData.S.merge(had, true)
 			J.fcall(ok, [L_GameNights.can(1.0), "%s keeps its night open" % [had.keys()]])
 		J.fcall(J.g(h, "fresh"), [5.0])])
+	J.fcall(test, ["A night of your own: gear that does not fit the bag waits in town", func():
+		L_GamePlayer.applyLoaded(L_GamePlayer.normalizeSave(J.json_parse(FileAccess.get_file_as_string("res://tests/fixtures/saves/day26.json"))))
+		L_Inside._loaded()
+		var S_: Dictionary = L_GameData.S
+		J.fcall(ok, [L_GameNights.begin(1.0, L_GameNights.roster(1.0).who.slice(0, 2).map(func(m): return m.uid))])
+		while S_.inv.size() < L_GameData.bagMax(): L_GameRuns.addItem("0-ta", null)
+		J.fcall(eq, [L_GameNights.no_room("home") + L_GameNights.no_room("fell"), ""])
+		S_.night.r.loot = ["0-wa"]
+		J.fcall(eq, [L_UiView.trText(L_GameNights.no_room("home")), "Çantana sığmayanlar kasabada bekler.", "the night's end page says so"])
+		var bag: Array = S_.inv
+		S_.night.r.loot = []
+		S_.inv = bag.slice(0, bag.size() - 3)
+		J.fcall(ok, [L_GameNights.no_room("won") != "" and L_GameNights.no_room("home") == "", "his hoard can be four pieces"])
+		S_.inv = bag.slice(0, bag.size() - 4)
+		J.fcall(eq, [L_GameNights.no_room("won"), "", "and no more"])
+		S_.inv = bag
+		S_.night.r.loot = ["0-wa"]
+		L_GameNight.cmd({"do": "finish", "over": "home", "loot": 0.0, "dead": [], "taken": []})
+		J.fcall(eq, [str(L_GameData.S.behind[0]), str({"id": "0-wa"})])
+		J.fcall(J.g(h, "fresh"), [5.0])])
 	J.fcall(test, ["A refused press says why at its button: a full bag keeps gear on, names its weakest piece to throw away, and a gate's night is shut until a run by day", func():
 		J.fcall(J.g(h, "fresh"), [5.0])
 		var S_: Dictionary = L_GameData.S
@@ -683,3 +705,29 @@ static func _top() -> void:
 		L_Screens.gate_panel(0)
 		J.fcall(eq, [L_Screens._lists.gpan.night.a, "nightpick"])
 		J.fcall(J.g(h, "fresh"), [5.0])])
+	LT_GameTests.test("At night the body the page names is the one that is taken (R117), and every shape can lie down and get up", func():
+		var G = LT_GameTests
+		var place = load("res://scripts/night_place.gd").new()
+		var room := Node3D.new()
+		var folk := []
+		for k in ["Stone Gargoyle", "Nave Stalker", "Stone Gargoyle", "Tunnel Rat"]:
+			folk.append(place._body({"kind": k, "key": k, "role": "striker", "mat": ["stone", "#8b857a"] if k == "Stone Gargoyle" else ["flesh", "#6a6458"]}, true, Vector3.ZERO, 0.0, room))
+		place._dress = [room]
+		place._folk = [folk.duplicate()]
+		place._lying = [[]]
+		place.change(0, "fallen", 1)
+		G.ok(place._folk[0].size() == 1 and place._folk[0][0] == folk[0], "the first still stands")
+		place.change(0, "fallen")
+		G.eq(place.lying(0, "Nave Stalker"), folk[1], "by its kind, wherever it lies")
+		G.eq(place.lying(0, "Crypt Ghoul"), null, "nobody else goes for it")
+		place.change(0, "fallen")
+		place.taken(0, "Stone Gargoyle")
+		G.eq(place._lying[0].size(), 2, "and one at a time")
+		for m in folk:
+			if m.is_queued_for_deletion():
+				continue
+			m.lie("fall_front")   # the clip of another rig
+			G.ok(m.get_up(1.0), m.get_meta("kind") + " gets up")
+		room.free()
+		place.free()
+	)

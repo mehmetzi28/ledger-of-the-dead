@@ -273,7 +273,7 @@ func _board(who: Array) -> void:
 	small = _soul("linnet", Vector3(-0.12, 0.02, 1.4), -0.55, _boat)
 	small.hold("hold", 0.0)
 	small.take_lamp(2.2, 6.0)
-	var at := [Vector3(-0.32, -0.15, -0.12), Vector3(0.34, -0.15, -0.14), Vector3(0.36, -0.15, 0.9)]
+	var at := [Vector3(-0.32, -0.15, -0.3), Vector3(0.34, -0.15, 0.2), Vector3(0.36, -0.15, 0.95)]   # nobody right behind another: you see them from the side
 	for k in who.size():
 		var m := _soul(who[k][0], at[k], who[k][2], _boat, true, who[k][1])
 		_hold(m, "sit")
@@ -391,6 +391,7 @@ func act(what: String) -> void:
 				Sound.play("choir")
 		"higher":
 			small.hold("high", 0.9)
+			small.reach_out(0.72, 0.9)
 			create_tween().tween_property(small.lamp_light, "light_energy", 3.4, 1.6)
 			_look_at_spot(HULL + Vector3(1.5, 0.95, 0.1), 6.8, -10.0)
 		"dent":

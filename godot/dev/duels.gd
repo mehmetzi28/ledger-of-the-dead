@@ -108,13 +108,35 @@ func night(snap: String, o: Dictionary, trials: int, opts_: Dictionary) -> void:
 				var foes: Array = (Race.WITH[g] + [Race.WITH[g][0]]).map(func(k): return r.foe_of(k)) if what == "few" else ([r.foe_of(Race.WITH[g][0]), r.foe_of(Race.WITH[g][1])].slice(0, int(opts_.get("with", 0))) if what == "strong" else [])
 				L_GameNight.fight(foes, ids, null if what == "few" else r.hunter[what])
 				var t := 0
+				var van := vanguard()
+				var s: float = L_GameData.S.run.enemies[0].get("never", 1.0) if L_GameData.S.mode == "battle" else 1.0
+				LT_BalanceTest._presses = 0
 				while L_GameData.S.mode == "battle" and t < 80:
 					t += 1
 					LT_BalanceTest.play(bot())
 				if L_GameData.S.mode == "battle": L_GameNight.over("fled")
 				out(o.merged({"kind": "night", "gate": g, "what": what, "res": "won" if L_GameNight.out.how == "won" else "lost", "turns": L_GameNight.out.turns,
-					"fall": ids.filter(func(x): return float(L_GameNight.dead[x].hp) <= 0.0).size(), "hero": maxf(0.0, float(L_GameData.S.player.hp)) / float(L_GamePlayer.pMax()), "pow": L_GameData.S.night.pow}))
+					"fall": ids.filter(func(x): return float(L_GameNight.dead[x].hp) <= 0.0).size(), "hero": maxf(0.0, float(L_GameData.S.player.hp)) / float(L_GamePlayer.pMax()), "pow": L_GameData.S.night.pow,
+					"presses": LT_BalanceTest._presses, "van": van, "s": s}))
 				L_GameNight.end()
+
+# The hardest plain blow (enemy 0, its third round) at a vanguard of yours who taunts: [share of its full health, his great blow, his role]; [] without one.
+func vanguard() -> Array:
+	var r: Dictionary = L_GameData.S.run
+	var v := L_GameTurns.field().filter(func(m): return m.role == "vanguard") if L_GameTurns.on else []
+	if v.is_empty() or r.enemies.is_empty(): return []
+	var e: Dictionary = r.enemies[0]
+	var was = r.turn
+	r.turn = 3.0
+	var hit := roundf(e.atk * 1.15 * L_GameData.enrage(e))
+	r.turn = was
+	var worst := 0.0
+	for m in v:
+		var taunt: Dictionary = L_GameTurns._rnd(r).taunt
+		taunt[J.key(m.uid)] = 1.0
+		worst = maxf(worst, L_GameRuns.blowOn(m, hit, L_GameData.foeHitType(e)) / m.maxHp)
+		taunt.erase(J.key(m.uid))
+	return [worst, e.get("abil"), e.role]
 
 func walls() -> bool:
 	var w0 = L_GamePlayer.T_("siegeWins")

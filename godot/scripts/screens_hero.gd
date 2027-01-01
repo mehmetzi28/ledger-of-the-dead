@@ -511,8 +511,58 @@ func _gear_page(d: Dictionary, width: float) -> Control:
 	sd[1].add_child(_figure(d, sd[2]))
 	if d.has("pan"):
 		sd[1].add_child(_gear_card(d.pan, sd[2]))
+	if d.has("behind"):
+		sd[3].add_child(_behind(d, sd[4]))
 	sd[3].add_child(_bag(d, sd[4]))
 	return v
+
+
+static var _behind_at := 0   # which rowful of them is on show (each drawing makes this object anew)
+
+func _behind(d: Dictionary, w: float) -> Control:   # R117: what the bag had no room for: one row, a press takes a piece; the tile at its end turns to the next rowful
+	const T := 60.0
+	var v := _col(7)
+	var list: Array = d.behind
+	var fit := maxi(2, int((w + 5.0) / (T + 5.0)))
+	if list.size() > fit:
+		fit -= 1
+	var pages := ceili(list.size() / float(fit))
+	_behind_at = mini(_behind_at, pages - 1)
+	v.add_child(s._label("%s %d" % [str(d.behind_h), list.size()], Gothic.GOLD, Gothic.HEAD, Gothic.heading_font(), false))
+	var r := _row(5)
+	v.add_child(r)
+	for t in list:
+		r.add_child(_bag_tile(t, T))
+	var turn := func():
+		for i in list.size():
+			@warning_ignore("integer_division")
+			r.get_child(i).visible = i / fit == _behind_at
+	turn.call()
+	if pages > 1:
+		var b := Button.new()
+		b.focus_mode = Control.FOCUS_NONE
+		b.custom_minimum_size = Vector2(T, T)
+		b.tooltip_text = main.T("Next")
+		s._tile_look(b, false, Gothic.GOLD)
+		_over(b, func(g):
+			_arrow(g, Vector2(T / 2.0, 23), Vector2.RIGHT, Gothic.GOLD, 10.0)
+			g.draw_string(Gothic.body_font(), Vector2(0, 50), "%d/%d" % [_behind_at + 1, pages], HORIZONTAL_ALIGNMENT_CENTER, T, Gothic.NOTE, Gothic.BONE))
+		b.pressed.connect(func():
+			Sound.play("click")
+			_behind_at = (_behind_at + 1) % pages
+			turn.call()
+			b.get_child(-1).queue_redraw())
+		r.add_child(b)
+	return v
+
+
+func _bag_tile(t: Dictionary, px: float) -> Button:   # a piece as its picture
+	var b := _press_btn(t, Vector2(px, px))
+	var fr := _quiet(main._pic_frame(t.ic, 46))
+	fr.position = Vector2(5, 5)
+	b.add_child(fr)
+	_marks(b, t, Vector2(5, 5), 50.0)
+	return b
 
 
 func _figure(d: Dictionary, w: float) -> Control:   # you, turning, your three pieces beside you, the sets they wake
@@ -680,11 +730,7 @@ func _bag(d: Dictionary, w: float) -> Control:   # the bag: its pieces as pictur
 		g.add_theme_constant_override("h_separation", 5)
 		g.add_theme_constant_override("v_separation", 5)
 		for t in d.bag:
-			var b := _press_btn(t, Vector2(T, T))
-			var fr := _quiet(main._pic_frame(t.ic, 46))
-			fr.position = Vector2(5, 5)
-			b.add_child(fr)
-			_marks(b, t, Vector2(5, 5), 50.0)
+			var b := _bag_tile(t, T)
 			b.set_drag_forwarding(_drag_from(b, {"ic": t.ic, "slot": t.slot, "u": t.u}, "bag"), can, drop)
 			g.add_child(b)
 		hold.add_child(g)

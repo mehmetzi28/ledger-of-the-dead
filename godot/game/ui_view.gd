@@ -5,6 +5,7 @@ extends RefCounted
 @warning_ignore_start("shadowed_global_identifier")
 const J = preload("res://game/j.gd")
 const L_GameData = preload("res://game/game_data.gd")
+const L_GameNemesis = preload("res://game/game_nemesis.gd")
 const L_GamePlayer = preload("res://game/game_player.gd")
 const L_Scenes = preload("res://game/scenes.gd")
 const L_Tr = preload("res://game/tr.gd")
@@ -19,7 +20,21 @@ static func _top():
 	TR_NUM_W = ["sıfır", "bir", "iki", "üç", "dört", "beş", "altı", "yedi", "sekiz", "dokuz"]
 	TR_TEN_W = ["", "on", "yirmi", "otuz", "kırk", "elli", "altmış", "yetmiş", "seksen", "doksan"]
 
+static func _nem_word(t) -> bool:   # a name a nemesis can have
+	return L_GameNemesis.NEM_NAMES is Array and L_GameNemesis.NEM_NAMES.any(func(l): return l.has(t))
+
+## Is this a nemesis of this save (free, kept in the Pit, or just slain in this fight)? "Dirge" and "Graft" are also a move
+## and a verb in the table, and a person keeps the name.
+# shortcut: while such a nemesis is about, that word standing alone stays English for the move and the button too; mark names where they are written if that ever matters.
+static func _person(t) -> bool:
+	var S = L_GameData.S
+	if S == null or not _nem_word(t): return false
+	for L_ in [S.get("nem"), J.g(S.get("pit"), "nem"), J.g(S.get("run"), "enemies")]:
+		if L_ is Array and L_.any(func(n): return J.eq(J.g(n, "name"), t)): return true
+	return false
+
 static func trCore(t = null):
+	if _person(t): return null
 	var nums = []
 	var _f1 = func(m = null):
 		J.mc_push(nums, m)
@@ -85,7 +100,7 @@ static func trText(s = null):
 		v = _DOTS.sub(v, ".", true)   # a Turkish line that ends in a full stop where the English one already had one ("bekliyor..")
 	if J.gt((TR_MEMO.get("size") if TR_MEMO is Dictionary else J.g(TR_MEMO, "size")), 20000.0):
 		J.mc_clear(TR_MEMO)
-	J.mc_set(TR_MEMO, s, v)
+	if not _nem_word(s): J.mc_set(TR_MEMO, s, v)   # a person or a move: it depends on who is about
 	return v
 
 static func trNumWord(d = null):
@@ -366,7 +381,7 @@ static func trText1(s = null):
 		if (changed is Array or changed is Dictionary or (changed and changed == changed)):
 			v = J.mc_join(out, ". ")
 	if (v == null):
-		for sep in J.iter([" · ", "; ", ", ", ": "]):
+		for sep in J.iter([" · ", "; ", ", ", ": ", " → "]):
 			if not J.mc_includes(core, sep):
 				continue
 			var parts = _whole_parens(J.mc_split(core, sep), sep)

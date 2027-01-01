@@ -33,6 +33,46 @@ a campaign is measured with `"nights":"fair"`; every older table is of the campa
 
 ## 4.2 Current measurements
 
+### The hunter who has never lost, in fewer presses (Godot, 2027-01-01, part 8 of [R117](rounds/R117-the-dead-rise.md), `dev/duels.gd` "strong", turns "fair")
+
+2874 fights before (3d037f1) and as many after, same seeds, 160 saves of 8 bots (seeds 8800-8807, days 8 to 122).
+Six fights a save in the Cathedral and from level 60 on, two elsewhere, so "all" leans to those. A rested party of four, he alone. "By his own blow": wins that ended on what
+his own blow returned to him.
+
+| | Won before | Won after | Margin (95%) | Median presses | By his own blow, of the wins |
+|---|---|---|---|---|---|
+| All | 56% | 65% | 2.5 | 140, now 42 | 33%, now 5% |
+| Level 40 and up | 69% | 74% | 2.8 | 157, 46 | 37%, 6% |
+| Warren | 82% | 84% | 4.9 | 119, 42 | 9%, 5% |
+| Crypt | 70% | 72% | 5.9 | 138, 36 | 28%, 6% |
+| Barrow | 28% | 41% | 6.3 | 127, 37 | 26%, 8% |
+| Cathedral | 42% | 62% | 4.8 | 142, 48 | 69%, 4% |
+| Orchard | 55% | 58% | 7.0 | 160, 47 | 23%, 3% |
+| Throne | 72% | 73% | 6.6 | 179, 48 | 40%, 2% |
+| Level 1-19 | 6% | 11% | 4.6 | 61, 26 | |
+| 20s | 22% | 43% | 6.9 | 88, 40 | 4%, 2% |
+| 30s | 56% | 78% | 7.7 | 116, 38 | 15%, 0% |
+| 40s | 55% | 77% | 7.0 | 141, 43 | 25%, 0% |
+| 50s | 61% | 73% | 6.2 | 150, 44 | 25%, 3% |
+| 60s | 79% | 77% | 4.1 | 164, 46 | 44%, 8% |
+| 70 and up | 69% | 66% | 6.3 | 167, 47 | 42%, 7% |
+
+**Many of the old late wins came from his own returned blow**: 44% of them in the 60s, and 87% of the Cathedral's from level 60 on, in the longest fights, where his rage had grown hundreds of times over.
+The cap took those away, so he had to become easier everywhere else for late fights to be no harder: levels 20 to 49 win 20 to 23 points more, the Cathedral 19, the Barrow 14.
+When people have played, this is the first place to make him harder again (`NEVER_GATE`).
+
+**Heavier blows could not do it.** One blow a round fells one of yours at most, so 8 rounds of health with any weight of blow was won 79 to 83% of the time (43% before, 110 fights)
+in 16 presses. So his health shrinks less the longer he was (8 rounds x (rounds / 8) ^ 0.5) and he **strikes more than once a round**, each blow as heavy as before.
+His hardest plain blow of the first three rounds takes at most 49% of a taunting vanguard's full health; several may come in one round.
+
+**What his blow returns to him is capped** at the health it found (`L_GameRuns.foe_turn`, this fight only). With the cap and the numbers of before it (`NEVER_LONG` .6, `NEVER_HAND` .85, `NEVER_RAGE` .9)
+he was won only 36% (49% before, 2922 fights on the seeds 7700-7705), the Cathedral 11%.
+
+**How sure.** All but two numbers were fitted on the seeds 7700-7705. `NEVER_GATE` 3 and 5 were lowered (1.25 to .95, 1.46 to 1.15) after the fresh saves had shown the 60s 6 and 70 and up 9 points harder, chosen on
+those old seeds and the bots 8800-8803. On the other four bots, untouched by the choice, the 60s are 5.1 points harder (margin 5.9) and 70 and up 5.1 (9.4): just within.
+Eight bots are few: drawn again by whole bots, the 60s are anything from 9 harder to 4 easier. `NEVER_GATE` for Vane Abbey is a guess.
+Not measured: Vane Abbey, New Game+, a tired party, company at his side, people.
+
 ### By day first, then by night (Godot, 2026-12-31, full bot, 30 days, 2 bots: a small sample)
 
 A new gate now opens for runs at once, one cleared run opens its night, and only the night opens the next gate
@@ -609,6 +649,7 @@ Open problems first; the B-numbers are named by the roadmap.
 | `RIVAL_*` | `game_rival_trials.gd` | Rival strength, schedule, stash; `RIVAL_NGP` (R107; 1 since C2) its HP and attack in New Game+; `RIVAL_BASE`, `RIVAL_RISE`, `RIVAL_RISE_AT` how it grows with you (C2; base 0.14 since round 8) |
 | `CLEARS`, `WORTH`, `DAY_XP`, `HOLD_PAY` | `game_nights.gd` | What a night pays: drops, gold, XP, held rooms (round 8) |
 | `RISE`, `WEAK`, `NEVER`, `RAGE` | `game_nights.gd` | Night foes: the gate's own, the hunter in doubt, the one who has never lost and how his blows grow from turn 9 |
+| `NEVER_ROUNDS`, `NEVER_LONG`, `NEVER_HAND`, `NEVER_RAGE`, `NEVER_GATE` | `game_turns.gd` | The same hunter where every fighter has its turn: length, strikes a round, rage, and strikes by gate (R117) |
 | `MANY` | `game_last_page.gd` | How many named ones burned make which ending |
 | `TW_XP_FADE`, `TW_XP_MIN` | `game_runs.gd` | How fast the Tower's floor XP bonus fades on foes below the hero (R104); through the hero's level it moves the rival (`SB_GROW`), the empower ceiling (hero level + 2) and so the late purse |
 | `ARC_*`, `RECL_K`, `BOOK_K` | `game_rival_arc.gd` | The rival's war: chapters, their siege, their gate, the Reckoning |
