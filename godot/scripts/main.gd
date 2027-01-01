@@ -1266,6 +1266,8 @@ func _show_menu() -> void:
 	state = {}
 	_guide.show_card({}, "menu")   # the guide's card stays with its game, not over the title
 	_hide_banner()
+	_turns.begin({})   # the faces of a fight left in the middle go with it
+	_turns.settled()
 	arena.set_theme(-1)
 	arena.sync({"mode": "town"}, false)
 	arena.menu_view()

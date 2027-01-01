@@ -110,7 +110,7 @@ static func army_html() -> String:
 	o["roles"] = []
 	for r in J.to_array(J.call_static("Object", "keys", [L_GameData.ROLES])):
 		o.roles.append({"a": "afr", "k": J.s(r), "role": J.s(r), "n": A.filter(func(m): return J.eq(J.g(m, "role"), r)).size(), "sel": only == J.s(r),
-			"tip": tx(J.g(J.gi(L_GameData.ROLES, r), "label")) + ": " + tx(J.g(J.gi(L_GameData.ROLES, r), "text"))})
+			"tip": L_UiSigns.role(J.s(r))})
 	var bearers := (A + R).filter(func(m): return J.t(J.g(m, "armed"))).size()
 	if bearers > 0: o.roles.append({"a": "agb", "k": "1", "role": "gear", "n": bearers, "sel": armed, "tip": tx("Gear-bearers only")})
 	# the lanes

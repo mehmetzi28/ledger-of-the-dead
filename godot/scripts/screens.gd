@@ -2481,7 +2481,7 @@ func _place_sign(t: Dictionary, d: Dictionary) -> Button:   # a place: its sign 
 	b.custom_minimum_size = Vector2(40, 48)
 	var tip := "%s\n%s" % [str(t.get("name", "")), str(t.get("tip", ""))]
 	if n > 0:
-		tip += " · %d %s" % [n, str(d.get("steps", ""))]
+		tip += " · " + str(t.get("far", ""))
 	if t.has("ready"):
 		tip += "\n" + str(L.get("y" if t.ready else "n", ""))
 	b.tooltip_text = Gothic.wrap_tip(tip)
@@ -3863,6 +3863,7 @@ func _gdn(d: Dictionary, width: float) -> Control:   # a planted body: face over
 	box.add_child(h)
 	var left := Control.new()   # the body's face above its grave mound, sprouts by its stage
 	left.custom_minimum_size = Vector2(84, 96)
+	left.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	Gothic.hint(left, L_UiSigns.word("mound"))
 	var fr: Control = main._pic_frame(d.get("ic", {}), 48)
 	fr.position = Vector2(18, 0)

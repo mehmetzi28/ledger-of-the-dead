@@ -56,16 +56,7 @@ static func _btns(html) -> Array:   # the buttons of a piece of page, as the cli
 		return {"a": J.s(b.a), "k": b.get("k"), "label": J.s(b.get("label", "")), "on": b.get("on", true), "tip": J.s(b.get("tip", ""))})
 
 static func _words(html) -> String:   # a line of page as plain words
-	return _said(L_Screens._tree("<p>" + J.s(html) + "</p>"))
-
-static func _said(tree: Array) -> String:   # its text once: a node with runs carries its words in them
-	var out := PackedStringArray()
-	for n in tree:
-		if not (n is Dictionary): continue
-		var runs := "".join(PackedStringArray((n.get("r", []) as Array).map(func(r): return J.s(r.get("s", "")))))
-		for w in [runs if runs.strip_edges() != "" else J.s(n.get("text", "")), _said(n.get("kids", []))]:
-			if w.strip_edges() != "": out.append(w.strip_edges())
-	return " ".join(out)
+	return L_Screens._words(L_Screens._tree("<p>" + J.s(html) + "</p>"))
 
 # ------------------------------------------------------------------ skills: a tab a path; the open one's five skills from the first to the last, its two capstones after them
 static func skills_html() -> String:

@@ -800,12 +800,10 @@ static func _words(tree: Array) -> String:   # a piece of page as plain words
 	var out := PackedStringArray()
 	for n in tree:
 		if not (n is Dictionary): continue
-		if J.s(n.get("text", "")) != "": out.append(J.s(n.text))
-		for r in n.get("r", []):
-			if J.s(r.get("s", "")) != "": out.append(J.s(r.s))
-		var k := _words(n.get("kids", []))
-		if k != "": out.append(k)
-	return " ".join(out).strip_edges()
+		var runs := "".join(PackedStringArray((n.get("r", []) as Array).map(func(r): return J.s(r.get("s", "")))))
+		for w in [runs if runs.strip_edges() != "" else J.s(n.get("text", "")), _words(n.get("kids", []))]:   # once: a node with runs carries its words in them
+			if w.strip_edges() != "": out.append(w.strip_edges())
+	return " ".join(out)
 
 # ------------------------------------------------------------------ the black market (B2)
 # The five trades and the converter as a shelf, there to be seen on every day; barred while the stall is shut.
@@ -1182,6 +1180,7 @@ static func places_place(known, sel) -> Variant:   # the known places, grouped b
 			lk["id"] = J.s(id)
 			lk["name"] = tx(L_GameMap.nodeName(id))
 			lk["steps"] = int(J.n(L_GameMap.tripSteps(id)))
+			lk["far"] = tx(str(lk.steps) + (" step" if lk.steps == 1 else " steps"))
 			lk["here"] = J.eq(id, L_GameMap.mapPos())
 			lk["sel"] = J.eq(id, sel)
 			lk["tip"] = tx(J.gi(L_UiMap.KIND_NAME, lk.kind))
@@ -1189,7 +1188,7 @@ static func places_place(known, sel) -> Variant:   # the known places, grouped b
 				lk["ready"] = J.t(L_GameMap.siteReady(id))
 			tiles.append(lk)
 		if not tiles.is_empty(): groups.append({"h": tx(heads[gi]), "tiles": tiles})
-	_lists["places"] = {"k": "places", "groups": groups, "steps": tx("steps"), "l": {"y": tx("Ready"), "n": tx("Resting")}}
+	_lists["places"] = {"k": "places", "groups": groups, "l": {"y": tx("Ready"), "n": tx("Resting")}}
 	return _place("places")
 
 static func vcard_place(id) -> Variant:   # a known place's card: its glyph, name and kind drawn, the rest from the page
@@ -1275,7 +1274,7 @@ static func _brings(c) -> Array:
 	elif J.t(t): out.append({"n": tr.call(t), "up": 0, "trait": true, "tip": does.call(t), "say": does.call(t)})
 	var aff := J.to_array(J.g(c, "aff")).map(func(a): return J.g(J.gi(L_GamePhasesTown.AFFIX, a), "trait")) if J.t(J.g(c, "aff")) else []
 	if not aff.is_empty():
-		var each := "\n".join(aff.map(func(a): return tr.call(a) + ": " + does.call(a)))
+		var each: String = does.call(aff[0]) if aff.size() == 1 else "\n".join(aff.map(func(a): return tr.call(a) + ": " + does.call(a)))   # alone, its name stands before it already
 		out.append({"n": " / ".join(aff.map(tr)), "up": 0, "trait": true, "tip": (tx("A raised elite keeps one of these as a trait") + "\n" if aff.size() > 1 else "") + each, "say": each})
 	return out
 

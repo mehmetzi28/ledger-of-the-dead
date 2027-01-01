@@ -637,7 +637,7 @@ func _draw_exits() -> void:
 
 
 func _place_exits() -> void:
-	var used: Array[Rect2] = []
+	var used: Array[Rect2] = [(_signs.get_parent() as Control).get_rect()]   # the map and the eyes would hide a sign, and take its press
 	for k in _exits:
 		var b: Button = _exits[k]
 		var at: Vector3 = (N.place.room_at(0) + N.place.stair_at if N.rules.at == Rules.STAIR else N.place.room_at(N.rules.at) + N.place.GUARD_AT + Vector3(0, 2.2, 0)) if k is String else N.place.door(N.rules.at, k) + Vector3(0, 0.5, 0)

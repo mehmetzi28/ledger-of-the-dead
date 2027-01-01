@@ -68,7 +68,7 @@ func _tower(d: Dictionary, w: float) -> Control:
 	var h := top + ws.size() * STORY_H + 16.0
 	var c := Control.new()
 	c.custom_minimum_size = Vector2(w, h)
-	Gothic.hint(c, L_UiSigns.much("tower_mark", str(int(d.best))))
+	if int(d.best) > 0: Gothic.hint(c, L_UiSigns.much("tower_mark", str(int(d.best))))
 	var half := func(y: float) -> float: return lerpf(w * 0.2, w * 0.34, clampf((y - top) / (h - top), 0.0, 1.0))   # wider at the foot
 	var best := float(d.best)
 	c.draw.connect(func():

@@ -948,7 +948,7 @@ func _tree(t: Dictionary, w: float) -> Control:   # a branch: its nodes by name,
 		v.add_child(r)
 		if i < t.tiers.size() - 1:   # the way down, lit once two of the tier are known
 			var lit: bool = t.tiers[i].filter(func(x): return x.got).size() >= 2
-			v.add_child(_draw_box(Vector2(w, 7), func(g): g.draw_line(Vector2(g.size.x / 2.0, 0), Vector2(g.size.x / 2.0, 7), col.darkened(0.2) if lit else Color("3a332b"), 2.5)))
+			v.add_child(_draw_box(Vector2(w, 7), func(g): g.draw_line(Vector2(g.size.x / 2.0, 0), Vector2(g.size.x / 2.0, 7), col.darkened(0.2) if lit else Color("3a332b"), 2.5), L_UiSigns.word("tier_way")))
 	return v
 
 

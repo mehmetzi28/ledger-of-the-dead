@@ -337,7 +337,7 @@ static func statusHTML():
 	var P_ = L_GameData.S.get("player")
 	var st = (P_.get("stats") if P_ is Dictionary else J.g(P_, "stats"))
 	var ri = L_GamePlayer.pRankI()
-	var rows = [["strength", "Strength", "Strike damage, crit chance, armor piercing, minion attack, Command", ["atk", "crit", "pierce", "matk"]], ["constitution", "Constitution", "Max HP, damage taken, healing received, minion HP, Command, Endurance", ["hp", "dr", "heal", "mhp"]], ["intelligence", "Intelligence", "Mana, Siphon, Ward, skill damage, minion attack, Command", ["mana", "siph", "ward", "skill", "matk"]], ["will", "Will", "Mana, minion attack and HP, raise odds, minion bond", ["mana", "slot", "raise", "mpow"]]]
+	var rows = [["strength", "Strength", "Strike damage, crit chance, armor piercing, minion attack, Command", ["atk", "crit", "pierce", "matk"]], ["constitution", "Constitution", "Max HP, damage taken, healing received, minion HP, Command, Endurance", ["hp", "dr", "heal", "mhp"]], ["intelligence", "Intelligence", "Mana, Siphon, Ward, skill damage, minion attack, Command", ["mana", "siph", "ward", "skill", "matk"]], ["will", "Will", "Mana, army size, minion attack and HP, raise odds, minion bond", ["mana", "slot", "raise", "mpow"]]]
 	var canAlloc = ((not J.eq(L_GameData.S.get("mode"), "battle")) if J.t(J.gt((P_.get("pts") if P_ is Dictionary else J.g(P_, "pts")), 0.0)) else J.gt((P_.get("pts") if P_ is Dictionary else J.g(P_, "pts")), 0.0))
 	var _f1 = func(id = null):
 		return J.g(J.gi(L_GamePlayer.TITLE, id), "name")

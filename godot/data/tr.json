@@ -3205,7 +3205,6 @@
   "Strike damage, crit chance, armor piercing": "Vuruş hasarı, kritik şansı, zırh delme",
   "Max HP, damage taken, healing received": "Azami Can, alınan hasar, alınan iyileşme",
   "Mana, Siphon, Ward, skill damage": "Mana, Emme, Kalkan, yetenek hasarı",
-  "Mana, minion attack and HP, raise odds, minion bond": "Mana, hizmetkâr saldırısı ve canı, diriltme şansı, hizmetkâr bağı",
   "Strike damage: # + # per point + your level + gear. Also #% crit chance per point (up to #%), #% of foe armor pierced by Strike per # points (up to #%), and #% minion attack per point": "Vuruş hasarı: # + puan başına # + seviyen + teçhizat. Ayrıca puan başına %# kritik şansı (en fazla %#), her # puanda Vuruş'un deldiği düşman zırhının %#'i (en fazla %#) ve puan başına %# hizmetkâr saldırısı",
   "Max HP: # + # per point + # per level + gear. Also #% less damage taken per point (up to #%), #% more healing received per point (up to #%) and #% minion max HP per point": "Azami Can: # + puan başına # + seviye başına # + teçhizat. Ayrıca puan başına %# daha az alınan hasar (en fazla %#), puan başına %# daha fazla alınan iyileşme (en fazla %#) ve puan başına %# daha fazla hizmetkâr azami canı",
   "Mana (# per point), Soul Siphon (# per point), Bone Ward (# per point), #% skill damage per point (Bone Spear, Corpse Explosion, Grave Chill and Reap) and #% minion attack per point": "Mana (puan başına #), Ruh Emme (puan başına #), Kemik Kalkanı (puan başına #), puan başına %# yetenek hasarı (Kemik Mızrak, Ceset Patlaması, Mezar Soğuğu ve Biç) ve puan başına %# hizmetkâr saldırısı",
@@ -27224,10 +27223,6 @@
    "Kötü haber"
   ],
   [
-   "Bone Spear, Corpse Explosion, Grave Chill and Reap",
-   "Kemik Mızrak, Ceset Patlaması, Mezar Soğuğu ve Biç"
-  ],
-  [
    "Days in the earth",
    "Topraktaki günler"
   ],
@@ -27420,10 +27415,6 @@
    "sayı, gelecek hasardır"
   ],
   [
-   "a gate or the Tower burns one candle; the last ends the day",
-   "bir kapı ya da Kule bir mum yakar; sonuncusu günü bitirir"
-  ],
-  [
    "a gold dot is a day you can still try",
    "altın nokta, hâlâ deneyebileceğin bir gündür"
   ],
@@ -27464,24 +27455,12 @@
    "Kemik Kalkanı'nın emdiği hasarı artırır"
   ],
   [
-   "adds to the damage of your Strike",
-   "Vuruş'unun hasarını artırır"
-  ],
-  [
-   "adds to what Soul Siphon drains",
-   "Ruh Emme'nin çektiği canı artırır"
-  ],
-  [
    "choose a minion below",
    "aşağıdan bir hizmetkâr seç"
   ],
   [
    "each one gives stat points and a skill point",
    "her biri özellik puanı ve bir yetenek puanı verir"
-  ],
-  [
-   "every walk burns light; the darker it is, the worse the hunt",
-   "her yürüyüş ışık yakar; ne kadar karanlıksa av o kadar kötüdür"
   ],
   [
    "gold is a day gone by",
@@ -27538,10 +27517,6 @@
   [
    "it gains levels from the first mark, grows a stage at the second and rots at the last",
    "ilk işaretten sonra seviye kazanır, ikincide bir evre büyür, sonuncuda çürür"
-  ],
-  [
-   "it lands next turn",
-   "sonraki tur iner"
   ],
   [
    "it waits in the last room",
@@ -27666,6 +27641,66 @@
   [
    "An enemy",
    "Bir düşman"
+  ],
+  [
+   "the base of your Strike and of Bone Spear",
+   "Vuruş'unun ve Kemik Mızrak'ın temeli"
+  ],
+  [
+   "the base of Soul Siphon and of your skills",
+   "Ruh Emme'nin ve yeteneklerinin temeli"
+  ],
+  [
+   "every #% is also a place in the army, six at most",
+   "her %# aynı zamanda orduda bir yerdir, en çok altı"
+  ],
+  [
+   "Mana, army size, minion attack and HP, raise odds, minion bond",
+   "Mana, ordu büyüklüğü, hizmetkâr saldırısı ve canı, diriltme şansı, hizmetkâr bağı"
+  ],
+  [
+   "every skill that hits does this much more",
+   "vuran her yetenek bu kadar fazla hasar verir"
+  ],
+  [
+   "a run, the Tower or a long walk burns one; a night takes them all",
+   "bir sefer, Kule ya da uzun bir yürüyüş bir tanesini yakar; bir gece hepsini alır"
+  ],
+  [
+   "walks and fights burn its light; the darker, the worse the hunt",
+   "yürüyüşler ve dövüşler ışığını yakar; ne kadar karanlıksa av o kadar kötüdür"
+  ],
+  [
+   "it lands on its own next turn",
+   "kendi sonraki sırasında iner"
+  ],
+  [
+   "The next tier",
+   "Sonraki basamak"
+  ],
+  [
+   "it opens once you know two of the one above",
+   "üsttekinden ikisini öğrenince açılır"
+  ],
+  [
+   "foes strike at it more often than at the others",
+   "düşmanlar ona diğerlerinden daha sık vurur"
+  ],
+  [
+   "strikes, or mends one who is hurt",
+   "vurur ya da yaralı birini iyileştirir"
+  ],
+  [
+   "Lamp light",
+   "Işık"
+  ],
+  [
+   "# step",
+   "# adım"
+  ],
+  [
+   "# steps",
+   "# adım"
   ]
  ]
 }
