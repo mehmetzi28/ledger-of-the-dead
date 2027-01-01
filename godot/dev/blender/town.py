@@ -1,4 +1,4 @@
-"""The town: every building with a trade, the houses of the valley, the wall, a gate's arch. Fronts look to -y.
+"""The town: every building with a trade, the houses of the valley, the wall. Fronts look to -y.
 Sizes are in metres or so; the game scales each to the height it wants."""
 import math
 from mathutils import Vector, Matrix
@@ -761,33 +761,6 @@ def mine(out):
     done("mine", out, moss=.85, seed=91)
 
 
-def gate_arch(out):
-    """The arch over a gate to the deep: old cut stone, a skull for a keystone, chains down its piers."""
-    reset(433)
-    for x in (-1, 1):
-        box("stone2", 1.1, 1.05, .4, T(x * 1.5), .05, .02)
-        for i in range(4):
-            box("stone" if i % 2 else "stone2", .82 + .05 * (i % 2), .8, .62, T(x * 1.5 + rnd.uniform(-.02, .02), 0, .38 + i * .62), .05, .018)
-        box("stone2", 1.05, .98, .22, T(x * 1.5, 0, 2.82), .04)
-        for i in range(5):
-            box("iron" if i % 2 else "rust", .13 if i % 2 else .05, .05 if i % 2 else .13, .24, T(x * 1.5 - x * .2, -.48, 2.4 - i * .2), .01)
-        pinnacle(T(x * 1.75, 0, 3.0), .95)
-        skull(T(x * 1.5, -.36, 1.3), "bone2", .42, False, 1)
-    n = 9
-    for i in range(n):
-        a0, a1 = math.pi * i / n, math.pi * (i + 1) / n
-        k = 1.14 if i % 2 else 1.0
-        o = [(1.92 * k * math.cos(a), 3.0 + (1.5 * k) * math.sin(a)) for a in (a0 + .012, a1 - .012)]
-        q = [(1.1 * math.cos(a), 3.0 + .78 * math.sin(a)) for a in (a1 - .02, a0 + .02)]
-        prism("stone" if i % 2 else "stone2", o + q, -.42, .42, None, .04, .015)
-    skull(T(0, -.42, 3.72), "bone", .95, True, 1)
-    for x in (-1, 1):
-        tube("bone2", [(x * .35, -.45, 4.4), (x * .85, -.5, 4.65), (x * 1.0, -.5, 5.15)], [.12, .09, .01], 5)
-    for x, y, s in ((2.2, -.7, .4), (-2.25, -.5, .5), (-1.0, -.85, .25)):
-        box("stone2", s * 1.3, s, s * .7, T(x, y, 0, rz=x), .04, .04)
-    done("gate_arch", out, None, moss=.95, seed=93)
-
-
 def town_wall(out):
     """The town's wall, four long: whole, breached, and a tower for every third piece."""
     def run(h, hole):
@@ -1009,4 +982,4 @@ def gate_post(out):
     done("gate_post", out, seed=103)
 
 
-ALL = (altar, bone_yard, pit, dead_stair, bell, gate_post, bell_tower, temple, barracks, library, forge, apothecary, embalmery, workshop, ossuary, market, scaffold, house, house_tall, ruin, well, mine, gate_arch, town_wall)
+ALL = (altar, bone_yard, pit, dead_stair, bell, gate_post, bell_tower, temple, barracks, library, forge, apothecary, embalmery, workshop, ossuary, market, scaffold, house, house_tall, ruin, well, mine, town_wall)

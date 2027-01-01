@@ -3357,6 +3357,41 @@ static func _top():
 			for k in L_Living.JOBS.values():
 				J.fcall(ok_8, [not J.eq(J.fcall(tr_3, [k]), k), "Turkish: " + str(k)])
 		J.fcall(test_8, ["The living town: damage, unpaid upkeep, the siege, the reserve and the graves reach the 3D scenes, and the save is untouched", _living])
+		var _keepers := func():
+			# R120: each gate's landmark asks whether its keeper fell, which in the Warren is not the same as a cleared run
+			var fell := func(di: int) -> bool: return L_Living.place(str(L_GameMap.gateNode(float(di)))).fell
+			var all := func() -> String: return "".join(range(7).map(func(di): return "1" if fell.call(di) else "0"))
+			L_GameModes.newGameMode("normal")
+			J.fcall(eq_8, [all.call(), "0000000", "a new game: every keeper stands"])
+			for di in 7:
+				L_GameRuns.gateCleared({"di": float(di), "events": []})
+				J.fcall(ok_8, [not fell.call(di), "gate %d: a day run is not enough" % di])
+				if di == 0: J.fcall(ok_8, [L_Living.place("g0").clear, "though the Warren counts as cleared"])
+				L_GameRuns.gateCleared({"di": float(di), "events": [], "night": true})   # as a won night ends (L_GameNights.finish)
+				L_GameNights._keep(float(di), [])
+				J.fcall(ok_8, [fell.call(di), "gate %d: a night is" % di])
+			J.fcall(eq_8, [all.call(), "1111111"])
+			J.fcall(ok_8, [L_GamePlayer.startNGP(), "a new cycle"])
+			J.fcall(eq_8, [all.call(), "0000000", "New Game+ stands them up again"])
+			L_GameModes.newGameMode("iron")
+			J.fcall(eq_8, [all.call(), "0000000"])
+			for di in [0, 3]:
+				L_GameRuns.gateCleared({"di": float(di), "events": []})
+			J.fcall(eq_8, [all.call(), "1001000", "Ironman has no nights: a won run fells him"])
+			for x in [["day26", "1111000"], ["day101", "1111110"]]:   # saves from before the nights led
+				L_GameData.S = L_GamePlayer.normalizeSave(JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/saves/%s.json" % x[0])))
+				L_GameGateRules.dayMod()   # the day's curse, drawn from the day by whoever asks first
+				L_UiIcons.ui["tab"] = "vmap"
+				var before = J.fcall(canon_4, [L_GameData.S])
+				J.fcall(eq_8, [all.call(), x[1], x[0]])
+				var gates: Array = J.iter(L_Inside.world().nodes).filter(func(n): return n.k == "gate" and J.t(n.seen))
+				J.fcall(ok_8, [not gates.is_empty() and gates.all(func(n): return n.st.fell == fell.call(int(n.g))), "the map is told"])
+				J.fcall(ok_8, [J.eq(J.fcall(canon_4, [L_GameData.S]), before), "looking changes nothing"])
+			for nm: String in load("res://scripts/world.gd").LANDMARK:
+				for fallen: bool in [false, true]:
+					var mesh: Mesh = load("res://scripts/kaykit.gd").prop_mesh("own/lm_" + nm + ("_fallen" if fallen else ""))
+					J.fcall(ok_8, [mesh != null and mesh.get_surface_count() == (1 if fallen else 2), nm + ": its model, lit only while the keeper stands"])
+		J.fcall(test_8, ["The valley's landmarks: a keeper falls by night, not by a day's run; Ironman, New Game+ and old saves; the save is untouched", _keepers])
 	J.fcall(_f310, [])
 
 static var _RE0 = J.re("Now: ", "")

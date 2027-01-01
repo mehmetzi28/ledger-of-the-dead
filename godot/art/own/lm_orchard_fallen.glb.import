@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://bhlukuguk4hjt"
-path="res://.godot/imported/gate_arch.glb-481787fa65ad1f98b3e137b4ced9c429.scn"
+uid="uid://dhrnknp0ex1ck"
+path="res://.godot/imported/lm_orchard_fallen.glb-fc91d164c22e6d09edbc4a878653ff6a.scn"
 
 [deps]
 
-source_file="res://art/own/gate_arch.glb"
-dest_files=["res://.godot/imported/gate_arch.glb-481787fa65ad1f98b3e137b4ced9c429.scn"]
+source_file="res://art/own/lm_orchard_fallen.glb"
+dest_files=["res://.godot/imported/lm_orchard_fallen.glb-fc91d164c22e6d09edbc4a878653ff6a.scn"]
 
 [params]
 
