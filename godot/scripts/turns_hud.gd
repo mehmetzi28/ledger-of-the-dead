@@ -32,6 +32,7 @@ var _beats := []
 var _idle := false          # the press played no turn (a target chosen): no new blows, and the same bar stays
 var _by := ""               # who made the press being played
 var _base := []             # this round's order while it is played
+var _came_back := false     # --smoke: the one who waits and is up again at once has been tried
 var _row: Control
 var _begun := false         # the first of _base has had its turn
 var _faces := {}            # a turn (ids) -> {x, size, a, u, o}
@@ -134,7 +135,7 @@ func _open() -> void:
 	armed = ""
 	look = ""
 	_pick = ""
-	if not _idle or up != _by:   # a Wait plays no turn either, but the next one is up
+	if not _idle or up != _by or main._last_ak.begins_with("turn:"):   # a Wait plays no turn either, but the next one is up, who may be the same one
 		_since = -1
 		_came = Engine.get_process_frames()
 	_drawn = {}
@@ -478,25 +479,44 @@ func check(rnd: RandomNumberGenerator, bad: Array) -> void:
 			return
 	var who := up
 	var kept := main.busy as bool
+	if who == "p" and not kept:
+		main._press("target", str(main.live_foes()[0].key))
+		if not fresh(): bad.append("choosing a target locked the bar")
 	var was: Dictionary = main.state
-	var twice := func() -> void:
+	var any := func() -> String:
+		var can: Array = _view.get("moves", []).filter(func(m): return m.can)
+		return armed if armed != "" else ("strike" if who == "p" or can.is_empty() else str(can[rnd.randi() % can.size()].id))
+	var twice := func(id: String) -> void:
 		if who == "p":
 			main._tile_press("act", "strike")
 		else:
-			var can: Array = _view.get("moves", []).filter(func(m): return m.can)
-			var id: String = armed if armed != "" else ("strike" if can.is_empty() else str(can[rnd.randi() % can.size()].id))
 			tile(id)
 			if armed != "": tile(armed)
-	twice.call()
+	var first: String = any.call()
+	var back := {}   # a foe whose turn passes unplayed, as the one who gathers a great blow: the one who waits for it is up again at once
+	var gathers = null
+	if not _came_back and not kept and who != "p" and _move("wait").get("can", false):
+		_came_back = true
+		first = "wait"
+		var rules = load("res://game/game_turns.gd")
+		back = rules.fighter(str(main.live_foes()[0].key))
+		gathers = back.get("charging")
+		back["charging"] = true
+		var d: Dictionary = rules._rnd(load("res://game/game_data.gd").S.run)
+		d.ord = [rules._next(d), rules._turn(back, "foe").merged({"again": true})]
+	twice.call(first)
+	if not back.is_empty():
+		back["charging"] = gathers
+		if up != who or not _idle: bad.append("the one who waited was not up again at once (%s, %s)" % [who, up])
 	if kept:
 		if late.size() != 1: bad.append("an early press was not kept (%s, %d)" % [who, late.size()])
 	elif is_same(main.state, was):
 		bad.append("a press did nothing (%s)" % who)
 	var next_: Dictionary = main.state
 	OS.delay_msec(LOCK + 50)   # a slow PC: the press before took longer than the lock, and the next bar has not been drawn yet
-	twice.call()
+	twice.call(any.call() if back.is_empty() else "strike")
 	if late.size() > (1 if kept else 0) or not is_same(main.state, next_):
-		bad.append("a second press acted for the next fighter (after %s)" % who)
+		bad.append("a second press acted for the next fighter (after %s: %s)" % [who, first])
 	if not kept and not is_same(main.state, was) and main.state.get("mode") == "battle" and main.state.turns.up != load("res://game/game_turns.gd").up():
 		bad.append("the screen and the rules differ about whose turn it is")
 	await get_tree().process_frame
