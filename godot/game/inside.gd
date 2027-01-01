@@ -22,6 +22,7 @@ const L_GamePlayer = preload("res://game/game_player.gd")
 const L_GamePlaylog = preload("res://game/game_playlog.gd")
 const L_GameRoads = preload("res://game/game_roads.gd")
 const L_GameRuns = preload("res://game/game_runs.gd")
+const L_GameSiege2 = preload("res://game/game_siege2.gd")
 const L_GameTale = preload("res://game/game_tale.gd")
 const L_GameTurns = preload("res://game/game_turns.gd")
 const L_GameWx = preload("res://game/game_wx.gd")
@@ -276,9 +277,10 @@ static func iconSVG(kind = null, rank = null, o = null) -> String:   # a creatur
 	return ICO_MEMO[key]
 
 static func world():
-	if (not J.eq(L_GameData.S.get("mode"), "town")):
+	var siege_ := J.eq(L_GameData.S.get("mode"), "siege")   # R118: the siege night sees the town from above, as the Town page does
+	if (not J.eq(L_GameData.S.get("mode"), "town")) and not siege_:
 		return {"scene": "fight"}
-	if (J.eq(L_UiIcons.ui.get("tab"), "vmap") and (L_GameMap.MAP_ON is Array or L_GameMap.MAP_ON is Dictionary or (L_GameMap.MAP_ON and L_GameMap.MAP_ON == L_GameMap.MAP_ON))):
+	if (not siege_ and J.eq(L_UiIcons.ui.get("tab"), "vmap") and (L_GameMap.MAP_ON is Array or L_GameMap.MAP_ON is Dictionary or (L_GameMap.MAP_ON and L_GameMap.MAP_ON == L_GameMap.MAP_ON))):
 		var pos = L_GameMap.mapPos()
 		var sc = L_GameRoads.scoutable()
 		var N = L_GameMap.VALLEY_NODES
@@ -298,11 +300,17 @@ static func world():
 			var _t5 = L_GameMap.mapSeen(p_1)
 			return [p_1, q_1, n__1, (L_GameMap.mapSeen(q_1) if (_t5 is Array or _t5 is Dictionary or (_t5 and _t5 == _t5)) else _t5)]
 		return {"scene": "valley", "pos": pos, "sel": (L_UiIcons.ui.get("vsel") if (J.t(L_UiIcons.ui.get("vsel")) and J.t(J.gi(N, L_UiIcons.ui.get("vsel")))) else pos), "nodes": J.mc_map(L_GameMap.MAP_IDS, _f1), "roads": J.mc_map(J.mc_filter(L_GameMap.VALLEY_ROADS, _f2), _f4), "enc": (J.g(J.g(L_GameData.S.get("map"), "enc"), "s") if ((J.t(L_GameData.S.get("map")) and J.t(J.g(L_GameData.S.get("map"), "enc"))) and J.t(J.gi(N, J.g(J.g(L_GameData.S.get("map"), "enc"), "s")))) else null), "life": L_Living.valley()}
-	if (J.eq(L_UiIcons.ui.get("tab"), "town") and J.t(L_GamePhasesTown.townOpen())):
+	if siege_ or (J.eq(L_UiIcons.ui.get("tab"), "town") and J.t(L_GamePhasesTown.townOpen())):
 		var _f6 = func(k = null):
 			var B = J.gi(L_GamePhasesTown.BUILD, k)
 			return {"k": k, "x": J.gi(J.gi(L_UiTown.TOWN_PLAN, k), 0.0), "y": J.gi(J.gi(L_UiTown.TOWN_PLAN, k), 1.0), "b": (not not (B is Array or B is Dictionary or (B and B == B))), "lv": (L_GamePhasesTown.blRaw(k) if (B is Array or B is Dictionary or (B and B == B)) else 1.0), "dmg": (not not ((B is Array or B is Dictionary or (B and B == B)) and J.eq(J.g(L_GamePhasesTown.sg(), "dmg"), k))), "unpaid": (not not (((B is Array or B is Dictionary or (B and B == B)) and J.t(L_GameData.S.get("unpaid"))) and J.t(J.gi(L_GameData.S.get("unpaid"), k)))), "badge": tx(L_UiTown.tpBadge(k)), "name": tx(((B.get("name") if B is Dictionary else J.g(B, "name")) if (B is Array or B is Dictionary or (B and B == B)) else ("Market" if (k is String and k == "market") else ("The Pit" if (k is String and k == "pit") else "Crypt stair")))), "label": tx(L_UiTown.tpLabel(k))}
-		return {"scene": "town", "sel": (L_UiIcons.ui.get("bsel") if J.t(L_UiIcons.ui.get("bsel")) else null), "places": J.mc_map(J.mc_filter(J.call_static("Object", "keys", [L_UiTown.TOWN_PLAN]), J.fv(L_UiTown.tpOpen)), _f6), "reserve": J.length_((L_GameData.S.get("reserve") if J.t(L_GameData.S.get("reserve")) else [])), "life": L_Living.town()}
+		var out := {"scene": "town", "sel": (L_UiIcons.ui.get("bsel") if J.t(L_UiIcons.ui.get("bsel")) else null), "places": J.mc_map(J.mc_filter(J.call_static("Object", "keys", [L_UiTown.TOWN_PLAN]), J.fv(L_UiTown.tpOpen)), _f6), "reserve": J.length_((L_GameData.S.get("reserve") if J.t(L_GameData.S.get("reserve")) else [])), "life": L_Living.town()}
+		if siege_:
+			out["night"] = true
+			# the camp is there tonight, on the road you choose; the ring is on the building you guard (none while one lies burnt)
+			out["sel"] = J.g(L_GamePhasesTown.sg(), "guard") if not J.t(J.g(L_GamePhasesTown.sg(), "dmg")) else null
+			out["life"]["land"]["siege"] = {"in": 0, "road": str(L_GameSiege2.siegeRoad())}
+		return out
 	return {"scene": "yard"}
 
 static func rail():

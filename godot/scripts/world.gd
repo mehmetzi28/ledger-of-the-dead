@@ -40,8 +40,16 @@ var _town_at := {}       # building key -> where it stands
 var _folk: Folk
 var _flick: Array[Node3D] = []   # R112: flames that lick (dress.gd fire)
 var _sway: Array[Node3D] = []    # R112: cloth on a pole
+var _framed := false     # R118: the view stands as a siege night wants it
+var _guard := ""         # and the building its ring was last on
 var _levels := {}        # building key -> the level (0: burnt) it was last drawn at, to see it rise
 const TOWN_X := [26.0, 50.0, 74.0]   # the plan's north-south roads (x), the east-west road is y 47
+const NIGHT_SIZE := 18.5   # R118: the siege night's view: how much it takes in, how far aside, from where
+const NIGHT_OFF := Vector2(-250, 60)
+const NIGHT_ROT := Vector3(-35.264, 22, 0)
+const GUARD := Color("ffcf5a")
+var _ring_lamp: OmniLight3D
+var _ring_tw: Tween
 const WORK := ["forge", "workshop", "yard", "crypt", "embalm", "ossuary", "altar"]
 
 
@@ -57,6 +65,14 @@ func _ready() -> void:
 	_ring.material_override = _mat("ring", Color("c9a24a"), 2.5, true)
 	_ring.visible = false
 	add_child(_ring)
+	_ring_lamp = OmniLight3D.new()
+	_ring_lamp.light_color = GUARD
+	_ring_lamp.light_energy = 2.4
+	_ring_lamp.omni_range = 2.6
+	_ring_lamp.position.y = 1.2
+	_ring_lamp.visible = false
+	_ring_lamp.set_meta("key", true)   # (Low lights only a few: this one always)
+	_ring.add_child(_ring_lamp)
 	_live = Node3D.new()
 	add_child(_live)
 	_party = Node3D.new()
@@ -99,6 +115,7 @@ func _part_names() -> void:
 	_names_seen = cam.global_basis
 	var boxes := []
 	for l in _names:
+		l.get_meta("area").transform = Transform3D(_names_seen, _names_seen.z * -30.0)   # behind every building: a name lying over one does not take its click
 		var home: Vector3 = l.get_meta("home")
 		var at: Vector3 = l.get_parent().position + home
 		var sz := Vector2(l.font.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.font_size).x + 14.0, l.font_size * 1.15) * l.pixel_size
@@ -217,20 +234,60 @@ func _light(parent: Node3D, c: Color, pos: Vector3, energy := 1.2, rng := 3.5) -
 
 
 func _clickable(node: Node3D, a: String, k: String, radius := 0.8, height := 1.5) -> void:
-	var area := Area3D.new()
-	var cs := CollisionShape3D.new()
 	var sh := CylinderShape3D.new()
 	sh.radius = radius
 	sh.height = height
+	_area(node, sh, Transform3D(Basis(), Vector3(0, height / 2.0, 0)), a, k)
+	node.set_meta("pick", [a, k, height])   # a controller chooses it by these
+	node.add_to_group("picked")
+
+
+func _area(node: Node3D, sh: Shape3D, at: Transform3D, a: String, k: String) -> Area3D:
+	var area := Area3D.new()
+	area.monitoring = false   # it is only for the pointer
+	area.monitorable = false
+	var cs := CollisionShape3D.new()
 	cs.shape = sh
-	cs.position.y = height / 2.0
+	cs.transform = at
 	area.add_child(cs)
 	area.input_event.connect(func(_c, e, _p, _n, _i):
 		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
 			picked.emit(a, k))
 	node.add_child(area)
-	node.set_meta("pick", [a, k, height])   # a controller chooses it by these
-	node.add_to_group("picked")
+	return area
+
+
+## A building of the town answers the pointer with its own shape, the ground it stands on and its name, so that it never
+## takes a click meant for the one behind it. body: its pieces, without the props round it.
+static var _faces := {}   # mesh -> its triangles
+
+func _clickable_as_seen(p: Node3D, k: String, body: Array, nl: Label3D, height: float) -> void:
+	var tris := PackedVector3Array()
+	for n in body:
+		if not n is Node3D:
+			continue
+		for mi: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false) + ([n] if n is MeshInstance3D else []):
+			if not _faces.has(mi.mesh):
+				_faces[mi.mesh] = mi.mesh.get_faces()
+			var x := mi.transform
+			var up := mi.get_parent() as Node3D
+			while mi != n and up != p:
+				x = up.transform * x
+				up = up.get_parent() as Node3D
+			tris.append_array(x * (_faces[mi.mesh] as PackedVector3Array))
+	if not tris.is_empty():
+		var sh := ConcavePolygonShape3D.new()
+		sh.backface_collision = true
+		sh.set_faces(tris)
+		_area(p, sh, Transform3D(), "tsel", k)
+	var floor_ := BoxShape3D.new()
+	floor_.size = Vector3(1.24, 0.06, 1.24)
+	_area(p, floor_, Transform3D(Basis(Vector3.UP, PI / 4.0), Vector3(0, 0.03, 0)), "tsel", k)
+	var name_ := BoxShape3D.new()
+	name_.size = Vector3(nl.font.get_string_size(nl.text, HORIZONTAL_ALIGNMENT_LEFT, -1, nl.font_size).x * nl.pixel_size, nl.font_size * nl.pixel_size, 0.02)
+	nl.set_meta("area", _area(nl, name_, Transform3D(), "tsel", k))   # (_part_names turns it to the camera)
+	p.set_meta("pick", ["tsel", k, height])
+	p.add_to_group("picked")
 
 
 ## Draws the scene the state asks for; rebuilds only when what it shows has changed. party: {hero, army} (R94).
@@ -242,6 +299,8 @@ func show_world(w: Dictionary, party := {}) -> void:
 		_land_sig = ""
 		_folk.clear()
 		_pos_id = ""
+		_framed = false
+		_guard = ""
 		return
 	var sig := JSON.stringify(w) + str(party.hash())
 	if sig == _sig:
@@ -766,6 +825,7 @@ func _town(w: Dictionary) -> void:
 		var k := str(pl.k)
 		var lv := int(pl.lv)
 		var top := 0.6
+		var body: Array[Node] = []
 		if pl.b:
 			if lv <= 0:
 				# not built: a foundation in the dirt
@@ -774,7 +834,7 @@ func _town(w: Dictionary) -> void:
 			else:
 				var lit: bool = not pl.dmg and not pl.unpaid
 				top = _kit_building(p, k, lv, lit)
-				var body := p.get_children()
+				body = p.get_children()
 				Dress.level(self, p, k, lv, lit)
 				if pl.dmg:   # R112: fire, smoke, rubble and a scaffold, not only soot
 					Dress.ruin(self, p, body, top)
@@ -790,6 +850,8 @@ func _town(w: Dictionary) -> void:
 		else:
 			_kit_h(p, "own/dead_stair", Vector3.ZERO, PI / 4.0, 0.95)
 			top = 0.95
+		if body.is_empty():
+			body = p.get_children()
 		var label := str(pl.name) + ((" %d" % lv) if pl.b else "")
 		var col := Color("e6dccb")
 		if pl.b and lv <= 0:
@@ -799,14 +861,15 @@ func _town(w: Dictionary) -> void:
 		var nl := _label(p, label, Vector3(0, top + 0.35, 0), col, 26)
 		nl.set_meta("home", nl.position)
 		_names.append(nl)
-		if str(pl.badge) != "":
+		nl.set_meta("k", k)
+		if str(pl.badge) != "" and not w.get("night", false):
 			var bd := SphereMesh.new()
 			bd.radius = 0.1
 			bd.height = 0.2
 			var b := _mesh(p, bd, Vector3(0.55, top + 0.15, 0), _mat("badge", Color("c9a24a"), 0.8))
 			b.set_meta("y0", b.position.y)
 			_bob.append(b)
-		_clickable(p, "tsel", k, 0.7, top + 0.4)
+		_clickable_as_seen(p, k, body, nl, top + 0.4)
 		if pl.b and lv > 0:
 			_town_at[k] = p.position
 		elif not pl.b:
@@ -836,13 +899,23 @@ func _risen(p: Node3D, k: String, lv: int) -> void:
 ## R95: the ring on the picked building, and your dead about the town.
 func _town_live(w: Dictionary, party: Dictionary) -> void:
 	var sel := "@" + str(w.get("sel", ""))
-	if _town_at.has(sel):
+	var night: bool = w.get("night", false)
+	if night != _framed:
+		_framed = night
+		_frame.call_deferred()
+	_ring.material_override = _mat("guard", GUARD, 0.0, true) if night else _mat("ring", Color("c9a24a"), 2.5, true)
+	_ring_lamp.visible = night
+	if night:
+		_guard_ring(sel)
+	elif _town_at.has(sel):
+		_ring.scale = Vector3.ONE
 		_ring.position = _town_at[sel] + Vector3(0, 0.05, 0)
 		_ring.visible = true
 	var life: Dictionary = w.get("life", {})
 	var land: Dictionary = life.get("land", {})
 	var folk: Dictionary = (life.get("folk", {}) as Dictionary).duplicate()
 	folk["siege"] = land.get("siege", {})
+	folk["night"] = night
 	folk["dread"] = land.get("dread", "")
 	var at := {}
 	var shut := {}
@@ -856,6 +929,41 @@ func _town_live(w: Dictionary, party: Dictionary) -> void:
 		elif pl.unpaid:
 			shut[str(pl.k)] = true
 	_folk.town(folk, party, at, shut, burnt, str(w.get("sel", "")), _land_sig.hash())
+
+
+## R118: on a siege night the whole town and its three roads stand left of the page, turned so that the camps fall
+## clear of the page, the guide's card and the hero's plate. Called once the arena has set the map's own view.
+func _frame() -> void:
+	if scene != "town":
+		return
+	if _framed:
+		get_parent().set_view(NIGHT_SIZE, NIGHT_OFF, false, NIGHT_ROT)
+	else:   # as arena.gd sync sets it
+		get_parent().set_view(16.5, Vector2(-250, -10))
+
+
+## R118: the gold ring round the building you guard tonight: it glides from the last one, and its name is gold too.
+func _guard_ring(sel: String) -> void:
+	for l in _names:
+		if not l.has_meta("col"):
+			l.set_meta("col", l.modulate)
+		l.modulate = GUARD if "@" + str(l.get_meta("k")) == sel else l.get_meta("col")
+	if _ring_tw and _ring_tw.is_valid() and sel != _guard:
+		_ring_tw.kill()
+	if not _town_at.has(sel):
+		_guard = ""
+		return
+	_ring.visible = true
+	if sel == _guard:
+		return
+	var to: Vector3 = _town_at[sel] + Vector3(0, 0.08, 0)
+	if _guard == "":
+		_ring.position = to
+	_guard = sel
+	_ring.scale = Vector3.ONE * 2.3
+	_ring_tw = create_tween().set_parallel(true).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_ring_tw.tween_property(_ring, "position", to, 0.45)
+	_ring_tw.tween_property(_ring, "scale", Vector3.ONE * 1.5, 0.6)
 
 
 ## The way from a to b by the plan's roads: to the nearest north-south road, along it to the cross road (y 47),

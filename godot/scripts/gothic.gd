@@ -268,7 +268,7 @@ static func theme() -> Theme:
 	t.set_stylebox("grabber", "VScrollBar", _flat(Color("4a3d2c")))
 	t.set_stylebox("grabber_highlight", "VScrollBar", _flat(Color("6b5a3a")))
 	t.set_stylebox("grabber_pressed", "VScrollBar", _flat(GOLD.darkened(0.3)))
-	t.set_stylebox("tooltip", "TooltipPanel", _boxtex(plate(64, 48, {"cut": 3, "rim": 2, "rim_c": GOLD.darkened(0.35), "top": Color("1f1813"), "bot": Color("0e0b09"), "seed": 41}), 10, Vector4(12, 8, 12, 8)))
+	t.set_stylebox("panel", "TooltipPanel", _boxtex(plate(64, 48, {"cut": 3, "rim": 2, "rim_c": GOLD.darkened(0.35), "top": Color("1f1813"), "bot": Color("0e0b09"), "seed": 41}), 10, Vector4(12, 8, 12, 8)))
 	t.set_color("font_color", "TooltipLabel", BONE)
 	t.set_font_size("font_size", "TooltipLabel", TEXT)
 	t.set_color("font_outline_color", "TooltipLabel", INK)

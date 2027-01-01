@@ -2338,6 +2338,59 @@ static func _top():
 		L_GameGuide.card()
 		G.ok(L_GameGuide.fresh().is_empty(), "an old save: what opened before the guide came wears no seal")
 	)
+	G.test("Guide: Raise the dead waits for a body that can be raised, and the low-health card names a draught only when one is on the belt", func():
+		G.fresh(30.0)
+		var S_: Dictionary = L_GameData.S
+		G.raiseScene([G.corpse()])
+		S_["tips"] = {"intro": 1.0}
+		S_.player.mana = 999.0
+		var id := func(): return str(L_GameGuide.card().get("id", ""))
+		G.eq(id.call(), "raise")
+		S_.player.mana = 0.0
+		G.ok(id.call() != "raise", "no mana")
+		S_.player.mana = 999.0
+		while L_GameSkillsMarket.armyUsed() < L_GamePlayer.slots(): G.mkMinion({})
+		while J.t(L_GamePhasesTown.reserveRoom()): S_.reserve.append(S_.army[0].duplicate(true))
+		G.ok(id.call() != "raise", "no room anywhere")
+		G.arena([G.foe({})])
+		S_.player.hp = 1.0
+		for n in [1.0, 0.0]:
+			S_.belt["hp"] = n
+			var c: Dictionary = L_GameGuide.state().card
+			G.eq(str([c.id, c.m.contains("Healing Draught"), c.s]), str(["g_lowhp", n > 0.0, "Both heal you." if n > 0.0 else "It hits, and it heals you."])))
+	G.test("Guide (R118): a card is a strip of signs, a title of four words and a line of twelve; the other tips show the sign of their page and their first sentence", func():
+		G.fresh()
+		var n := func(s): return str(s).split(" ", false).size()
+		var signs := func(id: String, pics: Array) -> void:
+			var kinds := pics.filter(func(x): return x is Array)
+			G.ok(kinds.size() >= 1 and kinds.size() <= 3 and pics.size() == kinds.size() * 2 - 1, id + ": one to three signs with a joint between")
+			for i in pics.size():
+				if i % 2: G.ok(pics[i] in ["->", "+", ","], id + ": a joint")
+				else: G.ok(pics[i].size() == 2 and pics[i][0] in ["rec", "cb", "coin", "vessel", "own", "crypt", "page", "key", "mark", "pack", "art"], id + ": a sign")
+		for id in L_GameGuide.CARDS:
+			var c: Array = L_GameGuide.CARDS[id]
+			signs.call(id, c[0])
+			G.ok(n.call(c[1]) <= 12, id + ": " + c[1])
+			if c.size() > 2: G.ok(n.call(c[2]) <= 4, id + ": " + c[2])
+		for t in L_GameSkillsMarket.TIPS + L_GameGuide.GTIPS:
+			var id := str(J.g(t, "id"))
+			G.ok(n.call(L_GameGuide._title({"id": id, "t": t.t})) <= 4, id + " has a short title")
+			if not L_GameGuide.CARDS.has(id) and id != "g_move":
+				signs.call(id, [L_GameGuide._sign_of(id)])
+				G.ok(L_GameGuide._sign_of(id) != ["own", "help"], id + " has a sign of its own")
+		for id in L_GameGuide.OPENS: G.ok(L_GameGuide.CARDS.has("o:" + id), id)
+		for r in L_GameGuide.ROLE_WORDS: G.ok(L_GameGuide.CARDS.has("g_move:" + r), r)
+		for i in L_UiPanels.FIRST_STEPS.size():
+			G.ok(L_GameGuide.CARDS.has("s:%d" % i) and n.call(L_GameGuide._title({"id": "s:%d" % i, "t": L_UiPanels.FIRST_STEPS[i][0]})) <= 4, "step %d" % i)
+		G.eq(L_GameGuide.first_sentence("One or two. Three."), "One or two.")
+		G.eq(L_GameGuide.first_sentence("Kulenin 3. katı açık. Git."), "Kulenin 3. katı açık.")
+		G.eq(L_GameGuide.first_sentence("It can be one of two: this, or that. So."), "It can be one of two.")
+		J.fcall(L_UiInput.ACTIONS.gintro, ["on"])
+		var c: Dictionary = L_GameGuide.state().card
+		G.eq(c.s, L_GameGuide.CARDS.stats[1])
+		G.ok(str(c.m).begins_with("Strength: ") and str(c.pics) == str(L_GameGuide.CARDS.stats[0]), "the full text is still there for hover")
+		c = {"kind": "step", "id": "s:6", "face": "sealed", "ask": 8, "t": "", "m": ""}
+		G.eq(L_GameGuide._look(c).s, "It asks for level 8."))
 	G.test("First days: the title's new game has nights and opens one thing each dawn, in order, and I know the way opens all", func():
 		L_GameModes.newGameMode("normal")   # what the title's new game calls
 		var S_: Dictionary = L_GameData.S

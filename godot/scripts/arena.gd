@@ -1347,6 +1347,7 @@ const DAYLIGHT := {
 	2: [Color("e4e0d4"), 0.98, Vector3(-64, 20, 0), Color("5e6064"), 0.88, Color("262628")],
 	1: [Color("f08a50"), 0.78, Vector3(-16, -70, 0), Color("524450"), 0.72, Color("24181c")],
 	0: [Color("8090c0"), 0.46, Vector3(-52, 25, 0), Color("444a62"), 0.76, Color("0a0c14")],
+	4: [Color("8c9cc8"), 1.1, Vector3(-52, 25, 0), Color("4c526a"), 1.25, Color("0a0c14")],   # R118: a siege night: the same moon, brighter, so that the town reads from above
 }
 var _day := -2
 var _day_tw: Tween
@@ -1354,7 +1355,7 @@ var _day_tw: Tween
 
 func _daylight(w: int) -> void:
 	if w >= 0:
-		w = clampi(w, 0, 3)
+		w = clampi(w, 0, 4)
 	if w == _day:
 		return
 	var was := _day
@@ -1398,7 +1399,7 @@ func sync(state: Dictionary, animate_new := true) -> void:
 	world.show_world(w, {"hero": state.get("hero", {}), "army": state.get("army", [])} if str(w.get("scene", "")) in ["valley", "town"] else {})
 	var place := sc == "valley" or sc == "town"
 	# R81: the maps are seen from high up: more of the night sky's light than the yard or a room gets
-	_daylight(int(state.get("watches", 0)) if place and state.get("mode") == "town" else -1)
+	_daylight((int(state.get("watches", 0)) if state.get("mode") == "town" else 4) if place else -1)   # (a siege comes by night)
 	_floor_root.visible = not place
 	_props_root.visible = not place
 	var fog := sc == "fight" and _theme != -1

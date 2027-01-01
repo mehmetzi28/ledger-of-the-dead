@@ -1331,8 +1331,7 @@ static func _top():
 			J.fcall(ok_5[0], [J.mc_includes(h_26, "<b class=\"gold-up\" data-n=\"57\">57</b>"), "the gold"])
 			J.fcall(ok_5[0], [J.mc_includes(h_26, (("class=\"lf-i t" + J.s(J.g(J.gi(L_GameData.ITEM, "1-wa"), "tier"))) + "\"")), "the item, by tier"])
 			J.fcall(ok_5[0], [J.mc_test(_RE93, h_26), "the bag and its count"])
-			var _t235 = J.mc_includes(h_26, "Spoils from this room")
-			J.fcall(ok_5[0], [(J.mc_includes(h_26, "data-a=\"equip\"") if (_t235 is Array or _t235 is Dictionary or (_t235 and _t235 == _t235)) else _t235), "the cards stay"])
+			J.fcall(ok_5[0], [LT_GameTests.says(h_26, [L_GameData.ITEM["1-wa"].name]) and J.mc_includes(h_26, "data-a=\"equip\" data-k=\"" + J.s(it_2.u) + "\""), "the piece by name, with the press to wear it"])
 			if r_3 is Dictionary: r_3["spoils"] = []
 			else: J.sk(r_3, "spoils", [])
 			if r_3 is Dictionary: r_3["lastGold"] = 0.0

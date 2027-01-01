@@ -315,6 +315,7 @@ static func breakCharge(e = null, why = null):
 	else: J.sk(e, "abilT", J.g(J.gi(L_GameGateRules.BOSS_ABIL, mv), "every"))
 	J.fcall(L_GameRuns.log_, [(((J.s(why) + " ") + J.s(J.g(J.gi(L_GameGateRules.BOSS_ABIL, mv), "name"))) + " is lost."), "ok"])
 	L_GamePlayer.tally("cancels")
+	L_Fx.fxe("broke", e, {"move": J.g(J.gi(L_GameGateRules.BOSS_ABIL, mv), "name")})
 	L_GamePlayer.moment((J.s(J.g(J.gi(L_GameGateRules.BOSS_ABIL, mv), "name")) + " broken"), "ok")
 
 static func hasAff(e = null, a = null):
@@ -1561,7 +1562,7 @@ static func wallPool():
 	return J.mc_slice((L_GameData.S.get("reserve") if J.t(L_GameData.S.get("reserve")) else []))
 
 static func siegeGuard(k = null):
-	if ((not J.eq(L_GameData.S.get("mode"), "siege")) or not J.mc_includes(guardable(), k)):
+	if ((not J.eq(L_GameData.S.get("mode"), "siege")) or not J.mc_includes(guardable(), k)) or J.t(J.g(sg(), "dmg")):   # no choice while one lies in ruins
 		return false
 	var _o1 = sg()
 	var _t2 = k

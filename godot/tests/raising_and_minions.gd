@@ -193,7 +193,7 @@ static func _top():
 				J.sk((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "lastXp", 0.0)
 				J.sk((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "lvl", 1.0)
 				var h = J.fcall(renderAll, ["full"])
-				J.fcall(ok, [J.mc_test(J.new_obj("RegExp", [((("data-a=\"release\" data-k=\"" + J.s((weak.get("uid") if weak is Dictionary else J.g(weak, "uid")))) + "\"[^>]*>Release your weakest, ") + J.s((weak.get("nick") if weak is Dictionary else J.g(weak, "nick"))))]), h)])
+				J.fcall(ok, [J.mc_test(J.new_obj("RegExp", [((("data-a=\"release\" data-k=\"" + J.s((weak.get("uid") if weak is Dictionary else J.g(weak, "uid")))) + "\"[^<]*Release your weakest, ") + J.s((weak.get("nick") if weak is Dictionary else J.g(weak, "nick"))))]), h)])
 				J.mcall(L_UiInput.ACTIONS, "release", [J.s((weak.get("uid") if weak is Dictionary else J.g(weak, "uid")))])
 				J.fcall(ok, [J.mc_test(_RE4, J.fcall(renderAll, ["confirm"]))])
 				J.mcall(L_UiInput.ACTIONS, "release", [J.s((weak.get("uid") if weak is Dictionary else J.g(weak, "uid")))])
@@ -1837,7 +1837,7 @@ static func _top():
 			J.fcall(eq_7, [L_UiView.trText("To reserve"), "Yedeğe"])
 			J.fcall(eq_7, [L_UiView.trText("Swap…"), "Değiştir…"])
 			J.fcall(eq_7, [L_UiView.trText("Raise to the Reserve · 40% · 9 mana"), "Yedeğe dirilt · %40 · 9 mana"])
-			J.fcall(eq_7, [L_UiView.trText("Raised to the Reserve as Grim (Vicious)"), "Yedeğe diriltildi: Grim (Vicious)"])
+			J.fcall(eq_7, [L_UiView.trText("Raised to the Reserve as Grim (Vicious)"), "Yedeğe alındı: Grim (Gaddar)"])
 			J.fcall(eq_7, [L_UiView.trText("The Reserve"), "Yedek"])
 			var _f194 = func(t_9 = null):
 				return J.eq((t_9.get("id") if t_9 is Dictionary else J.g(t_9, "id")), "reserve")
@@ -3640,6 +3640,57 @@ static func _rise() -> void:
 		J.fcall(ok, [not a.raising()])
 		lay.free()
 		a.free()])
+	J.fcall(test, ["The page after a won room offers all it did (R118): bodies, event, doors, spoils, the army", func():
+		var G = LT_GameTests
+		G.fresh(30.0)
+		var S_: Dictionary = L_GameData.S
+		S_.merge({"salts": 3.0, "build": {"crypt": 1.0, "embalm": 1.0}, "firstRaise": 0.0}, true)
+		G.eventScene("shrine", 30.0)
+		var it = G.give(L_GameData.ITEM.keys()[3])
+		S_.run.merge({"corpses": [G.corpse({"elite": true}), G.corpse()], "doors": ["fight", "elite"], "spoils": [it.u]}, true)
+		var has := func(list: Array) -> void:
+			var page: String = G.renderAll("won")
+			for a in list:
+				var p: PackedStringArray = str(a).split("|")
+				J.fcall(ok, [page.contains("data-a=\"%s\"" % p[0] + (" data-k=\"%s\"" % p[1] if p.size() > 1 else "")), a])
+		var bodies: Array = S_.run.corpses.map(func(c): return "|" + J.s(c.id))
+		var each := func(acts: Array) -> Array:
+			var out := []
+			for a in acts: out.append_array(bodies.map(func(c): return a + c))
+			return out
+		has.call(each.call(["raise", "raisesalt", "cutrel", "embkeep"]) + ["raisebest", "event|bleed", "event|pass", "town", "equip|" + J.s(it.u)])
+		J.fcall(eq, [str(L_Screens._lists["doors"].doors.map(func(d): return d.k)), str(S_.run.doors), "the doors"])
+		while J.lt(L_GameSkillsMarket.armyUsed(), L_GamePlayer.slots()): G.mkMinion({"lvl": 20.0})
+		has.call(each.call(["raiseres", "raiseressalt", "cutrel", "embkeep"]) + ["release", "raisebest", "asort|power"] + S_.army.map(func(m): return "mdet|" + J.s(m.uid)))
+		S_.run["doors"] = null
+		has.call(["descend", "town"])
+		S_.run["cleared"] = true
+		has.call(["town"])
+		while J.gt(L_GameSkillsMarket.armyUsed(), 0.0): S_.army.pop_back()
+		S_.run["cleared"] = false
+		L_Inside.press("embkeep", S_.run.corpses[0].id)
+		J.fcall(ok, [G.says(G.renderAll("kept"), ["Kept for the Embalmery"]) and not G.says(G.renderAll("kept"), ["Crumbled"]), "a kept body says so"])
+		L_Inside.press("event", "bleed")
+		J.fcall(ok, [load("res://scripts/gothic.gd").first_sentence(J.s(S_.run.event.done)).contains("15%"), "the note's short line names the gain"])])
+	J.fcall(test, ["Enter and the controller's X never leave a run where there are doors: those are chosen by number", func():
+		var stub := GDScript.new()   # no tree stands in the tests, so nothing is visible: the page's two lookups are given (padcheck.gd plays the real page)
+		stub.source_code = "extends \"res://scripts/main.gd\"\nvar btns := {}\nvar doors := []\nfunc _shown_btn(a): return btns.get(a)\nfunc shown_doors(): return doors\n"
+		stub.reload()
+		var m = stub.new()
+		m.state = {"mode": "raise"}
+		var leave := Button.new()
+		m.btns = {"town": leave}
+		J.fcall(ok, [m.main_btn() == leave, "home from the last room"])
+		m.doors = [leave]
+		J.fcall(ok, [m.main_btn() == null, "the doors wait for a number"])
+		m._card = Control.new()   # the boss's name card put away while it shows: nothing keeps hold of it
+		m._card_tw = (Engine.get_main_loop() as SceneTree).create_tween()
+		m._card_tw.tween_interval(9.0)
+		var tw: Tween = m._card_tw
+		m._hide_banner()
+		J.fcall(eq, [tw.is_valid(), false])
+		leave.free()
+		m.free()])
 
 static var _RE0 = J.re("mana", "")
 static var _RE1 = J.re("full", "")

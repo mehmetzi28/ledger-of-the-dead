@@ -314,6 +314,12 @@ func fight() -> void:
 		if m.state.mode == "town":
 			break
 		if m.state.mode == "battle": await blow(i)
+		elif m.state.mode == "raise" and not m.shown_doors().is_empty():   # X leaves the choice to the player
+			await hit("X")
+			if m.state.mode != "raise":
+				return say("X leaves the run where there are doors")
+			pad.press_on(m.shown_doors()[0])
+			await settle()
 		else: await hit(["X", "A"][i % 2])
 	if m.state.mode != "town":
 		say("no way home (%s)" % m.state.mode)

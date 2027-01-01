@@ -351,7 +351,7 @@ func _field() -> Array:
 			var f = main.arena.figures[k]
 			if _good(f) and not f.down:
 				things.append([f, f._height])
-	elif mode == "town" and main.arena.world.visible:
+	elif mode in ["town", "siege"] and main.arena.world.visible:
 		for n in get_tree().get_nodes_in_group("picked"):
 			if _good(n):
 				things.append([n, float(n.get_meta("pick")[2])])
@@ -655,7 +655,7 @@ func _choose() -> void:
 func press_on(n) -> void:
 	if n is Node3D:
 		if n.has_meta("pick"):
-			main._press(n.get_meta("pick")[0], n.get_meta("pick")[1])
+			main.arena.world.picked.emit(n.get_meta("pick")[0], n.get_meta("pick")[1])   # as a click: on a siege night it guards
 		else:
 			main._on_unit(n.key)
 	elif n is OptionButton:   # its list would open in a window of its own: go through it here
@@ -1019,7 +1019,7 @@ func _on(b: Control, sign_: String) -> void:   # on its upper right corner
 	var r := b.get_global_rect()
 	var sc := scroller(b)
 	if sc == null or sc.get_global_rect().grow(2).has_point(r.get_center()):
-		_sign(sign_, Vector2(r.end.x - 4, r.position.y + 2))
+		_sign(sign_, Vector2(r.end.x + (5 if r.size.y < 34.0 else -4), r.position.y + 2))   # a low button's words reach almost to its edge
 
 
 func _sign(k: String, at: Vector2) -> void:

@@ -276,8 +276,8 @@ static func _top():
 	var _f46 = func():
 		return J.eq(L_GameData.S.get("mode"), "battle") and not L_GameTurns.on   # the guide has its own card for turns (g_turns)
 	var _f47 = func():
-		var _t48 = (L_GameData.S.get("run") if J.t(J.eq(L_GameData.S.get("mode"), "raise")) else J.eq(L_GameData.S.get("mode"), "raise"))
-		return ((J.length_(J.g(L_GameData.S.get("run"), "corpses")) > 0.0) if (_t48 is Array or _t48 is Dictionary or (_t48 and _t48 == _t48)) else _t48)
+		var r_ = L_GameData.S.get("run")
+		return J.eq(L_GameData.S.get("mode"), "raise") and J.t(r_) and J.to_array(J.g(r_, "corpses")).any(func(c): return not J.t(J.g(c, "tried")) and L_GameRuns.raise_why(c, r_, true) == "")
 	var _f49 = func():
 		var _f50 = func(m_2 = null):
 			return (J.length_((m_2.get("traits") if m_2 is Dictionary else J.g(m_2, "traits"))) if J.t((m_2.get("traits") if m_2 is Dictionary else J.g(m_2, "traits"))) else (m_2.get("traits") if m_2 is Dictionary else J.g(m_2, "traits")))

@@ -25,7 +25,8 @@ of its own teach what the first fights need (Soul Siphon's numbers, the signs ov
 boss is next, a level gained, gear to wear, the Army page, watches). A system that opens wears a "New" seal on its tab
 until its page is opened. All nine first steps show; "Later" puts one step away and shows the next, and from the town
 on the ring goes on the next gate not won: first its run by day, then its night. Options: tips on or off, start the guide again. All of it is kept in `S.tips`. Spec:
-[R105](../rounds/R105-tutorial-and-first-hour.md).
+[R105](../rounds/R105-tutorial-and-first-hour.md). Since R118 a card is signs and one line, with the full text on hover (`CARDS`, `SIGNS`; how to write
+one: [R118](../rounds/R118-simple-pages.md)).
 
 **Finished cuts, R37 PR A** (`game_cuts.gd`): the War table names the target's two foe kits with their answers (an
 answering role: Fight +3%); a gate can be sent at a difficulty you have cleared there (`t.h`: its foes and gold); Vane

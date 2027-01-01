@@ -132,7 +132,7 @@ func _ready() -> void:
 	arena.unit_clicked.connect(_on_unit)
 	arena.inspect.connect(_inspect)
 	arena.inspect.connect(func(k, on): _turns.over(k, on))
-	arena.world.picked.connect(func(a, k): _press(a, k))
+	arena.world.picked.connect(func(a, k): _press("sguard" if state.get("mode") == "siege" else a, k))   # on a siege night a building pressed is the one you guard
 	_build_ui()
 	_pad = PadS.new(self)
 	add_child(_pad)
@@ -2027,7 +2027,7 @@ func _apply(res: Dictionary) -> void:
 		gate = Arena.place_theme(str(state.run.get("place", "gate")), int(state.run.di))
 	var new_room := mode == "battle" and (prev_mode != "battle" or int(state.run.room) != prev_room)
 	if new_room:
-		if prev_mode == "battle" or prev_mode == "raise":
+		if prev_mode in ["battle", "raise", "siege"]:   # (a siege: from over the town down to its wall)
 			await _fade_veil(1.0, 0.22)
 		var nth := _night.rules.at if _night else int(state.run.room)   # by night the room you stand in (the rules count no rooms there)
 		arena.set_theme(gate, bool(state.run.get("night", false)), int(opts.get("dress", 1 + nth + 7 * int(state.get("day", 0)))))   # every room dressed its own way
@@ -2061,7 +2061,13 @@ func _apply(res: Dictionary) -> void:
 			_show_banner(T("Room %d/%d" % [int(r.get("room", 0)) + 1, int(r.get("rooms", 0))]), GOLD, true)
 	else:
 		arena.set_fx(_turns.fx(state))
-		await arena.play(events, speed, func(ev): _log_line(ev.m, ev.c, str(ev.get("b", ""))))
+		for i in range(1, events.size()):   # R118: the line before the cue tells of it: the banner comes with that line, right after the blow
+			if str(events[i].get("kind", "")) == "broke":
+				events[i - 1]["broke"] = str(events[i].o.move)
+		await arena.play(events, speed, func(ev):
+			_log_line(ev.m, ev.c, str(ev.get("b", "")))
+			if ev.has("broke"):
+				_show_banner(T(ev.broke + " broken"), GOLD, true))
 		for ev in events:
 			if str(ev.get("kind", "")) == "phase" and str(ev.get("k", "")) == arena._lair_key and arena._lair_key != "":
 				_show_banner(T("Second phase"), BAD, true)   # R111
@@ -2521,6 +2527,8 @@ func _hide_banner() -> void:
 		_banner_tw.kill()
 	if _banner:
 		_banner.visible = false
+	if _card_tw and _card_tw.is_valid():   # its last step holds the card
+		_card_tw.kill()
 	if _card and is_instance_valid(_card):
 		_card.queue_free()
 	_card = null
@@ -2689,7 +2697,7 @@ func _unhandled_input(e: InputEvent) -> void:
 	if state.get("mode") != "battle" and _page_key(e):
 		return
 	if state.get("mode") == "raise":   # between rooms: the doors by the numbers on them
-		var doors: Array = _sheet_box.find_children("*", "Control", true, false).filter(func(c): return str(c.get_meta("ak", "")).begins_with("door:") and c.is_visible_in_tree())
+		var doors := shown_doors()
 		var i := int(key) - 1 if key.is_valid_int() else -1
 		if i >= 0 and i < doors.size():
 			_press("door", str(doors[i].get_meta("ak")).trim_prefix("door:"))
@@ -2766,7 +2774,7 @@ func main_btn() -> Button:   # what the page is for: Enter presses it
 		"defeat":
 			return _first_btn(["town"])
 		"raise":   # on to the next room, or home from the last one; where there are doors, their numbers choose
-			if _shown_btn("door") == null:
+			if shown_doors().is_empty():
 				return _first_btn(["descend", "town"])
 	return null
 
@@ -2792,6 +2800,10 @@ func _first_btn(acts: Array) -> Button:
 		if b:
 			return b
 	return null
+
+
+func shown_doors() -> Array:   # the next room's doors on the page: cards, not Buttons, so _shown_btn does not see them
+	return _sheet_box.find_children("*", "Control", true, false).filter(func(c): return str(c.get_meta("ak", "")).begins_with("door:") and c.is_visible_in_tree())
 
 
 func _shown_btn(a: String) -> Button:   # the first button on the page that presses a, if it can be pressed now

@@ -12,7 +12,8 @@ Shieldwall, Flagellant, Relic Bearer, Exorcist, Pyre Priest, Hound Master and Wa
 (the Captain, then the Witchfinder General, the Saint of Pyres, the Grand Inquisitor) and pay (x1 to x2). Tier 4+ burns
 the strongest unguarded perk for the night. On the night you pick a wall: North road (+1 foe, Bell Tower defenses x2,
 +25%), River gate (one fewer, all elites, the boss a turn late, +15%) or Graveyard (the Ossuary raises two). Five siege works
-(caltrops, oil, palisade, catapult, Ward stones) are built once in town. Each new tier reads a passage of the
+(caltrops, oil, palisade, catapult, Ward stones) are built once in town. You choose all this on the town seen from above, with
+their camp on the chosen road ([R118](../rounds/R118-simple-pages.md)). Each new tier reads a passage of the
 Inquisition's arc; reaching tier 5 brings the Purge (three waves of two ranks, every wall, tier 5 whatever the dread; the siege plan shows them). Break it: 20 days of peace,
 Calm, the Grand Inquisitor's heart, tier 3 again. Lose it: tier 3. While it climbs the tiers the Inquisition also patrols
 the roads: each tier above the first makes an expedition's Approach 5% harder (`EXP_PATROL`). Past 8 levels over
