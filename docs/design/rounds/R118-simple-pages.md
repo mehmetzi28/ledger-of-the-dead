@@ -59,6 +59,14 @@ its page's sign and the first sentence of its text, cut after the translation.
   the cue `broke`).
 - **The hover card's plate.** It is solid now: `gothic.gd` had set it under a name the engine does not read.
 
+## What the test found, and is fixed
+
+- In a won room with doors, Enter and the controller's X ended the run and lost the bodies. Older than this round; there they do nothing now.
+- A building in town answers the pointer with its own shape, not with a neighbour's box (`_clickable_as_seen` in `scripts/world.gd`).
+- The role badge on every face has the role's colour (`ROLE_HEX` in `game/ui_icons.gd`).
+- On a siege night the controller picks buildings too.
+- The guide's "Raise one" waits until a body can be raised.
+
 ## Left out
 
 - A night loaded from a save: its own small round ([05](../05-roadmap.md)).

@@ -1837,7 +1837,7 @@ static func _top():
 			J.fcall(eq_7, [L_UiView.trText("To reserve"), "Yedeğe"])
 			J.fcall(eq_7, [L_UiView.trText("Swap…"), "Değiştir…"])
 			J.fcall(eq_7, [L_UiView.trText("Raise to the Reserve · 40% · 9 mana"), "Yedeğe dirilt · %40 · 9 mana"])
-			J.fcall(eq_7, [L_UiView.trText("Raised to the Reserve as Grim (Vicious)"), "Yedeğe diriltildi: Grim (Vicious)"])
+			J.fcall(eq_7, [L_UiView.trText("Raised to the Reserve as Grim (Vicious)"), "Yedeğe alındı: Grim (Gaddar)"])
 			J.fcall(eq_7, [L_UiView.trText("The Reserve"), "Yedek"])
 			var _f194 = func(t_9 = null):
 				return J.eq((t_9.get("id") if t_9 is Dictionary else J.g(t_9, "id")), "reserve")
