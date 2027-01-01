@@ -218,8 +218,7 @@ func _meter(word: String, f: float, col: Color, right: String, tip := "") -> Con
 	r.add_child(b)
 	if right != "":
 		r.add_child(s._label(right, Gothic.BONE, Gothic.NOTE, null, false))
-	if tip != "":
-		r.tooltip_text = Gothic.wrap_tip(tip)
+	r.tooltip_text = Gothic.wrap_tip(tip if tip != "" else (word + "  " + right).strip_edges())
 	return r
 
 
@@ -575,9 +574,9 @@ func _card(m: Dictionary, width: float) -> Control:   # the picked minion: its b
 	who.add_child(nm)
 	var role := str(m.role)
 	var rr := _row(7)
-	rr.add_child(s._label(str(m.rank), s._rank_col(int(m.ri)), Gothic.NAME, Gothic.heading_font(), false))
-	rr.add_child(s._sign_box(_role_sign(role), 20, s.ROLE_COL.get(role, Gothic.DIM)))
-	rr.add_child(s._label(str(m.role_l), s.ROLE_COL.get(role, Gothic.DIM), Gothic.TEXT, null, false))
+	rr.add_child(Gothic.hint(s._label(str(m.rank), s._rank_col(int(m.ri)), Gothic.NAME, Gothic.heading_font(), false), L_UiSigns.rank(str(m.rank))))
+	rr.add_child(s._sign_box(_role_sign(role), 20, s.ROLE_COL.get(role, Gothic.DIM), L_UiSigns.role(role)))
+	rr.add_child(Gothic.hint(s._label(str(m.role_l), s.ROLE_COL.get(role, Gothic.DIM), Gothic.TEXT, null, false), L_UiSigns.role(role)))
 	who.add_child(rr)
 	if not m.tags.is_empty():
 		var said: Label = s._label(" · ".join(PackedStringArray(m.tags)), Gothic.DIM, Gothic.NOTE, null, false)
@@ -655,7 +654,7 @@ func _choice(t: Dictionary, w: float) -> Button:   # a mark or a specialization 
 
 func _pic_line(ic: Dictionary, name: String, sub: String, desc: String, px := 48) -> HBoxContainer:   # a picture, its name, what it does
 	var r := _row(10)
-	var f: Control = main._pic_frame(ic, px)
+	var f: Control = Gothic.hint(main._pic_frame(ic, px), name + ("\n" + sub if sub != "" else ""))
 	f.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	r.add_child(f)
 	var c := _col(1)
@@ -775,6 +774,7 @@ func _place(d: Dictionary, k: String, w: float) -> Control:   # a place over the
 	if not d.has(k):
 		var g := Control.new()
 		g.custom_minimum_size = Vector2(0, 80)
+		Gothic.hint(g, L_UiSigns.word("fuse" if mid else "fuse_in"))
 		g.draw.connect(func():
 			var c := Vector2(g.size.x / 2.0, 40)
 			g.draw_arc(c, 30, 0, TAU, 40, Color("4a3a30"), 1.5, true)

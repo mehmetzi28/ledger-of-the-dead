@@ -55,6 +55,7 @@ const L_UiMap = preload("res://game/ui_map.gd")
 const L_UiPanels = preload("res://game/ui_panels.gd")
 const L_UiRivalTrials = preload("res://game/ui_rival_trials.gd")
 const L_UiScreens = preload("res://game/ui_screens.gd")
+const L_UiSigns = preload("res://game/ui_signs.gd")
 const L_UiTown = preload("res://game/ui_town.gd")
 const L_UiValley = preload("res://game/ui_valley.gd")
 @warning_ignore_restore("shadowed_global_identifier")
@@ -959,8 +960,7 @@ static func item_card(i: int) -> Dictionary:
 	var html := J.s(L_UiPanels.itemCard(e.it, "", e.cmp))
 	_in_item = false
 	if e.has("spoil"):   # its lines are words on hover: each stat's sign gives way to its name
-		for m in L_PageReader._re("<span class=\"sg [^>]*aria-label=\"([^\"]*)\"><svg[\\s\\S]*?</svg></span>").search_all(html):
-			html = html.replace(m.get_string(), " " + tx(m.get_string(1)) + " ")
+		html = L_UiSigns.spelled(html)
 	var body := []
 	for n in _inner(_tree(html), "i-body"):
 		if n is Dictionary and J.s(n.get("cls", "")).split(" ").has("i-top"): continue
@@ -1230,7 +1230,7 @@ static func _stat(k: String, v, was = null, name := "", unit := "") -> Dictionar
 	return {"ic": {"k": L_PageReader._glyph(k, SG_COL.get(k, "#d6ccb2"))}, "n": int(J.n(v)), "d": 0 if was == null else int(J.n(v) - J.n(was)), "u": unit, "tip": name}
 
 static func _fighter(m, was = null) -> Array:   # a minion's attack and health
-	return [_stat("atk", J.g(m, "atk"), null if was == null else J.g(was, "atk"), tx("Attack")), _stat("hp", J.g(m, "maxHp"), null if was == null else J.g(was, "maxHp"), tx("Max HP"))]
+	return [_stat("atk", J.g(m, "atk"), null if was == null else J.g(was, "atk"), L_UiSigns.word("attack")), _stat("hp", J.g(m, "maxHp"), null if was == null else J.g(was, "maxHp"), L_UiSigns.word("health"))]
 
 ## The minion body c would rise as, as far as that is sure: tryRaise's own steps (game_runs.gd) without its dice. A trait
 ## still to be drawn is left out, so what rises is this or a little better. It changes nothing: m is nobody's yet.
@@ -1268,7 +1268,7 @@ static func _brings(c) -> Array:
 		var up := J.n(J.g(K, "raise"))
 		out.append({"n": tx(J.g(K, "name")), "pc": int(up), "up": int(signf(up)), "tip": tx(J.g(K, "when"))})
 	if J.t(J.g(c, "free")): out.append({"n": tx("Straggler: free, +" + J.s(L_GameGateRules.STRAGGLER_BONUS) + "%"), "up": 1, "tip": ""})
-	if J.t(J.g(c, "armed")): out.append({"n": tx("Armed"), "up": 1, "tip": ""})
+	if J.t(J.g(c, "armed")): out.append({"n": tx("Armed"), "up": 1, "tip": L_UiSigns.word("armed")})
 	var t = L_GameNemesis.nemTrait(c)
 	if not J.t(t) and J.t(K): t = J.g(K, "trait")
 	if J.t(t) and J.t(K) and tr.call(t) == out[0].n: out[0].merge({"tip": out[0].tip + " " + does.call(t), "say": does.call(t)}, true)   # named alike: once is enough
@@ -1339,14 +1339,14 @@ static func doors_place() -> Variant:
 					var af := []
 					for a in (J.iter(J.g(e, "aff")) if J.t(J.g(e, "aff")) else []): af.append(tx(J.g(J.gi(L_GamePhasesTown.AFFIX, a), "name")))
 					if J.t(L_GameKits.kitOf(e)) and J.ge(L_GameGateRules.knowLv(e), 1.0): af.append(tx(J.g(J.gi(L_GameKits.KITS, L_GameKits.kitOf(e)), "name")))
-					o.foes.append({"name": tx(J.g(e, "name")), "elite": J.t(J.g(e, "elite")), "aff": af,
+					o.foes.append({"name": tx(J.g(e, "name")), "role": tx(J.g(J.gi(L_GameData.ROLES, J.g(e, "role")), "label")), "elite": J.t(J.g(e, "elite")), "aff": af,
 						"ic": _ic(L_UiIcons.ico(J.g(e, "base") if J.t(J.g(e, "base")) else J.g(e, "name"), J.g(e, "rankI") if J.t(J.g(e, "rankI")) else di, e)),
 						"row": tx("Front row" if J.eq(L_GameGateRules.rowOf(e), "f") else "Back row") if J.gt(sight, 1.0) else "",
 						"lvl": int(J.n(J.g(e, "lvl"))) if J.gt(sight, 1.0) else 0})
 		doors.append(o)
 	var full: bool = L_GamePacing.learning() and J.mc_includes(J.g(r, "doors"), "boss")   # breath(): the first boss, always the only door, is met rested
 	_lists["doors"] = {"k": "doors", "doors": doors, "l_behind": tx("Behind it"), "l_lv": tx("Lv"), "leave": _btn("town", null, "Leave with spoils", true, false),
-		"rest": [_stat("hp", 100.0 if full else J.m_round(J.n(L_GameData.DIFF.get("heal")) * 100.0), null, tx("HP"), "%"), _stat("mana", 100.0 if full else J.m_round(J.n(L_GameData.DIFF.get("mana")) * 100.0), null, tx("Mana"), "%")], "l_next": tx("Next room"),
+		"rest": [_stat("hp", 100.0 if full else J.m_round(J.n(L_GameData.DIFF.get("heal")) * 100.0), null, L_UiSigns.word("rest_hp"), "%"), _stat("mana", 100.0 if full else J.m_round(J.n(L_GameData.DIFF.get("mana")) * 100.0), null, L_UiSigns.word("rest_mp"), "%")], "l_next": tx("Next room"),
 		"way": tx("You meet the boss rested") if full else tx("Next room · heal " + J.s(J.m_round(J.n(L_GameData.DIFF.get("heal")) * 100.0)) + "%, mana +" + J.s(J.m_round(J.n(L_GameData.DIFF.get("mana")) * 100.0)) + "% · keys 1–" + str(doors.size()))}
 	return _place("doors")
 
@@ -1801,8 +1801,9 @@ static func spoil_place(it) -> String:
 	var stats := []
 	for q in ch.rows:
 		var x := _stat(SPOIL_SG.get(q.k, q.k), q.own if J.t(cur) else q.d, null, tx(q.name), q.unit)   # an empty slot: all it gives is the change
+		if not SPOIL_SG.has(q.k): x.tip = L_UiSigns.stat(q.k, tx(q.name))
 		x.k = q.k
-		if SPOIL_SG.get(q.k, q.k) == "": x.word = x.tip
+		if SPOIL_SG.get(q.k, q.k) == "": x.word = tx(q.name)
 		if J.t(cur): x.d = int(q.d)
 		stats.append(x)
 	var worse: bool = ch.rows.any(func(q): return q.d < 0.0) or ch.sets.any(func(q): return not q.up)
@@ -1914,7 +1915,7 @@ static func win_place(r) -> String:
 		elif J.t(quiet): say = tx(J.g(quiet, "name"))
 	var P_ = J.g(S(), "player")
 	_lists["win"] = {"k": "win", "need": maxi(0, int(J.n(J.fcall(L_GameData.need, [J.g(P_, "lvl")])) - J.n(J.g(P_, "xp")))), "lvl": int(J.n(J.g(P_, "lvl"))),
-		"have": [_stat("hp", J.g(P_, "hp"), null, tx("HP")).merged({"of": int(J.n(L_GamePlayer.pMax()))}), _stat("mana", J.g(P_, "mana"), null, tx("Mana")).merged({"of": int(J.n(L_GamePlayer.pMana()))})],
+		"have": [_stat("hp", J.g(P_, "hp"), null, L_UiSigns.word("hp")).merged({"of": int(J.n(L_GamePlayer.pMax()))}), _stat("mana", J.g(P_, "mana"), null, L_UiSigns.word("mp")).merged({"of": int(J.n(L_GamePlayer.pMana()))})],
 		"title": title, "say": say, "tip": tip, "road": road, "rooms": rooms, "room": int(J.n(J.g(r, "room"))), "done": done,
 		"boss": (_ic(L_UiIcons.ico(J.gi(J.g(D, "boss"), 0.0), 5.0, {"boss": true})) if road else {}),
 		"xp": 0 if J.t(quiet) else int(_n0(J.g(r, "lastXp"))), "ups": int(_n0(J.g(r, "ups"))), "gold": int(_n0(J.g(r, "lastGold"))), "tro": tro,

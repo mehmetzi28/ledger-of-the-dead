@@ -92,8 +92,7 @@ func _pick_tile(t: Dictionary, w: float) -> Button:   # a choice's name and what
 
 func _sum(n: float, coin: String, poor := false, tip := "") -> Control:   # a coin and how many, its name on hover
 	var r: Control = s._price_row(n, coin, poor, Gothic.NAME)
-	r.mouse_filter = Control.MOUSE_FILTER_STOP
-	r.tooltip_text = Gothic.wrap_tip(tip)
+	if tip != "": Gothic.hint(r, tip)
 	return r
 
 
@@ -275,7 +274,7 @@ func _skill_card(p: Dictionary, width: float) -> Control:   # the open skill, ca
 				g.draw_arc(c, 38, a0, a0 + TAU / mx - 0.16, 20, Gothic.GOLD if i < int(p.rk) else Color("3f372e"), 5.0, true)
 		else:
 			g.draw_arc(c, 38, 0, TAU, 48, Gothic.GOLD if lit else Color("3f372e"), 3.5, true)
-		_glyph(g, sg, c, 23.0, col if lit else col.darkened(0.4))))
+		_glyph(g, sg, c, 23.0, col if lit else col.darkened(0.4)), str(p.name) + ("  %d/%d" % [int(p.rk), int(p["max"])] if p.has("rk") else "") + "\n" + str(p.sub)))
 	var nm := _col(2)
 	nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	nm.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -797,7 +796,7 @@ func _gear_card(p: Dictionary, width: float) -> Control:   # the open piece, or 
 		return pl[0]
 	var tc := _tier(p)
 	var top := _row(12)
-	var fr: Control = main._pic_frame(p.ic, 58)
+	var fr: Control = Gothic.hint(main._pic_frame(p.ic, 58), str(p.name) + "\n" + " · ".join(PackedStringArray(p.tags)))
 	fr.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	top.add_child(fr)
 	var nm := _col(1)
@@ -935,10 +934,10 @@ func _anvil(a: Dictionary, width: float) -> Control:   # the heart into its plac
 	var v: VBoxContainer = pl[1]
 	var top := _row(10)
 	top.alignment = BoxContainer.ALIGNMENT_CENTER
-	var fr: Control = main._pic_frame(a.ic, 72)
+	var fr: Control = Gothic.hint(main._pic_frame(a.ic, 72), str(a.boss))
 	_over(fr.get_child(0), func(g): s._ws_glyph(g, "co", Vector2(62, 60), 9.0, Color("c0302a")))
 	top.add_child(fr)
-	top.add_child(_draw_box(Vector2(40, 30), func(g): _arrow(g, Vector2(20, 15), Vector2(1, 0), Gothic.GOLD.darkened(0.2), 16.0)))
+	top.add_child(_draw_box(Vector2(40, 30), func(g): _arrow(g, Vector2(20, 15), Vector2(1, 0), Gothic.GOLD.darkened(0.2), 16.0), L_UiSigns.word("arrow") + ": " + str(a.slot_w)))
 	top.add_child(_draw_box(Vector2(76, 76), func(g):
 		g.draw_rect(Rect2(1, 1, 74, 74), Color("0b0908"))
 		g.draw_rect(Rect2(1, 1, 74, 74), Gothic.GOLD.darkened(0.3), false, 2.0)
@@ -955,12 +954,12 @@ func _anvil(a: Dictionary, width: float) -> Control:   # the heart into its plac
 			g.draw_circle(Vector2(13, 13), 12, Color("0b0908"))
 			g.draw_arc(Vector2(13, 13), 12, 0, TAU, 28, Gothic.GOLD.darkened(0.2) if has else Color("4a4035"), 1.5, true)
 			if has:
-				s._hf_glyph(g, str(a.socks[i].g), Vector2(13, 13), 7.0, true, true)))
+				s._hf_glyph(g, str(a.socks[i].g), Vector2(13, 13), 7.0, true, true), str(a.socks[i].t) if has else str(a.slot_w)))
 		r.add_child(_word(str(a.socks[i].t) if has else "—", GOOD if has else Gothic.DIM.darkened(0.2), Gothic.TEXT))
 		v.add_child(r)
 	if a.has("pw"):
 		var r := _row(10)
-		var g := _draw_box(Vector2(26, 26), func(g): s._cb_glyph(g, "ult", Vector2(13, 13), 11.0, Gothic.GOLD))
+		var g := _draw_box(Vector2(26, 26), func(g): s._cb_glyph(g, "ult", Vector2(13, 13), 11.0, Gothic.GOLD), str(a.pw.n))
 		g.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 		r.add_child(g)
 		r.add_child(_para(str(a.pw.n) + ": " + str(a.pw.d), Gothic.BONE, Gothic.NOTE))
@@ -1079,7 +1078,7 @@ func _recipe(p: Dictionary, width: float) -> Control:   # the open recipe: what 
 	var kind := str(p.kind)
 	var col: Color = s.BREW_COL.get(kind, Gothic.BONE)
 	var top := _row(12)
-	top.add_child(_draw_box(Vector2(52, 60), func(g): s._vessel(g, kind, Vector2(26, 30), 21.0, col)))
+	top.add_child(_draw_box(Vector2(52, 60), func(g): s._vessel(g, kind, Vector2(26, 30), 21.0, col), str(p.name)))
 	var nm := _col(4)
 	nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	nm.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -1092,7 +1091,7 @@ func _recipe(p: Dictionary, width: float) -> Control:   # the open recipe: what 
 		var r := _row(8)
 		var role := str(n.role)
 		var pc := _part_col(role)
-		r.add_child(_draw_box(Vector2(24, 24), func(g): s._sign_disc(g, _part_sign(role), Vector2(12, 12), 11.0, pc)))
+		r.add_child(_draw_box(Vector2(24, 24), func(g): s._sign_disc(g, _part_sign(role), Vector2(12, 12), 11.0, pc), str(n.w)))
 		var ok := int(n.have) >= int(n.need)
 		var m := _meter(str(n.w), clampf(float(n.have) / maxf(1.0, float(n.need)), 0.0, 1.0), pc if ok else pc.darkened(0.35), "%d/%d" % [int(n.have), int(n.need)])
 		m.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1166,6 +1165,7 @@ func _scar_row(x: Dictionary, width: float, edge: Color) -> Control:   # one lin
 		r.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var way := _word(t[1], t[2], Gothic.NOTE)
 		way.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		Gothic.hint(way, L_UiSigns.word(t[0]))
 		r.add_child(way)
 		r.add_child(_para(str(x[t[0]]), t[2], Gothic.NOTE))
 		facts.add_child(r)
@@ -1262,7 +1262,7 @@ func _coin_card(p: Dictionary, width: float) -> Control:   # the open currency: 
 	var c := str(p.c)
 	var col: Color = s.COIN_COL.get(c, Gothic.BONE)
 	var top := _row(12)
-	top.add_child(_draw_box(Vector2(56, 56), func(g): s._coin_glyph(g, c, Vector2(28, 28), 22.0, col)))
+	top.add_child(_draw_box(Vector2(56, 56), func(g): s._coin_glyph(g, c, Vector2(28, 28), 22.0, col), L_UiSigns.coin(c)))
 	var nm := _col(0)
 	nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	nm.add_child(s._label(str(p.name), Gothic.DIM, Gothic.TEXT, Gothic.heading_font()))

@@ -68,6 +68,7 @@ func _tower(d: Dictionary, w: float) -> Control:
 	var h := top + ws.size() * STORY_H + 16.0
 	var c := Control.new()
 	c.custom_minimum_size = Vector2(w, h)
+	Gothic.hint(c, L_UiSigns.much("tower_mark", str(int(d.best))))
 	var half := func(y: float) -> float: return lerpf(w * 0.2, w * 0.34, clampf((y - top) / (h - top), 0.0, 1.0))   # wider at the foot
 	var best := float(d.best)
 	c.draw.connect(func():
@@ -142,7 +143,7 @@ func _warden(p: Dictionary, width: float) -> Control:   # who waits behind the p
 	var pl := _plate(width)
 	var top := _row(14)
 	pl[1].add_child(top)
-	var fr: Control = main._pic_frame(p.ic, 84)
+	var fr: Control = Gothic.hint(main._pic_frame(p.ic, 84), str(p.name) + "\n" + str(p.f))
 	fr.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	top.add_child(fr)
 	var who := _col(2)
@@ -227,6 +228,7 @@ func _crack(d: Dictionary, w: float) -> Control:
 	var h := steps.size() * LEDGE_H + 40.0
 	var c := Control.new()
 	c.custom_minimum_size = Vector2(w, h)
+	Gothic.hint(c, L_UiSigns.word("depths"))
 	var mid := func(y: float) -> float: return w * 0.46 + sin(y * 0.041) * 16.0 + sin(y * 0.113) * 7.0
 	c.draw.connect(func():
 		for k in 3:   # the tear itself, its light at the edges

@@ -27174,6 +27174,498 @@
   [
    "You meet the boss rested",
    "Boss'un karşısına dinlenmiş çıkarsın"
+  ],
+  [
+   "A curse",
+   "Bir lanet"
+  ],
+  [
+   "A door",
+   "Bir kapı"
+  ],
+  [
+   "A drink",
+   "Bir içki"
+  ],
+  [
+   "A fallen foe",
+   "Ölen bir düşman"
+  ],
+  [
+   "A foe",
+   "Bir düşman"
+  ],
+  [
+   "A great blow is coming",
+   "Büyük bir darbe geliyor"
+  ],
+  [
+   "A hard blow",
+   "Sert bir darbe"
+  ],
+  [
+   "A room you have not seen",
+   "Görmediğin bir oda"
+  ],
+  [
+   "A village",
+   "Bir köy"
+  ],
+  [
+   "An Elder's power",
+   "Bir Kadim'in gücü"
+  ],
+  [
+   "An empty place",
+   "Boş bir yer"
+  ],
+  [
+   "Bad news",
+   "Kötü haber"
+  ],
+  [
+   "Bone Spear, Corpse Explosion, Grave Chill and Reap",
+   "Kemik Mızrak, Ceset Patlaması, Mezar Soğuğu ve Biç"
+  ],
+  [
+   "Days in the earth",
+   "Topraktaki günler"
+  ],
+  [
+   "Days left this week",
+   "Bu hafta kalan günler"
+  ],
+  [
+   "Days until the stall opens",
+   "Tezgâhın açılmasına kalan günler"
+  ],
+  [
+   "Depths of the Rift",
+   "Yarık'ın derinlikleri"
+  ],
+  [
+   "E is the weakest, SS the strongest",
+   "en zayıfı E, en güçlüsü SS"
+  ],
+  [
+   "Foes still to come",
+   "Daha gelecek düşmanlar"
+  ],
+  [
+   "Gathering a great blow",
+   "Büyük bir darbe hazırlıyor"
+  ],
+  [
+   "Good news",
+   "İyi haber"
+  ],
+  [
+   "Healing",
+   "İyileşme"
+  ],
+  [
+   "It loses this turn",
+   "Bu turu kaçırıyor"
+  ],
+  [
+   "It may hold",
+   "İçinde olabilecekler"
+  ],
+  [
+   "It will shield itself",
+   "Kendine kalkan açacak"
+  ],
+  [
+   "It will strike",
+   "Vuracak"
+  ],
+  [
+   "Its turn",
+   "Sıra onda"
+  ],
+  [
+   "Key",
+   "Tuş"
+  ],
+  [
+   "Mana, Siphon, Ward, skill damage, minion attack, Command",
+   "Mana, Emme, Kalkan, yetenek hasarı, hizmetkâr saldırısı, Komuta"
+  ],
+  [
+   "Max HP, damage taken, healing received, minion HP, Command, Endurance",
+   "Azami can, alınan hasar, alınan iyileşme, hizmetkâr canı, Komuta, Dayanıklılık"
+  ],
+  [
+   "News",
+   "Haber"
+  ],
+  [
+   "One depth deeper",
+   "Bir derinlik aşağı"
+  ],
+  [
+   "One depth higher",
+   "Bir derinlik yukarı"
+  ],
+  [
+   "Pays for",
+   "Ödediği şeyler"
+  ],
+  [
+   "Rats",
+   "Sıçanlar"
+  ],
+  [
+   "Still to do",
+   "Yapılacak"
+  ],
+  [
+   "Strike damage, crit chance, armor piercing, minion attack, Command",
+   "Vuruş hasarı, kritik şansı, zırh delme, hizmetkâr saldırısı, Komuta"
+  ],
+  [
+   "The + by a stat",
+   "Bir özelliğin yanındaki +"
+  ],
+  [
+   "The best loot here",
+   "Buradaki en iyi ganimet"
+  ],
+  [
+   "The boss",
+   "Boss"
+  ],
+  [
+   "The boss of this gate",
+   "Bu kapının boss'u"
+  ],
+  [
+   "The dead you left here will rise",
+   "Burada bıraktığın ölüler kalkacak"
+  ],
+  [
+   "The gold line",
+   "Altın çizgi"
+  ],
+  [
+   "The grave",
+   "Mezar"
+  ],
+  [
+   "The hunter",
+   "Avcı"
+  ],
+  [
+   "The order of the turns",
+   "Sıra düzeni"
+  ],
+  [
+   "The passage",
+   "Geçit"
+  ],
+  [
+   "The rooms of this run",
+   "Bu seferin odaları"
+  ],
+  [
+   "Three doors",
+   "Üç kapı"
+  ],
+  [
+   "Water",
+   "Su"
+  ],
+  [
+   "What climbs out",
+   "Çıkacak olan"
+  ],
+  [
+   "What the scar costs you",
+   "Yaranın senden aldığı"
+  ],
+  [
+   "What the scar gives you",
+   "Yaranın sana verdiği"
+  ],
+  [
+   "You are here",
+   "Buradasın"
+  ],
+  [
+   "Your dead who wait",
+   "Bekleyen ölülerin"
+  ],
+  [
+   "Your dead, side by side",
+   "Ölülerin, yan yana"
+  ],
+  [
+   "Your lantern",
+   "Fenerin"
+  ],
+  [
+   "Your minion",
+   "Hizmetkârın"
+  ],
+  [
+   "Yours holds this room",
+   "Bu odayı seninkilerden biri tutuyor"
+  ],
+  [
+   "Foes aim here",
+   "Düşmanlar bunu hedef alıyor"
+  ],
+  [
+   "the number is the damage that is coming",
+   "sayı, gelecek hasardır"
+  ],
+  [
+   "a gate or the Tower burns one candle; the last ends the day",
+   "bir kapı ya da Kule bir mum yakar; sonuncusu günü bitirir"
+  ],
+  [
+   "a gold dot is a day you can still try",
+   "altın nokta, hâlâ deneyebileceğin bir gündür"
+  ],
+  [
+   "a higher level has more health and attack",
+   "seviye arttıkça can ve saldırı artar"
+  ],
+  [
+   "a minion can be sent here",
+   "buraya bir hizmetkâr gönderilebilir"
+  ],
+  [
+   "a minion can fight here",
+   "burada bir hizmetkâr savaşabilir"
+  ],
+  [
+   "a minion can stand guard here",
+   "burada bir hizmetkâr nöbet tutabilir"
+  ],
+  [
+   "a small bonus that stays without wearing it",
+   "takmadan da kalan küçük bir bonus"
+  ],
+  [
+   "added to the attack and health of your minions",
+   "hizmetkârlarının saldırısına ve canına eklenir"
+  ],
+  [
+   "added to the attack of every minion",
+   "her hizmetkârın saldırısına eklenir"
+  ],
+  [
+   "added to the health of every minion",
+   "her hizmetkârın canına eklenir"
+  ],
+  [
+   "adds to the damage Bone Ward soaks up",
+   "Kemik Kalkanı'nın emdiği hasarı artırır"
+  ],
+  [
+   "adds to the damage of your Strike",
+   "Vuruş'unun hasarını artırır"
+  ],
+  [
+   "adds to what Soul Siphon drains",
+   "Ruh Emme'nin çektiği canı artırır"
+  ],
+  [
+   "choose a minion below",
+   "aşağıdan bir hizmetkâr seç"
+  ],
+  [
+   "each one gives stat points and a skill point",
+   "her biri özellik puanı ve bir yetenek puanı verir"
+  ],
+  [
+   "every walk burns light; the darker it is, the worse the hunt",
+   "her yürüyüş ışık yakar; ne kadar karanlıksa av o kadar kötüdür"
+  ],
+  [
+   "gold is a day gone by",
+   "altın olan, geçmiş bir gündür"
+  ],
+  [
+   "gold is done, the skull is the boss",
+   "altın olan bitti, kafatası boss'tur"
+  ],
+  [
+   "green is where you have been; a face is a guardian",
+   "yeşil, indiğin yerlerdir; yüz, bir koruyucudur"
+  ],
+  [
+   "how hard this one strikes",
+   "bunun ne kadar sert vurduğu"
+  ],
+  [
+   "how much damage this one can take before it falls",
+   "bunun düşmeden önce ne kadar hasara dayandığı"
+  ],
+  [
+   "how much damage you can take before you fall",
+   "düşmeden önce ne kadar hasara dayandığın"
+  ],
+  [
+   "how much more every healing gives you",
+   "her iyileşmenin sana ne kadar fazla can verdiği"
+  ],
+  [
+   "how much of a foe's armor your Strike ignores",
+   "Vuruş'unun düşman zırhının ne kadarını yok saydığı"
+  ],
+  [
+   "how much smaller every blow on you is",
+   "sana gelen her darbenin ne kadar küçüldüğü"
+  ],
+  [
+   "how often a fallen foe rises as your minion",
+   "ölen bir düşmanın ne sıklıkla hizmetkârın olarak kalktığı"
+  ],
+  [
+   "how often your Strike does nearly double damage",
+   "Vuruş'unun ne sıklıkla neredeyse iki kat hasar verdiği"
+  ],
+  [
+   "it can carry gear of its own",
+   "kendi ekipmanını taşıyabilir"
+  ],
+  [
+   "it ends when the last watch is spent",
+   "son nöbet harcanınca biter"
+  ],
+  [
+   "it gains levels from the first mark, grows a stage at the second and rots at the last",
+   "ilk işaretten sonra seviye kazanır, ikincide bir evre büyür, sonuncuda çürür"
+  ],
+  [
+   "it lands next turn",
+   "sonraki tur iner"
+  ],
+  [
+   "it waits in the last room",
+   "son odada bekler"
+  ],
+  [
+   "more sprouts, more growth; flies mean rot",
+   "filiz çoksa büyüme çoktur; sinek çürüme demektir"
+  ],
+  [
+   "one stronger minion for two",
+   "iki hizmetkâra karşılık daha güçlü bir tane"
+  ],
+  [
+   "pays for your spells; Strike gives some back",
+   "büyülerini öder; Vuruş bir kısmını geri verir"
+  ],
+  [
+   "raiders walk it from left to right",
+   "akıncılar soldan sağa yürür"
+  ],
+  [
+   "takes the damage before your health does",
+   "hasarı canından önce karşılar"
+  ],
+  [
+   "the faces stand in the order they act",
+   "yüzler, oynadıkları sırayla dizilir"
+  ],
+  [
+   "the fuller the ring, the likelier it rises",
+   "halka ne kadar doluysa kalkması o kadar olası"
+  ],
+  [
+   "the highest floor you have reached",
+   "ulaştığın en yüksek kat"
+  ],
+  [
+   "they come in when there is room",
+   "yer açılınca girerler"
+  ],
+  [
+   "they step in when one of yours falls",
+   "seninkilerden biri düşünce yerine geçerler"
+  ],
+  [
+   "what it takes each time you use it",
+   "her kullanışında harcadığı"
+  ],
+  [
+   "what the forge asks for, taken from this gate's dead",
+   "ocağın istediği, bu kapının ölülerinden alınan"
+  ],
+  [
+   "what you get back each turn of a fight",
+   "savaşta her tur geri kazandığın"
+  ],
+  [
+   "what you get back on the way to the next room",
+   "sonraki odaya giderken geri kazandığın"
+  ],
+  [
+   "what your spells are paid with",
+   "büyülerinin bedeli bununla ödenir"
+  ],
+  [
+   "when the bar is full you gain a level",
+   "çubuk dolunca seviye atlarsın"
+  ],
+  [
+   "you take less damage from fire",
+   "ateşten daha az hasar alırsın"
+  ],
+  [
+   "you take less damage from frost",
+   "ayazdan daha az hasar alırsın"
+  ],
+  [
+   "you take less damage from rot",
+   "çürümeden daha az hasar alırsın"
+  ],
+  [
+   "you take less damage from shadow",
+   "gölgeden daha az hasar alırsın"
+  ],
+  [
+   "your fire does more damage",
+   "ateşin daha çok hasar verir"
+  ],
+  [
+   "your frost does more damage",
+   "ayazın daha çok hasar verir"
+  ],
+  [
+   "your health now, and the most you can have",
+   "şu anki canın ve olabileceği en yüksek değer"
+  ],
+  [
+   "your rot does more damage",
+   "çürümen daha çok hasar verir"
+  ],
+  [
+   "your shadow does more damage",
+   "gölgen daha çok hasar verir"
+  ],
+  [
+   "yours once you climb out",
+   "dışarı çıkınca senindir"
+  ],
+  [
+   "Chance to win",
+   "Kazanma şansı"
+  ],
+  [
+   "each side's own",
+   "her tarafın kendi şansı"
+  ],
+  [
+   "A friend",
+   "Bir dost"
+  ],
+  [
+   "An enemy",
+   "Bir düşman"
   ]
  ]
 }

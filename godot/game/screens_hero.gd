@@ -33,6 +33,7 @@ const L_UiHero = preload("res://game/ui_hero.gd")
 const L_UiIcons = preload("res://game/ui_icons.gd")
 const L_UiPanels = preload("res://game/ui_panels.gd")
 const L_UiProgression = preload("res://game/ui_progression.gd")
+const L_UiSigns = preload("res://game/ui_signs.gd")
 @warning_ignore_restore("shadowed_global_identifier")
 
 static func _ui(k: String) -> Variant:
@@ -338,7 +339,7 @@ static func gear_html() -> String:
 static func _tile(it, k: String) -> Dictionary:   # a piece as a picture: its marks in the corners, its name and numbers on hover
 	var h := L_Screens._item_head(it)
 	return {"a": "mkpick", "k": k, "on": true, "ic": h.ic, "name": h.name, "tier": h.tier, "lk": h.lk, "uq": h.uq, "gem": J.t(J.g(it, "so")), "aw": J.s(J.gi(L_GamePhasesTown.AWAKEN_RN, J.g(it, "aw"))) if J.t(J.g(it, "aw")) else "",
-		"tip": h.name + "\n" + " · ".join(PackedStringArray(h.tags)) + "\n" + _words(L_UiPanels.statsHTML(J.gi(L_GameData.ITEM, J.g(it, "id")), it))}
+		"tip": h.name + "\n" + " · ".join(PackedStringArray(h.tags)) + "\n" + _words(L_UiSigns.spelled(J.s(L_UiPanels.statsHTML(J.gi(L_GameData.ITEM, J.g(it, "id")), it)), " · ")).trim_prefix("· ")}
 
 static func _item(it, worn: String) -> Dictionary:   # the open piece: its lines, what it changes, what can be done with it
 	var o := L_Screens.item(it, worn == "")

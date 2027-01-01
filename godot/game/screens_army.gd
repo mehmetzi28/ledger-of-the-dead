@@ -30,6 +30,7 @@ const L_UiArmy = preload("res://game/ui_army.gd")
 const L_UiIcons = preload("res://game/ui_icons.gd")
 const L_UiPanels = preload("res://game/ui_panels.gd")
 const L_UiScreens = preload("res://game/ui_screens.gd")
+const L_UiSigns = preload("res://game/ui_signs.gd")
 @warning_ignore_restore("shadowed_global_identifier")
 
 static func _ui(k: String) -> Variant:
@@ -70,7 +71,7 @@ static func _chips(html) -> Array:
 static func _item_tile(a: String, k: String, it, sel := false) -> Dictionary:   # a piece of gear: its picture and name, its card's lines on hover
 	var h := L_Screens._item_head(it)
 	return {"a": a, "k": k, "ic": h.ic, "name": h.name, "tier": h.tier, "on": true, "sel": sel,
-		"tip": h.name + "\n" + " · ".join(PackedStringArray(h.tags)) + "\n" + tx(L_UiPanels.statsHTML(J.gi(L_GameData.ITEM, J.g(it, "id")), it))}
+		"tip": h.name + "\n" + " · ".join(PackedStringArray(h.tags)) + "\n" + L_Screens._words(L_Screens._tree("<p>" + L_UiSigns.spelled(J.s(L_UiPanels.statsHTML(J.gi(L_GameData.ITEM, J.g(it, "id")), it)), " · ") + "</p>")).trim_prefix("· ")}
 
 # ------------------------------------------------------------------ the army
 static func army_html() -> String:

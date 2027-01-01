@@ -208,7 +208,7 @@ func refresh() -> void:
 	if r.loot > 0:
 		_loot.add_child(Signs.sign_of("loot", 30, GOLD))
 		_loot.add_child(_words(str(r.loot), Gothic.HEAD, GOLD))
-		_loot.tooltip_text = T.call("Loot %d" % r.loot)
+		_loot.tooltip_text = Gothic.wrap_tip(L_UiSigns.much("night_loot", str(r.loot)))
 	for c in _carried.get_children():
 		_carried.remove_child(c)
 		c.queue_free()
@@ -622,7 +622,7 @@ func _draw_exits() -> void:
 		h.add_child(_words(str(r.step_cost(i)), Gothic.TEXT, FLAME))
 		b.mouse_entered.connect(func(): _point = i; _map.queue_redraw())
 		b.mouse_exited.connect(func(): _point = -1; _map.queue_redraw())
-		b.tooltip_text = Gothic.wrap_tip(T.call("The number on the right is the light it burns. Every one of your dead makes the walk dearer.") + ("" if r.depth(i) < 2 else "\n" + T.call("The current may take the last in line.")))
+		b.tooltip_text = Gothic.wrap_tip((L_UiSigns.word("hunter") + "\n" if met else "") + (L_UiSigns.word("flood") + "\n" if r.depth(i) > 0 else "") + T.call("The number on the right is the light it burns. Every one of your dead makes the walk dearer.") + ("" if r.depth(i) < 2 else "\n" + T.call("The current may take the last in line.")))
 		add_child(b)
 		move_child(b, 2)   # under the panels
 		b.custom_minimum_size = h.get_combined_minimum_size() + Vector2(28, 14)   # its words can be measured now
@@ -801,7 +801,7 @@ func _draw_end() -> void:
 	var top := HBoxContainer.new()   # the loot, and what you learned
 	top.add_theme_constant_override("separation", 10)
 	v.add_child(top)
-	top.add_child(Signs.sign_of("loot", 34, GOLD if good else RED))
+	top.add_child(Gothic.hint(Signs.sign_of("loot", 34, GOLD if good else RED), T.call("Loot %d" % r.loot)))
 	top.add_child(_words(str(r.loot) if good else T.call("%d, lost" % r.loot), Gothic.HEAD, GOLD if good else RED))
 	var full := Nights.no_room(r.over) if not N.real.is_empty() else ""
 	if full != "": v.add_child(_para(T.call(full), RED, Gothic.NAME, 640.0))
@@ -810,7 +810,7 @@ func _draw_end() -> void:
 	top.add_child(gap)
 	for k in r.sign_words:
 		var on: bool = r.signs.has(k)
-		top.add_child(Signs.sign_of("know" if on else "shut", 26, GOLD if on else Gothic.OFF))
+		top.add_child(Gothic.hint(Signs.sign_of("know" if on else "shut", 26, GOLD if on else Gothic.OFF), T.call(r.say_.know)))
 		if on:
 			top.add_child(_words(T.call(r.sign_words[k][0]), Gothic.TEXT, GOLD))
 	var rows := HFlowContainer.new()   # everyone, by what became of them
@@ -920,6 +920,7 @@ func _draw_ping() -> void:
 
 func _draw_lantern() -> void:
 	var w := _lantern.size.x
+	_lantern.tooltip_text = Gothic.wrap_tip(L_UiSigns.much("lantern", "%d/100" % roundi(_light)))
 	var bar := Rect2(44, 9, w - 100, 16)
 	var c := FLAME if _light > 60 else (Color("e09040") if _light > 25 else LOW)
 	_lantern.draw_rect(bar.grow(3), Color(0, 0, 0, 0.75))
@@ -960,6 +961,21 @@ func on_map(b: Vector2i) -> Vector2:
 	return Vector2((b.x + 3) * _map.size.x / 30.0, (b.y - r.x + 2) * _map.size.y / (r.y - r.x + 4))
 
 
+## What the map's signs in a room say: its name, then each sign in it.
+func _room_tip(r: Rules, i: int) -> String:
+	var out := [T.call(r.room_name(i)) if r.shows(i) or i >= Sides.FIRST else L_UiSigns.word("unseen")]
+	if i == r.at: out.append(L_UiSigns.word("here"))
+	if r.sees_hunter() and i == r.w: out.append(L_UiSigns.word("hunter"))
+	if i < Sides.FIRST and i != Rules.STAIR and r.what[i] != "door" and r.shows(i) and not r.seen.has(i):
+		var s := _in_room(r, i).map(func(k): return L_UiSigns.night(k))
+		if not s.is_empty(): out.append(L_UiSigns.word("may_hold") + ": " + ", ".join(PackedStringArray(s)))
+	if r.hold.has(i): out.append(L_UiSigns.word("held"))
+	if r.depth(i) > 0: out.append(L_UiSigns.word("flood"))
+	if r.left.has(i): out.append(L_UiSigns.word("risen"))
+	if r.sees_rats(i): out.append(L_UiSigns.word("ratking"))
+	return "\n".join(PackedStringArray(out))
+
+
 func _draw_map() -> void:
 	var r: Rules = N.rules
 	var spot := on_map
@@ -980,8 +996,10 @@ func _draw_map() -> void:
 				_map.draw_line(mid - s, mid + s, Color("a0522d"), 2.5)
 	for i in r.what.size():
 		if not known.call(i):
+			Gothic.pane(_map, i, Rect2(), "")
 			continue
 		var box := Rect2(spot.call(N.place.spot[i]) - ROOM / 2.0, ROOM)
+		Gothic.pane(_map, i, box, _room_tip(r, i))
 		_map.draw_rect(box, Color("2c2219") if r.seen.has(i) else Color("14100d"))
 		if r.hold.has(i):   # yours
 			_map.draw_rect(box, Color("8a6a2c"))

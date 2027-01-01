@@ -287,7 +287,7 @@ func item_card(c: Dictionary, width: float) -> Control:
 	card.add_child(row)
 	var ic: Dictionary = c.get("ic", {})
 	if not ic.is_empty():
-		var fr: Control = main._pic_frame(ic, 64)
+		var fr: Control = Gothic.hint(main._pic_frame(ic, 64), str(c.get("name", "")) + "\n" + " · ".join(PackedStringArray(c.get("tags", []))))
 		fr.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 		row.add_child(fr)
 	var col := VBoxContainer.new()
@@ -336,7 +336,7 @@ func _price_row(n: float, coin := "gold", poor := false, px := Gothic.NOTE) -> H
 	var r := HBoxContainer.new()
 	r.alignment = BoxContainer.ALIGNMENT_CENTER
 	r.add_theme_constant_override("separation", 4)
-	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	Gothic.hint(r, L_UiSigns.coin(coin))
 	var c := Control.new()
 	c.custom_minimum_size = Vector2(px, px)
 	c.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -349,14 +349,14 @@ func _price_row(n: float, coin := "gold", poor := false, px := Gothic.NOTE) -> H
 	return r
 
 
-func _sign_box(sg: Array, px: float, col: Color) -> Control:   # a drawn sign as a control
+func _sign_box(sg: Array, px: float, col: Color, tip := "") -> Control:   # a drawn sign as a control
 	var g := Control.new()
 	g.custom_minimum_size = Vector2(px, px)
 	g.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	g.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	g.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	g.draw.connect(func(): match_sign(g, str(sg[0]), str(sg[1]), Vector2(px, px) * 0.5, px * 0.38, col))
-	return g
+	return g if tip == "" else Gothic.hint(g, tip)
 
 
 func _ptile(t: Dictionary, w: float, pic := 58.0) -> Button:
@@ -420,6 +420,8 @@ func _ptile(t: Dictionary, w: float, pic := 58.0) -> Button:
 		var pr := _price_row(float(t.price), str(t.get("coin", "gold")), bool(t.get("poor", false)), Gothic.NOTE)
 		if two:
 			pr.add_child(_price_row(float(t.dust), "dust", false, Gothic.NOTE))
+			pr.get_child(-1).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		pr.mouse_filter = Control.MOUSE_FILTER_IGNORE   # the tile says what it is for, all over it
 		v.add_child(pr)
 		h += 21.0
 	elif str(t.get("sub", "")) != "":
@@ -549,8 +551,6 @@ func _market(d: Dictionary, width: float) -> Control:
 	var purse := [_price_row(float(d.get("gold", 0)), "gold", false, Gothic.NAME)]
 	if d.has("ess"):
 		var er := _price_row(float(d.ess), "ess", false, Gothic.NAME)
-		er.mouse_filter = Control.MOUSE_FILTER_PASS
-		er.tooltip_text = str(d.get("ess_w", ""))
 		purse.push_front(er)
 	v.add_child(_head_row(_head_hint(Gothic.heading(str(d.get("title", "")), Gothic.HEAD), str(d.get("lede", ""))), purse))
 	v.add_child(_homes({"kind": "secs", "tabs": d.get("secs", [])}, width))
@@ -701,9 +701,9 @@ func _forge_row(r: Dictionary, width: float) -> Control:   # a gate's forge: its
 	row.add_theme_constant_override("separation", 12)
 	card.add_child(row)
 	if r.has("g"):
-		row.add_child(_sign_box(r.g, 44, tc))
+		row.add_child(_sign_box(r.g, 44, tc, str(r.get("name", "")) + "\n" + str(r.get("what", ""))))
 	else:
-		row.add_child(_glyph({"kind": "gate", "rank": r.rank, "ri": r.ri}, 44))
+		row.add_child(Gothic.hint(_glyph({"kind": "gate", "rank": r.rank, "ri": r.ri}, 44), L_UiSigns.rank(str(r.rank))))
 	var col := VBoxContainer.new()
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	col.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -716,8 +716,8 @@ func _forge_row(r: Dictionary, width: float) -> Control:   # a gate's forge: its
 	col.add_child(line)
 	var have := float(r.get("have", 0))
 	var need := maxf(1.0, float(r.get("need", 1)))
-	line.add_child(_sign_box(["rec", "skull"], 18, Gothic.BONE if have >= need else Gothic.DIM))
-	line.add_child(_label("%d/%d" % [int(have), int(need)], Color("8fd08a") if have >= need else Gothic.DIM, Gothic.NOTE, null, false))
+	line.add_child(_sign_box(["rec", "skull"], 18, Gothic.BONE if have >= need else Gothic.DIM, L_UiSigns.word("trophies")))
+	line.add_child(Gothic.hint(_label("%d/%d" % [int(have), int(need)], Color("8fd08a") if have >= need else Gothic.DIM, Gothic.NOTE, null, false), L_UiSigns.word("trophies")))
 	line.add_child(_price_row(float(r.get("price", 0)), "gold", bool(r.get("poor", false))))
 	for t in r.get("slots", []):
 		row.add_child(_slot_btn(t))
@@ -755,7 +755,7 @@ func _mk_spirits(d: Dictionary, v: Container, width: float) -> void:
 			row.add_theme_constant_override("separation", 10)
 			card.add_child(row)
 			if not (s.ic as Dictionary).is_empty():
-				row.add_child(main._pic_frame(s.ic, 34))
+				row.add_child(Gothic.hint(main._pic_frame(s.ic, 34), str(s.name) + "\n" + str(s.desc)))
 			var col := VBoxContainer.new()
 			col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			col.add_theme_constant_override("separation", 0)
@@ -786,7 +786,7 @@ func _spirit_pan(p: Dictionary, width: float) -> Control:   # the picked spirit:
 	head.add_theme_constant_override("separation", 12)
 	v.add_child(head)
 	if not (p.get("ic", {}) as Dictionary).is_empty():
-		var fr: Control = main._pic_frame(p.ic, 56)
+		var fr: Control = Gothic.hint(main._pic_frame(p.ic, 56), str(p.get("name", "")))
 		fr.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 		head.add_child(fr)
 	var col := VBoxContainer.new()
@@ -835,7 +835,7 @@ func _bmarket(d: Dictionary, width: float) -> Control:
 		sl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		r.add_child(sl)
 		var p := _pips(int(d.pips[0]), int(d.pips[1]), Gothic.GOLD, 18.0)   # the days gone since it was last here
-		p.tooltip_text = ""
+		Gothic.hint(p, L_UiSigns.word("stall"))
 		r.add_child(p)
 		v.add_child(r)
 	var cols := 3 if width >= 760.0 else (2 if width >= 460.0 else 1)
@@ -862,7 +862,7 @@ func _trade(t: Dictionary, w: float, open: bool) -> Control:   # what you get, w
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 4)
 	card.add_child(v)
-	var sg := _sign_box(t.g, 60, (Gothic.GOLD if open and not used else Gothic.BONE.darkened(0.35)))
+	var sg := _sign_box(t.g, 60, (Gothic.GOLD if open and not used else Gothic.BONE.darkened(0.35)), str(t.get("name", "")) + "\n" + str(t.get("take", "")))
 	v.add_child(sg)
 	if not open:
 		var bars := Control.new()
@@ -1140,7 +1140,7 @@ func _open_card(m: Dictionary, width: float, gold := true) -> Control:
 	if not body.is_empty() and main.arena.figure_style == "models":
 		face.add_child(turntable(body, Vector2(132, 168)))
 	elif not ic.is_empty():
-		face.add_child(main._pic_frame(ic, 96))
+		face.add_child(Gothic.hint(main._pic_frame(ic, 96), "%s, %s" % [m.nick, m.title]))
 	face.add_child(_bar(float(m.hp) / maxf(1.0, float(m.maxHp)), _hp_col(m)))
 	var bb := VBoxContainer.new()
 	bb.add_theme_constant_override("separation", 4)
@@ -1187,7 +1187,7 @@ func _portrait(m: Dictionary, w: float) -> Control:
 	var side := VBoxContainer.new()
 	side.add_theme_constant_override("separation", 0)
 	top.add_child(side)
-	side.add_child(_label(str(m.rank), rc, Gothic.HEAD, Gothic.heading_font(), false))
+	side.add_child(Gothic.hint(_label(str(m.rank), rc, Gothic.HEAD, Gothic.heading_font(), false), L_UiSigns.rank(str(m.rank))))
 	side.add_child(_label(str(int(m.lvl)), Gothic.BONE, Gothic.TEXT, Gothic.heading_font(), false))
 	var role := _label(str(m.role_l).substr(0, 3), ROLE_COL.get(str(m.role), Gothic.DIM), Gothic.NOTE, null, false)
 	role.tooltip_text = Gothic.wrap_tip(str(m.role_l))
@@ -1229,11 +1229,12 @@ func _mrow(m: Dictionary, width: float) -> Control:   # compact: one line a mini
 	card.add_child(row)
 	var ic: Dictionary = m.get("ic", {})
 	if not ic.is_empty():
-		var fr: Control = main._pic_frame(ic, 32)
+		var fr: Control = Gothic.hint(main._pic_frame(ic, 32), "%s, %s" % [m.nick, m.title])
 		fr.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(fr)
 	var rk := _label(str(m.rank), _rank_col(int(m.get("rankI", 0))), Gothic.TEXT, Gothic.heading_font(), false)
 	rk.custom_minimum_size.x = 18
+	Gothic.hint(rk, L_UiSigns.rank(str(m.rank)))
 	row.add_child(rk)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 1)
@@ -1294,7 +1295,7 @@ func _item(c: Dictionary, width: float) -> Control:
 	v.add_child(row)
 	var ic: Dictionary = c.get("ic", {})
 	if not ic.is_empty():
-		var fr: Control = main._pic_frame(ic, 64)
+		var fr: Control = Gothic.hint(main._pic_frame(ic, 64), str(c.get("name", "")) + "\n" + " · ".join(PackedStringArray(c.get("tags", []))))
 		fr.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 		row.add_child(fr)
 	var col := VBoxContainer.new()
@@ -1354,6 +1355,7 @@ func _gate(d: Dictionary, width: float) -> Control:
 	var badge := _label(str(d.get("rank", "")), rc if not locked else Gothic.DIM, 40, Gothic.heading_font(), false)
 	badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	badge.custom_minimum_size.x = 34
+	Gothic.hint(badge, L_UiSigns.rank(str(d.get("rank", ""))))
 	row.add_child(badge)
 	var col := VBoxContainer.new()
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1367,7 +1369,7 @@ func _gate(d: Dictionary, width: float) -> Control:
 		col.add_child(_label(str(d.boss), Gothic.BONE.darkened(0.2), Gothic.NOTE, null, false))
 	var ic: Dictionary = d.get("ic", {})
 	if not ic.is_empty():
-		var fr: Control = main._pic_frame(ic, 76)
+		var fr: Control = Gothic.hint(main._pic_frame(ic, 76), str(d.get("boss", "")))
 		fr.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(fr)
 	else:
@@ -1867,8 +1869,6 @@ func _town(d: Dictionary, width: float) -> Control:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 8)
 	var dr := _price_row(float(d.get("dust", 0)), "dust", false, Gothic.NAME)
-	dr.mouse_filter = Control.MOUSE_FILTER_PASS
-	dr.tooltip_text = str(d.get("dust_w", ""))
 	v.add_child(_head_row(_head_hint(Gothic.heading(str(d.get("title", "")), Gothic.HEAD), str(d.get("q", ""))), [dr]))
 	_news(d, v)
 	if d.has("siege"):
@@ -2142,7 +2142,7 @@ func _siegen(d: Dictionary, width: float) -> Control:
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", 10)
 	v.add_child(top)
-	top.add_child(_sign_box(["rec", "siege"], 34, Gothic.BLOOD.lightened(0.25)))
+	top.add_child(_sign_box(["rec", "siege"], 34, Gothic.BLOOD.lightened(0.25), str(d.get("title", ""))))
 	var tv := VBoxContainer.new()
 	tv.add_theme_constant_override("separation", -2)
 	tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -2529,7 +2529,7 @@ func _vcard(d: Dictionary, width: float) -> Control:   # a place's card: its sig
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 12)
 	v.add_child(head)
-	head.add_child(_glyph(d, 54))
+	head.add_child(Gothic.hint(_glyph(d, 54), L_UiSigns.rank(str(d.get("rank", ""))) if kind == "gate" else str(d.get("name", "")) + ("\n" + str(d.sub) if str(d.get("sub", "")) != "" else "")))
 	var col2 := VBoxContainer.new()
 	col2.add_theme_constant_override("separation", 0)
 	col2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -2633,9 +2633,9 @@ func _who(d: Dictionary) -> HFlowContainer:   # a fighter in numbers, a body or 
 	f.add_theme_constant_override("v_separation", 2)
 	f.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	f.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	f.add_child(_label(str(d.get("rank", "")), _rank_col(int(d.get("ri", 0))), Gothic.TEXT, Gothic.heading_font(), false))
-	f.add_child(_label(str(d.get("role", "")), ROLE_COL.get(str(d.get("rc", "")), Gothic.DIM), Gothic.NOTE, null, false))
-	f.add_child(_label("%s %d" % [str(d.get("l_lv", "Lv")), int(d.get("lv", 0))], Gothic.DIM, Gothic.NOTE, null, false))
+	f.add_child(Gothic.hint(_label(str(d.get("rank", "")), _rank_col(int(d.get("ri", 0))), Gothic.TEXT, Gothic.heading_font(), false), L_UiSigns.rank(str(d.get("rank", "")))))
+	f.add_child(Gothic.hint(_label(str(d.get("role", "")), ROLE_COL.get(str(d.get("rc", "")), Gothic.DIM), Gothic.NOTE, null, false), L_UiSigns.role(str(d.get("rc", "")))))
+	f.add_child(Gothic.hint(_label("%s %d" % [str(d.get("l_lv", "Lv")), int(d.get("lv", 0))], Gothic.DIM, Gothic.NOTE, null, false), L_UiSigns.word("level")))
 	for x in d.get("stats", []):
 		f.add_child(_numb(x))
 	for b in d.get("brings", []):
@@ -2688,7 +2688,7 @@ func _corpse(d: Dictionary, width: float) -> Control:   # a fallen body: its fac
 	var out := HBoxContainer.new()
 	out.add_theme_constant_override("separation", 7)
 	card.add_child(out)
-	out.add_child(_chance_ring(d.get("ic", {}), px, float(d.get("ch", 0)), Gothic.BONE, false))
+	out.add_child(Gothic.hint(_chance_ring(d.get("ic", {}), px, float(d.get("ch", 0)), Gothic.BONE, false), str(d.get("name", "")) + "\n" + L_UiSigns.much("ring", Gothic.pct(int(d.get("ch", 0))))))
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 2)
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -2829,7 +2829,7 @@ func _fallen(d: Dictionary) -> Control:   # the fallen's heading: a full army an
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	card.add_child(row)
-	var fr: Control = main._pic_frame(d.weak.ic, 38)
+	var fr: Control = Gothic.hint(main._pic_frame(d.weak.ic, 38), str(d.weak.name))
 	fr.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(fr)
 	var w := VBoxContainer.new()
@@ -2988,7 +2988,7 @@ func _doors(d: Dictionary, width: float) -> Control:   # the next room's doors: 
 			fl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			v.add_child(fl)
 			for e in foes:
-				var tip := str(e.name)
+				var tip := str(e.name) + (" · " + str(e.role) if str(e.get("role", "")) != "" else "")
 				var af: Array = e.get("aff", [])
 				if not af.is_empty(): tip += " · " + ", ".join(af)
 				if str(e.get("row", "")) != "": tip += " · " + str(e.row) + " · %s %d" % [str(d.get("l_lv", "Lv")), int(e.lvl)]
@@ -3363,7 +3363,7 @@ func _rec(r: Dictionary, w: float) -> Control:
 	var badge := Control.new()
 	badge.custom_minimum_size = Vector2(44, 44)
 	badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	Gothic.hint(badge, str(r.get("t", "")) + ("\n" + L_UiSigns.rank(str(r.get("rank", ""))) if gl == "gate" else ""))
 	badge.draw.connect(func():
 		var c := Vector2(22, 22)
 		badge.draw_circle(c, 21, Color("0c0a08"))
@@ -3503,9 +3503,8 @@ func _headstone(d: Dictionary) -> Control:   # a stone with a rounded top, the f
 		fr.position = Vector2(W * 0.5 - 21, 18)
 		fr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		st.add_child(fr)
-	if hs > 0:
-		st.tooltip_text = Gothic.wrap_tip(main.T("Headstone, tier %d" % hs))
-		st.mouse_filter = Control.MOUSE_FILTER_PASS
+	if hs > 0 or str(d.get("rank", "")) != "":
+		Gothic.hint(st, (main.T("Headstone, tier %d" % hs) + "\n" if hs > 0 else "") + L_UiSigns.rank(str(d.get("rank", ""))))
 	return st
 
 
@@ -3526,7 +3525,7 @@ func _run(r: Dictionary, L: Dictionary, width: float) -> Control:
 	var badge := Control.new()
 	badge.custom_minimum_size = Vector2(46, 46)
 	badge.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	Gothic.hint(badge, str(r.get("where", "")) + "\n" + (L_UiSigns.rank(str(r.get("rank", ""))) if sg == "gate" else str(r.get("resl", ""))))
 	badge.draw.connect(func():
 		var c := Vector2(23, 23)
 		badge.draw_circle(c, 21, Color("0c0a08"))
@@ -3576,7 +3575,7 @@ func _run(r: Dictionary, L: Dictionary, width: float) -> Control:
 		var n := float(p[1]) if p[1] != null else 0.0
 		var cell := HBoxContainer.new()
 		cell.add_theme_constant_override("separation", 4)
-		cell.tooltip_text = Gothic.wrap_tip(str(L.get(k, k)))
+		cell.tooltip_text = Gothic.wrap_tip(L_UiSigns.word("xp") if k == "xp" else str(L.get(k, k)))
 		cell.mouse_filter = Control.MOUSE_FILTER_PASS
 		var ic := Control.new()
 		ic.custom_minimum_size = Vector2(18, 18)
@@ -3864,7 +3863,7 @@ func _gdn(d: Dictionary, width: float) -> Control:   # a planted body: face over
 	box.add_child(h)
 	var left := Control.new()   # the body's face above its grave mound, sprouts by its stage
 	left.custom_minimum_size = Vector2(84, 96)
-	left.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	Gothic.hint(left, L_UiSigns.word("mound"))
 	var fr: Control = main._pic_frame(d.get("ic", {}), 48)
 	fr.position = Vector2(18, 0)
 	fr.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -3907,7 +3906,7 @@ func _gdn(d: Dictionary, width: float) -> Control:   # a planted body: face over
 	var rot_at := maxf(1.0, float(d.get("rotAt", 8)))
 	var tl := Control.new()   # the days: level from day 3, a stage from day 5, rot at the end
 	tl.custom_minimum_size = Vector2(0, 22)
-	tl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	Gothic.hint(tl, L_UiSigns.much("grow", "%d/%d" % [int(day), int(rot_at)]))
 	tl.draw.connect(func():
 		var w := tl.size.x - 12
 		var y := 8.0
@@ -4006,7 +4005,7 @@ func _cons(d: Dictionary, width: float) -> Control:   # a construct: its face, i
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 12)
 	box.add_child(h)
-	var fr: Control = main._pic_frame(d.get("ic", {}), 56)
+	var fr: Control = Gothic.hint(main._pic_frame(d.get("ic", {}), 56), " ".join(PackedStringArray(d.get("head", []).map(func(n): return page._plain(n)))))
 	fr.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	if broken:
 		fr.modulate = Color(0.6, 0.45, 0.42)
@@ -4027,11 +4026,12 @@ func _cons(d: Dictionary, width: float) -> Control:   # a construct: its face, i
 		pv.add_theme_constant_override("separation", 0)
 		pv.custom_minimum_size.x = 82
 		if p.has("ic"):
-			var pf: Control = main._pic_frame(p.ic, 34)
+			var pf: Control = Gothic.hint(main._pic_frame(p.ic, 34), str(p.get("slot", "")) + ": " + str(p.get("name", "")))
 			pf.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 			pv.add_child(pf)
 		else:
 			var cg := Control.new()
+			Gothic.hint(cg, str(p.get("slot", "")) + ": " + str(p.get("name", "")))
 			cg.custom_minimum_size = Vector2(34, 34)
 			cg.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 			cg.draw.connect(func(): _ws_glyph(cg, "co", Vector2(17, 17), 12.0, Color("c04a3a")))
@@ -4116,7 +4116,7 @@ func _trial(d: Dictionary, width: float) -> Control:   # the gate's boss and lin
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 12)
 	box.add_child(h)
-	h.add_child(main._pic_frame(d.get("ic", {}), 56))
+	h.add_child(Gothic.hint(main._pic_frame(d.get("ic", {}), 56), str(d.get("name", ""))))
 	var nv := VBoxContainer.new()
 	nv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	nv.add_child(_label(str(d.get("name", "")), Gothic.BONE, Gothic.NAME, Gothic.heading_font(), false))
@@ -4126,6 +4126,7 @@ func _trial(d: Dictionary, width: float) -> Control:   # the gate's boss and lin
 	h.add_child(nv)
 	var left := int(d.get("left", 0))
 	var days := Control.new()   # the week: seven pips, the days still open lit
+	Gothic.hint(days, L_UiSigns.much("week", "%d/7" % left))
 	days.custom_minimum_size = Vector2(7 * 14 + 4, 20)
 	days.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	days.draw.connect(func():
@@ -4151,6 +4152,7 @@ func _trial(d: Dictionary, width: float) -> Control:   # the gate's boss and lin
 		mv.add_theme_constant_override("separation", 2)
 		mb.add_child(mv)
 		var dr := Control.new()   # an arched door with the rule's sign on it
+		Gothic.hint(dr, str(m.get("name", "")) + ": " + str(m.get("desc", "")))
 		dr.custom_minimum_size = Vector2(0, 54)
 		var mk := str(m.get("k", ""))
 		var n := i + 1
@@ -4594,7 +4596,7 @@ func _status(d: Dictionary, _width: float) -> Control:   # a rank seal, who you 
 	var ri := int(d.get("ri", 0))
 	var seal := Control.new()
 	seal.custom_minimum_size = Vector2(54, 60)
-	seal.tooltip_text = Gothic.wrap_tip(str(d.get("rank", "")))
+	Gothic.hint(seal, L_UiSigns.rank(str(d.get("rank", ""))))
 	var rk := str(d.get("rank", ""))
 	var rc := _rank_col(ri)
 	seal.draw.connect(func():   # a shield with the rank letter
@@ -4628,7 +4630,7 @@ func _status(d: Dictionary, _width: float) -> Control:   # a rank seal, who you 
 func _stat_row(r: Dictionary) -> Control:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
-	row.tooltip_text = Gothic.wrap_tip(str(r.get("desc", "")) + ("\n" + str(r.next) if str(r.get("next", "")) != "" else ""))
+	row.tooltip_text = Gothic.wrap_tip(str(r.get("name", "")) + ": " + str(r.get("desc", "")) + ("\n" + str(r.next) if str(r.get("next", "")) != "" else ""))
 	row.mouse_filter = Control.MOUSE_FILTER_PASS
 	var id := str(r.get("id", ""))
 	var col: Color = STAT_COL.get(id, Gothic.BONE)
@@ -4766,7 +4768,7 @@ func _notes(d: Dictionary, _width: float) -> Control:
 		var g := Control.new()
 		g.custom_minimum_size = Vector2(26, 26)
 		g.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		g.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		Gothic.hint(g, L_UiSigns.word({"ok": "good", "bad": "bad", "story": "story"}.get(c, "info")))
 		g.draw.connect(func(): _note_sign(g, c, Vector2(13, 13), col))
 		row.add_child(g)
 		var words: PackedStringArray = []
@@ -4851,7 +4853,7 @@ func _board(d: Dictionary, width: float) -> Control:   # B7: every contract a ca
 		card.add_child(row)
 		var gl := Control.new()
 		gl.custom_minimum_size = Vector2(26, 26)
-		gl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		Gothic.hint(gl, str(r.from))
 		var sg: Array = BOARD_SIGN.get(str(r.src), ["own", "gate"])
 		gl.draw.connect(func(): _sub_glyph(gl, sg, Vector2(13, 13), 10.0, col.lightened(0.15)))
 		row.add_child(gl)
@@ -4982,11 +4984,11 @@ func _win(d: Dictionary, _width: float) -> Control:   # the place and the run's 
 	g.add_theme_constant_override("h_separation", 16)
 	g.add_theme_constant_override("v_separation", 4)
 	if int(d.get("xp", 0)) > 0:
-		g.add_child(_gain("xp", "+" + num(int(d.xp)), str(L.get("xp", "XP")), Gothic.GOLD, str(L.get("to", "")).format({"n": num(int(d.get("need", 0))), "l": int(d.get("lvl", 0)) + 1})))
+		g.add_child(_gain("xp", "+" + num(int(d.xp)), L_UiSigns.word("xp"), Gothic.GOLD, str(L.get("to", "")).format({"n": num(int(d.get("need", 0))), "l": int(d.get("lvl", 0)) + 1})))
 	if int(d.get("ups", 0)) > 0:
-		g.add_child(_gain("up", str(L.get("up", "Level up")), "", Gothic.GOLD.lightened(0.2)))
+		g.add_child(_gain("up", str(L.get("up", "Level up")), L_UiSigns.word("you_level"), Gothic.GOLD.lightened(0.2)))
 	if int(d.get("gold", 0)) > 0:
-		g.add_child(_gain("gold", "+" + num(int(d.gold)), str(L.get("gold", "gold")), COIN_COL.gold))
+		g.add_child(_gain("gold", "+" + num(int(d.gold)), L_UiSigns.coin("gold"), COIN_COL.gold))
 	for x in d.get("have", []):
 		var hv := _numb(x)
 		hv.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -5053,7 +5055,7 @@ func _road(d: Dictionary) -> Control:   # the run's rooms as pips on a path, the
 	var road := Control.new()   # a path of rooms: walked ones lit, this one ringed, the boss's room last
 	road.custom_minimum_size = Vector2(0, 34)
 	road.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	road.tooltip_text = Gothic.wrap_tip("%s %d / %d" % [str(L.get("room", "Room")), room + 1, rooms])
+	road.tooltip_text = Gothic.wrap_tip("%s %d / %d" % [str(L.get("room", "Room")), room + 1, rooms] + "\n" + L_UiSigns.word("room"))
 	road.draw.connect(func():
 		var y := road.size.y / 2.0
 		var step := (road.size.x - 24.0) / maxf(1.0, float(rooms - 1))
@@ -5079,7 +5081,7 @@ func _road(d: Dictionary) -> Control:   # the run's rooms as pips on a path, the
 	h.add_child(road)
 	var bic: Dictionary = d.get("boss", {})
 	if not bic.is_empty():
-		var bf: Control = main._pic_frame(bic, 34)
+		var bf: Control = Gothic.hint(main._pic_frame(bic, 34), L_UiSigns.word("road_boss"))
 		bf.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		h.add_child(bf)
 	return h
