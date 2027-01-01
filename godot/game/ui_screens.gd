@@ -807,7 +807,7 @@ static func spoilsHTML():
 	if J.mc_some(sp, _f3):
 		n = (J.s(n) + "<div class=\"note ok\"><i>Unique</i><span>Very few ever hold one.</span></div>")
 	if J.t(J.length_(((r.get("lostLoot") if r is Dictionary else J.g(r, "lostLoot")) if J.t((r.get("lostLoot") if r is Dictionary else J.g(r, "lostLoot"))) else []))):
-		n = (J.s(n) + (("<div class=\"note bad\"><i>Bag full</i><span>Left behind: " + J.mc_join((r.get("lostLoot") if r is Dictionary else J.g(r, "lostLoot")), ", ")) + ".</span></div>"))
+		n = (J.s(n) + (("<div class=\"note bad\"><i>Bag full</i><span>Left behind: " + J.mc_join((r.get("lostLoot") if r is Dictionary else J.g(r, "lostLoot")), ", ")) + "." + L_GameRuns.WAITS + "</span></div>"))
 	if (n is Array or n is Dictionary or (n and n == n)):
 		h = (J.s(h) + (("<div class=\"notes\">" + J.s(n)) + "</div>"))
 	var tro = J.call_static("Object", "keys", [((r.get("lastTroph") if r is Dictionary else J.g(r, "lastTroph")) if J.t((r.get("lastTroph") if r is Dictionary else J.g(r, "lastTroph"))) else {})])

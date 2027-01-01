@@ -242,6 +242,9 @@ static func nemLair(r = null):
 		else: J.sk(r, "items", J.add(((r.get("items") if r is Dictionary else J.g(r, "items")) if J.t((r.get("items") if r is Dictionary else J.g(r, "items"))) else 0.0), 1.0))
 		L_GamePlayer.tally("nemLairs")
 		J.fcall(L_GameRuns.log_, [(((J.s((n.get("name") if n is Dictionary else J.g(n, "name"))) + " is out on the roads. Its lair lies open: you take a piece of ") + ((J.s(J.g(J.gi((n.get("v") if n is Dictionary else J.g(n, "v")), 0.0), "n")) + "'s") if J.t(J.gi((n.get("v") if n is Dictionary else J.g(n, "v")), 0.0)) else "its victims'")) + " gear."), "ok"])
+	elif row != null:
+		L_GameRuns.leave_behind(row)
+		J.fcall(L_GameRuns.log_, ["Your bag is full." + L_GameRuns.WAITS, "bad"])
 
 static func nemSiegeJoin(r = null):
 	if not J.t(spkOn()):
@@ -737,6 +740,7 @@ static func spkApprDo(a = null, t = null):
 		var x = {"t": spkExpT(di), "units": L_GameAppr.apprUnits(a)}
 		var sp = L_GameExp.expSpoils(x, L_GameAppr.apprPayK(a))
 		var items = 0.0
+		var full := false
 		var _o4 = L_GameData.S
 		var _t5 = J.add(J.g(_o4, "gold"), (sp.get("g") if sp is Dictionary else J.g(sp, "g")))
 		J.sk_acc(_o4, "gold", _t5)
@@ -747,6 +751,9 @@ static func spkApprDo(a = null, t = null):
 		for id in J.iter((sp.get("items") if sp is Dictionary else J.g(sp, "items"))):
 			if J.t(L_GameRuns.addItem(id)):
 				items = J.n(items) + 1.0
+			else:
+				full = true
+				L_GameRuns.leave_behind(id)
 		var _f6 = func(m_3 = null):
 			return L_GamePlayer.minionXp(m_3, J.m_round((J.n(L_GameData.mneed((m_3.get("lvl") if m_3 is Dictionary else J.g(m_3, "lvl")))) * J.n(L_GameSkillsMarket.RAID_XP))))
 		J.mc_forEach(((a.get("army") if a is Dictionary else J.g(a, "army")) if J.t((a.get("army") if a is Dictionary else J.g(a, "army"))) else []), _f6)
@@ -756,7 +763,7 @@ static func spkApprDo(a = null, t = null):
 		var _f7 = func(p = null, q = null):
 			return J.add(p, q)
 		var tro = J.mc_reduce(J.call_static("Object", "values", [(sp.get("tro") if sp is Dictionary else J.g(sp, "tro"))]), _f7, 0.0)
-		return ((((((("led an expedition to the " + J.s(J.g(J.gi(L_GameData.DUNGEONS, di), "name"))) + ": +") + J.s((sp.get("g") if sp is Dictionary else J.g(sp, "g")))) + " gold") + ((((", " + J.s(tro)) + " troph") + ("ies" if J.gt(tro, 1.0) else "y")) if (tro is Array or tro is Dictionary or (tro and tro == tro)) else "")) + (((((", " + J.s(items)) + " piece") + ("s" if J.gt(items, 1.0) else "")) + " of gear") if (items is Array or items is Dictionary or (items and items == items)) else "")) + ".")
+		return ((((((("led an expedition to the " + J.s(J.g(J.gi(L_GameData.DUNGEONS, di), "name"))) + ": +") + J.s((sp.get("g") if sp is Dictionary else J.g(sp, "g")))) + " gold") + ((((", " + J.s(tro)) + " troph") + ("ies" if J.gt(tro, 1.0) else "y")) if (tro is Array or tro is Dictionary or (tro and tro == tro)) else "")) + (((((", " + J.s(items)) + " piece") + ("s" if J.gt(items, 1.0) else "")) + " of gear") if (items is Array or items is Dictionary or (items and items == items)) else "")) + "." + (" Your bag is full." + L_GameRuns.WAITS if full else ""))
 	return null
 
 static func spkPitVils():

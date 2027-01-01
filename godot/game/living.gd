@@ -42,7 +42,7 @@ static func rig(u) -> Dictionary:
 	var M = L_UiIcons.matOf(kind)
 	var nick = m.get("nick")
 	return {"key": str(L_GameRuns.fxKey(u)), "kind": kind, "role": str(m.get("role", "")),
-		"mat": [J.gi(M, 0.0), J.gi(M, 1.0)] if M != null else [], "elite": J.t(m.get("elite")), "boss": J.t(m.get("boss")),
+		"mat": [J.gi(M, 0.0), J.gi(M, 1.0)] if M != null else [], "elite": J.t(m.get("elite")), "boss": J.t(m.get("boss")), "stage": J.bor(m.get("stage"), 0.0),
 		"name": str(nick) if J.t(nick) else str(m.get("name", ""))}
 
 

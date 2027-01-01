@@ -1358,7 +1358,7 @@ static func round_end(hp_before) -> void:
 		return ((e_1.get("boss") if e_1 is Dictionary else J.g(e_1, "boss")) if J.t((e_1.get("tw") if e_1 is Dictionary else J.g(e_1, "tw"))) else (e_1.get("tw") if e_1 is Dictionary else J.g(e_1, "tw")))
 	if (J.eq((r.get("turn") if r is Dictionary else J.g(r, "turn")), 9.0) and J.mc_some(liveFoes(), _f26)):
 		J.fcall(log_, ["Wrath: the warden is enraged and hits harder every turn.", "bad"])
-	if J.eq(r.get("turn"), L_GameNights.rage_at() + 1.0) and liveFoes().any(func(e): return e.has("never")):
+	if liveFoes().any(func(e): return e.has("never") and J.eq(r.get("turn"), L_GameNights.rage_from(J.n(e.never)))):
 		J.fcall(log_, ["Every blow falls harder than the last. This is not a fight for strength alone.", "bad"])
 	L_GameGateRules.planFoes()
 
@@ -1526,6 +1526,7 @@ static func roomWon():
 			if r is Dictionary: r["items"] = J.add(((r.get("items") if r is Dictionary else J.g(r, "items")) if J.t((r.get("items") if r is Dictionary else J.g(r, "items"))) else 0.0), 1.0)
 			else: J.sk(r, "items", J.add(((r.get("items") if r is Dictionary else J.g(r, "items")) if J.t((r.get("items") if r is Dictionary else J.g(r, "items"))) else 0.0), 1.0))
 		else:
+			leave_behind(id)
 			J.mc_push((r.get("lostLoot") if r is Dictionary else J.g(r, "lostLoot")), J.g(J.gi(L_GameData.ITEM, id), "name"))
 	if r is Dictionary: r["loot"] = []
 	else: J.sk(r, "loot", [])
@@ -1886,6 +1887,39 @@ static func addItem(id = null, ro = J.NA):
 	J.mc_push(L_GameData.S.get("inv"), it)
 	return it
 
+## What the bag had no room for waits in town until it is taken by hand (S.behind, oldest first): {id}, or {id, ro} when its
+## lines were already rolled, or {rb: [depth, hash]}, a Riftborn piece that makeRiftborn builds again. Called where addItem came
+## back empty, not inside it: some callers pay gold instead. Nothing is rolled here; the lines are when it is taken.
+const WAITS := " What did not fit waits in town."
+
+static func leave_behind(id, ro = null, rb = null) -> void:
+	if id == null and rb == null: return
+	if not L_GameData.S.get("behind") is Array: L_GameData.S["behind"] = []
+	L_GameData.S["behind"].append({"rb": rb} if rb != null else ({"id": id, "ro": ro} if ro is Array and not ro.is_empty() else {"id": id}))
+
+static func take_behind(i) -> void:   # i: its place in S.behind
+	var l = L_GameData.S.get("behind")
+	i = J.n(i)
+	if not J.eq(L_GameData.S.get("mode"), "town") or not l is Array or not (i >= 0.0 and i < l.size()): return
+	var e: Dictionary = l[int(i)]
+	if J.ge(J.length_(L_GameData.S.get("inv")), L_GameData.bagMax()) and not J.t(J.g(J.gi(L_GameData.ITEM, e.get("id")), "uq")):
+		L_GamePlayer.refuse("Your bag is full. Make room first.")
+		return
+	l.remove_at(int(i))
+	if e.has("rb"): L_GameRift.makeRiftborn(e.rb[0], e.rb[1])
+	elif e.has("ro"): addItem(e.id, e.ro)
+	else: addItem(e.id)
+
+static func behind_fix(v) -> Array:   # of a save being read: S is null
+	var out := []
+	for e in (v if v is Array else []):
+		if not e is Dictionary: continue
+		var rb = e.get("rb")
+		if rb is Array:
+			if rb.size() >= 2 and J.t(L_GamePlayer.fin(rb[0])) and J.t(L_GamePlayer.fin(rb[1])): out.append({"rb": [rb[0], rb[1]]})
+		elif e.get("id") is String and J.t(J.gi(L_GameData.ITEM, e.id)): out.append({"id": e.id, "ro": e.ro} if e.get("ro") is Array else {"id": e.id})
+	return out
+
 static func findItem(u = null):
 	var _f1 = func(x = null):
 		return J.eq((x.get("u") if x is Dictionary else J.g(x, "u")), u)
@@ -2042,6 +2076,10 @@ static func saltChance(c = null):
 static func deaf_boss(c, r) -> bool:
 	return J.t(J.g(c, "boss")) and not J.t(J.g(r, "home")) and J.t(L_GameProgression.pactOn("deaf"))
 
+static func _no_raise(r, m: String) -> void:
+	J.mc_push(J.g(r, "events"), {"m": m, "c": "bad"})
+	L_GamePlayer.refuse(m)
+
 static func tryRaise(id = null, salt = null, bench = null):
 	if (not J.eq(L_GameData.S.get("mode"), "raise")):
 		return null
@@ -2055,22 +2093,22 @@ static func tryRaise(id = null, salt = null, bench = null):
 	if r is Dictionary: r["events"] = []
 	else: J.sk(r, "events", [])
 	if J.t(soulBound(c)):
-		J.mc_push((r.get("events") if r is Dictionary else J.g(r, "events")), {"m": (J.s((c.get("name") if c is Dictionary else J.g(c, "name"))) + "'s soul is already bound to you."), "c": "bad"})
+		_no_raise(r, J.s((c.get("name") if c is Dictionary else J.g(c, "name"))) + "'s soul is already bound to you.")
 		return null
 	if J.t(L_GameAbbey.quietLocked()):
-		J.mc_push((r.get("events") if r is Dictionary else J.g(r, "events")), {"m": "The Ledger is quiet. Nothing rises until your first gate clear of this cycle.", "c": "bad"})
+		_no_raise(r, "The Ledger is quiet. Nothing rises until your first gate clear of this cycle.")
 		return null
 	var _t2 = (J.ge(L_GameSkillsMarket.armyUsed(), L_GamePlayer.slots()) if J.t((not not (bench is Array or bench is Dictionary or (bench and bench == bench)))) else (not not (bench is Array or bench is Dictionary or (bench and bench == bench))))
 	var toRes = (L_GamePhasesTown.reserveRoom() if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else _t2)
 	if (J.ge(L_GameSkillsMarket.armyUsed(), L_GamePlayer.slots()) and not (toRes is Array or toRes is Dictionary or (toRes and toRes == toRes))):
-		J.mc_push((r.get("events") if r is Dictionary else J.g(r, "events")), {"m": "Your army is full. Release someone first.", "c": "bad"})
+		_no_raise(r, "Your army is full. Release someone first.")
 		return null
 	if ((deaf_boss(c, r)) and not J.gt(((r.get("souls") if r is Dictionary else J.g(r, "souls")) if J.t((r.get("souls") if r is Dictionary else J.g(r, "souls"))) else 0.0), 0.0)):
-		J.mc_push((r.get("events") if r is Dictionary else J.g(r, "events")), {"m": "Deaf Graves: a boss's body needs a Soul to answer. You have none.", "c": "bad"})
+		_no_raise(r, "Deaf Graves: a boss's body needs a Soul to answer. You have none.")
 		return null
 	var cost = raiseCost(c)
 	if J.lt((P_.get("mana") if P_ is Dictionary else J.g(P_, "mana")), cost):
-		J.mc_push((r.get("events") if r is Dictionary else J.g(r, "events")), {"m": (("Not enough mana. You need " + J.s(cost)) + "."), "c": "bad"})
+		_no_raise(r, "Not enough mana. You need " + J.s(cost) + ".")
 		return null
 	var salted = (not not ((salt is Array or salt is Dictionary or (salt and salt == salt)) and J.gt(L_GameData.S.get("salts"), 0.0)))
 	var _o3 = P_
@@ -2158,6 +2196,8 @@ static func tryRaise(id = null, salt = null, bench = null):
 		L_GamePantheon.faithRaised(c)
 		if (J.eq(L_GamePantheon.faithOf(), "hon") and J.gt((r.get("raised") if r is Dictionary else J.g(r, "raised")), L_GamePantheon.MORROW_RAISE)):
 			L_GamePantheon.vowBreak("hon", (("body " + J.s((r.get("raised") if r is Dictionary else J.g(r, "raised")))) + " raised in one run"))
+		c["mu"] = m["uid"]   # who it became, for the scene and its card
+		if J.t(firstRaise()): c["first"] = 1.0
 		L_GameData.S["firstRaise"] = 0.0
 		L_GameData.S["ti"] = (L_GameData.S.get("ti") if J.t(L_GameData.S.get("ti")) else {})
 		J.sk(L_GameData.S.get("ti"), "raised", J.add((J.g(L_GameData.S.get("ti"), "raised") if J.t(J.g(L_GameData.S.get("ti"), "raised")) else 0.0), 1.0))
@@ -2212,6 +2252,7 @@ static func raiseBest():
 	var r = L_GameData.S.get("run")
 	var P_ = L_GameData.S.get("player")
 	var n = 0.0
+	var rose := false
 	var _f1 = func(c = null):
 		return (not J.t((c.get("tried") if c is Dictionary else J.g(c, "tried"))))
 	var _f2 = func(a = null, b = null):
@@ -2222,7 +2263,9 @@ static func raiseBest():
 		if J.lt((P_.get("mana") if P_ is Dictionary else J.g(P_, "mana")), raiseCost(c_1)):
 			continue
 		tryRaise((c_1.get("id") if c_1 is Dictionary else J.g(c_1, "id")), (J.gt(L_GameData.S.get("salts"), 0.0) if J.t(((c_1.get("boss") if c_1 is Dictionary else J.g(c_1, "boss")) if J.t((c_1.get("boss") if c_1 is Dictionary else J.g(c_1, "boss"))) else (c_1.get("elite") if c_1 is Dictionary else J.g(c_1, "elite")))) else ((c_1.get("boss") if c_1 is Dictionary else J.g(c_1, "boss")) if J.t((c_1.get("boss") if c_1 is Dictionary else J.g(c_1, "boss"))) else (c_1.get("elite") if c_1 is Dictionary else J.g(c_1, "elite")))))
+		rose = rose or J.eq(J.g(c_1, "result"), "raised")
 		n = J.n(n) + 1.0
+	if rose: L_GamePlayer.refused = null   # one that stayed down is no answer to a press that raised others
 	return n
 
 static func weakest():

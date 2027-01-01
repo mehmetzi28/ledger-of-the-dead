@@ -401,12 +401,14 @@ static func rivalBeaten(_e = null, r = null):
 	else: J.sk(_o7, "f", _t8 + 1.0)
 	L_GameRivalArc.wagerSettle(true, r)
 	var id = rivalLegend()
-	var it = L_GameRuns.addItem(id, L_GameData.rollItem(id, true))
+	var ro = L_GameData.rollItem(id, true)
+	var it = L_GameRuns.addItem(id, ro)
 	if (it is Array or it is Dictionary or (it and it == it)):
 		J.mc_push((r.get("spoils") if r is Dictionary else J.g(r, "spoils")), (it.get("u") if it is Dictionary else J.g(it, "u")))
 		if r is Dictionary: r["items"] = J.add(((r.get("items") if r is Dictionary else J.g(r, "items")) if J.t((r.get("items") if r is Dictionary else J.g(r, "items"))) else 0.0), 1.0)
 		else: J.sk(r, "items", J.add(((r.get("items") if r is Dictionary else J.g(r, "items")) if J.t((r.get("items") if r is Dictionary else J.g(r, "items"))) else 0.0), 1.0))
 	else:
+		L_GameRuns.leave_behind(id, ro)
 		J.mc_push((r.get("lostLoot") if r is Dictionary else J.g(r, "lostLoot")), J.g(J.gi(L_GameData.ITEM, id), "name"))
 	if J.ge((g.get("page") if g is Dictionary else J.g(g, "page")), 0.0):
 		var P0 = J.gi(L_GameFaithStory.LORE_PAGES, (g.get("page") if g is Dictionary else J.g(g, "page")))

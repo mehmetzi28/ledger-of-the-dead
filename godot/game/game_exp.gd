@@ -473,6 +473,7 @@ static func expHome(x = null):
 		if J.t(L_GameRuns.addItem(id)):
 			items = J.n(items) + 1.0
 		else:
+			L_GameRuns.leave_behind(id)
 			full = J.n(full) + 1.0
 	var ore = L_GamePurse.psOrchard(x)
 	L_GameStory.stExpHome(x)
@@ -511,6 +512,7 @@ static func expHome(x = null):
 			L_GamePantheon.deedAt("exp", "risky")
 	var got = J.mc_join(J.mc_filter([((("+" + J.s((sp.get("g") if sp is Dictionary else J.g(sp, "g")))) + " gold") if J.t((sp.get("g") if sp is Dictionary else J.g(sp, "g"))) else ""), ((("+" + J.s((sp.get("dust") if sp is Dictionary else J.g(sp, "dust")))) + " bone dust") if J.t((sp.get("dust") if sp is Dictionary else J.g(sp, "dust"))) else ""), (((J.s(tro) + " troph") + ("ies" if J.gt(tro, 1.0) else "y")) if (tro is Array or tro is Dictionary or (tro and tro == tro)) else ""), ((((J.s(items) + " piece") + ("s" if J.gt(items, 1.0) else "")) + " of gear") if (items is Array or items is Dictionary or (items and items == items)) else ""), ((J.s(ore) + " ore") if (ore is Array or ore is Dictionary or (ore and ore == ore)) else "")], J.builtin("Boolean")), ", ")
 	var msg = (((((J.s(J.g(J.gi((x.get("units") if x is Dictionary else J.g(x, "units")), 0.0), "nick")) + " is back from ") + J.s(tName(t))) + ((": " + J.s((got if (got is Array or got is Dictionary or (got and got == got)) else "nothing worth carrying"))) if (won is Array or won is Dictionary or (won and won == won)) else " with nothing")) + (((" (" + J.s(full)) + " left behind: your bag is full)") if (full is Array or full is Dictionary or (full and full == full)) else "")) + ".")
+	if J.t(full): msg = J.s(msg) + L_GameRuns.WAITS
 	msg = J.add(msg, L_GameAfter.afterHome(x))
 	var _f6 = func(m_2 = null):
 		var _t7 = J.call_static("Array", "isArray", [(x.get("res") if x is Dictionary else J.g(x, "res"))])

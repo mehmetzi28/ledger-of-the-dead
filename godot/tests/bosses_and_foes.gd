@@ -2058,6 +2058,20 @@ static func _top():
 			if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["lang"] = "en"
 			else: J.sk(L_Scenes.VIEW, "lang", "en")
 		J.fcall(test_5, ["Masters and wardens: the card shows their state; the Codex lists their kits; Turkish covers them", _f183])
+		J.fcall(test_5, ["Boss moves: no Turkish line keeps a move's English name", func():
+			LT_GameTests.fresh()
+			var moves = J.to_array(J.call_static("Object", "values", [L_GameGateRules.BOSS_ABIL]))
+			for A in moves:
+				for line in ["Rat King gathers itself for %s! " + J.s(A.desc), "Next: %s", "Next: %s → Royal Decree", "Its rotation: Royal Decree → %s → Bone Wall.", "%s: Ward or freeze it", "Felled by Rat King's %s, telegraphed 2 turns ahead.",
+						"Rat King's %s breaks on the Ward stones.", "%s was announced 2 turns ahead (Charging on its card).", "%s was announced a turn ahead (Charging on its card).", "%s lands without a warning.", "Abyssal %s Shard",
+						"%s is lost.", "%s broken", "The frost breaks its focus and %s is lost.", "Rat King is frozen. The frost breaks its focus and %s is lost."]:
+					var t := J.s(L_UiView.trText(line.replace("%s", A.name)))
+					J.fcall(ok_5, [not t.contains(A.name) and t != line.replace("%s", A.name), t])
+			var named = J.re("\\b(" + "|".join(moves.map(func(A): return A.name).filter(func(n): return n != "Hunger")) + ")\\b", "")
+			for e in L_Tr.TR_RX:   # and what the patterns themselves say ("The Hunger" is also a boss, whose name stays)
+				if not e[1] is String: continue
+				J.fcall(ok_5, [not J.mc_test(named, e[1]), e[1]])
+		])
 	J.fcall(_f160, [])
 	var _f187 = func():
 		var _d188 = J.g(J.builtin("window"), "LOTD_T")

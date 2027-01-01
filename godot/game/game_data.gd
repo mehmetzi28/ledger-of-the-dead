@@ -936,7 +936,7 @@ static func dmgMul():
 	return (J.n(pierceMul(0.0)) * J.n(L_GamePhyl.hungerDmgK()))
 
 static func enrage(e = null):
-	if e is Dictionary and e.has("never"): return L_GameNights.rage()
+	if e is Dictionary and e.has("never"): return L_GameNights.rage(J.n(e.never))
 	return ((1.0 + (J.m_max_v([0.0, (J.n(J.g(S.get("run"), "turn")) - 8.0)]) * (0.12 if J.eq((e.get("tw") if e is Dictionary else J.g(e, "tw")), 100.0) else 0.07))) if (J.t((e.get("tw") if e is Dictionary else J.g(e, "tw"))) and J.t((e.get("boss") if e is Dictionary else J.g(e, "boss")))) else 1.0)
 
 static func farmK(di = null, lvl = null):

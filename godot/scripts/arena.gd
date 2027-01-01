@@ -10,6 +10,7 @@ const Vfx = preload("res://scripts/vfx.gd")
 const Pics = preload("res://scripts/pics.gd")
 const Batch = preload("res://scripts/batch.gd")
 const FogBank = preload("res://scripts/fog_bank.gd")
+const Raising = preload("res://scripts/raising.gd")
 
 signal unit_clicked(key: String)
 signal inspect(key: String, on: bool)   # R75: the pointer is on a fighter, or left it
@@ -93,6 +94,7 @@ var figure_style := "models"   # models: bodies built in code (model.gd); painti
 func set_figure_style(style: String, state: Dictionary) -> void:
 	if style == figure_style:
 		return
+	end_raisings()
 	figure_style = style
 	for f in figures.values():   # Options can be open while a blow is still landing: whoever is in it leaves when it has
 		f.visible = false
@@ -1385,6 +1387,8 @@ func _daylight(w: int) -> void:
 
 
 func sync(state: Dictionary, animate_new := true) -> void:
+	if str(state.get("mode", "town")) != "raise":   # the player moved on
+		end_raisings()
 	if _band and is_instance_valid(_band):
 		_band.queue_free()
 		_band = null
@@ -1440,6 +1444,7 @@ func sync(state: Dictionary, animate_new := true) -> void:
 	if figure_style == "paintings":
 		_fetch_icons(units + foes)
 	var seen := {}
+	var graves := _corpses(state).map(func(d): return str(d.fallen.get("mu", "")))   # who gets up where it fell does not climb out here too
 	var opening := not home and not figures.has("p")   # nobody of yours is here yet: they came in with you, they are not raised
 	for u in units + foes:
 		var k := str(u.key)
@@ -1458,7 +1463,7 @@ func sync(state: Dictionary, animate_new := true) -> void:
 				f.set_yard(true, _yard_look(k, pos[k]), true)
 			if k == intro_key:   # R111: the boss waits unseen for its entrance
 				f.visible = false
-			elif animate_new and not (opening and f.side == "ally"):
+			elif animate_new and not (opening and f.side == "ally") and not graves.has(k):
 				f.emerge()
 				if not home and f.side == "ally":   # a raised one climbs out in the necromancer's green-violet fire
 					Vfx.play(self, "wisp", pos[k] + Vector3(0, 0.55, 0), 1.5, Color(0.45, 1.0, 0.65, 0.85), 0.9)
@@ -1467,11 +1472,14 @@ func sync(state: Dictionary, animate_new := true) -> void:
 			f.set_yard(home, _yard_look(k, pos[k]) if home else -pos[k])
 			if f.home != pos[k]:
 				f.home = pos[k]
-				f.go_home(0.35)
+				if _raising_of(f) == null:   # (that one goes there by itself)
+					f.go_home(0.35)
 	for k in figures.keys():
 		if not seen.has(k):
 			var f: Figure = figures[k]
 			figures.erase(k)
+			if _raising_of(f):
+				_raising_of(f).end()
 			if not animate_new:   # the place itself changes: nobody is left sinking in the new one
 				f.queue_free()
 				continue
@@ -1518,19 +1526,28 @@ func sync(state: Dictionary, animate_new := true) -> void:
 	_sync_lair(state, foes)
 
 
-# R96: after a fight the fallen lie where the foes stood; raising one stands it up in a column of green light
+# R96: after a fight the fallen lie where the foes stood. R117: raising one is a scene of its own (raising.gd)
 var _fallen := {}   # corpse key -> {n: Node3D, rig, res: String}
 var _fallen_root: Node3D
+const FALLEN_X := 3.1   # how far to the right a body can lie and still be seen beside the raise page
+
+
+## The bodies on the raise page, in the order of their cards; none where the field shows none.
+func _corpses(state: Dictionary) -> Array:
+	var sc: Dictionary = state.get("screens", {}) if state.get("screens") is Dictionary else {}
+	if figure_style != "models" or state.get("mode") == "town":
+		return []
+	var keys: Array = sc.keys().filter(func(k): return str(k).begins_with("corpse:") and sc[k] is Dictionary and sc[k].has("fallen"))
+	keys.sort_custom(func(a, b): return int(str(a).get_slice(":", 1)) < int(str(b).get_slice(":", 1)))
+	return keys.map(func(k): return sc[k])
 
 
 func _sync_fallen(state: Dictionary) -> void:
 	if _fallen_root == null:
 		_fallen_root = Node3D.new()
 		add_child(_fallen_root)
-	var sc: Dictionary = state.get("screens", {}) if state.get("screens") is Dictionary else {}
-	var keys: Array = sc.keys().filter(func(k): return str(k).begins_with("corpse:") and sc[k] is Dictionary and sc[k].has("fallen"))
-	keys.sort_custom(func(a, b): return int(str(a).get_slice(":", 1)) < int(str(b).get_slice(":", 1)))
-	if figure_style != "models" or state.get("mode") == "town" or keys.is_empty():
+	var all := _corpses(state)
+	if all.is_empty():
 		var now: bool = figure_style != "models" or state.get("mode") == "town" or state.get("mode") == "battle"
 		for k in _fallen.keys():
 			_fallen_gone(k, now)
@@ -1543,21 +1560,155 @@ func _sync_fallen(state: Dictionary) -> void:
 			downs.append(figures[fk])
 	for f in downs:
 		f.visible = false
+	var spots: Array = []
+	for i in all.size():
+		@warning_ignore("integer_division")
+		spots.append(downs[i].home if i < downs.size() else slot_pos("foe", "f" if i % 2 == 0 else "b", i / 2, (all.size() + 1) / 2))
+	var far: float = spots.map(func(p): return p.x).max()
 	var ids: Array = []
-	for i in keys.size():
-		var d: Dictionary = sc[keys[i]]
-		var k := str(d.fallen.get("id", keys[i]))   # the body's own id: the cards' numbers shift when one goes
+	var up: Array = []   # whoever was raised by this press, or was to be: [its place here, its card]
+	for i in all.size():
+		var d: Dictionary = all[i]
+		var k := str(d.fallen.get("id", d.fallen.key))   # the body's own id: the cards' numbers shift when one goes
 		ids.append(k)
 		var res := str(d.get("result", "")) if d.get("tried", false) else ""
 		if not _fallen.has(k):
-			@warning_ignore("integer_division")
-			var at: Vector3 = downs[i].home if i < downs.size() else slot_pos("foe", "f" if i % 2 == 0 else "b", i / 2, (keys.size() + 1) / 2)
+			var at: Vector3 = spots[i]
+			if far > FALLEN_X:   # the page would lie over the last files: they lie closer
+				at.x = remap(at.x, FRONT_X, far, FRONT_X, FALLEN_X)
 			_fallen[k] = _fallen_make(d, at, res)
 		elif _fallen[k].res != res:
-			_fallen_turn(k, res)
+			if res in ["raised", "failed"]:
+				_fallen[k].res = res
+				up.append([_fallen[k], d])
+			else:
+				_fallen_turn(k, res)
 	for k in _fallen.keys():
 		if not ids.has(k):
 			_fallen_gone(k, false)
+	if not up.is_empty():
+		_raise(up)
+
+
+## R117: those one press raised, or failed to: the best body first, the next a moment later.
+var _raisings: Array = []
+
+func raising() -> bool:   # is one of them still getting up?
+	return not _raisings.is_empty()
+
+
+## Everyone who is getting up stands in the line at once.
+func end_raisings() -> void:
+	var led := false
+	for r in _raisings.duplicate():
+		led = led or r.has_meta("led")
+		r.end()
+	if led:   # the camera had gone to it
+		_moves += 1
+		cam_move(FIGHT_FOCUS, _view_size * _zoom, 0.25)
+		for f in figures.values():
+			if f.side == "ally":
+				f.face_front(true)
+
+
+func _raising_of(f: Node3D) -> Node3D:
+	for r in _raisings:
+		if r.body == f:
+			return r
+	return null
+
+
+func _raise(up: Array) -> void:
+	up.sort_custom(func(a, b): return float(a[1].fallen.get("val", 0)) > float(b[1].fallen.get("val", 0)))
+	var n := up.size()
+	var slow: Callable = func(x): return x[1].result == "raised" and (x[1].boss or x[1].fallen.get("first", false))
+	var last := 3.5 if up.any(slow) else 2.5   # all of them are up by then
+	var lead: Raising = null
+	for i in n:
+		var e: Dictionary = up[i][0]
+		var d: Dictionary = up[i][1]
+		var u: Dictionary = d.fallen
+		var r := Raising.new()
+		r.how = "failed" if d.result == "failed" else "raised"
+		var f: Figure = figures.get(str(u.get("mu", ""))) if r.how == "raised" else null
+		r.clean = str(u.get("cd", "")) == "clean"
+		r.great = "boss" if d.boss else ("elite" if d.elite else "")
+		r.glow = Raising.PALE if r.clean else Raising.GREEN
+		r.run = r.glow
+		var kind := "failed" if r.how == "failed" else ("first" if u.get("first", false) else (r.great if r.great != "" else ("clean" if r.clean else "plain")))
+		r.secs = Raising.SECS[kind]
+		if n > 1:
+			r.wait = i * minf(0.25, 1.0 / (n - 1))
+			r.secs = minf(r.secs, last - r.wait)
+		r.corpse = e.n
+		r.old = e.rig
+		if figures.has("p"):
+			r.from = figures["p"].home
+		if f:
+			_raise_figure(r, f)
+		else:   # it has no place in the line: a body for the scene alone
+			if r.how == "raised":
+				r.how = "reserve"
+			r.rig = Model.new()
+			var m: Array = u.get("mat", [])
+			r.rig.build(u, (Color(str(m[1])) if m.size() > 1 else Figure.kind_color(str(u.kind), false)).lerp(Figure.BONE, 0.35), false)
+			r.body = Node3D.new()
+			r.body.scale = Vector3.ONE * 1.14 * (1.25 if d.boss else (1.12 if d.elite else 1.0))
+			r.body.position = e.n.position
+			r.body.rotation.y = e.n.rotation.y
+			r.body.add_child(r.rig)
+			r.add_child(r.body)
+			r.over = func(_cut): _raisings.erase(r)
+		if lead == null and r.how != "failed" and (kind == "first" or r.great != ""):
+			lead = r
+		_raisings.append(r)
+		add_child(r)
+	if figures.has("p"):
+		figures["p"].cast()
+		figures["p"].look_at_one(up[0][0].n.position, 0.7)
+	if lead == null:
+		return
+	lead.set_meta("led", true)   # the camera leans in to the best of them, and away from whom it was with
+	_moves += 1
+	if lead.secs > 2.0:
+		lean_in(lead.at, 0.55, 0.72, lead.secs * 0.3, lead.secs * 0.4, lead.secs * 0.3)
+	else:
+		lean_in(lead.at, 0.35, 0.9, 0.4, lead.secs - 0.9, 0.5)
+	if lead.great == "boss":
+		for f in figures.values():
+			if f.side == "ally" and _raising_of(f) == null:
+				f.look_at_one(lead.at, lead.secs * 0.6)
+
+
+## The minion's own figure gets up from where the body lay and runs to its place, wherever that is by then.
+func _raise_figure(r: Raising, f: Figure) -> void:
+	if f._move_tw and f._move_tw.is_valid():
+		f._move_tw.kill()
+	f._stop_turning()
+	var at: Vector3 = r.corpse.position
+	f.position = at
+	f._body.rotation.y = r.corpse.rotation.y
+	f.bare(true)
+	r.body = f
+	r.rig = f._rig
+	r.go = func(s: float) -> void:
+		if s <= 0.0:
+			return
+		var way := f.home - at
+		if not f._rig._stride:
+			f._rig.stride(true, way.length() / (r.secs * (1.0 - Raising.GO)))
+			f.bare(false)
+		f.position = at.lerp(f.home, smoothstep(0.0, 1.0, s))
+		f._body.rotation.y = lerp_angle(r.corpse.rotation.y if is_instance_valid(r.corpse) else 0.0, atan2(way.x, way.z), minf(1.0, s * 4.0))
+	r.over = func(cut: bool) -> void:
+		_raisings.erase(r)
+		if not is_instance_valid(f):
+			return
+		f.position = f.home
+		f.bare(false)
+		if not cut:
+			f._rig.stride(false)
+		f.face_front(cut)
 
 
 func _fallen_make(d: Dictionary, at: Vector3, res: String) -> Dictionary:
@@ -1566,26 +1717,15 @@ func _fallen_make(d: Dictionary, at: Vector3, res: String) -> Dictionary:
 	var col := Color(str(m[1])) if m.size() > 1 else Figure.kind_color(str(u.get("kind", "")), true)
 	var rig = Model.new()
 	rig.build(u, col, true)
-	rig.set_process(false)
-	rig.still()
 	var n := Node3D.new()
 	n.position = at
 	n.scale = Vector3.ONE * (1.7 if u.get("boss", false) else 1.25)
+	n.rotation.y = randf_range(-0.35, 0.35) - 1.0   # as it faced you when it fell
 	_fallen_root.add_child(n)
-	var lie := Node3D.new()   # the rig lies on its back, head towards the back of the room
-	lie.rotation = Vector3(-PI / 2.0, 0, 0.18)
-	lie.position = Vector3(0, 0.12, rig.height * 0.5)
-	lie.add_child(rig)
-	n.add_child(lie)
-	n.rotation.y = randf_range(-0.6, 0.6) + PI / 2.0
-	var e := {"n": n, "rig": rig, "lie": lie, "res": ""}
-	if res != "":   # seen already settled (a save reloaded on the raise screen): no show, just the end of it
-		e.res = res
-		if res == "raised":
-			_stand(e, false)
-		else:
-			n.visible = false
-	return e
+	n.add_child(rig)
+	rig.lie()
+	n.visible = res == ""   # seen already settled (a save reloaded on the raise screen): no show, just the end of it
+	return {"n": n, "rig": rig, "res": res}
 
 
 func _fallen_turn(k: String, res: String) -> void:
@@ -1594,8 +1734,6 @@ func _fallen_turn(k: String, res: String) -> void:
 	var n: Node3D = e.n
 	var at := n.global_position
 	match res:
-		"raised":
-			_stand(e, true)
 		"released":   # its spirit goes up; the body sinks
 			_ghost_up(at, Color("c8c0ff"))
 			_sink(n)
@@ -1604,52 +1742,9 @@ func _fallen_turn(k: String, res: String) -> void:
 			_sparks(at + Vector3(0, 0.3, 0), Color("c8604a"), 22, 2.2)
 			shake(0.18)
 			_sink(n, 0.2)
-		_:   # failed, kept, taken: it crumbles to dust or is carried off
+		_:   # kept, taken: carried off
 			_sparks(at + Vector3(0, 0.15, 0), Color("8a8070"), 14, 0.9)
 			_sink(n)
-
-
-## The raise: green light behind the body, which swings up to its feet and turns to its new master.
-func _stand(e: Dictionary, shown: bool) -> void:
-	var n: Node3D = e.n
-	var lie: Node3D = e.lie
-	var rig = e.rig
-	if not shown:
-		lie.rotation = Vector3.ZERO
-		lie.position = Vector3.ZERO
-		n.rotation.y = -PI / 2.0
-		rig.set_process(true)
-		return
-	var at := n.global_position
-	var shaft := QuadMesh.new()   # behind the body, and hidden by whatever stands before it: the body is seen to rise
-	shaft.size = Vector2(1.7, 4.4)
-	var cm := _glow(Color(Color("7dff9a"), 0.0), 1.0)
-	cm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	cm.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
-	cm.albedo_texture = _soft_dot(Color.WHITE)
-	cm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	var back := -cam.global_transform.basis.z * Vector3(1, 0, 1)
-	var col := _mesh(shaft, cm, at + back.normalized() * 0.6 + Vector3(0, 1.3, 0), Vector3.ZERO, self)
-	var lamp := OmniLight3D.new()   # and the light falls on it
-	lamp.light_color = Color("7dff9a")
-	lamp.omni_range = 2.4
-	lamp.light_energy = 0.0
-	col.add_child(lamp)
-	lamp.global_position = at + Vector3(0, 1.6, 0) - back.normalized() * 0.7
-	var tc := col.create_tween()
-	tc.tween_property(cm, "albedo_color:a", 0.45, 0.25)
-	tc.parallel().tween_property(lamp, "light_energy", 1.6, 0.25)
-	tc.tween_interval(0.5)
-	tc.tween_property(cm, "albedo_color:a", 0.0, 0.6)
-	tc.parallel().tween_property(lamp, "light_energy", 0.0, 0.6)
-	tc.tween_callback(col.queue_free)
-	_ring_pulse(at + Vector3(0, 0.08, 0), Color("7dff9a"), 1.4, 0.5)
-	_sparks(at + Vector3(0, 0.2, 0), Color("9dff8a"), 18, 2.4)
-	var tw := lie.create_tween().set_parallel(true)
-	tw.tween_property(lie, "rotation", Vector3.ZERO, 0.6).set_delay(0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.tween_property(lie, "position", Vector3.ZERO, 0.6).set_delay(0.2)
-	tw.tween_property(n, "rotation:y", -PI / 2.0, 0.5).set_delay(0.7)   # it turns to face you
-	tw.chain().tween_callback(func(): rig.set_process(true))
 
 
 func _ghost_up(at: Vector3, c: Color) -> void:

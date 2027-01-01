@@ -1504,6 +1504,88 @@ static func _top():
 			J.fcall(eq_7, [(c_10.get("aw") if c_10 is Dictionary else J.g(c_10, "aw")), 1.0, "with its rank"])
 		J.fcall(test_7, ["Awakening: item cards, the Gear tab button, the Codex and Turkish; saves repair it; New Game+ keeps the carried unique's ranks", _f170])
 	J.fcall(_f160, [])
+	_behind()
+
+## R117: what does not fit the bag waits in town (S.behind).
+static func _behind() -> void:
+	var h = J.g(J.builtin("window"), "LOTD_T")
+	var test = J.g(h, "test")
+	var ok = J.g(h, "ok")
+	var eq := func(a, b, m = null): J.fcall(J.g(h, "eq"), [str(a), str(b), m])   # lists too
+	var full := func(lvl: float):
+		J.fcall(J.g(h, "fresh"), [lvl])
+		while L_GameData.S.inv.size() < L_GameData.bagMax(): L_GameRuns.addItem("0-ta", null)
+		L_GameData.S["behind"] = []
+	var fight := func(di := 0.0) -> Dictionary:
+		J.fcall(J.g(h, "arena"), [[J.fcall(J.g(h, "foe"), [{"hp": 0.0, "dead": true}])], di])
+		return L_GameData.S.run
+	J.fcall(test, ["Left behind: a won room's gear waits in town, is taken there with room in the bag, and is kept by a save but not by New Game+", func():
+		full.call(5.0)
+		fight.call()["loot"] = ["0-wa", "u0", "1-wa"]
+		L_GameRuns.roomWon()
+		var S_: Dictionary = L_GameData.S
+		J.fcall(eq, [S_.behind, [{"id": "0-wa"}, {"id": "1-wa"}], "a unique always fits"])
+		L_GameRuns.take_behind("0")
+		J.fcall(eq, [S_.behind.size(), 2, "only in town"])
+		S_.mode = "town"
+		S_.run = null
+		L_GameRuns.leave_behind("2-wa", [["atk", 3.0]])
+		L_GameRuns.leave_behind(null, null, [45.0, 12345.0])
+		var was := JSON.stringify(S_.behind)
+		L_GamePlayer.applyLoaded(L_GamePlayer.normalizeSave(J.json_parse(L_Inside.save_text())))
+		S_ = L_GameData.S
+		J.fcall(eq, [JSON.stringify(S_.behind), was, "a save keeps it"])
+		L_UiIcons.ui["tab"] = "gear"
+		L_ScreensHero.gear_html()
+		var o: Dictionary = L_Screens._lists.gearb
+		J.fcall(eq, [o.behind.map(func(t): return [t.a, t.k, t.on]), [["takeleft", "0", true], ["takeleft", "1", true], ["takeleft", "2", true], ["takeleft", "3", true]]])
+		L_Inside.press("takeleft", "2")
+		J.fcall(ok, [S_.behind.size() == 4 and L_GamePlayer.refused != null, "a full bag refuses at the tile"])
+		S_.inv.resize(L_GameData.bagMax() - 4)
+		L_Inside.press("takeleft", "3")
+		var piece: Dictionary = S_.inv.back()
+		J.fcall(eq, [piece.id, L_GameRift.rb_id(12345.0), "the tile showed the right piece"])
+		S_.inv.pop_back()
+		var again: Dictionary = L_GameRift.makeRiftborn(45.0, 12345.0)
+		J.fcall(eq, [JSON.stringify([piece.id, piece.rb, piece.ro]), JSON.stringify([again.id, again.rb, again.ro]), "the piece it was"])
+		L_Inside.press("takeleft", "2")
+		J.fcall(eq, [JSON.stringify([S_.inv.back().id, S_.inv.back().ro]), JSON.stringify(["2-wa", [["atk", 3.0]]]), "with the lines it had"])
+		L_Inside.press("takeleft", "9")
+		J.fcall(eq, [S_.behind, [{"id": "0-wa"}, {"id": "1-wa"}]])
+		S_["ti"] = {"clr": {"5": 1.0}, "got": {}}
+		J.fcall(ok, [L_GamePlayer.startNGP()])
+		J.fcall(eq, [L_GameData.S.behind, []])])
+	J.fcall(test, ["Left behind: an old save has none, and a damaged list keeps only what the game knows", func():
+		J.fcall(J.g(h, "fresh"), [5.0])
+		var g: Dictionary = J.json_parse(L_Inside.save_text())
+		g.erase("behind")
+		J.fcall(eq, [L_GamePlayer.normalizeSave(g).behind, []])
+		g["behind"] = [{"id": "nope"}, 3.0, null, {"rb": ["x", 1.0]}, {"rb": [40.0]}, {"id": "0-wa", "ro": [["bad", 1.0]], "u": 5.0}, {"rb": [40.0, 7.0]}]
+		J.fcall(eq, [L_GamePlayer.normalizeSave(g).behind, [{"id": "0-wa"}, {"rb": [40.0, 7.0]}]])])
+	J.fcall(test, ["Left behind: every other place that gives gear leaves it too", func():
+		var from := {
+			"expedition": func(): L_GameExp.expHome({"t": {"k": "gate", "di": 0.0}, "units": [J.fcall(J.g(h, "mkMinion"), [{}])], "sp": {"items": ["0-wa"]}, "won": 1.0}),
+			"chain": func():
+				fight.call()
+				L_GameFaithStory.chainGear(),
+			"vault": func():
+				fight.call()
+				L_GameGateRules.quietRoom("treasure"),
+			"coffer": func():
+				J.fcall(J.g(h, "eventScene"), ["coffer"])
+				J.fcall(J.g(h, "fix"), [0.0])
+				L_GameGateRules.resolveEvent("open"),
+			"rival": func(): L_GameRivalTrials.rivalBeaten({}, fight.call()),
+			"siege": func():
+				var r: Dictionary = fight.call()
+				r.merge({"siege": 1.0, "fallen": []}, true)
+				L_GamePhasesTown.siegeWon(r),
+			"Riftborn": func(): L_GameRift.makeRiftborn(40.0, 7.0)}
+		for k in from:
+			full.call(40.0)
+			J.fcall(J.g(h, "fix"), [0.5])
+			from[k].call()
+			J.fcall(eq, [L_GameData.S.behind.size(), 1, k])])
 
 static var _RE0 = J.re("bag is full", "")
 static var _RE1 = J.re("class=\"up\"", "")

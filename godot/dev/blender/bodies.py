@@ -135,8 +135,18 @@ def hand(x, c1, c2, k=1.0):
     tube(c1, [(hd.x + x * .01, -.045, hd.z - .01), (sl.x - x * .05, -.05, sl.z - .01), (sl.x - x * .02, -.045, sl.z - .05)], [k * r for r in (.014, .013, .006)], 4)
 
 
-def bones(eyes=True):
-    """The bare skeleton."""
+def claw(x, c1, c2, curl=1.0):
+    """An open hand, palm down; curl: how far its fingers hook."""
+    hd = Vector((x * J["hand"][0], J["hand"][1], J["hand"][2]))
+    box(c1, .075, .085, .03, T(hd.x + x * .04, 0, hd.z - .014), .01, .002)
+    for i in range(4):
+        y, l = (i - 1.5) * .026, (.85, 1, .95, .75)[i]
+        tube(c1 if i % 2 else c2, [(hd.x + x * a * l, y * w, hd.z - d * curl) for a, w, d in ((.06, 1, 0), (.11, 1.35, -.008), (.155, 1.65, .018), (.18, 1.8, .06))], [.013, .014, .012, .004], 4)
+    tube(c1, [(hd.x + x * .01, -.045, hd.z - .01), (hd.x + x * .05, -.09, hd.z - .02 * curl), (hd.x + x * .09, -.1, hd.z - .05 * curl)], [.014, .013, .005], 4)
+
+
+def bones(eyes=True, curl=None):
+    """The bare skeleton; with a curl its left hand is open (claw)."""
     # skull
     skull(T(0, .015, 1.66), "bone", .37, True, 2)
     for x in (-1, 1):   # a light far back in each socket, temples
@@ -192,7 +202,10 @@ def bones(eyes=True):
         on("lowerarm." + s)
         box("bone2", .05, .06, .035, T(w.x + x * .02, 0, w.z - .018), .01)
         on("wrist." + s)
-        hand(x, "bone", "bone2")
+        if x > 0 and curl is not None:
+            claw(x, "bone", "bone2", curl)
+        else:
+            hand(x, "bone", "bone2")
         on("hand." + s)
 
 
@@ -478,12 +491,12 @@ def skeleton_rogue(out):
     """A cutthroat who never stopped: a deep hood, a scarf over the teeth, knives across the ribs."""
     def make():
         bones()
-        cowl("wine", T(0, .012, 1.64), .77, w=.3)
+        cowl("reap", T(0, .012, 1.64), .77, w=.3)
         for x in (-1, 1):
             ball("glow", .034, T(x * .061, -.15, 1.862), 1)
-        skin("wine", [(1.6, .11, .13, .0), (1.65, .15, .165, -.005), (1.71, .13, .15, -.02), (1.74, .1, .12, -.02)], 10, None, .006)
+        skin("reap", [(1.6, .11, .13, .0), (1.65, .15, .165, -.005), (1.71, .13, .15, -.02), (1.74, .1, .12, -.02)], 10, None, .006)
         on("head")
-        skin("wine", [(1.4, .205, .16, .015), (1.48, .23, .17, .012), (1.56, .19, .14, .01), (1.63, .11, .115, .01)], 12, None, .006, .06, (.01, .008))
+        skin("reap", [(1.4, .205, .16, .015), (1.48, .23, .17, .012), (1.56, .19, .14, .01), (1.63, .11, .115, .01)], 12, None, .006, .06, (.01, .008))
         strap("leather", 1.32, .186, .165, .15)
         strap("leather", 1.32, .188, .167, -.15)
         for i in range(4):   # throwing knives
@@ -491,7 +504,7 @@ def skeleton_rogue(out):
             box("iron", .022, .012, .1, M @ T(0, 0, -.06), .003, 0, .6)
             box("leather", .02, .02, .05, M @ T(0, 0, .04), .004)
         on("chest")
-        cape("wine", .24, .17, .42, 1.52, .23, .13, .22, 9, .03)
+        cape("reap", .24, .17, .42, 1.52, .23, .13, .22, 9, .03)
         on(hang)
         for x, s in ((-1, "r"), (1, "l")):
             for q in (.57, .62, .67, .72):
@@ -554,6 +567,118 @@ def skeleton_mage(out):
         ball("bone", .036, T(-.17, -.09, .96), 1)
         on("hips")
     body("skeleton_mage", out, 341, make)
+
+
+def skeleton_mender(out):
+    """The wake-keeper: a wheel of candles lying on her linen wimple, a wide pleated robe, a stained apron, bandages at the hip."""
+    def make():
+        bones(True, .35)
+        for o in parts:   # her head hangs forward a little
+            if "head" in o.vertex_groups:
+                o.data.transform(T(0, -.05, 0))
+        w = skin("page", [(1.6, .115, .125, 0), (1.65, .15, .165, -.005), (1.75, .178, .19, -.008), (1.87, .188, .2, -.005), (1.96, .165, .178, -.005), (2.02, .1, .11, -.008), (2.045, .03, .03, -.01)], 14, None, .004, 0, (.006, .008, .004))
+        cut(w, prism("void", [(x, z + 1.66) for x, z in arch(.25, .2, .9, 4, .01)], -.6, -.02, None, 0, keep=False))
+        tube("canvas", [(x, -.19 + .05 * (z > .3) + .03 * (z < .05), z + 1.66) for x, z in (lambda a: a[1:] + a[:1])(arch(.27, .2, .9, 4, .0))], .016, 5)
+        W = T(0, -.015, 2.005, rx=.08)   # the wheel
+        n = 14
+        rings("iron", [[Vector((r * math.cos(i * math.tau / n), r * math.sin(i * math.tau / n), z)) for r, z in ((.165, 0), (.21, 0), (.21, .034), (.165, .034))] for i in list(range(n)) + [0]], W)
+        for i in range(2):
+            box("iron", .36, .034, .024, W @ T(0, 0, .024, rz=i * math.pi / 2 + .3), 0)
+        ball("rust", .038, W @ T(0, 0, .044), 1, (1, 1, .7))
+        for i in range(7):
+            a = i * math.tau / 7 + .25
+            c, s = math.cos(a), math.sin(a)
+            _candle(.187 * c, .187 * s, .03, (.1, .055, .12, .07, .11, .045, .085)[i], W, .024)
+            tube("page", [(.2 * c, .2 * s, .042), (.219 * c, .219 * s, .02), (.217 * c, .217 * s, -.05 - .025 * (i % 3))], [.022, .019, .006], 4, W)
+        on("head")
+        skin("page", [(.98, .195, .16, .01), (1.12, .183, .148, .01), (1.3, .192, .158, .002), (1.45, .198, .156, .005), (1.54, .15, .12, .01), (1.6, .09, .1, .01)], 14, None, .004, 0, (.006, .005, .005, .004))
+        on(trunk)
+        skirt = [(.05, .34, .3, .02), (.32, .312, .27, .018), (.65, .262, .222, .014), (.88, .22, .182, .01), (1.05, .195, .16, .01)]
+        skin("page", skirt, 20, None, .004, .11, (.034, .03, .022, .013, .004))
+        skin("canvas", [(z + .02, a - .012, b - .012, y) for z, a, b, y in skirt], 20, None, .003, .05)   # what shows between the pleats
+
+        def lap(z, x, d=.05):   # a point on the front of the skirt
+            z0, z1 = next(((p, q) for p, q in zip(skirt, skirt[1:]) if z <= q[0]), (skirt[-1], (1.34, .195, .16, .01)))
+            t = (z - z0[0]) / (z1[0] - z0[0])
+            a, b, y = (z0[k] + (z1[k] - z0[k]) * t for k in (1, 2, 3))
+            return Vector((x, y - (b + d) * math.sqrt(1 - (x / (a + d)) ** 2), z))
+        sheet("leaf2", [[lap(z, w * (i / 3 - 1), d) for i in range(7)] for z, w, d in ((.24, .2, .05), (.45, .185, .048), (.75, .165, .042), (1.0, .14, .032), (1.2, .115, .03), (1.36, .1, .03))], .014, .07)
+        sheet("wine2", [[lap(z, x0 + (x1 - x0) * i / 3, d) for i in range(4)] for z, x0, x1, d in ((.55, -.06, .02, .064), (.63, -.12, .07, .062), (.76, -.13, .09, .06), (.86, -.06, .1, .056), (.91, -.01, .06, .053))], .006)
+        on(drape(.8))
+        for x, s in ((-1, "r"), (1, "l")):
+            sleeve("page", x, [(.17, .08, .085), (.3, .084, .09, .004), (.42, .076, .084, .008)], 9, .004)
+            sleeve("canvas", x, [(.4, .078, .086, .006), (.42, .096, .102, .008), (.475, .098, .104, .01), (.5, .072, .078, .01)], 9, .004)   # rolled to the elbow
+            on("upperarm." + s)
+        belt("string", 1.03, .215, .18, .034, None)
+        tube("string", [(.05, .19, 1.05), (.08, .235, .93), (.06, .25, .76)], [.018, .016, .02], 4)
+        tube("string", [(.05, .19, 1.05), (.02, .235, .95), (.03, .245, .84)], [.018, .016, .02], 4)
+        for y, z, r in ((-.09, .93, .062), (.05, .95, .056)):   # two rolls of bandage, tied
+            M = T(.275, y, z, rz=.15)
+            tube("page", [(-.05, 0, 0), (.05, 0, 0)], r, 9, M)
+            tube("string", [(-.014, 0, 0), (.014, 0, 0)], r + .008, 9, M)
+            tube("bark2", [(.045, 0, 0), (.056, 0, 0)], r * .35, 6, M)
+        tube("page", [(.27, -.15, .93), (.285, -.155, .82), (.28, -.15, .72)], [.02, .022, .012], 4)
+        tube("bone", [(.27, -.13, .84), (.29, -.09, .95), (.31, -.05, 1.08)], [.004, .013, .02], 4)
+        on("hips")
+    body("skeleton_mender", out, 347, make)
+
+
+def skeleton_hexer(out):
+    """The nailed one: coffin nails driven into the skull, a band of blue cloth nailed over the eyes, one of them burning through."""
+    def make():
+        bones(False, 1.0)
+        o = skin("hex", [(1.815, .15, .165, .008), (1.825, .166, .186, .008), (1.905, .172, .19, .008), (1.918, .155, .17, .01)], 14, None, .003)
+        cut(o, prism("void", [(-.115, 1.862), (-.075, 1.9), (-.03, 1.885), (-.012, 1.855), (-.05, 1.832), (-.09, 1.838)], -.5, -.1, None, 0, keep=False))
+        ball("glow", .038, T(-.062, -.15, 1.866), 1)
+        for x, l in ((-.055, .3), (.05, .24)):   # the band's tails
+            sheet("hex2", [[(x * 1.6 + q * w, y, 1.875 - d) for q in (-1, 0, 1)] for d, w, y in ((l, .028, .235), (l * .55, .04, .25), (0, .03, .19))], .014, .05)
+        ball("hex2", .04, T(0, .2, 1.865), 1, (1.3, .7, 1))
+        for a in (-150, -20, 35, 145):   # nailed on
+            a = math.radians(a)
+            box("rust", .036, .036, .022, T(.17 * math.cos(a), .008 + .19 * math.sin(a), 1.865, rz=a) @ T(ry=math.pi / 2), 0)
+        for a, l, y in ((-78, .17, .25), (-42, .2, -.38), (-3, .26, .05), (37, .21, .42), (76, .16, -.25)):   # the nails, from ear to ear
+            M = T(0, .02, 1.885, rx=-y) @ T(ry=math.radians(a))
+            P = [(0, 0, .1), (0, 0, .15), (0, 0, .15 + l)]
+            if a == 37:   # one went in badly
+                P = [(0, 0, .1), (0, 0, .15), (.012, 0, .24), (.09, 0, .33)]
+                M2 = M @ T(.09, 0, .33, ry=.72)
+            else:
+                M2 = M @ T(0, 0, .15 + l)
+            tube("iron", P, [.024] + [.026] * (len(P) - 2) + [.03], 4, M)
+            box("rust", .082, .082, .034, M2, .006, .002, .85)
+            ball("void", .034, M @ T(0, 0, .145), 0, (1.2, 1.2, .5))
+        on("head")
+        skin("hex", [(.98, .148, .118, .01), (1.1, .14, .11, .01), (1.28, .188, .158, 0), (1.45, .212, .172, .008), (1.54, .175, .135, .012), (1.61, .088, .095, .01)], 14, None, .003, 0, (.004, .003, .004, .004))
+        rag("hex2", [(-.035, 1.56), (.035, 1.56), (.022, 1.03), (-.022, 1.03)], -.172, -.13)
+        on(trunk)
+        rows = []   # split in front, wider the lower
+        for z, rx, ry, gap in ((.12, .185, .19, 50), (.4, .182, .175, 38), (.72, .172, .145, 22), (1.04, .148, .118, 6)):
+            A = [math.radians(-90 + gap + (360 - 2 * gap) * i / 13) for i in range(14)]
+            f = [(.012 if i % 2 else -.012) * (1.2 - z) for i in range(14)]
+            up = [rnd.uniform(0, .12) if z < .2 else 0 for _ in A]
+            rows.append([Vector(((rx + q - k) * math.cos(a), .012 + (ry + q - k) * math.sin(a), z + u)) for k, order in ((0, 1), (.016, -1)) for a, q, u in list(zip(A, f, up))[::order]])
+        rings("hex", rows, None, 0, .003)
+        rag("hex2", [(-.05, 1.04), (.05, 1.04), (.06, .7), (.03, .5), (.005, .6), (-.03, .44), (-.06, .62)], -.128, -.112)
+        on(drape(.8))
+        cape("hex2", .15, .12, .03, 1.02, .4, .15, .2, 7, .03, 4)
+        on(hang)
+        for x, s in ((-1, "r"), (1, "l")):
+            sleeve("hex", x, [(.17, .07, .078), (.34, .056, .062), (.53, .05, .052)], 8, .003)
+            on("upperarm." + s)
+            sleeve("hex", x, [(.5, .05, .052), (.62, .05, .052), (.78, .04, .042)], 8, .003, .012)
+            for q in (.6, .72):
+                sleeve("string", x, [(q, .055, .057), (q + .026, .053, .055)], 7)
+            on("lowerarm." + s)
+        belt("string", 1.015, .162, .13, .036, None)
+        for a, l in ((-150, .1), (-95, .15), (-35, .08)):   # three small skulls, nailed like his own
+            c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
+            p = Vector((.178 * c, .01 + .15 * s, 1.0 - l))
+            tube("string", [(.165 * c, .01 + .135 * s, 1.03), p + Vector((0, 0, .08))], .011, 4)
+            M = Matrix.Translation(p) @ Matrix.Rotation(math.radians(a + 90), 4, 'Z')
+            skull(M, "bone2", .09, False, 1)
+            tube("rust", [M @ Vector((0, .01, .07)), M @ Vector((.012, .0, .135))], [.009, .013], 4)
+        on("hips")
+    body("skeleton_hexer", out, 349, make)
 
 
 # ---------------------------------------------------------------- the necromancer
@@ -1228,4 +1353,4 @@ def torc(out):
     finish("torc", out + "/torc.glb", grime=0, dist=.2, shade=.5, gain=1.6)
 
 
-ALL = (crown, torc, devil, troll, golem, crystal, skeleton_warrior, skeleton_minion, skeleton_guard, skeleton_rogue, skeleton_mage, necromancer, shade, cutpurse, acolyte, knight, ghoul, scarecrow)
+ALL = (crown, torc, devil, troll, golem, crystal, skeleton_warrior, skeleton_minion, skeleton_guard, skeleton_rogue, skeleton_mage, skeleton_mender, skeleton_hexer, necromancer, shade, cutpurse, acolyte, knight, ghoul, scarecrow)

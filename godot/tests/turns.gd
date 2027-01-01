@@ -626,6 +626,26 @@ static func _top() -> void:
 		eq.call(L_GameNights.rage_at(), 5.0)
 		T.on = false
 		eq.call(L_GameNights.rage_at(), 8.0))
+	test.call("the hunter who has never lost: at most NEVER_ROUNDS of health, and what is cut off is in his blows and his rage", func():
+		field.call(["vanguard", "striker", "mender"], [foe.call()])
+		T.on = true
+		var hunter := func(rounds: float) -> Dictionary:
+			var hp: float = rounds * L_GameWake.round_of(1)
+			var e: Dictionary = foe.call({"boss": true, "never": 1.0, "hp": hp, "maxHp": hp, "atk": 100.0})
+			T.weigh({"di": 1.0, "weigh": ["boss"]}, [e])
+			return e
+		var short: Dictionary = hunter.call(T.NEVER_ROUNDS - 1.0)
+		same_.call(short.never, 1.0, "a short fight is as it was")
+		eq.call(L_GameNights.rage_from(1.0), T.RAGE_AT + 1.0)
+		var long: Dictionary = hunter.call(T.NEVER_ROUNDS * 2.4)
+		ok.call(absf(long.never - 2.4) < 0.01, str(long.never))
+		ok.call(absf(long.maxHp / L_GameWake.round_of(1) - T.NEVER_ROUNDS) < 0.1)
+		ok.call(absf(long.atk - short.atk * pow(2.4, T.NEVER_BLOW)) <= 2.0, str(long.atk))
+		var r: Dictionary = L_GameData.S.run
+		r.turn = L_GameNights.rage_from(long.never) - 1.0
+		eq.call(L_GameData.enrage(long), 1.0)
+		r.turn += 1.0
+		ok.call(L_GameData.enrage(long) > 1.0, "the round the log warns of"))
 	test.call("the old orders are off the bar and refused; Guard stays", func():
 		field.call(["vanguard", "striker", "mender"], [foe.call()])
 		var html: String = L_UiScreens.cmdHTML()

@@ -291,7 +291,9 @@ func body(how: String) -> void:
 	if busy or rules.bodies.is_empty() or (how == "raise" and not rules.can_raise()):
 		return
 	Sound.play("raise" if how == "raise" else "click")
-	if how != "leave":
+	if how == "raise":
+		place.raise_up(rules.at)
+	elif how != "leave":
 		place.taken(rules.at)
 	await _after(rules.body(how) + _passes(0.5))
 
@@ -428,7 +430,9 @@ func key(e: InputEventKey) -> bool:
 		KEY_RIGHT, KEY_D: _toward(Vector2(1, 0))
 		KEY_UP, KEY_W: _toward(Vector2(0, -1))
 		KEY_DOWN, KEY_S: _toward(Vector2(0, 1))
-		_: return false
+		_:
+			place.end_raisings()
+			return false
 	return true
 
 
@@ -449,6 +453,7 @@ func click() -> void:   # a click on the crypt itself
 	if place.walking:
 		place.hurry = true
 	else:
+		place.end_raisings()
 		hud.close_card()
 
 

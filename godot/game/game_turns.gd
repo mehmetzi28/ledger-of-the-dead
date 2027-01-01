@@ -48,6 +48,11 @@ static var on := false      # is this fight one with turns? (begin)
 const FIELD := 4            # those who stand at once, of yours and of theirs; the rest wait and fill the gaps at the start of a round
 const BURN := 2.0           # a round of a night takes this much light, and counts so often for the rival who walks below
 const RAGE_AT := 5.0        # from the round after this one the hunter who has never lost hits harder (L_GameNights.rage)
+## The hunter who has never lost has at most so many rounds of health. What a longer fight would have been, over this, is s: his blows
+## start s ^ NEVER_BLOW times harder and each round counts as s ^ NEVER_RAGE for his rage. s is kept in his mark, e.never (1: as he was).
+static var NEVER_ROUNDS := 8.0
+static var NEVER_BLOW := 1.0
+static var NEVER_RAGE := 1.0
 const TAUNT_LESS := 0.5     # what a taunting vanguard does not take
 const SHIELD := 1.5         # Bone Shield, of the mender's attack; twice that while a foe gathers
 ## The great blows that cost your side health. One that is stopped (_held) leaves the foe open: sundered, and a clean body if it falls so.
@@ -427,10 +432,15 @@ static func weigh(r: Dictionary, list: Array) -> void:
 			for e in list:
 				if lord.call(e) and J.t(e.get("abil")): e["abilT"] = J.n(e.get("abilT")) + BOSS_LATE[int(easy)]
 	rounds *= pow(minf(1.0, (1.0 + FIELD) / (1.0 + field().size())), CROWD)
+	var s := 1.0
+	if rounds > NEVER_ROUNDS and list.any(func(e): return e.has("never")):
+		s = rounds / NEVER_ROUNDS
+		rounds = NEVER_ROUNDS
 	var k := rounds * L_GameWake.round_of(1) * maxf(1.0, float(list.size()) / FIELD) / maxf(1.0, all)
 	for e in list:
 		var part := J.n(e.hp) / maxf(1.0, J.n(e.maxHp))   # one that comes in wounded stays so
-		L_GameNight._scale(e, k, bite)
+		L_GameNight._scale(e, k, bite * (pow(s, NEVER_BLOW) if e.has("never") else 1.0))
+		if e.has("never"): e["never"] = s
 		if part < 1.0: e["hp"] = maxf(1.0, J.m_round(J.n(e.maxHp) * part))
 	L_GameWake.seen = [snappedf(was, 0.01), int(easy)]
 	if easy: L_GameWake.rouse(r, list, bite)

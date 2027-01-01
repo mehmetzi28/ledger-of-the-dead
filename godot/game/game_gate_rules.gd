@@ -1320,13 +1320,15 @@ static func resolveEvent(ch = null):
 									J.sk_acc(_o8, "gold", _t9)
 									if r is Dictionary: r["goldTot"] = J.add(((r.get("goldTot") if r is Dictionary else J.g(r, "goldTot")) if J.t((r.get("goldTot") if r is Dictionary else J.g(r, "goldTot"))) else 0.0), g)
 									else: J.sk(r, "goldTot", J.add(((r.get("goldTot") if r is Dictionary else J.g(r, "goldTot")) if J.t((r.get("goldTot") if r is Dictionary else J.g(r, "goldTot"))) else 0.0), g))
-									var it = L_GameRuns.addItem(L_GameData.pickRow(L_GameData.tableFor((r.get("di") if r is Dictionary else J.g(r, "di")), "vanguard", false, true)))
+									var id = L_GameData.pickRow(L_GameData.tableFor((r.get("di") if r is Dictionary else J.g(r, "di")), "vanguard", false, true))
+									var it = L_GameRuns.addItem(id)
+									if not J.t(it): L_GameRuns.leave_behind(id)
 									if (it is Array or it is Dictionary or (it and it == it)):
 										J.mc_push((r.get("spoils") if r is Dictionary else J.g(r, "spoils")), (it.get("u") if it is Dictionary else J.g(it, "u")))
 										if r is Dictionary: r["items"] = J.add(((r.get("items") if r is Dictionary else J.g(r, "items")) if J.t((r.get("items") if r is Dictionary else J.g(r, "items"))) else 0.0), 1.0)
 										else: J.sk(r, "items", J.add(((r.get("items") if r is Dictionary else J.g(r, "items")) if J.t((r.get("items") if r is Dictionary else J.g(r, "items"))) else 0.0), 1.0))
 									L_GameFaithStory.findPage("coffer", r)
-									m = ((("Inside: " + J.s(g)) + " gold") + (((" and " + J.s(L_GameSkillsMarket.withArticle(J.g(J.gi(L_GameData.ITEM, (it.get("id") if it is Dictionary else J.g(it, "id"))), "name")))) + ".") if (it is Array or it is Dictionary or (it and it == it)) else ". There was gear too, but your bag is full."))
+									m = ((("Inside: " + J.s(g)) + " gold") + (((" and " + J.s(L_GameSkillsMarket.withArticle(J.g(J.gi(L_GameData.ITEM, (it.get("id") if it is Dictionary else J.g(it, "id"))), "name")))) + ".") if (it is Array or it is Dictionary or (it and it == it)) else ". There was gear too, but your bag is full." + L_GameRuns.WAITS))
 									c = "ok"
 									J.fcall(L_Scenes.sfx, ["coin"])
 								else:
@@ -1970,12 +1972,14 @@ static func quietRoom(kind = null):
 			else: J.sk(r, "goldTot", J.add(((r.get("goldTot") if r is Dictionary else J.g(r, "goldTot")) if J.t((r.get("goldTot") if r is Dictionary else J.g(r, "goldTot"))) else 0.0), g))
 			if r is Dictionary: r["lastGold"] = g
 			else: J.sk(r, "lastGold", g)
-			var it = L_GameRuns.addItem(L_GameData.pickRow(L_GameData.tableFor((r.get("di") if r is Dictionary else J.g(r, "di")), "vanguard", true, false)))
+			var id = L_GameData.pickRow(L_GameData.tableFor((r.get("di") if r is Dictionary else J.g(r, "di")), "vanguard", true, false))
+			var it = L_GameRuns.addItem(id)
+			if not J.t(it): L_GameRuns.leave_behind(id)
 			if (it is Array or it is Dictionary or (it and it == it)):
 				J.mc_push((r.get("spoils") if r is Dictionary else J.g(r, "spoils")), (it.get("u") if it is Dictionary else J.g(it, "u")))
 				if r is Dictionary: r["items"] = J.add(((r.get("items") if r is Dictionary else J.g(r, "items")) if J.t((r.get("items") if r is Dictionary else J.g(r, "items"))) else 0.0), 1.0)
 				else: J.sk(r, "items", J.add(((r.get("items") if r is Dictionary else J.g(r, "items")) if J.t((r.get("items") if r is Dictionary else J.g(r, "items"))) else 0.0), 1.0))
-			m = (((("The vault gives up " + J.s(g)) + " gold") + ((" and " + J.s(L_GameSkillsMarket.withArticle(J.g(J.gi(L_GameData.ITEM, (it.get("id") if it is Dictionary else J.g(it, "id"))), "name")))) if (it is Array or it is Dictionary or (it and it == it)) else "")) + ".")
+			m = (((("The vault gives up " + J.s(g)) + " gold") + ((" and " + J.s(L_GameSkillsMarket.withArticle(J.g(J.gi(L_GameData.ITEM, (it.get("id") if it is Dictionary else J.g(it, "id"))), "name")))) if (it is Array or it is Dictionary or (it and it == it)) else "")) + "." + ("" if J.t(it) else " There was gear too, but your bag is full." + L_GameRuns.WAITS))
 			J.fcall(L_Scenes.sfx, ["coin"])
 	J.mc_push((r.get("events") if r is Dictionary else J.g(r, "events")), {"m": m, "c": "ok"})
 	if r is Dictionary: r["quiet"] = kind

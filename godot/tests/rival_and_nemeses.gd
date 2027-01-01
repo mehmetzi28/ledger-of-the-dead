@@ -2712,6 +2712,16 @@ static func _top():
 			if L_Scenes.VIEW is Dictionary: L_Scenes.VIEW["lang"] = "en"
 			else: J.sk(L_Scenes.VIEW, "lang", "en")
 		J.fcall(test_5, ["Nemeses: save round trip, repair, the Gates strip, the door, the Memorial, the Codex and Turkish", _f321])
+		J.fcall(test_5, ["Nemeses: one called Dirge or Graft keeps the name in Turkish; without one, the word is a move or a verb", func():
+			LT_GameTests.fresh()
+			L_GameData.S["nem"] = []
+			J.fcall(eq_5, [L_UiView.trText("Dirge"), "Ölü Ağıdı", "the move"])
+			L_GameData.S["nem"] = [{"name": "Dirge"}, {"name": "Graft"}]
+			for t in ["Dirge", "Graft", "Dirge, Graft"]: J.fcall(eq_5, [L_UiView.trText(t), t])
+			J.fcall(ok_5, [J.s(L_UiView.trText("Dirge, Lv +3")).begins_with("Dirge, "), "in a longer line"])
+			L_GameData.S["nem"] = []
+			J.fcall(eq_5, [L_UiView.trText("Dirge"), "Ölü Ağıdı", "gone: the move again"])
+		])
 	J.fcall(_f296, [])
 
 static var _RE0 = J.re("A rival necromancer, .+, has opened a ledger", "")

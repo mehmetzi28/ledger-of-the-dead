@@ -3543,6 +3543,53 @@ static func _top():
 			J.fcall(invariants_7, [])
 		J.fcall(test_12, ["Shattering and New Game+ clear the form; the save repairs it; titles, the endings' lines, Turkish and the Codex", _f352])
 	J.fcall(_f332, [])
+	_rise()
+
+## R117: what a raise tells the screen, and why one is turned down.
+static func _rise() -> void:
+	var h = J.g(J.builtin("window"), "LOTD_T")
+	var test = J.g(h, "test")
+	var ok = J.g(h, "ok")
+	var eq := func(a, b, m = null): J.fcall(J.g(h, "eq"), [str(a), str(b), m])   # lists too
+	J.fcall(test, ["A raised body is one body: its card, the field and the save's fighter share a key, and only the first of a game is the first", func():
+		J.fcall(J.g(h, "fresh"), [30.0])
+		var a = J.fcall(J.g(h, "corpse"), [{"elite": true}])
+		var b = J.fcall(J.g(h, "corpse"), [{}])
+		J.fcall(J.g(h, "raiseScene"), [[a, b], 30.0])
+		var S_: Dictionary = L_GameData.S
+		S_.merge({"army": [], "firstRaise": 1.0, "ti": {}}, true)
+		S_.player.mana = 1000.0
+		J.fcall(J.g(h, "fix"), [0.0])
+		L_GameRuns.tryRaise(a.id)
+		L_GameRuns.tryRaise(b.id)
+		J.fcall(eq, [[a.mu, b.mu], S_.army.map(func(m): return m.uid)])
+		J.fcall(eq, [[J.t(a.get("first")), J.t(b.get("first"))], [true, false]])
+		S_.army[1]["stage"] = 3.0
+		var screens: Dictionary = L_Inside.state().screens
+		var bodies: Array = screens.values().filter(func(x): return x is Dictionary and x.has("fallen")).map(func(x): return x.fallen)
+		J.fcall(eq, [bodies.map(func(u): return u.key), S_.army.map(func(m): return L_GameRuns.fxKey(m))])
+		J.fcall(eq, [bodies.map(func(u): return u.stage), [0.0, 3.0]])
+		J.fcall(eq, [L_Living.rig(S_.army[1]).stage, 3.0])])
+	J.fcall(test, ["A raise turned down says why at its button, unless the same press raised another", func():
+		J.fcall(J.g(h, "fresh"), [30.0])
+		var lord = J.fcall(J.g(h, "corpse"), [{"boss": true, "name": "The Rat King", "base": "The Rat King", "role": "reaper"}])
+		var rat = J.fcall(J.g(h, "corpse"), [{}])
+		var r = J.fcall(J.g(h, "raiseScene"), [[lord], 30.0])
+		var S_: Dictionary = L_GameData.S
+		S_.merge({"army": [], "pacts": ["deaf"]}, true)
+		r["souls"] = 0.0
+		S_.player.mana = 1000.0
+		J.fcall(J.g(h, "fix"), [0.0])
+		L_Inside.press("raise", lord.id)
+		var say = L_Inside.state().get("say")
+		J.fcall(ok, [say is Dictionary and say.get("here") and say.m.begins_with("Deaf Graves"), str(say)])
+		r.corpses.append(rat)
+		L_Inside.press("raisebest")
+		J.fcall(eq, [[rat.result, lord.tried, L_GamePlayer.refused], ["raised", false, null]])
+		S_.player.mana = 0.0
+		S_.pacts = []
+		L_Inside.press("raise", lord.id)
+		J.fcall(ok, [L_GamePlayer.refused != null and L_GamePlayer.refused.m.begins_with("Not enough mana")])])
 
 static var _RE0 = J.re("mana", "")
 static var _RE1 = J.re("full", "")

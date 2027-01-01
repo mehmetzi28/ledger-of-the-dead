@@ -20,6 +20,7 @@ var _scan := 0.0
 var _t := 0.0
 var shown := ""
 var _mode := ""   # for the smoke test: "intro", "tip:<id>", "step:<i>" or ""
+var _held: Array = []   # R117: [g, mode] of a new card that waits until the dead are up (arena.raising())
 
 
 func _init(m) -> void:
@@ -42,6 +43,15 @@ func show_card(g: Dictionary, mode: String) -> void:
 	var key := "%s|%s|%s|%s" % [id, c.get("t", ""), c.get("done", ""), c.get("m", "")]   # its words and count too, so they stay true
 	_point = c.get("point", []) if c.get("point") is Array else []
 	_mode = mode
+	_held = []
+	if not c.is_empty() and id != _id and main.arena.raising():
+		_held = [g, mode]
+		_point = []
+		_key = ""
+		_id = ""
+		shown = ""
+		_drop()
+		return
 	if key == _key and (_card != null or _intro != null):
 		_place(mode)
 		return
@@ -317,6 +327,8 @@ func _draw_sigil(ci: Control, k: String) -> void:
 # ---------- the pointer
 func _process(dt: float) -> void:
 	_t += dt
+	if not _held.is_empty() and not main.arena.raising():
+		show_card(_held[0], _held[1])
 	if _point.is_empty() or _intro != null:
 		_scan -= dt
 		if _scan <= 0.0:

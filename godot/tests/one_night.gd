@@ -658,6 +658,16 @@ static func _top() -> void:
 			L_GameData.S.merge(had, true)
 			J.fcall(ok, [L_GameNights.can(1.0), "%s keeps its night open" % [had.keys()]])
 		J.fcall(J.g(h, "fresh"), [5.0])])
+	J.fcall(test, ["A night of your own: gear that does not fit the bag waits in town", func():
+		L_GamePlayer.applyLoaded(L_GamePlayer.normalizeSave(J.json_parse(FileAccess.get_file_as_string("res://tests/fixtures/saves/day26.json"))))
+		L_Inside._loaded()
+		var S_: Dictionary = L_GameData.S
+		J.fcall(ok, [L_GameNights.begin(1.0, L_GameNights.roster(1.0).who.slice(0, 2).map(func(m): return m.uid))])
+		while S_.inv.size() < L_GameData.bagMax(): L_GameRuns.addItem("0-ta", null)
+		S_.night.r.loot = ["0-wa"]
+		L_GameNight.cmd({"do": "finish", "over": "home", "loot": 0.0, "dead": [], "taken": []})
+		J.fcall(eq, [str(L_GameData.S.behind[0]), str({"id": "0-wa"})])
+		J.fcall(J.g(h, "fresh"), [5.0])])
 	J.fcall(test, ["A refused press says why at its button: a full bag keeps gear on, names its weakest piece to throw away, and a gate's night is shut until a run by day", func():
 		J.fcall(J.g(h, "fresh"), [5.0])
 		var S_: Dictionary = L_GameData.S

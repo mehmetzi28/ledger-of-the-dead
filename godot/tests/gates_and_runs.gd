@@ -2305,7 +2305,7 @@ static func _top():
 					pass
 				J.fcall(fresh_5, [])
 				J.fcall(ok_6, [J.mc_includes(J.fcall(cdx_5, ["basics"]), "Retry on the defeat screen"), "codex"])
-				J.fcall(ok_6, [J.eq(L_UiView.trText("Felled by Rat King's Royal Decree, telegraphed 1 turn ahead."), "Seni deviren: Rat King, Royal Decree (1 tur önceden belliydi)."), "tr move"])
+				J.fcall(ok_6, [J.eq(L_UiView.trText("Felled by Rat King's Royal Decree, telegraphed 1 turn ahead."), "Seni deviren: Rat King, Kraliyet Fermanı (1 tur önceden belliydi)."), "tr move"])
 				J.fcall(ok_6, [J.mc_includes(L_UiView.trText("Felled by Rat King's critical hit."), "Rat King"), "tr crit"])
 				J.fcall(ok_6, [J.mc_includes(L_UiView.trText("Taunt was not used. Bone Ward was down."), "Kışkırt"), "tr counters"])
 				J.fcall(eq_6, [L_UiView.trText("Felled by bleeding."), "Seni kanama devirdi."])

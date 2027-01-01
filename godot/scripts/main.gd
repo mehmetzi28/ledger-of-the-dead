@@ -2652,6 +2652,8 @@ func _unhandled_input(e: InputEvent) -> void:
 	if state.get("mode") == "night" and e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
 		_night.click()
 		return
+	if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+		arena.end_raisings()   # R117
 	if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and _tray_open != "":
 		_open_tray("")
 	if e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_ESCAPE and _tray_open != "" and _opts_layer == null:
@@ -2687,6 +2689,8 @@ func _unhandled_input(e: InputEvent) -> void:
 		var i := int(key) - 1 if key.is_valid_int() else -1
 		if i >= 0 and i < doors.size():
 			_press("door", str(doors[i].get_meta("ak")).trim_prefix("door:"))
+		else:
+			arena.end_raisings()   # R117: a key with nothing else to do
 		return
 	if state.get("mode") != "battle":
 		return

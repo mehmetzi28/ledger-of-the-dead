@@ -624,6 +624,10 @@ static func rbPool():
 		return (J.eq((d.get("tier") if d is Dictionary else J.g(d, "tier")), 4.0) if J.t(((not J.t((d.get("tower") if d is Dictionary else J.g(d, "tower")))) if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else _t2)) else ((not J.t((d.get("tower") if d is Dictionary else J.g(d, "tower")))) if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else _t2))
 	return J.mc_filter(J.call_static("Object", "values", [L_GameData.ITEM]), _f1)
 
+static func rb_id(h) -> String:   # which item the piece of this hash is: makeRiftborn's first roll
+	var pool = rbPool()
+	return J.s(J.g(J.gi(pool, J.m_floor(J.n(J.fcall(L_GameRivalTrials.trialRng(h, 7.0), [])) * J.n(J.length_(pool)))), "id"))
+
 static func makeRiftborn(d = null, h = null, why = null):
 	var pool = rbPool()
 	var R0 = J.g(J.builtin("Math"), "random")
@@ -644,6 +648,7 @@ static func makeRiftborn(d = null, h = null, why = null):
 				var k = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
 				return [k, L_GamePhasesTown.rollMax(it[0], k)]
 			J.sk(it[0], "ro", J.mc_map(ro, _f3))
+		else: L_GameRuns.leave_behind(null, null, [d, h])   # the same piece again when it is taken
 	J.sk(J.builtin("Math"), "random", R0)
 	J.exc_restore(_xs1)
 	if J.t(it[0]):
@@ -836,7 +841,7 @@ static func weekEnd(r = null):
 		if J.ge(d, RB_AT):
 			var it = makeRiftborn(d, L_GameRivalTrials.dayHash((r.get("tseed") if r is Dictionary else J.g(r, "tseed")), d, 317.0), "for a new weekly best")
 			if not (it is Array or it is Dictionary or (it and it == it)):
-				L_GamePlayer.notify("Your bag is full: the weekly dive's Riftborn piece was lost.", "bad")
+				L_GamePlayer.notify("Your bag is full." + L_GameRuns.WAITS, "bad")
 
 static func sigApply(r = null, sig = null):
 	if r is Dictionary: r["sig"] = J.mc_slice(sig)

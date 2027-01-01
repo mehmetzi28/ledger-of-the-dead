@@ -7,7 +7,7 @@ from mathutils import Vector, Matrix
 from kit import *
 import bodies
 from bodies import J, skin, sheet, cowl, face, rag, squat, _chain, _candle
-from bosses import band, coronet, star, hoop, _hat, _collar, _cross, _ram, loop
+from bosses import band, coronet, star, hoop, _hat, _collar, _cross, _ram, _wings, loop
 
 TAU, sin, cos = math.tau, math.sin, math.cos
 HEAD, CHEST = {}, {}
@@ -1013,6 +1013,135 @@ def rival():
 BASES = ("cutpurse", "acolyte", "knight", "ghoul", "scarecrow", "shade")
 
 
+# ---------------------------------------------------------------- what your raised dead still carry (R117)
+# one worn piece each, clear of the ribs (.25 by .2) and of raised arms; over the right shoulder (x < 0), the one the camera sees
+@chest
+def bedroll():
+    """Townsfolk and thieves: all he owned, rolled in a blanket, his pan on the end of it."""
+    n = 8
+    P = [(-.37, .295, 1.535), (-.2, .3, 1.55), (0, .295, 1.54), (.2, .3, 1.545), (.36, .295, 1.53)]
+    tube("canvas", P, [.098, .118, .112, .118, .1], n, None, .006)
+    for x, d in ((-.372, -.012), (.362, .012)):   # the roll's ends
+        tube("bark2", [(x, .295, 1.533), (x + d, .295, 1.533)], .066, 8)
+        tube("canvas", [(x + d, .295, 1.533), (x + d * 1.8, .295, 1.533)], .036, 6)
+    prism("page", [(-.33, .0), (.33, .0), (.32, -.05), (.1, -.035), (-.1, -.06), (-.31, -.04)], -.01, .01, T(0, .385, 1.61, rx=.75), 0, .003)   # the blanket's loose edge
+    for x in (-.2, .2):
+        tube("leather", [(x - .024, .3, 1.548), (x + .024, .3, 1.548)], .13, n)
+        tube("leather", [(x, .2, 1.6), (x * .95, .02, 1.655), (x * .8, -.165, 1.5), (x * .85, -.155, 1.32), (x * 1.0, .03, 1.24), (x * .9, .2, 1.4)], .021, 4)
+    M = T(-.4, .28, 1.32, ry=.75)   # the pan, its floor turned up and out
+    tube("iron", [(-.03, 0, 0), (0, 0, 0), (.03, 0, 0)], [.118, .112, .085], 10, M, .004)
+    tube("soot", [(-.042, 0, 0), (-.02, 0, 0)], .094, 10, M, .004)
+    tube("steel", [(-.054, .012, .01), (-.03, .012, .01)], .06, 7, M, .004)   # worn bright in the middle
+    tube("iron", [(0, 0, .09), (.0, 0, .25)], [.026, .02], 4, M)
+
+
+@chest
+def hump():
+    """Ghouls and brutes: more ribs than a back can hold, broken out through the hide."""
+    ball("hide", .17, T(0, .22, 1.47), 1, (1.3, .75, 1.05), .012)
+    ball("maw", .1, T(-.02, .3, 1.56), 1, (1.5, .7, .8), .01)
+    for x, z, (tx, ty, tz) in ((-.05, 1.55, (-.09, .37, 1.94)), (.055, 1.54, (.08, .37, 1.86)), (-.13, 1.51, (-.25, .37, 1.85)), (.13, 1.49, (.24, .37, 1.77)), (-.17, 1.42, (-.36, .37, 1.66)), (.17, 1.4, (.34, .37, 1.56))):
+        tube("bone" if x < 0 else "bone2", [(x, .22, z), ((x + tx) / 2 + (tx - x) * .22, .37, (z + tz) / 2 - .05), (tx, ty, tz)], [.044, .04, .005], 5, None, .003)
+    for i in range(3):
+        box("bone2", .075, .07, .055, T(0, .36, 1.3 + i * .085, rx=.3), .012, .003, .7)
+    for a, b, c in (((-.06, .33, 1.72), (-.2, .34, 1.66), (-.12, .34, 1.48)), ((-.2, .33, 1.64), (-.3, .34, 1.56), (-.18, .33, 1.4)), ((.06, .33, 1.68), (.19, .34, 1.62), (.12, .34, 1.45))):   # hide stretched between
+        rings("hide", [[Vector(p) for p in (a, b, c)], [Vector(p) + Vector((0, .014, 0)) for p in (a, b, c)]])
+
+
+@chest
+def pauldron():
+    """Soldiers and knights: the one great shoulder plate nobody stole, split by the blow that killed him."""
+    bodies.spaulder("iron", "steel", -1, 3, 1.35)
+    cut(parts[-2], prism("void", [(-.36, 1.8), (-.31, 1.8), (-.325, 1.7), (-.3, 1.63), (-.335, 1.65)], -.1, .3, None, 0, keep=False))
+    for q, z, f in ((.232, 1.565, 1.02), (.35, 1.53, .99)):   # rusty rims
+        tube("rust", [(-q - .012, 1.35 * .128 * f * cos(a), z + 1.35 * .108 * f * sin(a)) for a in [math.pi * (i / 6 * 1.2 - .1) for i in range(7)]], .015, 4)
+    G = [[(-.265 - .02 * k - .05 * (1 - abs(i - 2) / 2), -.15 + i * .08, z + (.04 if i in (1, 2, 3) else -.02) * k) for i in range(5)] for k, z in ((0, 1.63), (1, 1.79))]
+    rings("steel", [[Vector(p) for p in r] + [Vector(p) + Vector((.026, 0, 0)) for p in reversed(r)] for r in G])   # the guard beside the neck
+    tube("rust", G[1], .018, 4)
+    for y in (-.1, .1):
+        ball("rust", .02, T(-.29, y * 1.15, 1.685), 0)
+    tube("leather", [(-.2, -.13, 1.58), (-.07, -.17, 1.46), (.05, -.13, 1.34)], .021, 4)
+
+
+@chest
+def halo():
+    """Clergy and choir: the brass sun they carried in processions, a third of it gone."""
+    M = T(0, .34, 1.62, rx=math.radians(-35))
+    n = 15
+    for i in range(10):   # what is left of the ring
+        a, b = (math.radians(-38 + (i + q) * 360 / n) for q in (0, 1))
+        prism("rust" if i in (0, 6) else "gold", [(.225 * cos(a), .225 * sin(a)), (.285 * cos(a), .285 * sin(a)), (.285 * cos(b), .285 * sin(b)), (.225 * cos(b), .225 * sin(b))], -.018, .018, M, 0)
+    for i in range(8):
+        a = math.radians(-26 + i * 28)
+        l = (.1, .15, .11, .16, .11, .16, .06, .13)[i]
+        prism("gold" if i != 6 else "rust", [(.27, -.032), (.27 + l * .5, -.026), (.27 + l, 0 if i != 6 else .02), (.27 + l * .5, .026), (.27, .032)], -.012, .012, M @ T(ry=-a), 0, .002)
+    tube("rust", [(0, .15, 1.3), (0, .29, 1.42), M @ Vector((0, .03, -.02)), M @ Vector((-.05, .03, .23))], [.03, .032, .026, .022], 5)
+    tube("rust", [M @ Vector((0, .03, -.02)), M @ Vector((.24, .025, .05))], .022, 4)
+
+
+@chest
+def net():
+    """The drowned: the net that held him down, bunched on the shoulder and trailing behind."""
+    def at(u, v, d=0.0):   # u from the side round to the spine, v from the shoulder down
+        a = math.radians(14 + 80 * u)
+        return Vector((-.1 - (.15 + .2 * v ** .6 + d) * cos(a), .13 + (.03 + .2 * v ** .6 + d) * sin(a), 1.62 - (.5 + .1 * cos(u * 7)) * v))
+    ball("weed", .125, T(-.27, .09, 1.6), 1, (1.05, 1.2, .72), .014)
+    for q in (-.045, .05):   # its gathered rope
+        tube("string", [(-.27 + q, .09 + .16 * cos(a), 1.595 + .115 * sin(a)) for a in [math.pi * i / 4 for i in range(5)]], .022, 3)
+    n, m = 4, 3
+    rings("weed", [[at(i / n, k / m) for i in range(n + 1)] + [at(i / n, k / m, -.02) for i in range(n, -1, -1)] for k in range(m + 1)], None, 0, .004)
+    for k in range(m):   # the mesh
+        for i in range(n):
+            a, b = (i, i + 1) if (i + k) % 2 else (i + 1, i)
+            tube("string", [at(a / n, k / m, .02), at(b / n, (k + 1) / m, .02)], .019, 3)
+            if i < n - 1:
+                tube("string", [at(b / n, k / m, .02), at(a / n, (k + 1) / m, .02)], .016, 3)
+    for i in (0, 2, 4):   # three heavy tails
+        p = at(i / n, .85)
+        tube("verdigris" if i == 2 else "weed", [p, p + Vector((0, 0, -.13)), p + Vector((.01, 0, -.24))], [.05, .052, .02], 5, None, .006)
+    for u, v in ((0, .66), (.5, .33), (.75, 1)):   # shells
+        ball("pale", .038, Matrix.Translation(at(u, v, .035)), 0)
+    tube("string", [(-.2, -.0, 1.65), (-.11, -.17, 1.49), (.04, -.13, 1.36)], .022, 4)
+
+
+@chest
+def stake():
+    """The burnt: still tied to it."""
+    tube("bark", [(.01, .32, .96), (-.01, .325, 1.2), (.01, .33, 1.45)], [.052, .068, .07], 7, None, .007)
+    tube("soot", [(.01, .33, 1.43), (0, .33, 1.62), (0, .335, 1.72)], [.074, .072, .064], 7, None, .008)
+    tube("soot", [(-.026, .335, 1.7), (-.05, .345, 1.83), (-.075, .35, 1.95)], [.044, .034, .004], 5, None, .005)
+    tube("soot", [(.03, .335, 1.7), (.052, .345, 1.79), (.05, .35, 1.86)], [.038, .028, .004], 5, None, .005)
+    prism("bark2", [(-.012, 1.5), (.012, 1.5), (.004, 1.72), (-.006, 1.74)], .392, .41, None, 0)
+    n = 14
+    P = [Vector((.265 * cos(i * TAU / n), .02 + (.215 if sin(i * TAU / n) < .9 else .385) * sin(i * TAU / n), 1.36 + .06 * cos(i * TAU / n))) for i in range(n)]
+    for i, (a, b) in enumerate(zip(P, P[1:] + P[:1])):   # one turn of chain round the ribs
+        box("rust" if i % 4 == 0 else "iron", (b - a).length * 1.12, .058 if i % 2 else .026, .026 if i % 2 else .058, Matrix.Translation((a + b) / 2) @ (b - a).to_track_quat('X', 'Z').to_matrix().to_4x4(), 0)
+
+
+@chest
+def branch():
+    """The Iron Orchard: a bough that took root in the shoulder and bore."""
+    tube("bark", [(-.17, .16, 1.38), (-.235, .15, 1.53), (-.31, .2, 1.67), (-.4, .27, 1.76), (-.47, .33, 1.86)], [.03, .058, .05, .034, .005], 6, None, .006)
+    tube("bark", [(-.285, .18, 1.62), (-.225, .3, 1.76), (-.15, .35, 1.94)], [.044, .034, .005], 5, None, .005)
+    tube("bark2", [(-.225, .3, 1.76), (-.1, .36, 1.8), (-.02, .37, 1.88)], [.028, .022, .004], 4, None, .003)
+    tube("bark2", [(-.37, .25, 1.73), (-.36, .34, 1.86)], [.026, .004], 4)
+    tube("bark2", [(-.4, .27, 1.75), (-.46, .37, 1.68)], [.026, .014], 4)
+    for P in (((-.24, .13, 1.55), (-.22, -.06, 1.62), (-.17, -.17, 1.47)), ((-.24, .15, 1.52), (-.08, .24, 1.46), (.05, .22, 1.34)), ((-.25, .14, 1.52), (-.27, .2, 1.36), (-.22, .2, 1.2))):   # roots about the ribs
+        tube("bark2", P, [.036, .028, .008], 4, None, .004)
+    for x, y, z, r in ((-.46, .37, 1.52, .068), (-.12, .38, 1.62, .062)):   # what it bore
+        tube("bark2", [(x, y - .01, z + .17), (x, y, z + r * .7)], .014, 3)
+        ball("wine", r, T(x, y, z), 1, (1, 1, 1.1), .007)
+
+
+@chest
+def wing():
+    """Hell: one wing left, broken at the wrist and hanging."""
+    _wings("devil2", "bone2", "membrane", (.12, .2, 1.5), (.4, .26, 1.76), [(.48, .08, 1.3), (.48, .21, 1.03), (.41, .35, .95), (.18, .38, 1.06)], .05, None, .86, (-1,))
+    tube("bone2", [(-.4, .26, 1.74), (-.46, .24, 1.84)], [.036, .006], 4)   # the break
+    ball("maw", .05, T(-.4, .265, 1.75), 0)
+    ball("devil2", .075, T(-.12, .2, 1.47), 1, (1.1, .8, 1.2), .006)
+
+
 DYES = {"wine": "dyed", "wine2": "dyed2", "leaf": "dyed", "leaf2": "dyed2", "cloth": "dyed"}
 
 
@@ -1049,7 +1178,7 @@ def _piece(f, bone, pre):
         for o in parts:
             for v in o.data.vertices:
                 v.co = squat(bone, v.co) - at
-        finish(name, out + "/" + name + ".glb", moss=0, grime=.1, dist=.3, shade=.68, scars=.16, glow=True, gain=1.35, sink=0)
+        finish(name, out + "/" + name + ".glb", moss=0, grime=.1 * (bone == "head"), dist=.3, shade=.68, scars=.16, glow=True, gain=1.35, sink=0 if bone == "head" else None)   # a chest piece hangs below its bone
     make.__name__ = pre + f.__name__
     return make
 

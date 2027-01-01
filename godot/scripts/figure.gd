@@ -36,6 +36,7 @@ var _status_lbl: Label3D
 var _hp_lbl: Label3D
 var _height := 1.2
 var _hover := false
+var _plate: MeshInstance3D
 var _rim: MeshInstance3D
 var _rim_mat: StandardMaterial3D
 
@@ -89,6 +90,29 @@ func _make_rig() -> void:
 	_rig.set_ready(not _yard)   # R110: in a fight it holds its stance
 
 
+func _new_rig() -> void:
+	for m in _rig.mats:
+		_mats.erase(m)
+	_rig.queue_free()
+	_make_rig()
+
+
+## R117: its body alone, without disc, ring and bar: it has no place in the line yet (raising.gd).
+func bare(on: bool) -> void:
+	for n in [_plate, _rim, _bar_root]:
+		n.visible = not on
+
+
+## Faces its own way again: at once, or in a moment.
+func face_front(now: bool) -> void:
+	_stop_turning()
+	if now:
+		_body.rotation_degrees.y = _yaw
+	else:
+		_turn_tw = create_tween()
+		_turn_tw.tween_property(_body, "rotation_degrees:y", _short_way(_yaw), 0.25).set_trans(Tween.TRANS_SINE)
+
+
 func build(u: Dictionary, cam_basis: Basis, art: Texture2D = null) -> void:
 	data = u
 	key = str(u.get("key", ""))
@@ -120,7 +144,7 @@ func build(u: Dictionary, cam_basis: Basis, art: Texture2D = null) -> void:
 	disc.height = 0.04
 	var plate := _mat(Color(0.06, 0.05, 0.045))
 	plate.roughness = 1.0
-	_part(disc, plate, Vector3(0, 0.025, 0), Vector3.ZERO, self)   # on the ground, not on the body: it stays when the body falls
+	_plate = _part(disc, plate, Vector3(0, 0.025, 0), Vector3.ZERO, self)   # on the ground, not on the body: it stays when the body falls
 	var ring := TorusMesh.new()
 	ring.inner_radius = 0.39
 	ring.outer_radius = 0.47
@@ -544,7 +568,12 @@ func _label(px: int, c: Color) -> Label3D:
 
 
 func refresh(u: Dictionary) -> void:
+	var grown := int(u.get("stage", 0)) != int(data.get("stage", 0))
 	data = u
+	if grown and _rig:   # its age shows on its bones
+		_new_rig()
+		if down:
+			_rig.lie()
 	var hp := float(u.get("hp", 0))
 	var mx := maxf(1.0, float(u.get("max", 1)))
 	var to := clampf(hp / mx, 0.0, 1.0)
@@ -1019,10 +1048,7 @@ func rise() -> void:
 		return
 	if _rig and _rig.scattered():
 		# the pieces are gone; the creature stands up whole from the ground
-		for m in _rig.mats:
-			_mats.erase(m)
-		_rig.queue_free()
-		_make_rig()
+		_new_rig()
 		_bar_root.visible = true
 		emerge()
 		return

@@ -2,7 +2,8 @@ extends RefCounted
 ## The game's fighters: which of our bodies (godot/art/own, built by dev/blender/bodies.py) a creature gets, the weapons it
 ## carries, and the shared animations.
 ##
-## Your raised dead are skeletons (warrior, minion or guard, rogue, mage by role). The living foes: metal is a knight, cloth
+## Your raised dead are skeletons (warrior, minion or guard, rogue, hexer, mender by role), each wearing one sign of who it
+## was (SIGNS). The living foes: metal is a knight, cloth
 ## an acolyte or a cutpurse, flesh a ghoul, wood a scarecrow, spirit a pale empty shroud.
 ##
 ## All the bodies share one rig, so one library of clips (stances, blows, casting, hits, deaths, walking, a skeleton pulling
@@ -60,7 +61,7 @@ const OWN_GEAR := {"Skeleton_Blade": "blade", "Skeleton_Axe": "bone_axe", "Skele
 	"Skeleton_Shield_Large_A": "shield_skull", "Skeleton_Shield_Large_B": "shield_spiked", "Skeleton_Shield_Small_A": "shield_round",
 	"Skeleton_Shield_Small_B": "shield_shot", "sword_1handed": "sword", "sword_2handed": "greatsword", "axe_1handed": "axe",
 	"axe_2handed": "greataxe", "dagger": "dagger", "staff": "staff", "wand": "wand", "spellbook_open": "book",
-	"shield_badge": "shield_heater", "shield_square": "shield_pavise", "bow_withString": "bow", "crossbow_1handed": "crossbow"}
+	"shield_badge": "shield_heater", "shield_square": "shield_pavise", "hand_lantern": "hand_lantern", "bow_withString": "bow", "crossbow_1handed": "crossbow"}
 
 ## The kin of a piece that is used often (dev/blender/kin_rooms.py, kin_land.py): our models that can stand in its place.
 ## They share its footing, its front and its scale. A piece named twice in its own list comes up twice as often.
@@ -156,6 +157,31 @@ const WHO := {
 	"hound master": ["cutpurse", "pelt", ""], "knight of saint aldric": ["knight", "winged", ""], "rival necromancer": ["acolyte", "rival", ""],
 }
 
+## What your raised dead still wear of who they were, one piece on the chest bone (chest_NAME): kind -> sign. A kind that
+## keeps its own body (beasts, insects, stone, glass, spirits, bosses) has none.
+const SIGNS := {
+	"shiv cutpurse": "bedroll", "tallow chandler": "bedroll", "warren bandit": "bedroll", "tooth collector": "bedroll",
+	"plague-year mourner": "bedroll", "crownless duelist": "bedroll", "pallbearer": "bedroll",
+	"witch-hunter": "bedroll", "hound master": "bedroll",
+	"crypt ghoul": "hump", "tannery brute": "hump", "barrow thrall": "hump", "nave stalker": "hump",
+	"skeleton guard": "pauldron", "crypt legionnaire": "pauldron", "barrow champion": "pauldron",
+	"cathedral templar": "pauldron", "rust knight": "pauldron", "throne guard": "pauldron",
+	"ash praetorian": "pauldron", "templar shieldwall": "pauldron", "knight of saint aldric": "pauldron",
+	"militia spearman": "pauldron", "crossbowman": "pauldron",
+	"hollow chorister": "halo", "vestment wraith": "halo", "choir cantor": "halo", "crypt augur": "halo",
+	"court astrologer": "halo", "iron oracle": "halo", "brother of the binding": "halo", "chained lector": "halo",
+	"censer-bearer": "halo", "weeping unnamed": "halo", "chaplain": "halo", "relic bearer": "halo", "exorcist": "halo",
+	"flagellant": "halo",
+	"drowned priest": "net", "drowned sentinel": "net", "drowned novice": "net", "tide acolyte": "net",
+	"bog witch": "net",
+	"pyre witch": "stake", "ember stalker": "stake", "ember herald": "stake", "ash seer": "stake",
+	"pyre priest": "stake",
+	"iron scarecrow": "branch", "fruit reaver": "branch", "grove shepherd": "branch", "thorn troll": "branch",
+	"orchard marshal": "branch",
+	"imp": "wing", "chain devil": "wing", "infernal duelist": "wing", "pit warden": "wing", "hell legionary": "wing",
+	"brimstone chanter": "wing", "soul tender": "wing",
+}
+
 
 static func who(kind: String) -> Array:
 	return WHO.get(kind.to_lower(), [])
@@ -170,7 +196,7 @@ static func body_of(plan: String, role: String, foe: bool, kind: String, key := 
 		return own[0]
 	if foe and not who(kind).is_empty():
 		return who(kind)[0]
-	if foe or plan in ["golem", "crystal", "insect", "beast"]:
+	if (foe or plan in ["golem", "crystal", "insect", "beast"]) and who(kind).is_empty():   # a person comes back as a person
 		var c := creature_of(kind, plan)
 		if c != "":
 			return c
@@ -180,7 +206,8 @@ static func body_of(plan: String, role: String, foe: bool, kind: String, key := 
 		match role:
 			"vanguard": return "skeleton_warrior"
 			"reaper": return "skeleton_rogue"
-			"hexer", "mender": return "skeleton_mage"
+			"hexer": return "skeleton_hexer"
+			"mender": return "skeleton_mender"
 		return "skeleton_minion" if absi(key.hash()) % 3 != 0 else "skeleton_guard"   # a levy in his kettle hat among them
 	match plan:
 		"knight": return "knight"
@@ -242,8 +269,8 @@ static func arms_of(body: String, role: String, key := "") -> Array:
 		if b[0] == body:
 			return [b[1], b[2], ""]
 	if role in ["hexer", "mender"]:
-		if bones and role == "hexer":
-			return [_pick(["Skeleton_Staff", "Skeleton_Staff", "staff"], h, 0), "", ""]
+		if bones:
+			return ["Skeleton_Staff" if role == "hexer" else "hand_lantern", "", ""]
 		return ["staff", "", ""] if h % 3 == 0 else ["wand", "spellbook_open", ""]
 	if bones:
 		match role:

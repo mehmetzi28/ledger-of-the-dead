@@ -419,8 +419,18 @@ static func rage_at() -> float:
 
 
 ## How much harder the one who has never lost hits by now (L_GameData.enrage).
-static func rage() -> float:
-	return pow(RAGE, maxf(0.0, J.n(L_GameData.S.run.turn) - rage_at()))
+static func rage(never := 1.0) -> float:
+	return pow(RAGE, maxf(0.0, J.n(L_GameData.S.run.turn) * _pace(never) - rage_at()))
+
+
+## His rounds count for more when he has fewer of them (never: L_GameTurns.weigh).
+static func _pace(never: float) -> float:
+	return pow(never, L_GameTurns.NEVER_RAGE)
+
+
+## The first round of that. The fight log says it as the round begins, so never before the second.
+static func rage_from(never: float) -> float:
+	return maxf(2.0, floorf(rage_at() / _pace(never)) + 1.0)
 
 
 ## The blows of those who walk, your health, and theirs.
@@ -645,6 +655,7 @@ static func finish(e: Dictionary) -> void:
 			var g = L_GameRuns.addItem(it)
 			if J.t(g):
 				r.spoils.append(J.g(g, "u"))
+			else: L_GameRuns.leave_behind(it)
 		L_GameSkillsMarket.bankLoot(r)
 		if J.n(r.lastGold) > 0.0:
 			lines.append(["You bring home " + J.s(r.lastGold) + " gold.", "ok"])
@@ -652,7 +663,7 @@ static func finish(e: Dictionary) -> void:
 		if gear > 0:
 			lines.append(["You bring home a piece of gear." if gear == 1 else "You bring home %d pieces of gear." % gear, "ok"])
 		if gear < r.loot.size():
-			lines.append(["There was gear too, but your bag is full.", "bad"])
+			lines.append(["There was gear too, but your bag is full." + L_GameRuns.WAITS, "bad"])
 	if good or rope:
 		L_GamePack.bring(S_, e.get("found", []))
 	if how in ["won", "broke"]:

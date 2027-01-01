@@ -16,6 +16,7 @@ const L_GamePlayer = preload("res://game/game_player.gd")
 const L_GameResearch = preload("res://game/game_research.gd")
 const L_GameRift = preload("res://game/game_rift.gd")
 const L_GameRivalTrials = preload("res://game/game_rival_trials.gd")
+const L_GameRuns = preload("res://game/game_runs.gd")
 const L_GameVillages = preload("res://game/game_villages.gd")
 const L_UiCodex = preload("res://game/ui_codex.gd")
 @warning_ignore_restore("shadowed_global_identifier")
@@ -96,7 +97,7 @@ static func dpFoldClear(r = null):
 	if J.ge((f.get("d") if f is Dictionary else J.g(f, "d")), L_GameRift.RB_AT):
 		it = L_GameRift.makeRiftborn((f.get("d") if f is Dictionary else J.g(f, "d")), L_GameRivalTrials.dayHash(L_GameData.S.get("day"), (f.get("d") if f is Dictionary else J.g(f, "d")), 1121.0), "through a fold door")
 		if not (it is Array or it is Dictionary or (it and it == it)):
-			L_GamePlayer.notify("Your bag is full: the fold door's Riftborn piece was lost.", "bad")
+			L_GamePlayer.notify("Your bag is full." + L_GameRuns.WAITS, "bad")
 	if J.t((r.get("events") if r is Dictionary else J.g(r, "events"))):
 		J.mc_push((r.get("events") if r is Dictionary else J.g(r, "events")), {"m": (("You pass through the fold door in the " + J.s(J.g(J.gi(L_GameData.DUNGEONS, (r.get("di") if r is Dictionary else J.g(r, "di"))), "name"))) + ": the Rift pays its toll."), "c": "ok"})
 	return true
