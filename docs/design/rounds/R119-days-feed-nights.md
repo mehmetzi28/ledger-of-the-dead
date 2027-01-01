@@ -39,11 +39,11 @@ Twelve new signs in `scripts/night_signs.gd`: seven supplies, five gods. The god
 
 - **The bag of rats** sends the hunter home and loses him your trail, with no head start: he sets out again at once. Only the bolt makes him wait.
 - **The Profane** fills the lantern only for the first of your own burnt that night. The later ones give ordinary light.
-- **Vesh** holds on: nothing else that sets the hunter's clock back can cut her time short (`_eased`).
+- **Vesh** holds on: nothing else that sets the hunter's clock can cut her time short (`_eased`).
 
 ## 6. Saves and the bots
 
-- `S.pack` has seven more keys, each at most 1. `S.night.god` is the god's id or "". The walk's text also keeps `god`, `prayed`, `asked`, `fell` and `theirs`.
+- `S.pack` has seven more keys, each at most 1. `S.night.god` is the god's id or "". The walk's text also keeps `god`, `prayed`, `asked`, `fell`, `risen` and `theirs`.
   An old save and a half-walked old night open.
 - `"off":["gifts"]` (`L_GamePack.GIFTS`) plays without all of it. Ironman and the title's trial nights have none of it.
 
@@ -51,15 +51,22 @@ Twelve new signs in `scripts/night_signs.gd`: seven supplies, five gods. The god
 
 - **A night loaded from a save** laid bodies down again that were raised or burnt, and with them those you had only talked to. `fell` now keeps which rooms were fought
   out and which kinds were taken from them.
-- **The guide**: in a won room its card stands beside your line where there is room; its arrow keeps off words as well as buttons.
+- **The guide**: in a won room its card stands beside your line where there is room, else where it covers the fewest; its arrow keeps off words as well as buttons.
 - **The valley map** answers the pointer with each place's own shape (`_clickable_as_seen`), as the town does since R118.
 - **An elite behind a door** has a gold frame; the tint that coloured its role's badge is gone.
 - **The Library's siege line** says "the last wave's leader", which is true for every boss.
 
-## What the test found
+## What the test found, and is fixed
 
-<!-- TO FILL IN: the played test was still running when this page was written. -->
-*Not written yet: the played test is still running.*
+- **Night losses did not count on the screen**, since the first version of the nights. The bridge wrote its own number over a command's `id`, so whoever was burnt, lost or given up came home
+  in the morning, and mending healed nobody: the fallen got up with no health, and Morrow did nothing. Commands now reach the rules as they were sent. The
+  bots call the rules without the bridge, so their numbers always counted losses and healing. In an old save whoever came home by mistake stays; burning one of them again
+  counts once (`L_GameLastPage.night_over`).
+- **The bag of rats** could be wasted on a hunter who was at home. It now waits until there is something to send back (`_afoot`), and says why.
+- **Vesh** was cut short by other things that set the hunter's clock. Every one of them goes through `_eased` now.
+- **A body that stood up again** lay there after a load. `risen` keeps it standing.
+- **What a holder kept** was not shown while it had no use. It is there now, dimmed, and waits.
+- **The line that says why a button is shut** keeps off the other buttons, and the guide's card in a won room looks for the corner that covers the fewest of yours.
 
 ## Accepted until people have played
 

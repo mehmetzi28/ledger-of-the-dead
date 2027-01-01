@@ -44,7 +44,7 @@ front in a fight) and drawn panels on the right. The look is set in
   Every pressable control wears its press as meta `"ak"` (`main.tag_ak`), which is how the guide finds it. Tabs of
   systems just opened wear a small gold "New" seal. On an enlarged interface the town's page narrows while a card shows.
   In a fight the card stands small in the top left corner, and points at the fold when its button is folded away.
-  A new card waits while one of the dead is still getting up (R117). In a won room it stands beside your line where there is room, and the arrow
+  A new card waits while one of the dead is still getting up (R117). In a won room it stands beside your line where there is room, else where it covers the fewest of yours, and the arrow
   keeps off words as well as buttons (R119).
   It is read by its pictures (R118): a strip of signs, a title, one line and one word button. The full text is on hover ("?", which also opens the
   Codex page), "x" ends the tips and asks once more first. The signs' kinds: [R118](../rounds/R118-simple-pages.md).

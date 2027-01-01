@@ -10,7 +10,7 @@ A night's walk remembers whom it burned. Only those who had a name when they cam
 a body raised and burned in the same night was never written in the book. When the night is over, `finish` hands them to `night_over`, which adds them to
 `S.burnt`: `{n, who: [{n, k, di, day}], asked}`, the last 12 by name. The night's own page says how many it is by now.
 `asked` is written when the Hunger is relieved at night, in Vane Abbey. All of it is optional: a save without it counts
-as nobody burned. New Game+ starts a new count; `S.endHist[].s` and the client's setting `ends` remember which pages you have had.
+as nobody burned. Before R119 the burnt came home by mistake though they were counted; one of those who burns again counts once. New Game+ starts a new count; `S.endHist[].s` and the client's setting `ends` remember which pages you have had.
 
 ## The eight
 

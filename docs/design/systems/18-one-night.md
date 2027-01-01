@@ -130,8 +130,6 @@ who the Warden was?
   also says how much more of a foe there is), because nothing of this gate's fits the young one of the other trials.
 - **The last room**: the Hunger stands at a kerbed well of ink, and walks round it, not through it.
 
-Left for the rounds after it: binding, the town, new bodies.
-
 ## Voices in the dark
 
 What your dead and the hunter say aloud, one short line over the head of whoever says it (`night_voices.gd`; round 7). No page,
@@ -176,7 +174,8 @@ nothing to press: it fades by itself. It keeps clear of the map, the signs under
   struck one had left. It is the same fight in far fewer presses, for now easier at
   levels 20 to 49 on purpose; all numbers: [04-balance](../04-balance.md).
 - **Home**: a point of loot is worth 0.065 gold times your level squared (`WORTH`, soft after the gold cap), as the pay of runs grows; a night that settles the hunter
-  pays three tenths of a level (`DAY_XP`) and three of his drops. Fights teach at once. Whoever was burnt or broken is on the Memorial.
+  pays three tenths of a level (`DAY_XP`) and three of his drops. Fights teach at once. Whoever was burnt or broken is gone for good and on the Memorial
+  (until R119 they came home by mistake: [R119](../rounds/R119-days-feed-nights.md)).
   Gear dropped in the fights you win comes home with the loot; what your bag has no room for waits in town ([05](05-loot-and-gear.md)).
 - **A room won by night counts as one won by day** for titles, bonds and the orders of the day (`_deeds`), and the god who
   asks for no losses counts whom you burnt or left. Only records of speed leave nights out: they have fewer turns.
@@ -196,7 +195,7 @@ nothing to press: it fades by itself. It keeps clear of the map, the signs under
   the cells of that gate and can be let out on another night there.
 - **Saved after every step** (the day does not end when such a save is opened, though its watches are spent; `S.night`; the walk is `night_rules.gd keep()` as text), so closing the game changes
   nothing: Continue stands you where you were, and a fight begun starts again. Who fell still lies, who was raised or burnt is gone, and who let you by
-  still stands (`fell`: the rooms fought out, and the kinds taken from each).
+  still stands (`fell`: the rooms fought out, and the kinds taken from each). A body you left that stood up again stands (`risen`).
 
 ## What you carry down
 
@@ -239,7 +238,7 @@ A swept run and a won night bring none. They share the three places with the thi
 
 | Gate | Supply | Used | What it does |
 |---|---|---|---|
-| Rat Warren | Bag of rats | pressed (Z) | the hunter goes back to his own door and loses your trail; he sets out again at once |
+| Rat Warren | Bag of rats | pressed (Z) | the hunter goes back to his own door and loses your trail; he sets out again at once. Not while he is at home with no trail to follow |
 | Sunken Crypt | Crypt bolt | pressed (X), 10 light | everyone heals .4 (mana .6), he is back at his door, loses your trail and waits a while |
 | Ashen Barrow | Barrow pitch | by itself | the first body you burn gives 40 light, not 18 |
 | Hollow Cathedral | Shriving candle | by itself | give up one of yours, and their friend still helps you |
@@ -251,7 +250,7 @@ The pressed ones work with nothing and nobody before you, and not at the stair o
 fought in or the rival emptied, under deep water, or where a choice changed the room's look for good (`SET`). In the Abbey nobody can be sent home while the Hunger has no face left.
 
 **Who holds a room has something ready** (`can_ask`, `ask`, `_gift`): *Take what {n} kept*, once a night in each gate, in whichever held room you ask. Only from one who
-has held it since before tonight. It is not offered while it would do nothing.
+has held it since before tonight. While it would do nothing it is dimmed, and waits for later tonight.
 
 | Gate | What they kept |
 |---|---|

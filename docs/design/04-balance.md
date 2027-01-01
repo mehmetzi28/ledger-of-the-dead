@@ -66,6 +66,7 @@ About half of it is only burning sooner, which helps without him too (+4.8 again
 **Decided (the coordinator, 2027-01-01): this stands until people have played.** The Crypt at +8.8 (margin 6.0) and the light at 14.7 are accepted, though both are over their limit. So is
 the Profane as the best god by far, and that Morrow, the Choir and four supplies (shriving candle, graft, writ, ink) show almost no effect with this bot.
 The campaign figure of 71% is from before the last two rule changes (the rats and the Profane).
+The last single nights are from before two fixes of the played test (the rats wait until the hunter is out; nothing cuts Vesh's hold short), and no campaigns were run after them.
 
 Not measured: people, campaigns with the two changed rules, the shriving candle and the writ as a person would use them (this bot gives up and flees too seldom), held rooms in a campaign (it posts nobody), New Game+, Vane Abbey in a campaign.
 

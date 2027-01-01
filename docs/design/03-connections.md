@@ -117,6 +117,7 @@ These are the connections that make the game feel like one thing. Don't break th
 - **Every activity feeds the night** (2026-12-24): each gives one thing only it gives, and three of them change the next night
   ([18-one-night](systems/18-one-night.md)). An activity that would pay only gold and XP gets such a thing first.
   Since R119 each gate's run, each held room and your god bring one too, and the day's buttons show it.
+- **A night costs the army** (true on the screen only since R119): whoever is burnt or broken there is gone from the army for good, and whoever is taken waits in the cells.
 - **The climb opens the last door** (R102): a torn page every 2 levels, wardens' pages and the Tower floor together turn
   the abbey's deep key late in a first game (day ~77-98 for the full bot).
 

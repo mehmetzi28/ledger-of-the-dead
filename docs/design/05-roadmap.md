@@ -152,7 +152,9 @@ move has its Turkish name, what does not fit a full bag waits in town, and refus
 - **Look at these after people have played** ([R119](rounds/R119-days-feed-nights.md), [04-balance](04-balance.md)): the Crypt by night is won 8.8 points more often than without the day's gifts
   and the lantern ends at 14.7, both a little over their limit; the Profane is the best god by far; Morrow, the Choir, the shriving candle, the graft, the writ and
   the ink hardly change a night for the bot.
-- **Campaigns with R119's last two rules** (the rats without a head start, the Profane once a night) are not measured.
+- **Nights cost people more than they did**: until R119 whoever was burnt or lost at night came home on the screen, and mending healed nobody. The bots always counted both,
+  so the targets hold for them; watch how it feels to people.
+- **Campaigns with R119's last rules** (the rats without a head start and only when he is out, the Profane once a night, Vesh never cut short) are not measured.
 - **For the Art Director**: the spirit of *Release its spirit* (`arena._ghost_up`) is a plain flat ball up close.
 - **A small one, to ride along with the next round** (found in R118's test): the rare audio crash (`Sound.loud`) has a smaller exposure left: the 3D voices (the hunter's keys, the rival's noise), whose loudness the engine gives itself.
 
@@ -265,7 +267,7 @@ Phase 11 rounds join this table as they merge.
 | Every fighter has its turn | R116 | #341, #342, #343 | Mehmet: "make the game fully turn based", you command every fighter. Each of your dead has its own turn, move and target, and foes act in between; four of a side stand at once. In every fight but the Bone Pit's, on for everybody, with a switch back in Options. Five role moves, and a great blow that is stopped opens the foe; a motion and a sound for each move. All numbers weighed anew ([04-balance.md](04-balance.md) 4.2): bosses by day last 5.5 rounds, sieges are shorter, no fight is a draw, and choosing well saves 11 points of health over plain strikes. The bots play the turns; guide, Codex and Turkish speak of them |
 | The dead rise | R117 | #344 | version 2027.1.2: each of the dead is seen getting up, by day and at night: light runs to the body, its living shape falls to dust, the bones gather and take their place; nothing waits for it. The mender and the hexer have a body each, eight signs show who your dead were, and bones, ember and sign show their age. Gear that does not fit the bag waits in town, a press turned down answers at its button, boss moves have Turkish names, and the fight with the hunter who has never lost is shorter and denser ([spec](rounds/R117-the-dead-rise.md)) |
 | Simple pages | R118 | (#345) | the page after a won room, the night of a siege and the guide's cards are read by their pictures, with the rest on hover; a siege night shows your town from above with their camp on the chosen road; stopping a gathering blow has its banner ([spec](rounds/R118-simple-pages.md)) |
-| Days feed nights | R119 | #346 | version 2027.1.4: each gate's run by day brings a supply of its own, whoever holds a room has something ready, and your god gives the night one rule; the day's buttons show it as signs. A night loaded from a save no longer lays the raised and burnt down again ([spec](rounds/R119-days-feed-nights.md)) |
+| Days feed nights | R119 | #346 | version 2027.1.4: each gate's run by day brings a supply of its own, whoever holds a room has something ready, and your god gives the night one rule; the day's buttons show it as signs. A night loaded from a save no longer lays the raised and burnt down again, and whoever is lost at night no longer comes home ([spec](rounds/R119-days-feed-nights.md)) |
 
 ## Ride-alongs
 

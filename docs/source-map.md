@@ -138,7 +138,7 @@ R40 gave each home its own page file:
 
 ## The client (`godot/scripts/`)
 
-- `bridge.gd` (autoload `Bridge`): starts the rules in-process and passes the client's commands to `inside.gd`.
+- `bridge.gd` (autoload `Bridge`): starts the rules in-process and passes the client's commands to `inside.gd`, unchanged.
 - `main.gd`: the title screen, the top bar, the sheet and rail where pages and native screens are drawn, the fight bar,
   the log, banners, the inspect card, the Options panel, the formation board, and the test modes (`--smoke`, `--shot`,
   `--hunt`, `--listen`).
