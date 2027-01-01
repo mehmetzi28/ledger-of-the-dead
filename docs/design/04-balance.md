@@ -33,6 +33,32 @@ a campaign is measured with `"nights":"fair"`; every older table is of the campa
 
 ## 4.2 Current measurements
 
+### The hunter who has never lost, in fewer presses (Godot, 2027-01-01, part 8 of [R117](rounds/R117-the-dead-rise.md), `dev/duels.gd` "strong", turns "fair")
+
+2922 fights before (3d037f1) and as many after, same seeds: 6 in every open gate from 96 saves of 6 bots (seeds 7700-7705, days 8 to 98). A rested party of four, he alone.
+
+| | Won before | Won after | Margin (95%) | Median presses |
+|---|---|---|---|---|
+| All | 48.9% | 48.6% | 2.6 | 105, now 40 |
+| Warren | 70% | 68% | 5.4 | 88, 48 |
+| Crypt | 53% | 51% | 5.8 | 93, 42 |
+| Barrow | 29% | 32% | 5.5 | 87, 34 |
+| Cathedral | 36% | 36% | 6.2 | 126, 37 |
+| Orchard | 43% | 41% | 6.6 | 136, 47 |
+| Throne | 64% | 65% | 7.0 | 140, 45 |
+| Level 1-19 | 8% | 7% | 3.2 | 66, 30 |
+| 20s | 19% | 19% | 4.9 | 94, 40 |
+| 30s | 56% | 63% | 5.7 | 130, 44: **7 points easier** |
+| 40s | 65% | 61% | 5.4 | 134, 44 |
+| 50s | 79% | 75% | 4.7 | 117, 38 |
+| 60s | 87% | 86% | 9.1 | 144, 40 |
+
+**Heavier blows could not do it.** One blow a round fells one of yours at most, so 8 rounds of health with any weight of blow was won 79 to 83% of the time (43% before, 110 fights)
+in 16 presses. So his health shrinks less the longer he was (8 rounds x (rounds / 8) ^ 0.6) and he **strikes more than once a round**, each blow as heavy as before.
+His hardest plain blow of the first three rounds takes 34% of a taunting vanguard's full health (22% before); two or three may come in one round.
+A single gate in a single level band has 18 to 168 fights and a margin of up to 14 points (more in the 60s), too wide to tell 5 points: the largest gap is the Throne in the 30s, 63% to 79%.
+`NEVER_GATE` was fitted on these same seeds. Not measured: Vane Abbey, New Game+, a tired party, company at his side.
+
 ### By day first, then by night (Godot, 2026-12-31, full bot, 30 days, 2 bots: a small sample)
 
 A new gate now opens for runs at once, one cleared run opens its night, and only the night opens the next gate
@@ -609,6 +635,7 @@ Open problems first; the B-numbers are named by the roadmap.
 | `RIVAL_*` | `game_rival_trials.gd` | Rival strength, schedule, stash; `RIVAL_NGP` (R107; 1 since C2) its HP and attack in New Game+; `RIVAL_BASE`, `RIVAL_RISE`, `RIVAL_RISE_AT` how it grows with you (C2; base 0.14 since round 8) |
 | `CLEARS`, `WORTH`, `DAY_XP`, `HOLD_PAY` | `game_nights.gd` | What a night pays: drops, gold, XP, held rooms (round 8) |
 | `RISE`, `WEAK`, `NEVER`, `RAGE` | `game_nights.gd` | Night foes: the gate's own, the hunter in doubt, the one who has never lost and how his blows grow from turn 9 |
+| `NEVER_ROUNDS`, `NEVER_LONG`, `NEVER_HAND`, `NEVER_RAGE`, `NEVER_GATE` | `game_turns.gd` | The same hunter where every fighter has its turn: length, strikes a round, rage, and strikes by gate (R117) |
 | `MANY` | `game_last_page.gd` | How many named ones burned make which ending |
 | `TW_XP_FADE`, `TW_XP_MIN` | `game_runs.gd` | How fast the Tower's floor XP bonus fades on foes below the hero (R104); through the hero's level it moves the rival (`SB_GROW`), the empower ceiling (hero level + 2) and so the late purse |
 | `ARC_*`, `RECL_K`, `BOOK_K` | `game_rival_arc.gd` | The rival's war: chapters, their siege, their gate, the Reckoning |

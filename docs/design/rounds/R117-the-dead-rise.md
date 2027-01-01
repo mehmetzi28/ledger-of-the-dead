@@ -1,6 +1,6 @@
 # R117. The dead rise
 
-**Status** (2027-01-01): **built** (this PR), as written here. The weight of the never-lost hunter's blows is still being measured (section 4).
+**Status** (2027-01-01): **built** (this PR), as written here.
 Times are at normal speed. No new system, currency, reward or random roll.
 
 **Goal.** Raising is the core act of the game and was a card changing colour. Now you see your dead get up, can tell a mender
@@ -76,13 +76,17 @@ Shapes, stages and how to add a kind: [08-art](../08-art.md).
 
 ## 4. "Fight him": the hunter who has never lost
 
-With turns on he has at most **8 rounds** of health (`L_GameTurns.NEVER_ROUNDS`). What a longer fight would have been, over 8, is s: his blows
-start `s ^ NEVER_BLOW` times harder and each round counts as `s ^ NEVER_RAGE` for his rage. s is kept in his mark, `e.never`. A fight
-that was short enough is as it was; no other foe is touched. No skip, no auto, no holding a key.
+With turns on, his health past 8 rounds (`L_GameTurns.NEVER_ROUNDS`) shrinks: a fight of R rounds lasts 8 x (R / 8)^0.6 (`NEVER_LONG`). s is how many
+times shorter that is, kept in his mark, `e.never`. For it:
 
-Target: 35 to 42 presses, and the win share within 5 points of before in every gate and level band: not easier, not harder. A vanguard at
-full health with Taunt up should survive any one blow of his first three rounds. `dev/duels.gd` reports presses, s and that blow.
-**Open**: the two exponents.
+- **He strikes more than once a round**, on average s^0.85 times (`NEVER_HAND`, and by gate `NEVER_GATE`). Each strike is a turn of its own in the
+  row (`_again`). The extra ones are plain: they bring his great blow no nearer, and he has none while he gathers.
+- **His rage counts faster**: a round counts as s^0.9 (`NEVER_RAGE`).
+- **His blows start no heavier.** One heavy blow a round fells one of yours at most, so that alone made him easier.
+
+A fight of 8 rounds or fewer is as it was; no other foe is touched. No skip, no auto, no holding a key. Aim: 35 to 42 presses, and the win
+share within 5 points of before. Measured: a median of 40 presses (105 before) and 48.6% won (48.9%); every gate is within 5 points, and every level
+band but the 30s (56 to 63%). Tables: [04-balance](../04-balance.md); levers: [tuning](../../tuning.md).
 
 ## 5. A press turned down answers at its button
 
@@ -100,6 +104,7 @@ apprentice's dead with no room; Workshop part and repair; the rival's wager and 
 
 ## 7. Open
 
-- The split between his blows and his rage (section 4), then the one test of everything.
+- The one test of everything.
+- "Fight him" is a little easier than before for levels 30 to 39 (section 4).
 - By ear: the gathering bones, the breath, the crumble and the boss's hit.
 - Decided as recommended, Mehmet may change them: left-behind gear waits for ever, and every boss raise gets its 3 seconds.

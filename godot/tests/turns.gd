@@ -626,7 +626,7 @@ static func _top() -> void:
 		eq.call(L_GameNights.rage_at(), 5.0)
 		T.on = false
 		eq.call(L_GameNights.rage_at(), 8.0))
-	test.call("the hunter who has never lost: at most NEVER_ROUNDS of health, and what is cut off is in his blows and his rage", func():
+	test.call("the hunter who has never lost: past NEVER_ROUNDS his health shrinks, and for it he strikes more often and his rage comes sooner", func():
 		field.call(["vanguard", "striker", "mender"], [foe.call()])
 		T.on = true
 		var hunter := func(rounds: float) -> Dictionary:
@@ -638,14 +638,24 @@ static func _top() -> void:
 		same_.call(short.never, 1.0, "a short fight is as it was")
 		eq.call(L_GameNights.rage_from(1.0), T.RAGE_AT + 1.0)
 		var long: Dictionary = hunter.call(T.NEVER_ROUNDS * 2.4)
-		ok.call(absf(long.never - 2.4) < 0.01, str(long.never))
-		ok.call(absf(long.maxHp / L_GameWake.round_of(1) - T.NEVER_ROUNDS) < 0.1)
-		ok.call(absf(long.atk - short.atk * pow(2.4, T.NEVER_BLOW)) <= 2.0, str(long.atk))
+		ok.call(absf(long.never - pow(2.4, 1.0 - T.NEVER_LONG)) < 0.01, str(long.never))
+		ok.call(absf(long.maxHp / L_GameWake.round_of(1) - T.NEVER_ROUNDS * pow(2.4, T.NEVER_LONG)) < 0.1)
+		eq.call(long.atk, short.atk, "his blows start no heavier")
 		var r: Dictionary = L_GameData.S.run
 		r.turn = L_GameNights.rage_from(long.never) - 1.0
 		eq.call(L_GameData.enrage(long), 1.0)
 		r.turn += 1.0
-		ok.call(L_GameData.enrage(long) > 1.0, "the round the log warns of"))
+		ok.call(L_GameData.enrage(long) > 1.0, "the round the log warns of")
+		r.di = 1.0   # (no NEVER_GATE)
+		r.enemies = [long]
+		var strikes := 0
+		for t in range(1, 21):
+			r.turn = float(t)
+			strikes += 1 + T._again(long)
+			eq.call(T._again(short) + T._again(foe.call({"boss": true})), 0, "nobody else")
+			eq.call(T.line_up().filter(func(x): return x.side == "foe").size(), 1 + T._again(long), "each a turn of its own")
+		eq.call(strikes, int(20.0 * pow(long.never, T.NEVER_HAND)))
+		eq.call(",".join(load("res://scripts/turns_hud.gd").ids([{"k": "e1"}, {"k": "m1"}, {"k": "e1"}])), "e1/1,m1/0,e1/0", "and a face of its own"))
 	test.call("the old orders are off the bar and refused; Guard stays", func():
 		field.call(["vanguard", "striker", "mender"], [foe.call()])
 		var html: String = L_UiScreens.cmdHTML()

@@ -170,9 +170,10 @@ nothing to press: it fades by itself. It keeps clear of the map, the signs under
   miss in the next fight. What that does not see (gear, skills, tired legs) is in `RISE`, `WEAK` and `NEVER`.
 - **The hunter who has never lost is no fight for strength** (your own game only): several times the health of the one who doubts,
   and after a while every turn makes his blows a fifth harder (`RAGE`; from turn 9 in the old fights, from round 6 where every fighter has
-  its turn, `RAGE_AT`); the log says so once. Leave, or learn. Where every fighter has its turn he has **at most 8 rounds** of health
-  (`L_GameTurns.NEVER_ROUNDS`, R117): what a longer fight would have been, over 8, makes his blows heavier (`NEVER_BLOW`) and his rage come
-  sooner (`NEVER_RAGE`). It is meant to be the same fight in fewer presses, not an easier one.
+  its turn, `RAGE_AT`); the log says so once. Leave, or learn. Where every fighter has its turn (R117) his health past 8 rounds
+  shrinks (`L_GameTurns.NEVER_ROUNDS`, `NEVER_LONG`), and for it he **strikes more than once a round**, each strike a turn of its own in the row
+  (`NEVER_HAND`), and his rage counts faster (`NEVER_RAGE`); his blows start no heavier. It is meant to be the same fight in fewer presses, not
+  an easier one: [04-balance](../04-balance.md).
 - **Home**: a point of loot is worth 0.065 gold times your level squared (`WORTH`, soft after the gold cap), as the pay of runs grows; a night that settles the hunter
   pays three tenths of a level (`DAY_XP`) and three of his drops. Fights teach at once. Whoever was burnt or broken is on the Memorial.
   Gear dropped in the fights you win comes home with the loot; what your bag has no room for waits in town ([05](05-loot-and-gear.md)).
