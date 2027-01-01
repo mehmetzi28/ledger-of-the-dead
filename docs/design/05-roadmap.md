@@ -161,6 +161,7 @@ move has its Turkish name, what does not fit a full bag waits in town, and refus
 - **The valley's speed**: one run before R120 gave about 104 frames a second on High where C4 had 277 ([07-godot](07-godot.md)). R120 itself cost 2 to 3% a frame, measured while
   another game ran, so its limit of 5% is not proven. Measure the old and the new build in turn on a quiet PC, then look for the reason.
 - **Show the seven landmarks without names** to somebody who has never seen them: can they tell the gates apart, and which keepers have fallen?
+- **Your party on the valley map**: at Vane Abbey it stands off the road beside a bush, and at the end of every walk it turns round in one frame (`world.gd` `_walk` sets `rotation.y`; older than R120).
 - **For the Art Director**: the spirit of *Release its spirit* (`arena._ghost_up`) is a plain flat ball up close.
 - **A small one, to ride along with the next round** (found in R118's test): the rare audio crash (`Sound.loud`) has a smaller exposure left: the 3D voices (the hunter's keys, the rival's noise), whose loudness the engine gives itself.
 
