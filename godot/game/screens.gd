@@ -22,8 +22,10 @@ const L_GameForge = preload("res://game/game_forge.gd")
 const L_GameGarden = preload("res://game/game_garden.gd")
 const L_GameGateRules = preload("res://game/game_gate_rules.gd")
 const L_GameKits = preload("res://game/game_kits.gd")
+const L_GameLines = preload("res://game/game_lines.gd")
 const L_GameMakes = preload("res://game/game_makes.gd")
 const L_GameMap = preload("res://game/game_map.gd")
+const L_GameNemesis = preload("res://game/game_nemesis.gd")
 const L_GameNights = preload("res://game/game_nights.gd")
 const L_GamePacing = preload("res://game/game_pacing.gd")
 const L_GamePack = preload("res://game/game_pack.gd")
@@ -42,6 +44,7 @@ const L_GameSpirit = preload("res://game/game_spirit.gd")
 const L_GameTown2 = preload("res://game/game_town2.gd")
 const L_GameTurns = preload("res://game/game_turns.gd")
 const L_GameWorkshop = preload("res://game/game_workshop.gd")
+const L_GameWx = preload("res://game/game_wx.gd")
 const L_PageReader = preload("res://game/page_reader.gd")
 const L_Scenes = preload("res://game/scenes.gd")
 const L_ScreensLedger = preload("res://game/screens_ledger.gd")
@@ -1220,6 +1223,62 @@ static func vcard(id: String) -> Dictionary:
 # ------------------------------------------------------------------ the Ledger (R57 part A)
 
 # ------------------------------------------------------------------ after a fight (R58 part A)
+const SG_COL := {"hp": "#b8483a", "atk": "#b9b0a0", "crit": "#d9a24c", "siph": "#a9c98a", "raise": "#8fbf72", "mana": "#6f9fe0", "regen": "#6f9fe0", "strength": "#c4825a", "will": "#e08a3c"}   # page_css.gd's
+
+# one number: its sign, how much, and against what it would take the place of (was; null: nothing to hold it against)
+static func _stat(k: String, v, was = null, name := "", unit := "") -> Dictionary:
+	return {"ic": {"k": L_PageReader._glyph(k, SG_COL.get(k, "#d6ccb2"))}, "n": int(J.n(v)), "d": 0 if was == null else int(J.n(v) - J.n(was)), "u": unit, "tip": name}
+
+static func _fighter(m, was = null) -> Array:   # a minion's attack and health
+	return [_stat("atk", J.g(m, "atk"), null if was == null else J.g(was, "atk"), tx("Attack")), _stat("hp", J.g(m, "maxHp"), null if was == null else J.g(was, "maxHp"), tx("Max HP"))]
+
+## The minion body c would rise as, as far as that is sure: tryRaise's own steps (game_runs.gd) without its dice. A trait
+## still to be drawn is left out, so what rises is this or a little better. It changes nothing: m is nobody's yet.
+static func risen(c) -> Dictionary:
+	var cond = J.gi(L_GameGateRules.CORPSE_CONDS, J.g(c, "cd")) if J.t(J.g(c, "cd")) else null
+	var t = L_GameNemesis.nemTrait(c)
+	if not J.t(t) and J.t(cond): t = J.g(cond, "trait")
+	var m := {"uid": -1.0, "eq": null, "name": J.g(c, "name"), "kind": J.g(c, "base"), "role": J.g(c, "role"), "rankI": J.g(c, "rankI"), "lvl": J.g(c, "lvl"), "xp": 0.0,
+		"boss": J.g(c, "boss"), "elite": J.g(c, "elite"), "hf": J.g(c, "hf"), "af": J.g(c, "af"), "tw": J.g(c, "tw"), "recl": J.g(c, "recl"),
+		"hp": 1.0, "maxHp": null, "atk": 0.0, "stage": 2.0 if J.t(J.g(c, "st2")) else 0.0, "traits": [t] if J.t(t) else []}
+	if J.t(L_GameData.hasFlag("bindsouls")): m.lvl = L_GamePlayer.lvlUp(m.lvl, 2.0)
+	if J.t(L_GameFaithStory.hasMod("mastery", "a")): m.lvl = L_GamePlayer.lvlUp(m.lvl, L_GameFaithStory.GRAVECALLER)
+	var ml = L_GameData.masteryLv(J.g(c, "base"))
+	if J.t(ml): m.lvl = L_GamePlayer.lvlUp(m.lvl, ml)
+	var aff := J.to_array(J.g(c, "aff")) if J.t(J.g(c, "aff")) else []
+	if aff.size() == 1: m.traits.append(J.g(J.gi(L_GamePhasesTown.AFFIX, aff[0]), "trait"))
+	var ct = J.g(L_GameData.S.get("asc"), "ct") if J.t(L_GameData.S.get("asc")) else null
+	if J.t(ct) and J.t(J.gi(L_GameSkillsMarket.TRAITS, ct)) and not m.traits.has(ct): m.traits.append(ct)
+	if J.t(L_GameLines.LINES_ON):
+		var k = L_GameLines.lineKind(m)
+		var n := J.n(L_GameLines.lineN(k))
+		if n > 0.0: n = minf(J.n(L_GameLines.LINE_CAP), n + J.n(L_GameWx.wxK("lines", "step", 0.0)))
+		if n > 0.0: m["lin"] = n
+		if n >= J.n(L_GameLines.LINE_LV_AT): m.lvl = L_GamePlayer.lvlUp(m.lvl, 1.0)
+	L_GamePlayer.syncMinion(m)
+	return m
+
+# what a body brings with it: how it died, the trait it surely has or one of those it may keep: [{n, up, tip}]
+static func _brings(c) -> Array:
+	var out := []
+	var tr := func(t) -> String: return tx(J.g(J.gi(L_GameSkillsMarket.TRAITS, t), "name"))
+	var does := func(t) -> String: return tx(J.g(J.gi(L_GameSkillsMarket.TRAITS, t), "desc"))
+	var K = J.gi(L_GameGateRules.CORPSE_CONDS, J.g(c, "cd")) if J.t(J.g(c, "cd")) else null
+	if J.t(K):
+		var up := J.n(J.g(K, "raise"))
+		out.append({"n": tx(J.g(K, "name")), "pc": int(up), "up": int(signf(up)), "tip": tx(J.g(K, "when"))})
+	if J.t(J.g(c, "free")): out.append({"n": tx("Straggler: free, +" + J.s(L_GameGateRules.STRAGGLER_BONUS) + "%"), "up": 1, "tip": ""})
+	if J.t(J.g(c, "armed")): out.append({"n": tx("Armed"), "up": 1, "tip": ""})
+	var t = L_GameNemesis.nemTrait(c)
+	if not J.t(t) and J.t(K): t = J.g(K, "trait")
+	if J.t(t) and J.t(K) and tr.call(t) == out[0].n: out[0].merge({"tip": out[0].tip + " " + does.call(t), "say": does.call(t)}, true)   # named alike: once is enough
+	elif J.t(t): out.append({"n": tr.call(t), "up": 0, "trait": true, "tip": does.call(t), "say": does.call(t)})
+	var aff := J.to_array(J.g(c, "aff")).map(func(a): return J.g(J.gi(L_GamePhasesTown.AFFIX, a), "trait")) if J.t(J.g(c, "aff")) else []
+	if not aff.is_empty():
+		var each := "\n".join(aff.map(func(a): return tr.call(a) + ": " + does.call(a)))
+		out.append({"n": " / ".join(aff.map(tr)), "up": 0, "trait": true, "tip": (tx("A raised elite keeps one of these as a trait") + "\n" if aff.size() > 1 else "") + each, "say": each})
+	return out
+
 static func corpse_wrap(c, html, ch, cost) -> Variant:
 	var tree := _tree(J.s(html))
 	var head := {}
@@ -1242,7 +1301,11 @@ static func corpse_wrap(c, html, ch, cost) -> Variant:
 	var key := "corpse:" + str(active.size())
 	var mu = J.g(c, "mu")
 	var m = L_GamePhasesTown.findMinion(mu) if mu != null else null
-	_lists[key] = {"k": "corpse", "ic": head.get("ic", {}), "name": tx(J.g(c, "name")), "rank": J.s(J.gi(L_GameData.RANKS, J.g(c, "rankI"))),
+	var m1 := {} if J.t(J.g(c, "tried")) else risen(c)
+	var full := J.ge(L_GameSkillsMarket.armyUsed(), L_GamePlayer.slots())
+	_lists[key] = {"k": "corpse", "lv": int(J.n(J.g(m1, "lvl"))), "stats": [] if m1.is_empty() else _fighter(m1, L_GameRuns.weakest() if full else null),
+		"brings": [] if m1.is_empty() else _brings(c), "salt": int(J.n(L_GameRuns.saltChance(c))), "rc": J.s(J.g(c, "role")), "l_lv": tx("Lv"),
+		"many": J.to_array(J.g(J.g(S(), "run"), "corpses")).filter(func(x): return not J.t(J.g(x, "tried"))).size() > 2, "ic": head.get("ic", {}), "name": tx(J.g(c, "name")), "rank": J.s(J.gi(L_GameData.RANKS, J.g(c, "rankI"))),
 		"ri": int(J.n(J.g(c, "rankI"))), "role": tx(J.g(J.gi(L_GameData.ROLES, J.g(c, "role")), "label")), "elite": J.t(J.g(c, "elite")),
 		"boss": J.t(J.g(c, "boss")), "armed": J.t(J.g(c, "armed")), "tried": J.t(J.g(c, "tried")), "result": J.s(J.g(c, "result")) if J.g(c, "result") != null else "",
 		"ch": J.n(ch), "cost": J.n(cost), "why": tx(L_GameRuns.raise_why(c, J.g(S(), "run"))), "lines": lines, "acts": acts,
@@ -1281,8 +1344,10 @@ static func doors_place() -> Variant:
 						"row": tx("Front row" if J.eq(L_GameGateRules.rowOf(e), "f") else "Back row") if J.gt(sight, 1.0) else "",
 						"lvl": int(J.n(J.g(e, "lvl"))) if J.gt(sight, 1.0) else 0})
 		doors.append(o)
+	var full: bool = L_GamePacing.learning() and J.mc_includes(J.g(r, "doors"), "boss")   # breath(): the first boss, always the only door, is met rested
 	_lists["doors"] = {"k": "doors", "doors": doors, "l_behind": tx("Behind it"), "l_lv": tx("Lv"), "leave": _btn("town", null, "Leave with spoils", true, false),
-		"way": tx("Next room · heal " + J.s(J.m_round(J.n(L_GameData.DIFF.get("heal")) * 100.0)) + "%, mana +" + J.s(J.m_round(J.n(L_GameData.DIFF.get("mana")) * 100.0)) + "% · keys 1–" + str(doors.size()))}
+		"rest": [_stat("hp", 100.0 if full else J.m_round(J.n(L_GameData.DIFF.get("heal")) * 100.0), null, tx("HP"), "%"), _stat("mana", 100.0 if full else J.m_round(J.n(L_GameData.DIFF.get("mana")) * 100.0), null, tx("Mana"), "%")], "l_next": tx("Next room"),
+		"way": tx("You meet the boss rested") if full else tx("Next room · heal " + J.s(J.m_round(J.n(L_GameData.DIFF.get("heal")) * 100.0)) + "%, mana +" + J.s(J.m_round(J.n(L_GameData.DIFF.get("mana")) * 100.0)) + "% · keys 1–" + str(doors.size()))}
 	return _place("doors")
 
 # ------------------------------------------------------------------ the fight's command bar (R58 B)
@@ -1694,13 +1759,19 @@ static func fallen_place(r, full, bench) -> String:
 	var open := J.to_array(J.g(r, "corpses")).filter(func(c): return not J.t(J.g(c, "tried"))).size()
 	var o := {"k": "fallen", "title": tx("The fallen")}
 	if J.t(full) and open > 0:
-		o["full"] = tx("Army full")
+		o["full"] = tx("Army full") + " " + J.s(L_GameSkillsMarket.armyUsed()) + "/" + J.s(L_GamePlayer.slots())
 		o["full_tip"] = tx("Army full · Reserve: " + J.s(J.n(L_GamePhasesTown.reserveMax()) - J.n(J.length_(J.g(S(), "reserve")))) + " free" if J.t(bench) else "Army full · release someone")
 		var w = L_GameRuns.weakest()
 		if J.t(w):
 			var sure := J.eq(J.g(L_UiIcons.ui, "confirm"), J.g(w, "uid"))
+			o["weak"] = {"ic": _ic(L_UiIcons.ico(J.g(w, "kind") if J.t(J.g(w, "kind")) else J.g(w, "name"), J.g(w, "rankI"), w)), "name": J.s(J.g(w, "nick")), "rank": J.s(J.gi(L_GameData.RANKS, J.g(w, "rankI"))), "ri": int(J.n(J.g(w, "rankI"))),
+				"role": tx(J.g(J.gi(L_GameData.ROLES, J.g(w, "role")), "label")), "rc": J.s(J.g(w, "role")), "lv": int(J.n(J.g(w, "lvl"))), "l_lv": tx("Lv"), "stats": _fighter(w),
+				"brings": J.to_array(J.g(w, "traits") if J.t(J.g(w, "traits")) else []).map(func(t): return {"n": tx(J.g(J.gi(L_GameSkillsMarket.TRAITS, t), "name")), "tip": tx(J.g(J.gi(L_GameSkillsMarket.TRAITS, t), "desc"))})}
 			o["free"] = _btn("release", J.g(w, "uid"), ("Confirm: release " if sure else "Release ") + J.s(J.g(w, "nick")), true, sure,
 				"Release your weakest, " + J.s(J.g(w, "nick")) + " (Lv " + J.s(J.g(w, "lvl")) + " " + J.mc_toLowerCase(J.g(J.gi(L_GameData.ROLES, J.g(w, "role")), "label")) + ")")
+	if open > 0 and J.n(J.g(S(), "salts")) > 0.0:
+		o["salts"] = int(J.n(J.g(S(), "salts")))
+		o["salts_tip"] = tx("Grave Salts")
 	var all := raise_reserve_n() >= 2
 	if all or open >= 2 and not J.t(full):
 		var can := all or L_GameRuns.canRaiseAny()
@@ -1720,12 +1791,28 @@ static func event_place(ev, html) -> String:
 		"g": ["crypt", "room:shrine"] if id.contains("shrine") or id in ["oldgods", "defiled"] else ({"pedlar": ["cb", "pot_hp"], "coffer": ["crypt", "room:treasure"]}.get(id, ["cb", "soul"]))}
 	return _place("event")
 
-# a piece won in this room, on one line: better or worse than the one worn by its tier, as the "better gear" tips judge it
+const SPOIL_SG := {"hpp": "hp", "manap": "mana", "dmgp": "atk", "drp": "dr", "goldp": "", "xpp": "", "studyp": ""}   # a set bonus that borrows a sign, or is said in words
+# a piece won in this room, on one line; its button is gold when it is of a higher tier and costs you nothing
 static func spoil_place(it) -> String:
 	var d = J.gi(L_GameData.ITEM, J.g(it, "id"))
 	var cur = J.gi(J.g(S(), "equip"), J.g(d, "slot"))
 	var gap := 1.0 if not J.t(cur) else J.n(J.g(d, "tier")) - J.n(J.g(J.gi(L_GameData.ITEM, J.g(cur, "id")), "tier"))
-	_items.append({"it": it, "acts": "", "cmp": true, "spoil": {"up": int(signf(gap)), "btn": _btn("equip", J.g(it, "u"), "Swap in" if J.t(cur) else "Equip", true, gap > 0.0)}})
+	var ch := L_UiPanels.swap(it)
+	var stats := []
+	for q in ch.rows:
+		var x := _stat(SPOIL_SG.get(q.k, q.k), q.own if J.t(cur) else q.d, null, tx(q.name), q.unit)   # an empty slot: all it gives is the change
+		x.k = q.k
+		if SPOIL_SG.get(q.k, q.k) == "": x.word = x.tip
+		if J.t(cur): x.d = int(q.d)
+		stats.append(x)
+	var worse: bool = ch.rows.any(func(q): return q.d < 0.0) or ch.sets.any(func(q): return not q.up)
+	var pow_ := ""   # the one thing it does besides its numbers
+	if J.t(J.g(d, "flag")): pow_ = J.s(J.gi(L_GameData.FLAGS, J.g(d, "flag")))
+	elif J.t(J.g(it, "rb")) and J.t(J.gi(L_GameRift.RB_POW, J.g(J.g(it, "rb"), "p"))): pow_ = J.s(J.g(J.gi(L_GameRift.RB_POW, J.g(J.g(it, "rb"), "p")), "name")) + ": " + J.s(L_GameRift.rbDesc(it))
+	elif J.t(J.g(it, "pw")): pow_ = J.s(J.g(J.gi(L_GameForge.HF_POW, J.g(it, "pw")), "name")) + ": " + J.s(J.g(J.gi(L_GameForge.HF_POW, J.g(it, "pw")), "desc"))
+	else: pow_ = L_GameMakes.text(d)
+	var worn := int(J.n(L_GameGateRules.setCount(J.g(d, "set")))) if not J.t(J.g(d, "uq")) and not J.t(J.g(d, "tower")) else 0
+	_items.append({"it": it, "acts": "", "cmp": true, "spoil": {"stats": stats, "sets": ch.sets, "pow": tx(_plain(pow_)) if pow_ != "" else "", "set": " %d/3" % worn if worn > 0 else "", "btn": _btn("equip", J.g(it, "u"), "Swap in" if J.t(cur) else "Equip", true, gap > 0.0 and not worse)}})
 	return _place("it" + str(_items.size() - 1))
 
 # The Board (the Ledger's orders, the bounties, the commissions, the villages' favours), which no Godot page drew: opened
@@ -1825,10 +1912,13 @@ static func win_place(r) -> String:
 			tip = tx(J.s(J.g(r, "rooms")) + " rooms · " + J.s(J.g(r, "kills")) + " kills · +" + J.s(J.g(r, "gained")) + " XP")
 		elif done: tip = tx("The gate falls silent.")
 		elif J.t(quiet): say = tx(J.g(quiet, "name"))
-	_lists["win"] = {"k": "win", "title": title, "say": say, "tip": tip, "road": road, "rooms": rooms, "room": int(J.n(J.g(r, "room"))), "done": done,
+	var P_ = J.g(S(), "player")
+	_lists["win"] = {"k": "win", "need": maxi(0, int(J.n(J.fcall(L_GameData.need, [J.g(P_, "lvl")])) - J.n(J.g(P_, "xp")))), "lvl": int(J.n(J.g(P_, "lvl"))),
+		"have": [_stat("hp", J.g(P_, "hp"), null, tx("HP")).merged({"of": int(J.n(L_GamePlayer.pMax()))}), _stat("mana", J.g(P_, "mana"), null, tx("Mana")).merged({"of": int(J.n(L_GamePlayer.pMana()))})],
+		"title": title, "say": say, "tip": tip, "road": road, "rooms": rooms, "room": int(J.n(J.g(r, "room"))), "done": done,
 		"boss": (_ic(L_UiIcons.ico(J.gi(J.g(D, "boss"), 0.0), 5.0, {"boss": true})) if road else {}),
 		"xp": 0 if J.t(quiet) else int(_n0(J.g(r, "lastXp"))), "ups": int(_n0(J.g(r, "ups"))), "gold": int(_n0(J.g(r, "lastGold"))), "tro": tro,
-		"l": {"xp": tx("XP"), "up": tx("Level up"), "gold": tx("gold"), "room": tx("Room")}}
+		"l": {"xp": tx("XP"), "to": tx("{n} to Lv {l}"), "up": tx("Level up"), "gold": tx("gold"), "room": tx("Room")}}
 	return _place("win")
 
 # a run lost: the same road, broken at the room where you fell, over the words on what felled you

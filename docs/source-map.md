@@ -42,7 +42,7 @@ JavaScript names. How the halves fit together: [design/07-godot.md](design/07-go
   (`buttons`) and makes the icons' pictures (`mark_icons`). `page_style.gd` (`L_PageStyle`): how each element looks,
   from the stylesheet in `page_css.gd`. Both plain typed GDScript (C5).
 - `native.gd`: hand-written fast versions of hot functions (the Codex hash, the title count, the JSON writer).
-- `screens.gd` (`L_Screens`): the data of every native screen (`data()` lists their keys). The army's pages are in
+- `screens.gd` (`L_Screens`): the data of every native screen (`data()` lists their keys). For the won room: `risen` (the minion a body would rise as, without a roll) and `_brings` (how it died, its traits). The army's pages are in
   `screens_army.gd`, the hero's in `screens_hero.gd`, the Ledger's in `screens_ledger.gd`,
   the town houses' and the dawn's in `screens_houses.gd`.
 
@@ -120,7 +120,7 @@ JavaScript names. How the halves fit together: [design/07-godot.md](design/07-go
 - `tr.gd`: the Turkish tables `TR_DICT` and `TR_RX`
 - `ui_view.gd`: Turkish lookup, view settings, save files
 - `ui_icons.gd`: all icons and painted bosses
-- `ui_panels.gd`: item cards, the rail: status, What next, the Board's rail, notices; saves, the New Game+ pickers, Codex helpers of its systems
+- `ui_panels.gd`: item cards, `swap` (what wearing a piece would change, sets included: the won room, the bag and the market), the rail: status, What next, the Board's rail, notices; saves, the New Game+ pickers, Codex helpers of its systems
 - `ui_codex.gd`: the Codex only
 - `ui_map.gd`: R19: the Valley map page (the 3D map is `godot/scripts/world.gd`), its node cards, dug bodies and Codex page
 - `ui_rival_trials.gd`: the rival's icon and arena, Rival records, their Codex pages

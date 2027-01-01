@@ -4056,6 +4056,9 @@
   "No more of it today.": "Bugünlük bundan yok.",
   "A sweep brings nothing for the night.": "Süpürmek gece için bir şey getirmez.",
   "Goes down with you at night, from the first rank.": "Birinci rütbeden itibaren gece seninle iner.",
+  "Attack": "Saldırı",
+  "Next room": "Sıradaki oda",
+  "{n} to Lv {l}": "Sv {l} için {n}",
   "Nothing here to write again.": "Burada yeniden yazılacak bir şey yok.",
   "He is at his own door already.": "Zaten kendi kapısında.",
   "It stays down. Everyone heals": "Bir daha kalkmaz. Herkes iyileşir",
@@ -27115,6 +27118,62 @@
   [
    "Inside",
    "İçinde"
+  ],
+  [
+   "Bog Witch Finger Bone",
+   "Bog Witch Parmak Kemiği"
+  ],
+  [
+   "Crypt Augur Tongue",
+   "Crypt Augur Dili"
+  ],
+  [
+   "Ash Seer Finger Bone",
+   "Ash Seer Parmak Kemiği"
+  ],
+  [
+   "Choir Cantor Finger Bone",
+   "Choir Cantor Parmak Kemiği"
+  ],
+  [
+   "Iron Oracle Finger Bone",
+   "Iron Oracle Parmak Kemiği"
+  ],
+  [
+   "Court Astrologer Eye",
+   "Court Astrologer Gözü"
+  ],
+  [
+   "Delver Paladin's Seal",
+   "Delver Paladin Mührü"
+  ],
+  [
+   "Delver Ranger's Seal",
+   "Delver Ranger Mührü"
+  ],
+  [
+   "Delver Priest's Seal",
+   "Delver Priest Mührü"
+  ],
+  [
+   "Delver Rogue's Seal",
+   "Delver Rogue Mührü"
+  ],
+  [
+   "Less damage taken",
+   "Alınan hasar azalır"
+  ],
+  [
+   "Set bonus won",
+   "Kazanılan takım bonusu"
+  ],
+  [
+   "Set bonus lost",
+   "Yitirilen takım bonusu"
+  ],
+  [
+   "You meet the boss rested",
+   "Boss'un karşısına dinlenmiş çıkarsın"
   ]
  ]
 }

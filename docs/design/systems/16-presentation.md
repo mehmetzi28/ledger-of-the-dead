@@ -188,6 +188,10 @@ nothing there rolls, spends or changes the save (`L_Living` in `game/living.gd` 
   their landmark whether the keeper still stands (R120).
 - **The camp.** Some of the dead pace a watch, dig at the open grave or spar; the rest keep to the fire.
 
+**Few words, but the numbers stay** (Mehmet, 2027-01-01, after playing the won room of R118). Every page keeps to few words: signs, names, a short line, the explanation on hover. But **a number that
+drives a choice stays in view, never only on hover**: what a body would rise as, what a piece changes, what a press costs and its chance. Where a thing would take another's place, the difference
+stands beside it in green or red.
+
 **The valley pages (B1).** Built like the fight screen: pictures first, the words on hover, rules behind *How it works*.
 
 - **Gates.** One row of doorways, one per gate: rank, boss, level for you in its colour, a diamond per difficulty
@@ -211,8 +215,9 @@ The rules side is `gates_board` and `gate_panel` in `game/screens.gd`, drawn by 
 - **Town.** Every building is a picture with its level on it: a green arrow where you can build, a red sign where it is
   damaged or unpaid, a green dot where something waits. Pressing one (`bsel`) opens its card below: now, next level,
   siege perk, price, its own work. The dread is one card at the end, its rules behind the "?".
-- **A won room (R118).** From the top: the road and the gains, the fallen (one line and one *Raise* a body), what happened between rooms, the
-  doors, the spoils (an arrow against the piece you wear), and your army folded. The rest is on hover.
+- **A won room (R118).** From the top: the road and the gains, the fallen (one *Raise* a body, and under it what would rise: level, attack, health, traits), what happened
+  between rooms, the doors with what you get back on the way, the spoils (each number with its change from the piece you wear), and your army folded. Explanations are on hover
+  ([R118](../rounds/R118-simple-pages.md)).
 - **Siege night (R118).** The waves as faces, the roads, and one drawer at a time for the building you guard and the two on the wall.
 - **Siege.** One strip above the buildings: when, which tier, a sign for each work, lit once it stands. Pressing it
   (`sgopen`) opens the waves, the roads and the works for sale.
@@ -260,7 +265,7 @@ The rules side is `game/screens_army.gd`, the drawing `scripts/screens_army.gd`.
   found one line, the rest on hover.
 - **Gear.** Your figure (one body, handed from page to page by `main.gd` `seat_hero_figure`), your three pieces, the
   sets they wake and three banners for the loadouts. The bag is pictures; name, numbers and stats are on hover. The card
-  compares with what you wear and holds every deed; Enchant and the heart swap turn it into its bonus lines, each with
+  compares with what you wear, set bonuses won and lost included (`L_UiPanels.swap`), and holds every deed; Enchant and the heart swap turn it into its bonus lines, each with
   its own buttons. Dragging a piece onto the figure is `equip`, off it `unequip`. What a full bag left behind is one row of tiles over
   the bag, in town and only when there is any; a press takes a piece, the tile at its end turns to the next rowful (`_behind`, R117).
 - **Heartforge.** Heart, slot, lines on the left; the piece they make, its sockets and its price on the right. The
