@@ -113,7 +113,7 @@ one that cannot be paid loses its top level (and a level-5 pick) until a dawn pa
 Room 1 has 2 foes, room 2 has 3, later rooms 3-4; the boss brings 2-3 adds. Foe level is the gate's `RK.lv` plus half
 the room index (+2 for the boss). At most one mender per room. After each room: XP is banked, loot lands in the bag,
 gold and trophies bank, minions get half the room's XP, downed minions shatter or bind back, then the raise screen
-(bodies), maybe an event (30%), and the doors, all on one page ([R118](../rounds/R118-simple-pages.md)). Between rooms you heal 15% HP, 25% mana, minions 20%.
+(bodies), maybe an event (30%), and the doors, all on one page with the numbers of each choice in view ([R118](../rounds/R118-simple-pages.md)). Between rooms you heal 15% HP, 25% mana, minions 20%.
 
 **Doors** (`game_gate_rules.gd`: `DOORS`, `rollDoors`, `preRooms`). After each non-boss room you pick from the ordinary
 passage plus one or two of: a bloodied arch (foes +25%, gear x2, gold +50%), a quiet ossuary (rest 40%), a sealed vault

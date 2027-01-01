@@ -1,9 +1,11 @@
 # R118. Simple pages
 
 **Status** (2027-01-01): **built** (#345), as written here. No rule, number, random roll or save field is new.
+Section 1 is as it stands since #348 (version 2027.1.6).
 
 **Goal.** The three places that asked for the most reading say it with pictures: the page after a won room, the night of a siege and the
 guide's card. Whatever left the page is on hover, and every press is still there.
+The counts are of the first build; the won room shows more numbers now.
 
 | Page | Words before | after | Buttons before | after |
 |---|---|---|---|---|
@@ -14,16 +16,28 @@ guide's card. Whatever left the page is on hover, and every press is still there
 ## 1. The page after a won room
 
 Data: `ui_screens.raiseHTML` with the pieces in `game/screens.gd` (`win_place`, `fallen_place`, `event_place`, `doors_place`, `spoil_place`,
-`spoil_notes`, `army_fold`); drawing: `scripts/screens.gd`. From the top:
+`spoil_notes`, `army_fold`); drawing: `scripts/screens.gd`.
 
-1. **The road and the gains**: the run's rooms as pips, then XP, gold, trophies and a level gained as signs.
-2. **The fallen**, one line a body: its face in a ring of its chance, its name, one *Raise* button with chance and mana. Salts, releasing its
-   spirit and the embalmer's jar are small signs beside it. The heading holds *Raise the best*, and with a full army says so and offers to release
-   the weakest (it asks twice) or to raise all to the Reserve.
+**Why it changed** (#348): Mehmet played it and said it had been simplified too much; what he missed after a won room was the numbers and stats. The words stayed few, the numbers came back
+into view: [16](../systems/16-presentation.md), "Few words, but the numbers stay". From the top:
+
+1. **The road and the gains**: the run's rooms as pips, then XP (and how much is left to the next level), a level gained, gold, each trophy by
+   name and number, and your health and mana.
+2. **The fallen**: each body's face in a ring of its chance, its name, one *Raise* button with chance and mana. Salts (with the chance they give), releasing its
+   spirit and the embalmer's jar are small signs beside it. Under them **what would rise** (`risen`): rank, role, level, attack and health, how it died with its percent, and the
+   traits it brings (`_brings`). A trait still to be drawn is left out, so what rises is this or a little better. With one or two bodies the face is larger and a trait says what it does.
+   The heading holds *Raise the best* and how many Grave Salts you have. With a full army it says how full (8/8), shows your weakest in the same numbers with
+   *Release* (it asks twice), holds each body's attack and health against it in green or red, or offers to raise all to the Reserve.
 3. **What happened between rooms**: a sign, a name, its choices; the story on hover.
-4. **The way on**: the doors as cards with the faces behind them, or one main button (the gate, the necropolis, up or down).
-5. **The spoils**, one line each: an arrow up or down against the piece you wear, and the press to wear it. The full card on hover.
+4. **The way on**: the doors as cards with the faces behind them, or one main button (the gate, the necropolis, up or down). Above the doors, the health and mana
+   you get back on the way.
+5. **The spoils**: the piece's kind and how many of its set you wear, each of its numbers with the change from the piece you wear in green or red, a set bonus won or lost, the one thing it
+   does besides, and the press to wear it. That press is gold when the piece is of a higher tier and nothing gets worse. The full card on hover.
 6. **Your army**, the whole army page, folded.
+
+**Found on the way, and fixed**: the difference between two pieces left out set bonuses, here, in the bag and on the market (the last two older); all three now ask `swap` in `ui_panels.gd`,
+which works it out from a copy of what you wear. One stat could show twice. The boss door named the ordinary healing before the first gate is won, though you meet that boss rested.
+Ten trophies had no Turkish name.
 
 ## 2. The night of a siege
 

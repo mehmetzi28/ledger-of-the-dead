@@ -190,7 +190,8 @@ a small light seen through the ribs. Green, paler for a clean body, white for a 
 - **Mehmet's verdict** (2026-12-22): the packs go; everything is redone as our own models (rounds O1 to O11 above).
 - **Reading load (R103)**: a long explanation goes on hover (`screens._brief`, `_hint`, `Gothic.wrap_tip`) or into a
   closed How it works fold (`L_Inside._fold_ledes`, native client only), never as a paragraph above what you can do.
-  Keep new screens to that: a sign and a short line, the rest one hover away.
+  Keep new screens to that: a sign and a short line, the rest one hover away. Numbers are not reading load: one that
+  drives a choice stays in view ([16](systems/16-presentation.md), "Few words, but the numbers stay").
 - **Pages that are still text**: the Codex, help and settings (reference text, fine as pages) and the Heartforge's
   reforge swap.
 

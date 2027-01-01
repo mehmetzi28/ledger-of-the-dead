@@ -94,6 +94,7 @@ Outside the redo: music, sounds and the two fonts, which Blender can't make. The
 
 Mehmet named "Menus and text" the weakest part and chose to **redesign the layouts**, not trim them. The fight screen
 (R115) set the pattern: pictures with keys, words on hover, rare things folded into a tray, facts shown on the thing itself. No rule changes.
+Since 2027-01-01: a number that drives a choice stays in view, never only on hover ([16](systems/16-presentation.md), "Few words, but the numbers stay").
 
 | # | Round | What is wrong today | What it should be |
 |---|---|---|---|
@@ -162,6 +163,7 @@ move has its Turkish name, what does not fit a full bag waits in town, and refus
   another game ran, so its limit of 5% is not proven. Measure the old and the new build in turn on a quiet PC, then look for the reason.
 - **Show the seven landmarks without names** to somebody who has never seen them: can they tell the gates apart, and which keepers have fallen?
 - **Your party on the valley map**: at Vane Abbey it stands off the road beside a bush, and at the end of every walk it turns round in one frame (`world.gd` `_walk` sets `rotation.y`; older than R120).
+- **The goal "wear the better gear in your bag"** (`betterGear()` in `ui_panels.gd`) goes by tier alone, so it can recommend a piece with worse numbers. `swap` now knows the real difference.
 - **For the Art Director**: the spirit of *Release its spirit* (`arena._ghost_up`) is a plain flat ball up close.
 - **A small one, to ride along with the next round** (found in R118's test): the rare audio crash (`Sound.loud`) has a smaller exposure left: the 3D voices (the hunter's keys, the rival's noise), whose loudness the engine gives itself.
 
@@ -276,6 +278,7 @@ Phase 11 rounds join this table as they merge.
 | Simple pages | R118 | (#345) | the page after a won room, the night of a siege and the guide's cards are read by their pictures, with the rest on hover; a siege night shows your town from above with their camp on the chosen road; stopping a gathering blow has its banner ([spec](rounds/R118-simple-pages.md)) |
 | Days feed nights | R119 | #346 | version 2027.1.4: each gate's run by day brings a supply of its own, whoever holds a room has something ready, and your god gives the night one rule; the day's buttons show it as signs. A night loaded from a save no longer lays the raised and burnt down again, and whoever is lost at night no longer comes home ([spec](rounds/R119-days-feed-nights.md)) |
 | The valley | R120 | #347 | version 2027.1.5: the valley map fades into mist instead of ending at a cut edge, and each gate has a landmark of its own, lit while its keeper stands, dark and broken once he has fallen by night. The woods no longer move the second time the map is drawn ([spec](rounds/R120-the-valley.md)) |
+| The won room's numbers | after R120 | #348 | version 2027.1.6, after Mehmet played: the page after a won room shows its numbers again: what each body would rise as, what each piece changes with set bonuses in, what you get back on the way. A number that drives a choice stays in view, on every page ([R118](rounds/R118-simple-pages.md), section 1) |
 
 ## Ride-alongs
 
