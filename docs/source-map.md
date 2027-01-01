@@ -13,7 +13,7 @@ JavaScript names. How the halves fit together: [design/07-godot.md](design/07-go
 | `godot/data/` | The fixed tables as JSON (`<file>.json` per rules file, `tr.json` for Turkish), read with `J.data()`. Edited by hand. |
 | `godot/scripts/` | The client: what the player sees and hears (below). Uses `preload` consts, not `class_name`. |
 | `godot/tests/` | The tests (one file per system, harness `game_tests.gd`), the balance bot (`balance_test.gd`) and the save fixtures (`fixtures/saves/day26.json`, `day101.json`). |
-| `godot/dev/` | Runners: `tests.gd`, `bots.gd`, `viewcheck.gd`, `textcheck.gd`, `gallery.gd`, `boot.gd`, `pagebench.gd`, `split.gd`, `profile.py`; `film.gd` and `trailer.py` film and cut the trailer (`docs/design/21-showing.md`). |
+| `godot/dev/` | Runners: `tests.gd`, `bots.gd`, `viewcheck.gd`, `textcheck.gd` (every text readable and whole, every symbol with words under the pointer), `gallery.gd`, `boot.gd`, `pagebench.gd`, `split.gd`, `profile.py`; `film.gd` and `trailer.py` film and cut the trailer (`docs/design/21-showing.md`). |
 | `godot/art/` | `own/` (our models, built by `godot/dev/blender/`), `vfx/` (effect sheets, by `effects.py`). |
 | `godot/fonts/` | Cinzel and EB Garamond (OFL). |
 | `docs/design/` | The game design document. `docs/tuning.md`: difficulty constants and their history. |
@@ -120,6 +120,7 @@ JavaScript names. How the halves fit together: [design/07-godot.md](design/07-go
 - `tr.gd`: the Turkish tables `TR_DICT` and `TR_RX`
 - `ui_view.gd`: Turkish lookup, view settings, save files
 - `ui_icons.gd`: all icons and painted bosses
+- `ui_signs.gd` (`L_UiSigns`): what every symbol says under the pointer, its name and one short line, in the player's language
 - `ui_panels.gd`: item cards, `swap` (what wearing a piece would change, sets included: the won room, the bag and the market), the rail: status, What next, the Board's rail, notices; saves, the New Game+ pickers, Codex helpers of its systems
 - `ui_codex.gd`: the Codex only
 - `ui_map.gd`: R19: the Valley map page (the 3D map is `godot/scripts/world.gd`), its node cards, dug bodies and Codex page
