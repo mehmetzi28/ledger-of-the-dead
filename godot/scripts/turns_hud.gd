@@ -22,7 +22,8 @@ var early := false          # the bar is on show while the foes still move
 var hover := ""             # the fighter under the pointer
 var look := ""              # the tile under the pointer: whom that move reaches
 var late := []              # presses made early, played when the foes are done
-var _since := 0             # when this bar came up
+var _since := 0             # when this bar was first on the screen; -1: not yet
+var _came := 0              # the frame it was made in
 var _want := ""             # the foe last chosen by hand
 var _pick := ""             # the target chosen in this turn, by key or stick
 var _view := {}
@@ -133,7 +134,9 @@ func _open() -> void:
 	armed = ""
 	look = ""
 	_pick = ""
-	if not _idle or up != _by: _since = Time.get_ticks_msec()   # a Wait plays no turn either, but the next one is up
+	if not _idle or up != _by:   # a Wait plays no turn either, but the next one is up
+		_since = -1
+		_came = Engine.get_process_frames()
 	_drawn = {}
 	main._draw_actions()
 	main._set_acts_enabled(true)
@@ -159,7 +162,7 @@ func drawn() -> bool:   # the bar on show is already the one for this state
 
 ## Is a press made now meant for the one whose bar is on show?
 func fresh() -> bool:
-	return not on() or (up != "" and Time.get_ticks_msec() - _since >= LOCK)
+	return not on() or (up != "" and _since >= 0 and Time.get_ticks_msec() - _since >= LOCK)
 
 
 ## A press while the last one is still played: kept, and the foes hurry.
@@ -402,6 +405,8 @@ func _show_row(order: Array) -> void:
 func _process(dt: float) -> void:
 	if not visible:
 		return
+	if _since < 0 and Engine.get_process_frames() > _came:   # the frame it was made in is over, however long it took (frames run where nothing is drawn too)
+		_since = Time.get_ticks_msec()
 	var w := 1.0 - exp(-dt / maxf(Engine.time_scale, 0.05) * 14.0)
 	for k in _faces.keys():
 		var f: Dictionary = _faces[k]
@@ -488,6 +493,7 @@ func check(rnd: RandomNumberGenerator, bad: Array) -> void:
 	elif is_same(main.state, was):
 		bad.append("a press did nothing (%s)" % who)
 	var next_: Dictionary = main.state
+	OS.delay_msec(LOCK + 50)   # a slow PC: the press before took longer than the lock, and the next bar has not been drawn yet
 	twice.call()
 	if late.size() > (1 if kept else 0) or not is_same(main.state, next_):
 		bad.append("a second press acted for the next fighter (after %s)" % who)
