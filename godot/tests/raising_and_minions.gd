@@ -3621,6 +3621,39 @@ static func _rise() -> void:
 			S_["reserve"] = range(int(L_GamePhasesTown.reserveMax())).map(func(_i): return J.fcall(J.g(h, "mkMinion"), [{}]))
 		S_.player.mana = 1000.0
 		shut.call("raise", "raisesalt", null)])
+	J.fcall(test, ["A won room shows what each body would rise as, to the number, and looking rolls and changes nothing", func():
+		J.fcall(J.g(h, "fresh"), [20.0])
+		var S_: Dictionary = L_GameData.S
+		S_.firstRaise = 0.0
+		S_["salts"] = 3.0
+		var bodies := [LT_GameTests.corpse({"cd": "undone", "lvl": 7.0, "rankI": 1.0}), LT_GameTests.corpse({"cd": "mangled", "role": "mender", "lvl": 12.0}),
+			LT_GameTests.corpse({"cd": "tainted", "elite": true, "aff": ["vampiric"], "lvl": 9.0}), LT_GameTests.corpse({"cd": "clean", "role": "vanguard", "recl": 1.0, "lvl": 3.0})]
+		LT_GameTests.raiseScene(bodies)
+		S_.player.mana = 1000.0
+		var rolls := [0]
+		J.sk(J.builtin("Math"), "random", func(): rolls[0] += 1; return 0.0)
+		var before := JSON.stringify(S_)
+		L_Screens.reset()
+		L_UiScreens.raiseHTML()
+		L_Screens.data()
+		J.fcall(eq, [[rolls[0], JSON.stringify(S_) == before], [0, true]])
+		var shown: Array = L_Screens._lists.keys().filter(func(k): return str(k).begins_with("corpse:")).map(func(k): return L_Screens._lists[k])
+		J.fcall(eq, [shown.size(), 4])
+		J.fcall(eq, [[shown[0].salt, shown[0].brings[0].pc], [int(L_GameRuns.saltChance(bodies[0])), 10]])
+		for i in 4:
+			L_GameRuns.tryRaise(bodies[i].id)
+			var m = L_GamePhasesTown.findMinion(bodies[i].mu)
+			J.fcall(eq, [[shown[i].lv, shown[i].stats[0].n, shown[i].stats[1].n], [int(m.lvl), int(m.atk), int(m.maxHp)], bodies[i].cd])
+		J.fcall(J.g(h, "fix"), [0.5])
+		# a full army: each number against the one who would go
+		while L_GameSkillsMarket.armyUsed() < L_GamePlayer.slots(): J.fcall(J.g(h, "mkMinion"), [{}])
+		LT_GameTests.raiseScene([LT_GameTests.corpse({"cd": "undone", "lvl": 15.0})])
+		L_Screens.reset()
+		L_UiScreens.raiseHTML()
+		var w = L_GameRuns.weakest()
+		var st: Array = L_Screens._lists[L_Screens._lists.keys().filter(func(k): return str(k).begins_with("corpse:"))[0]].stats
+		J.fcall(eq, [[st[0].d, st[1].d], [int(st[0].n - w.atk), int(st[1].n - w.maxHp)]])
+		J.fcall(eq, [[L_Screens._lists.fallen.weak.name, L_Screens._lists.fallen.weak.stats[1].n], [w.nick, int(w.maxHp)]])])
 	J.fcall(test, ["A minion that grows a stage gets a new body, and a raise ended early is over", func():
 		var A: Script = load("res://scripts/arena.gd")
 		var f = A.Figure.new()

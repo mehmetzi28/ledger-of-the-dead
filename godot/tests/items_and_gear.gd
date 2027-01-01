@@ -1586,6 +1586,24 @@ static func _behind() -> void:
 			J.fcall(J.g(h, "fix"), [0.5])
 			from[k].call()
 			J.fcall(eq, [L_GameData.S.behind.size(), 1, k])])
+	J.fcall(test, ["A piece won shows each of its numbers and the difference to the one worn, lost ones too", func():
+		J.fcall(J.g(h, "fresh"), [20.0])
+		var S_: Dictionary = L_GameData.S
+		S_.equip.weapon = {"u": 801.0, "id": "1-wa", "ro": [["will", 3.0]]}
+		var it := {"u": 802.0, "id": "3-wa", "ro": [["crit", 4.0]]}
+		L_Screens.reset()
+		L_Screens.spoil_place(it)
+		var sp: Dictionary = L_Screens.item_card(0).spoil
+		var a = L_GameData.itStats(it)
+		var b = L_GameData.itStats(S_.equip.weapon)
+		var all := {}
+		for k in a.keys() + b.keys(): all[k] = int(J.n(a.get(k, 0.0)) - J.n(b.get(k, 0.0)))
+		J.fcall(eq, [sp.stats.map(func(x): return x.d).reduce(func(x, y): return x + y, 0), all.values().reduce(func(x, y): return x + y, 0)])
+		J.fcall(ok, [sp.stats.size() == all.size() and sp.stats.any(func(x): return x.n == 0 and x.d == -3) and sp.pow.begins_with("Blade")])
+		S_.equip.weapon = null
+		L_Screens.reset()
+		L_Screens.spoil_place(it)
+		J.fcall(ok, [L_Screens.item_card(0).spoil.stats.all(func(x): return x.d == 0), "nothing worn, nothing to hold it against"])])
 
 static var _RE0 = J.re("bag is full", "")
 static var _RE1 = J.re("class=\"up\"", "")

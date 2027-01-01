@@ -2599,7 +2599,59 @@ func _chance_ring(ic: Dictionary, px: int, ch: float, _rc: Color, dim: bool) -> 
 	return box
 
 
-func _corpse(d: Dictionary, width: float) -> Control:   # a fallen body on one line: its face in the raise-chance ring, its name, the raise, a sign for each small deed
+func _signed(v: int, unit := "") -> String:   # +30, −1,200, +4% (+%4 in Turkish)
+	return ("+" if v >= 0 else "−") + (Gothic.pct(absi(v)) if unit == "%" else num(absi(v)))
+
+
+func _numb(x: Dictionary, plus := false) -> Control:   # one number: its sign, how much, and in green or red what it is over or under
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 4)
+	h.tooltip_text = Gothic.wrap_tip(str(x.get("tip", "")))
+	h.mouse_filter = Control.MOUSE_FILTER_PASS
+	var g := TextureRect.new()
+	g.texture = main._pic(x.get("ic", {}))
+	g.custom_minimum_size = Vector2(15, 15)
+	g.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	g.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	g.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	g.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.add_child(g)
+	var n := int(x.get("n", 0))
+	var d := int(x.get("d", 0))
+	if n != 0 or d == 0:
+		h.add_child(_label((_signed(n, str(x.get("u", ""))) if plus else num(n)) + ("/" + num(x.of) if x.has("of") else ""), Gothic.BONE, Gothic.NOTE, null, false))
+	if d != 0:
+		h.add_child(_label(_signed(d, str(x.get("u", ""))) if n == 0 or not plus else "(" + _signed(d, str(x.get("u", ""))) + ")", main.OK if d > 0 else main.BAD, Gothic.NOTE, null, false))
+	return h
+
+
+func _who(d: Dictionary) -> HFlowContainer:   # a fighter in numbers, a body or one of yours: rank, role, level, attack, health, and what it brings
+	var f := HFlowContainer.new()
+	f.add_theme_constant_override("h_separation", 9)
+	f.add_theme_constant_override("v_separation", 2)
+	f.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	f.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	f.add_child(_label(str(d.get("rank", "")), _rank_col(int(d.get("ri", 0))), Gothic.TEXT, Gothic.heading_font(), false))
+	f.add_child(_label(str(d.get("role", "")), ROLE_COL.get(str(d.get("rc", "")), Gothic.DIM), Gothic.NOTE, null, false))
+	f.add_child(_label("%s %d" % [str(d.get("l_lv", "Lv")), int(d.get("lv", 0))], Gothic.DIM, Gothic.NOTE, null, false))
+	for x in d.get("stats", []):
+		f.add_child(_numb(x))
+	for b in d.get("brings", []):
+		f.add_child(_bring(b))
+	return f
+
+
+func _bring(b: Dictionary) -> Control:   # how it died in green or red, a trait on its plate
+	var up := int(b.get("up", 0))
+	if b.get("trait", false):
+		return _chip({"n": b.n, "tip": b.get("tip", "")}, false)
+	var l := _label(str(b.n) + (" " + _signed(int(b.pc), "%") if b.has("pc") else ""), main.OK if up > 0 else main.BAD, Gothic.NOTE, null, false)
+	l.tooltip_text = Gothic.wrap_tip(str(b.get("tip", "")))
+	l.mouse_filter = Control.MOUSE_FILTER_PASS
+	return l
+
+
+func _corpse(d: Dictionary, width: float) -> Control:   # a fallen body: its face in the raise-chance ring, its name, the raise, a sign for each small deed; under them what would rise, in numbers
 	var tried: bool = d.get("tried", false)
 	var ok := str(d.get("result", "")) == "raised"
 	var gold: bool = d.get("elite", false) or d.get("boss", false)
@@ -2629,17 +2681,26 @@ func _corpse(d: Dictionary, width: float) -> Control:   # a fallen body on one l
 	card.add_theme_stylebox_override("panel", _slim(card.get_theme_stylebox("panel")))
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	card.tooltip_text = Gothic.wrap_tip(tip)
+	var few: bool = not d.get("many", false)   # one or two bodies: a larger face, and what its trait does in words
+	var px := 54 if few else 38
+	var out := HBoxContainer.new()
+	out.add_theme_constant_override("separation", 7)
+	card.add_child(out)
+	out.add_child(_chance_ring(d.get("ic", {}), px, float(d.get("ch", 0)), Gothic.BONE, false))
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 2)
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	out.add_child(v)
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 7)
-	card.add_child(row)
-	var ring := _chance_ring(d.get("ic", {}), 38, float(d.get("ch", 0)), Gothic.BONE, false)
-	row.add_child(ring)
+	row.add_theme_constant_override("separation", 4)
+	v.add_child(row)
 	var nm := _label(str(d.get("name", "")), Gothic.GOLD if gold else Gothic.BONE, Gothic.TEXT, Gothic.heading_font())
 	nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	nm.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	nm.custom_minimum_size.x = 90
 	nm.add_theme_constant_override("line_spacing", TILE_GAP)
-	nm.size = Vector2(width - 250.0 - 41.0 * (btns.size() - 1), 42)   # what the ring and the buttons leave: a name that wants a third line steps down
+	nm.size = Vector2(width - 200.0 - px - 38.0 * (btns.size() - 1) - (32.0 if btns.any(func(b): return str(b.a).ends_with("salt")) else 0.0), 42)   # what the ring and the buttons leave: a name that wants a third line steps down
 	if not _holds(nm, Gothic.TEXT):
 		nm.add_theme_font_size_override("font_size", Gothic.NOTE)
 	row.add_child(nm)
@@ -2666,15 +2727,20 @@ func _corpse(d: Dictionary, width: float) -> Control:   # a fallen body on one l
 				big.add_theme_stylebox_override(st, sb)
 			row.add_child(big)
 		else:
-			row.add_child(_deed(b, {"raisesalt": ["coin", "salt"], "raiseressalt": ["coin", "salt"], "cutrel": ["cb", "soul"], "embkeep": ["own", "jar"]}.get(a, ["rec", "minion"]), full))
+			row.add_child(_deed(b, {"raisesalt": ["coin", "salt"], "raiseressalt": ["coin", "salt"], "cutrel": ["cb", "soul"], "embkeep": ["own", "jar"]}.get(a, ["rec", "minion"]), full, Gothic.pct(int(d.get("salt", 0))) if a.ends_with("salt") else ""))
+	v.add_child(_who(d))
+	if few:
+		for b in d.get("brings", []):
+			if str(b.get("say", "")) != "":
+				v.add_child(_label(str(b.say), Gothic.DIM, Gothic.NOTE))
 	return card
 
 
-func _deed(b: Dictionary, sg: Array, tip: String) -> Button:   # a small deed as its sign alone; its words on hover
+func _deed(b: Dictionary, sg: Array, tip: String, much := "") -> Button:   # a small deed as its sign, with its number if it has one; its words on hover
 	var t := Button.new()
 	t.focus_mode = Control.FOCUS_NONE
 	t.disabled = not bool(b.get("on", true))
-	t.custom_minimum_size = Vector2(34, 36)
+	t.custom_minimum_size = Vector2(34 if much == "" else 66, 36)
 	t.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	t.tooltip_text = Gothic.wrap_tip(tip)
 	_tile_look(t, false, Gothic.GOLD)
@@ -2684,6 +2750,15 @@ func _deed(b: Dictionary, sg: Array, tip: String) -> Button:   # a small deed as
 	var g := Control.new()
 	g.set_anchors_preset(Control.PRESET_FULL_RECT)
 	g.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if much != "":
+		g.anchor_right = 0.0
+		g.offset_right = 28.0
+		var l := _label(much, col, Gothic.NOTE, null, false)
+		l.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		l.offset_left = 27.0
+		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		t.add_child(l)
 	g.draw.connect(func():
 		if str(sg[1]) == "jar": _jar(g, g.size / 2.0, 11.0, col)
 		elif str(sg[0]) == "coin": _coin_glyph(g, str(sg[1]), g.size / 2.0, 11.0, col)
@@ -2730,10 +2805,45 @@ func _fallen(d: Dictionary) -> Control:   # the fallen's heading: a full army an
 		l.tooltip_text = Gothic.wrap_tip(str(d.get("full_tip", "")))
 		l.mouse_filter = Control.MOUSE_FILTER_PASS
 		f.add_child(l)
-	for k in ["free", "best"]:
-		if d.has(k):
-			f.add_child(_low(_btn(d[k])))
-	return f
+	if d.has("best"):
+		f.add_child(_low(_btn(d.best)))
+	if d.has("salts"):
+		var s := HBoxContainer.new()
+		s.add_theme_constant_override("separation", 3)
+		s.tooltip_text = Gothic.wrap_tip(str(d.get("salts_tip", "")))
+		s.add_child(_sign_box(["coin", "salt"], 22, Gothic.BONE))
+		s.add_child(_label("×" + num(d.salts), Gothic.BONE, Gothic.NOTE, null, false))
+		f.add_child(s)
+		f.move_child(s, 1)
+	if not d.has("weak"):
+		return f
+	var v := VBoxContainer.new()   # a full army: whom to let go, in the same numbers as the bodies under it
+	v.add_theme_constant_override("separation", 6)
+	v.add_child(f)
+	var card := _card_box(main.BAD, 3)
+	card.add_theme_stylebox_override("panel", _slim(card.get_theme_stylebox("panel")))
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.add_child(card)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	card.add_child(row)
+	var fr: Control = main._pic_frame(d.weak.ic, 38)
+	fr.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(fr)
+	var w := VBoxContainer.new()
+	w.add_theme_constant_override("separation", 2)
+	w.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	w.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(w)
+	var top := HFlowContainer.new()
+	top.add_theme_constant_override("h_separation", 6)
+	top.add_child(_label(str(d.weak.name), Gothic.BONE, Gothic.TEXT, Gothic.heading_font(), false))
+	for b in d.weak.brings:
+		top.add_child(_chip(b))
+	w.add_child(top)
+	w.add_child(_who(d.weak.merged({"brings": []}, true)))
+	row.add_child(_low(_btn(d.free)))
+	return v
 
 
 func _event(d: Dictionary) -> Control:   # something between rooms: its sign, its name, its choices; its story on hover
@@ -2759,7 +2869,7 @@ func _event(d: Dictionary) -> Control:   # something between rooms: its sign, it
 	return card
 
 
-func _spoil(c: Dictionary) -> Control:   # a piece won in this room: its picture, its name, better or worse, the press to wear it; its card on hover
+func _spoil(c: Dictionary) -> Control:   # a piece won in this room: its picture, its name, its numbers against the piece worn, the one thing it does; its card on hover
 	var tc: Color = main.TIER_COL[clampi(int(c.get("tier", 0)), 0, main.TIER_COL.size() - 1)]
 	var card := _card_box(tc, 3)
 	card.add_theme_stylebox_override("panel", _slim(card.get_theme_stylebox("panel")))
@@ -2768,18 +2878,25 @@ func _spoil(c: Dictionary) -> Control:   # a piece won in this room: its picture
 	for n in c.get("body", []):
 		tip += "\n" + page._plain(n)
 	card.tooltip_text = Gothic.wrap_tip(tip)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 3)
+	card.add_child(v)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
-	card.add_child(row)
-	var fr: Control = main._pic_frame(c.get("ic", {}), 32)
+	v.add_child(row)
+	var fr: Control = main._pic_frame(c.get("ic", {}), 38)
 	fr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	(fr.get_child(0) as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fr.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(fr)
 	var nm := _label(str(c.get("name", "")), tc.lerp(Gothic.BONE, 0.15), Gothic.TEXT, Gothic.heading_font())
-	nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	nm.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(nm)
+	var names := VBoxContainer.new()
+	names.add_theme_constant_override("separation", 0)
+	names.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	names.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	names.add_child(nm)
+	names.add_child(_label(" · ".join(PackedStringArray(c.get("tags", []))) + str(c.spoil.get("set", "")), Gothic.DIM, Gothic.NOTE))
+	row.add_child(names)
 	var up := int(c.spoil.up)
 	if up != 0:
 		var g := Control.new()
@@ -2792,6 +2909,14 @@ func _spoil(c: Dictionary) -> Control:   # a piece won in this room: its picture
 			g.draw_polyline(PackedVector2Array([Vector2(4, 11 - up), Vector2(11, 11 - 8 * up), Vector2(18, 11 - up)]), col, 3.0))
 		row.add_child(g)
 	row.add_child(_low(_btn(c.spoil.btn)))
+	var f := HFlowContainer.new()
+	f.add_theme_constant_override("h_separation", 12)
+	f.add_theme_constant_override("v_separation", 2)
+	for x in c.spoil.get("stats", []):
+		f.add_child(_numb(x, true))
+	v.add_child(f)
+	if str(c.spoil.get("pow", "")) != "":
+		v.add_child(_label(str(c.spoil.pow), Color("c9a24a"), Gothic.NOTE))
 	return card
 
 
@@ -2889,6 +3014,12 @@ func _doors(d: Dictionary, width: float) -> Control:   # the next room's doors: 
 		g.add_child(card)
 	var all := VBoxContainer.new()
 	all.add_theme_constant_override("separation", 8)
+	var way := HBoxContainer.new()   # what you get back on the way
+	way.add_theme_constant_override("separation", 12)
+	way.add_child(_label(str(d.get("l_next", "")), Gothic.GOLD, Gothic.TEXT, Gothic.heading_font(), false))
+	for x in d.get("rest", []):
+		way.add_child(_numb(x, true))
+	all.add_child(way)
 	all.add_child(g)
 	if d.has("leave"):
 		var lb := _btn(d.leave)
@@ -4858,11 +4989,15 @@ func _win(d: Dictionary, _width: float) -> Control:   # the place and the run's 
 	g.add_theme_constant_override("h_separation", 16)
 	g.add_theme_constant_override("v_separation", 4)
 	if int(d.get("xp", 0)) > 0:
-		g.add_child(_gain("xp", "+" + num(int(d.xp)), str(L.get("xp", "XP")), Gothic.GOLD))
+		g.add_child(_gain("xp", "+" + num(int(d.xp)), str(L.get("xp", "XP")), Gothic.GOLD, str(L.get("to", "")).format({"n": num(int(d.get("need", 0))), "l": int(d.get("lvl", 0)) + 1})))
 	if int(d.get("ups", 0)) > 0:
 		g.add_child(_gain("up", str(L.get("up", "Level up")), "", Gothic.GOLD.lightened(0.2)))
 	if int(d.get("gold", 0)) > 0:
 		g.add_child(_gain("gold", "+" + num(int(d.gold)), str(L.get("gold", "gold")), COIN_COL.gold))
+	for x in d.get("have", []):
+		var hv := _numb(x)
+		hv.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		g.add_child(hv)
 	for t in d.get("tro", []):
 		var th := HBoxContainer.new()
 		th.add_theme_constant_override("separation", 4)
@@ -4871,10 +5006,9 @@ func _win(d: Dictionary, _width: float) -> Control:   # the place and the run's 
 		fr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		(fr.get_child(0) as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
 		th.add_child(fr)
-		if int(t.get("n", 1)) > 1:
-			var nl := _label("×%d" % int(t.n), Gothic.BONE, Gothic.NOTE, Gothic.body_font(), false)
-			nl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-			th.add_child(nl)
+		var nl := _label("%s ×%d" % [str(t.get("name", "")), int(t.get("n", 1))], Gothic.BONE, Gothic.NOTE, Gothic.body_font(), false)
+		nl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		th.add_child(nl)
 		g.add_child(th)
 	if g.get_child_count() > 0:
 		v.add_child(g)
@@ -4883,7 +5017,7 @@ func _win(d: Dictionary, _width: float) -> Control:   # the place and the run's 
 	return box
 
 
-func _gain(g: String, big: String, word: String, col: Color) -> Control:   # what the fight gave: its sign and how much; its word on hover
+func _gain(g: String, big: String, word: String, col: Color, more := "") -> Control:   # what the fight gave: its sign and how much; its word on hover
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 5)
 	h.tooltip_text = Gothic.wrap_tip(word if word != "" else big)
@@ -4908,6 +5042,10 @@ func _gain(g: String, big: String, word: String, col: Color) -> Control:   # wha
 	var l := _label(big, Gothic.BONE, Gothic.TEXT, Gothic.heading_font(), false)
 	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	h.add_child(l)
+	if more != "":
+		var ml := _label(more, Gothic.DIM, Gothic.NOTE, null, false)
+		ml.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		h.add_child(ml)
 	return h
 
 
