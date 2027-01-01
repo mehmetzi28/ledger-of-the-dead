@@ -1977,7 +1977,11 @@ func _apply(res: Dictionary) -> void:
 	var prev_mode := str(state.get("mode", ""))
 	var prev_room := int(state.get("run", {}).get("room", -1)) if state.has("run") else -1
 	var prev_turn := int(state.get("run", {}).get("turn", -1)) if state.has("run") else -1
+	var was := _where()
 	state = res.get("state", {})
+	if _where() != was and _say_tw:   # what was said belonged to the page before
+		_say_tw.kill()
+		_toast.modulate.a = 0.0
 	_sync_locale(str(state.get("lang", _menu_lang)))
 	if opts.has("wx") and state.get("wx") is Dictionary:   # R88: --wx=KIND[,SEASON] shows that weather (for shots)
 		var wk := str(opts.wx).split(",")

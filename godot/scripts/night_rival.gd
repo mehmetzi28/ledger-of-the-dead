@@ -96,8 +96,11 @@ func _strip(i: int) -> void:
 		r.get_node("Glint").visible = false
 	if not place._folk[i].is_empty():
 		place.change(i, "fallen")
-		while place._lying[i].size() > 1:
+		var stays: Node3D = place.lying(i, race.FELL[race.rules.gate].get(race.rules.what[i], [""])[-1])   # the one the rules will name
+		while place._lying[i].size() > (0 if stays else 1):
 			place.taken(i)
+		if stays:
+			place._lying[i].append(stays)
 	var at: Vector3 = place.put(i, Vector3(1.25, 0, -2.9))   # their candle, on whatever was at hand
 	place._own("skull_candle", at, 0.5, 0.62, r)
 	place._own("candle_low", at + Vector3(0.38, 0, 0.12), 0.0, 0.5, r)

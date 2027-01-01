@@ -601,6 +601,17 @@ static func _through(m: Dictionary, e: Dictionary, N: Dictionary, lines: Array) 
 		lines.append(["They call " + J.s(m.nick) + " " + EPI[k] + " now.", "ok"])
 
 
+const NO_ROOM := "There was gear too, but your bag is full."
+
+## The same for the night's end page, which is read before finish gives the gear out. His hoard is a piece a clear at least.
+static func no_room(over: String) -> String:
+	var S_: Dictionary = L_GameData.S
+	var hoard := over in ["won", "broke"]
+	if not S_.get("night") is Dictionary or not (hoard or over == "home"): return ""
+	var n: float = S_.inv.size() + J.length_(S_.night.r.loot) + (CLEARS if hoard else 0.0)
+	return NO_ROOM + L_GameRuns.WAITS if n > L_GameData.bagMax() else ""
+
+
 ## The night ends: {over: won, broke, home, fell or locked, loot, dead: who walked with you, taken: who was locked up,
 ## hold: {room: who holds it}, crack: who fell once, burnt: [{n, k}] whom the lantern had}. When it ends badly he takes one of those who hold a room, too.
 static func finish(e: Dictionary) -> void:
@@ -663,7 +674,7 @@ static func finish(e: Dictionary) -> void:
 		if gear > 0:
 			lines.append(["You bring home a piece of gear." if gear == 1 else "You bring home %d pieces of gear." % gear, "ok"])
 		if gear < r.loot.size():
-			lines.append(["There was gear too, but your bag is full." + L_GameRuns.WAITS, "bad"])
+			lines.append([NO_ROOM + L_GameRuns.WAITS, "bad"])
 	if good or rope:
 		L_GamePack.bring(S_, e.get("found", []))
 	if how in ["won", "broke"]:

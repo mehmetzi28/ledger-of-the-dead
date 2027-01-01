@@ -666,7 +666,9 @@ static func _top() -> void:
 		var S_: Dictionary = L_GameData.S
 		J.fcall(ok, [L_GameNights.begin(1.0, L_GameNights.roster(1.0).who.slice(0, 2).map(func(m): return m.uid))])
 		while S_.inv.size() < L_GameData.bagMax(): L_GameRuns.addItem("0-ta", null)
+		J.fcall(eq, [L_GameNights.no_room("home") + L_GameNights.no_room("fell"), ""])
 		S_.night.r.loot = ["0-wa"]
+		J.fcall(eq, [L_UiView.trText(L_GameNights.no_room("home")), "Teçhizat da vardı ama çantan dolu. Sığmayanlar kasabada bekliyor.", "the night's end page says so"])
 		L_GameNight.cmd({"do": "finish", "over": "home", "loot": 0.0, "dead": [], "taken": []})
 		J.fcall(eq, [str(L_GameData.S.behind[0]), str({"id": "0-wa"})])
 		J.fcall(J.g(h, "fresh"), [5.0])])
@@ -695,3 +697,29 @@ static func _top() -> void:
 		L_Screens.gate_panel(0)
 		J.fcall(eq, [L_Screens._lists.gpan.night.a, "nightpick"])
 		J.fcall(J.g(h, "fresh"), [5.0])])
+	LT_GameTests.test("At night the body the page names is the one that is taken (R117), and every shape can lie down and get up", func():
+		var G = LT_GameTests
+		var place = load("res://scripts/night_place.gd").new()
+		var room := Node3D.new()
+		var folk := []
+		for k in ["Stone Gargoyle", "Nave Stalker", "Stone Gargoyle", "Tunnel Rat"]:
+			folk.append(place._body({"kind": k, "key": k, "role": "striker", "mat": ["stone", "#8b857a"] if k == "Stone Gargoyle" else ["flesh", "#6a6458"]}, true, Vector3.ZERO, 0.0, room))
+		place._dress = [room]
+		place._folk = [folk.duplicate()]
+		place._lying = [[]]
+		place.change(0, "fallen", 1)
+		G.eq(place._folk[0], [folk[0]], "the first still stands")
+		place.change(0, "fallen")
+		G.eq(place.lying(0, "Nave Stalker"), folk[1], "by its kind, wherever it lies")
+		G.eq(place.lying(0, "Crypt Ghoul"), null, "nobody else goes for it")
+		place.change(0, "fallen")
+		place.taken(0, "Stone Gargoyle")
+		G.eq(place._lying[0].size(), 2, "and one at a time")
+		for m in folk:
+			if m.is_queued_for_deletion():
+				continue
+			m.lie("fall_front")   # the clip of another rig
+			G.ok(m.get_up(1.0), m.get_meta("kind") + " gets up")
+		room.free()
+		place.free()
+	)

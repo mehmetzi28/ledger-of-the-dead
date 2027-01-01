@@ -3590,6 +3590,37 @@ static func _rise() -> void:
 		S_.pacts = []
 		L_Inside.press("raise", lord.id)
 		J.fcall(ok, [L_GamePlayer.refused != null and L_GamePlayer.refused.m.begins_with("Not enough mana")])])
+	J.fcall(test, ["A shut raise button says why, as the rule does, with and without salts, in Turkish too", func():
+		J.fcall(J.g(h, "fresh"), [5.0])
+		var S_: Dictionary = L_GameData.S
+		S_.firstRaise = 0.0
+		S_["salts"] = 3.0
+		S_["build"] = {"crypt": 1.0}
+		LT_GameTests.raiseScene([LT_GameTests.corpse()])
+		var c: Dictionary = S_.run.corpses[0]
+		var tips := func() -> Array:
+			L_UiScreens.raiseHTML()
+			var out := []
+			for k in L_Screens._lists:
+				if str(k).begins_with("corpse:"): out = L_Screens._lists[k].acts.filter(func(b): return b is Dictionary and str(b.get("a")).begins_with("raise")).map(func(b): return [b.a, b.get("on", true), str(b.get("tip", ""))])
+			return out
+		S_.player.mana = 1000.0
+		J.fcall(eq, [tips.call(), [["raise", true, ""], ["raisesalt", true, "Uses one Grave Salts (3 left)"]]])
+		J.fcall(eq, [L_UiView.trText("Uses one Grave Salts (3 left)"), "Bir Mezar Tuzu harcar (3 kaldı)"])
+		var shut := func(act: String, salted: String, bench) -> void:
+			var t: Array = tips.call()
+			L_GameRuns.tryRaise(c.id, false, bench)
+			var m: String = L_GamePlayer.refused.m
+			J.fcall(eq, [t, [[act, false, m], [salted, false, m]]])
+			J.fcall(ok, [not L_UiView.trText(m).contains("Your") and not L_UiView.trText(m).contains("Not ") and not L_UiView.trText(m).contains("You "), L_UiView.trText(m)])
+		S_.player.mana = 0.0
+		shut.call("raise", "raisesalt", null)
+		while L_GameSkillsMarket.armyUsed() < L_GamePlayer.slots(): S_.army.append(J.fcall(J.g(h, "mkMinion"), [{}]))
+		if J.t(L_GamePhasesTown.reserveRoom()):
+			shut.call("raiseres", "raiseressalt", true)
+			S_["reserve"] = range(int(L_GamePhasesTown.reserveMax())).map(func(_i): return J.fcall(J.g(h, "mkMinion"), [{}]))
+		S_.player.mana = 1000.0
+		shut.call("raise", "raisesalt", null)])
 	J.fcall(test, ["A minion that grows a stage gets a new body, and a raise ended early is over", func():
 		var A: Script = load("res://scripts/arena.gd")
 		var f = A.Figure.new()

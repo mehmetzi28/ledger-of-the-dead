@@ -217,7 +217,7 @@ func boned() -> bool:
 func lie(fall := "") -> void:
 	_scattered = true
 	_act = ""
-	_fell = fall if fall != "" else _fall_of()
+	_fell = fall if _ap.has_animation(fall) else _fall_of()   # (a rig of its own knows only its own death)
 	position.y = ground
 	_ap.play(_fell, 0.0)
 	_ap.seek(_ap.get_animation(_fell).length - 0.01, true)

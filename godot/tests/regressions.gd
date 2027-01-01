@@ -717,7 +717,7 @@ static func _top():
 				["Takes 20% of your max mana and mends itself for 8% of its max HP. Every 4 turns", "Azami mananın %20'sini alır ve kendini azami canının %8'i kadar onarır. Her 4 turda bir"],
 				["Necrotic (raised in the Throne of Ash, its body rotten), Commander (from its evolution)", "Nekrotik (Throne of Ash içinde diriltildi, bedeni çürük), Komutan (evriminden)"],
 				["Juniper hits Plague Rat for 38 and poisons it and drains Bat for 12, then strikes again for 9.", "Juniper → Plague Rat: 38 hasar, zehirlendi, Bat hedefinden 12 emdi, sonra yeniden vuruyor: 9."],
-				["The Bishop of Teeth is frozen. The frost breaks its focus and Tithe of Teeth is lost.", "The Bishop of Teeth dondu. Ayaz odağını bozuyor ve Tithe of Teeth boşa gidiyor."],
+				["The Bishop of Teeth is frozen. The frost breaks its focus and Tithe of Teeth is lost.", "The Bishop of Teeth dondu. Ayaz odağını bozuyor ve Diş Öşrü boşa gidiyor."],
 				["The Orchard Mother scatters Seedfall. Every foe mends and Sap Weaver sprouts from the ground.", "The Orchard Mother Tohum Yağmuru saçıyor. Her düşman onarılıyor ve topraktan Sap Weaver filizleniyor."],
 				["Frost-wight Ash Praetorian falls.", "Ayaz Hortlağı Ash Praetorian düşüyor."], ["Dusk leads 2 on the Throne of Ash (Hard) tonight", "Dusk bu gece 2 kişiyle yürüyor: Throne of Ash (Zor)"],
 				["Dusk is back from the Throne of Ash (Hard): +2848 gold.", "Dusk döndü (Throne of Ash (Zor)): +2848 altın."],

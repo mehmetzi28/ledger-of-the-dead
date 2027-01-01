@@ -273,7 +273,7 @@ func _board(who: Array) -> void:
 	small = _soul("linnet", Vector3(-0.12, 0.02, 1.4), -0.55, _boat)
 	small.hold("hold", 0.0)
 	small.take_lamp(2.2, 6.0)
-	var at := [Vector3(-0.32, -0.15, -0.12), Vector3(0.34, -0.15, -0.14), Vector3(0.36, -0.15, 0.9)]
+	var at := [Vector3(-0.32, -0.15, -0.3), Vector3(0.34, -0.15, 0.2), Vector3(0.36, -0.15, 0.95)]   # nobody right behind another: you see them from the side
 	for k in who.size():
 		var m := _soul(who[k][0], at[k], who[k][2], _boat, true, who[k][1])
 		_hold(m, "sit")

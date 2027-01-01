@@ -728,6 +728,23 @@ static func _top() -> void:
 		eq.call(V.voice_for(full.slice(0, 3), "death", 2), 1, "then the oldest")
 		eq.call(V.voice_for([[2, "curse", 5], [2, "kill", 2]], "blade", 1), -1)
 		eq.call(V.voice_for([[2, "curse", 5], [2, "kill", 2]], "death", 2), 1, "one that matters is always heard"))
+	test.call("the hunter who has never lost gets back no more of his blow than a share of the health it found, and only in his shortened fight", func():
+		var back := func(never) -> Array:   # what an avenger with 10 HP left returns (30%), and what that share of 10 does to him
+			var k: String = field.call(["striker"], [foe.call({"boss": true, "role": "reaper", "atk": 50000.0})])[0]
+			var m: Dictionary = L_GameData.S.army[0]
+			var e: Dictionary = L_GameData.S.run.enemies[0]
+			m.merge({"spec": "avenger", "hp": 10.0}, true)
+			if never != null: e["never"] = never
+			e["it"] = {"k": "atk", "t": k}
+			L_GameRuns.foe_turn(e)
+			var lost: float = e.maxHp - e.hp
+			L_GameRuns.hurtFoe(e, 3.0, "phys")
+			return [lost, e.maxHp - e.hp - lost]
+		var his: Array = back.call(3.0)
+		ok.call(his[0] > 0.0, "something returns")
+		eq.call(his[0], his[1])
+		ok.call(back.call(null)[0] > 1000.0, "any other fight: of the whole blow")
+		eq.call(back.call(1.0)[0], back.call(null)[0], "and his own when it was not shortened"))
 	test.call("every word of it is in Turkish too", func():
 		var words: Array = T.STRIKE.values() + T.ROLE.values().map(func(x): return x[0]) + T.ROLE.values().map(func(x): return x[1])
 		for w in RegEx.create_from_string("return \"([A-Z][^\"]+)\"|\"([A-Z][^\"]+\\.)\"").search_all(FileAccess.get_file_as_string("res://game/game_turns.gd")):

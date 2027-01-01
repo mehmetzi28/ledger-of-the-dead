@@ -8,6 +8,7 @@ const Rules = preload("res://scripts/night_rules.gd")
 const Signs = preload("res://scripts/night_signs.gd")
 const Sides = preload("res://scripts/night_sides.gd")
 const Pack = preload("res://game/game_pack.gd")
+const Nights = preload("res://game/game_nights.gd")
 const PadS = preload("res://scripts/pad.gd")
 
 const BONE := Gothic.BONE
@@ -720,6 +721,8 @@ func _draw_end() -> void:
 	v.add_child(top)
 	top.add_child(Signs.sign_of("loot", 34, GOLD if good else RED))
 	top.add_child(_words(str(r.loot) if good else T.call("%d, lost" % r.loot), Gothic.HEAD, GOLD if good else RED))
+	var full := Nights.no_room(r.over) if not N.real.is_empty() else ""
+	if full != "": v.add_child(_para(T.call(full), RED, Gothic.NAME, 640.0))
 	var gap := Control.new()
 	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(gap)

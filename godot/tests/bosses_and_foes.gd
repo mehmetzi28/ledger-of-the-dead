@@ -2067,7 +2067,7 @@ static func _top():
 						"%s is lost.", "%s broken", "The frost breaks its focus and %s is lost.", "Rat King is frozen. The frost breaks its focus and %s is lost."]:
 					var t := J.s(L_UiView.trText(line.replace("%s", A.name)))
 					J.fcall(ok_5, [not t.contains(A.name) and t != line.replace("%s", A.name), t])
-			var named = J.re("\\b(" + "|".join(moves.map(func(A): return A.name).filter(func(n): return n != "Hunger")) + ")\\b", "")
+			var named = J.re("(?<!Ledger-)\\b(" + "|".join(moves.map(func(A): return A.name).filter(func(n): return n != "Hunger")) + ")\\b", "")
 			for e in L_Tr.TR_RX:   # and what the patterns themselves say ("The Hunger" is also a boss, whose name stays)
 				if not e[1] is String: continue
 				J.fcall(ok_5, [not J.mc_test(named, e[1]), e[1]])

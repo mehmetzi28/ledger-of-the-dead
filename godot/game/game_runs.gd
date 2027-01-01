@@ -1264,6 +1264,7 @@ static func foe_turn(e) -> int:
 	BLOW = {"n": (e.get("name") if e is Dictionary else J.g(e, "name")), "k": ("crit" if (crit_2 is Array or crit_2 is Dictionary or (crit_2 and crit_2 == crit_2)) else "hit")}
 	SAP = L_GameKits.hasKit(e, "sapper")
 	var felt = blowOn(tg_1, d_3, L_GameData.foeHitType(e))   # what the log says: the blow as it lands, before a ward
+	var had := J.n(J.g(tg_1, "hp"))
 	hurtAlly(tg_1, d_3, L_GameData.foeHitType(e))
 	SAP = false
 	BLOW = null
@@ -1278,6 +1279,7 @@ static func foe_turn(e) -> int:
 			if _o19 is Dictionary: _o19["hp"] = _t20
 			else: J.sk(_o19, "hp", _t20)
 			mark(e, 0.0, h_4)
+	if J.gt(J.g(e, "never"), 1.0): d_3 = minf(J.n(d_3), had)   # from here on d_3 is only what returns to him: in his shortened fight no more than the health it found
 	var ex = J.add(J.add(L_GameGateRules.foeOnHit(e, tg_1), L_GameKits.echoThorns(e, tg_1, d_3)), L_GameArmy.mfThorns(e, tg_1, d_3))
 	J.fcall(log_, [(((((((J.s((e.get("name") if e is Dictionary else J.g(e, "name"))) + " hits ") + J.s(("you" if J.eq((tg_1.get("id") if tg_1 is Dictionary else J.g(tg_1, "id")), "p") else nameOf(tg_1)))) + " for ") + J.s(felt)) + (((" (crit" + (", bleeding" if ((J.gt((tg_1.get("hp") if tg_1 is Dictionary else J.g(tg_1, "hp")), 0.0) and J.t((tg_1.get("dots") if tg_1 is Dictionary else J.g(tg_1, "dots")))) and J.t(J.g((tg_1.get("dots") if tg_1 is Dictionary else J.g(tg_1, "dots")), "bleed"))) else "")) + ")") if (crit_2 is Array or crit_2 is Dictionary or (crit_2 and crit_2 == crit_2)) else "")) + J.s(ex)) + "."), "bad"])
 	if ((J.eq((tg_1.get("id") if tg_1 is Dictionary else J.g(tg_1, "id")), "p") and J.t(L_GameData.hasFlag("thorns"))) and J.gt((e.get("hp") if e is Dictionary else J.g(e, "hp")), 0.0)):
@@ -2080,6 +2082,16 @@ static func _no_raise(r, m: String) -> void:
 	J.mc_push(J.g(r, "events"), {"m": m, "c": "bad"})
 	L_GamePlayer.refuse(m)
 
+## Why body c can not be raised now (bench: to the Reserve), or "": what a press is told, and what its shut button says.
+static func raise_why(c, r, bench = null) -> String:
+	if J.t(soulBound(c)): return J.s(J.g(c, "name")) + "'s soul is already bound to you."
+	if J.t(L_GameAbbey.quietLocked()): return "The Ledger is quiet. Nothing rises until your first gate clear of this cycle."
+	if J.ge(L_GameSkillsMarket.armyUsed(), L_GamePlayer.slots()) and not (J.t(bench) and J.t(L_GamePhasesTown.reserveRoom())):
+		return "Your army is full. Release someone first."
+	if deaf_boss(c, r) and not J.gt(r.get("souls"), 0.0): return "Deaf Graves: a boss's body needs a Soul to answer. You have none."
+	if J.lt(L_GameData.S.player.mana, raiseCost(c)): return "Not enough mana. You need " + J.s(raiseCost(c)) + "."
+	return ""
+
 static func tryRaise(id = null, salt = null, bench = null):
 	if (not J.eq(L_GameData.S.get("mode"), "raise")):
 		return null
@@ -2092,24 +2104,12 @@ static func tryRaise(id = null, salt = null, bench = null):
 		return null
 	if r is Dictionary: r["events"] = []
 	else: J.sk(r, "events", [])
-	if J.t(soulBound(c)):
-		_no_raise(r, J.s((c.get("name") if c is Dictionary else J.g(c, "name"))) + "'s soul is already bound to you.")
+	var why := raise_why(c, r, bench)
+	if why != "":
+		_no_raise(r, why)
 		return null
-	if J.t(L_GameAbbey.quietLocked()):
-		_no_raise(r, "The Ledger is quiet. Nothing rises until your first gate clear of this cycle.")
-		return null
-	var _t2 = (J.ge(L_GameSkillsMarket.armyUsed(), L_GamePlayer.slots()) if J.t((not not (bench is Array or bench is Dictionary or (bench and bench == bench)))) else (not not (bench is Array or bench is Dictionary or (bench and bench == bench))))
-	var toRes = (L_GamePhasesTown.reserveRoom() if (_t2 is Array or _t2 is Dictionary or (_t2 and _t2 == _t2)) else _t2)
-	if (J.ge(L_GameSkillsMarket.armyUsed(), L_GamePlayer.slots()) and not (toRes is Array or toRes is Dictionary or (toRes and toRes == toRes))):
-		_no_raise(r, "Your army is full. Release someone first.")
-		return null
-	if ((deaf_boss(c, r)) and not J.gt(((r.get("souls") if r is Dictionary else J.g(r, "souls")) if J.t((r.get("souls") if r is Dictionary else J.g(r, "souls"))) else 0.0), 0.0)):
-		_no_raise(r, "Deaf Graves: a boss's body needs a Soul to answer. You have none.")
-		return null
+	var toRes = J.ge(L_GameSkillsMarket.armyUsed(), L_GamePlayer.slots())   # past raise_why the Reserve has room then
 	var cost = raiseCost(c)
-	if J.lt((P_.get("mana") if P_ is Dictionary else J.g(P_, "mana")), cost):
-		_no_raise(r, "Not enough mana. You need " + J.s(cost) + ".")
-		return null
 	var salted = (not not ((salt is Array or salt is Dictionary or (salt and salt == salt)) and J.gt(L_GameData.S.get("salts"), 0.0)))
 	var _o3 = P_
 	var _t4 = (J.n((_o3.get("mana") if _o3 is Dictionary else J.g(_o3, "mana"))) - J.n(cost))

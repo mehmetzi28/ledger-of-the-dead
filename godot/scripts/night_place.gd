@@ -691,6 +691,7 @@ func changed(_rules: RefCounted, _now := false) -> void:
 func _body(u: Dictionary, foe: bool, pos: Vector3, yaw: float, parent: Node3D, col = null) -> Node3D:
 	var m := Model.new()
 	m.build(u, col if col is Color else Figure.kind_color(str(u.kind), foe), foe)
+	m.set_meta("kind", str(u.kind))
 	m.position = pos
 	m.ground = maxf(0.0, pos.y)
 	m.rotation.y = yaw
@@ -727,7 +728,7 @@ func change(i: int, how: String, keep := 0) -> void:
 		"fallen", "away":
 			var folk: Array = _folk[i]
 			while folk.size() > keep:
-				var m: Node3D = folk.pop_back()
+				var m: Node3D = folk.pop_at(keep)
 				if how == "fallen":
 					m.collapse()
 					_lying[i].append(m)
@@ -754,8 +755,17 @@ var _grave: Node3D
 var _raised := false      # that one is still to come
 var _raisings: Array = []
 
-func raise_up(i: int) -> void:
-	_grave = _lying[i].pop_front()
+## The rules name a body by its kind, and not always the first one there: that one is taken from the lying ("": whoever).
+## Null when none of them lies there to be seen.
+func lying(i: int, kind := "") -> Node3D:
+	for k in _lying[i].size():
+		if kind == "" or _lying[i][k].get_meta("kind") == kind:
+			return _lying[i].pop_at(k)
+	return null
+
+
+func raise_up(i: int, kind: String) -> void:
+	_grave = lying(i, kind)
 	_raised = true
 	_light = maxf(4.0, _light - 30.0)
 	_hero.raise_arms()
@@ -801,8 +811,8 @@ func end_raisings() -> void:
 
 
 ## One of the lying goes: burnt.
-func taken(i: int) -> void:
-	var m = _lying[i].pop_front()
+func taken(i: int, kind := "") -> void:
+	var m := lying(i, kind)
 	if m != null:
 		m.queue_free()
 

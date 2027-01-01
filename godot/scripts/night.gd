@@ -294,9 +294,9 @@ func body(how: String) -> void:
 		return
 	Sound.play("raise" if how == "raise" else "click")
 	if how == "raise":
-		place.raise_up(rules.at)
+		place.raise_up(rules.at, rules.bodies[0])
 	elif how != "leave":
-		place.taken(rules.at)
+		place.taken(rules.at, rules.bodies[0])
 	await _after(rules.body(how) + _passes(0.5))
 
 
