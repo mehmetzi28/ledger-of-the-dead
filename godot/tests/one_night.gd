@@ -40,6 +40,8 @@ static func _top() -> void:
 		J.fcall(eq, [L_GameData.S.gold, gold, "no gold"])
 		J.fcall(eq, [L_GameData.S.player.lvl, 9.0, "no levels"])
 		J.fcall(ok, [st.night.dead.has("wick"), "those who stayed out are still there"])
+		for e in [false, true]: L_GameNight.cmd({"do": "join", "who": {"id": "x%d" % int(e), "n": "The tall one", "k": "Skeleton Guard", "hp": 0.6, "elite": e}})
+		J.fcall(ok, [L_GameNight.dead.x1.elite and L_GameNight.dead.x1.maxHp > L_GameNight.dead.x0.maxHp, "a great one is great here too"])
 		L_GameNight.fight([], ["wick"], Rules.new().hunter.strong)
 		J.fcall(ok, [L_GameData.S.run.enemies[0].boss, "the Warden himself"])
 		L_GameRuns.flee()

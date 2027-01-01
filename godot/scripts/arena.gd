@@ -1057,7 +1057,6 @@ func _cyl(top: float, bottom: float, h: float, segs := 10) -> CylinderMesh:
 ## The camp: a fire your dead stand around, graves behind them, the family tomb at the back behind an iron fence,
 ## dead trees and two lanterns; low mist, sparks going up.
 func _add_yard(_th: Array) -> void:
-	var wood := _rock_mat(Color("3a2a1c"))
 	var face := 45.0 * PI / 180.0   # turned to the viewer
 	# --- the fire: a ring of stones, crossed logs, flames, embers and its light
 	_own("fire_ring", Vector3.ZERO, 0.0, 1.05)
@@ -1301,7 +1300,7 @@ func slot_pos(side: String, row: String, i: int, n: int, start := -1, fm := FILE
 	var m := int(files[fi])
 	var order := range(m)   # the first of a file takes its centre, then out to either side
 	var mid := (m - 1) / 2.0
-	order.sort_custom(func(x, y): return absf(x - mid) < absf(y - mid) or (absf(x - mid) == absf(y - mid) and x > y))
+	order.sort_custom(func(a, b): return absf(a - mid) < absf(b - mid) or (absf(a - mid) == absf(b - mid) and a > b))
 	var file := start + fi
 	# the file slants: the further back, the further out, so each one shows over the shoulder of the one in front
 	var x := FRONT_X + file * FILE_STEP * wide + (mid - float(order[j])) * SLANT
@@ -1908,7 +1907,7 @@ var _punch := 0.0
 var _shake_t := 0.0
 var _stops := 0
 
-func shake(amount: float, _t := 0.28) -> void:
+func shake(amount: float, _secs := 0.28) -> void:
 	if not feel:
 		return
 	_trauma = minf(1.0, _trauma + amount * 2.6)

@@ -3590,6 +3590,25 @@ static func _rise() -> void:
 		S_.pacts = []
 		L_Inside.press("raise", lord.id)
 		J.fcall(ok, [L_GamePlayer.refused != null and L_GamePlayer.refused.m.begins_with("Not enough mana")])])
+	J.fcall(test, ["A minion that grows a stage gets a new body, and a raise ended early is over", func():
+		var A: Script = load("res://scripts/arena.gd")
+		var f = A.Figure.new()
+		var u := {"key": "m1", "side": "ally", "kind": "Crypt Ghoul", "role": "striker", "hp": 10.0, "max": 10.0, "stage": 0.0}
+		f.build(u, Basis())
+		var rig = f._rig
+		f.refresh(u.duplicate())
+		J.fcall(ok, [f._rig == rig, "the same stage keeps its body"])
+		f.refresh(u.merged({"stage": 1.0}, true))
+		J.fcall(ok, [f._rig != rig, "a new stage shows"])
+		f.free()
+		var a = A.new()
+		var lay := Node3D.new()
+		a._raise([[{"n": lay, "rig": null}, {"result": "failed", "boss": false, "elite": false, "fallen": u}]])
+		J.fcall(ok, [a.raising()])
+		a.end_raisings()
+		J.fcall(ok, [not a.raising()])
+		lay.free()
+		a.free()])
 
 static var _RE0 = J.re("mana", "")
 static var _RE1 = J.re("full", "")

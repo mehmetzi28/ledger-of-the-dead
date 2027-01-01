@@ -4180,6 +4180,7 @@ func _perf(secs: float) -> void:
 			if mesh == null:
 				continue
 			var k := "%s %s" % [mesh.get_class(), mesh.resource_path.get_file() if mesh.resource_path != "" else str(nd.name)]
+			@warning_ignore("integer_division")
 			tri[k] = tri.get(k, 0) + mesh.get_faces().size() / 3 * times
 		var tk := tri.keys()
 		tk.sort_custom(func(a, b): return tri[a] > tri[b])

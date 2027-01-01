@@ -93,7 +93,6 @@ var _guards := {}        # the same for those who hold a room
 var _line: Array = []    # the order they walk in
 var _path: Array = []    # the points still to walk
 var _trail: Array = []   # where you have been, newest first
-var _turn := 0.0
 var _hunter: Node3D
 var _hunter_lamp: OmniLight3D
 var _w_at := 8

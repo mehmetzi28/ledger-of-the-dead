@@ -245,7 +245,7 @@ func play(kind: String, db := 0.0, pitch := 1.0) -> void:
 
 ## Stops what still sounds of these kinds (a raising skipped), but not what this very press began.
 func cut(kinds: Array) -> void:
-	for i in VOICES:
+	for i in _heard.size():
 		var kind: String = _heard[i][1]
 		if kind in kinds and Time.get_ticks_msec() - int(_sfx_last.get(kind, -1000)) > 100:
 			_sfx_players[i].stop()

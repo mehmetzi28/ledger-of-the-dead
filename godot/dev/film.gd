@@ -44,6 +44,7 @@ func _go() -> void:
 	await call(clip)
 	off()
 	await wait(0.1)
+	root.get_node("Sound").release()
 	quit()
 
 

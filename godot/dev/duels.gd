@@ -109,6 +109,7 @@ func night(snap: String, o: Dictionary, trials: int, opts_: Dictionary) -> void:
 				L_GameNight.fight(foes, ids, null if what == "few" else r.hunter[what])
 				var t := 0
 				var van := vanguard()
+				var s: float = L_GameData.S.run.enemies[0].get("never", 1.0) if L_GameData.S.mode == "battle" else 1.0
 				LT_BalanceTest._presses = 0
 				while L_GameData.S.mode == "battle" and t < 80:
 					t += 1
@@ -116,7 +117,7 @@ func night(snap: String, o: Dictionary, trials: int, opts_: Dictionary) -> void:
 				if L_GameData.S.mode == "battle": L_GameNight.over("fled")
 				out(o.merged({"kind": "night", "gate": g, "what": what, "res": "won" if L_GameNight.out.how == "won" else "lost", "turns": L_GameNight.out.turns,
 					"fall": ids.filter(func(x): return float(L_GameNight.dead[x].hp) <= 0.0).size(), "hero": maxf(0.0, float(L_GameData.S.player.hp)) / float(L_GamePlayer.pMax()), "pow": L_GameData.S.night.pow,
-					"presses": LT_BalanceTest._presses, "van": van}))
+					"presses": LT_BalanceTest._presses, "van": van, "s": s}))
 				L_GameNight.end()
 
 # The hardest plain blow (enemy 0, its third round) at a vanguard of yours who taunts: [share of its full health, his great blow, his role]; [] without one.

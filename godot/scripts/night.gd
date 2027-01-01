@@ -215,6 +215,8 @@ func _after(out: Array) -> void:
 	if rules.gone:
 		place.hunter_gone(rules.over == "broke")
 	else:
+		if rules.caught:   # he comes to where the fallen lie: whoever is still getting up there makes room
+			place.end_raisings()
 		place.hunter(rules.w, false, rules.caught)
 	place.hunter_seen(rules.sees_hunter() or rules.gone)
 	if rival:
