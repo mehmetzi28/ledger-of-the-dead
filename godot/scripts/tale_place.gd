@@ -391,6 +391,7 @@ func act(what: String) -> void:
 				Sound.play("choir")
 		"higher":
 			small.hold("high", 0.9)
+			small.reach_out(0.72, 0.9)
 			create_tween().tween_property(small.lamp_light, "light_energy", 3.4, 1.6)
 			_look_at_spot(HULL + Vector3(1.5, 0.95, 0.1), 6.8, -10.0)
 		"dent":

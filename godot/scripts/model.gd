@@ -278,7 +278,7 @@ const PAINT := 2.3   # our paint carries its own shade, and the game's nights ea
 const SIZE := {"troll": 1.12, "golem": 1.12, "devil": 1.06, "skeleton_mender": 0.95, "skeleton_hexer": 1.05}
 ## How your dead show their age, by stage (plain, Greater, Elder, Ancient, Eternal): how much of the grave's dirt is off
 ## the bones, the ember in the ribs, the sign they wear.
-const CLEAN := [0.0, 0.0, 0.5, 0.5, 1.0]
+const CLEAN := [0.0, 0.0, 0.375, 0.375, 0.75]   # never all of it: bare pale bone looks like plaster
 const EMBER := [0.065, 0.08, 0.08, 0.105, 0.13]
 const SIGN := [1.0, 1.0, 1.1, 1.1, 1.2]
 const GEAR := 0.8   # weapons were drawn for shorter, broader bodies
@@ -685,6 +685,55 @@ func get_up(secs := 0.0) -> bool:
 	_act_land = 0.0
 	_act_rate = rate
 	return true
+
+
+## Turns bones over whatever clip plays. how.call(skeleton) does it; its influence is how much of that is seen.
+class Bend extends SkeletonModifier3D:
+	var how: Callable
+
+	func _process_modification_with_delta(_dt: float) -> void:
+		how.call(get_skeleton())
+
+	static func turn(sk: Skeleton3D, bone: int, by: Quaternion) -> void:
+		var g := sk.get_bone_global_pose(bone)
+		sk.set_bone_global_pose(bone, Transform3D(Basis(by) * g.basis, g.origin))
+
+
+var _gaze: Bend
+
+## Chest and head turn after something for a while, as far as a neck goes; null: eyes front at once.
+func gaze(at: Node3D, t := 0.0) -> void:
+	if is_instance_valid(_gaze):
+		_gaze.queue_free()
+		_gaze.active = false
+	var sk: Skeleton3D = _kit.find_child("Skeleton3D", true, false) if at and _kit else null
+	if sk == null:
+		return
+	_gaze = Bend.new()
+	_gaze.influence = 0.0
+	_gaze.how = func(s: Skeleton3D) -> void:
+		if not is_instance_valid(at):
+			return
+		for part in [["chest", 0.7, 0.8], ["head", 1.0, 1.1]]:   # bone, how much of the way, and at most (radians)
+			var b: int = s.find_bone(part[0])
+			if b < 0:
+				continue
+			var g := s.get_bone_global_pose(b)
+			var now: Vector3 = g.basis * (s.get_bone_global_rest(b).basis.inverse() * Vector3.BACK)
+			var to: Vector3 = s.to_local(at.global_position) - g.origin
+			if part[0] == "chest":   # it turns, it does not bow
+				now.y = 0.0
+				to.y = 0.0
+			if now.length() < 0.05 or to.length() < 0.05:
+				continue
+			var q := Quaternion(now.normalized(), to.normalized())
+			Bend.turn(s, b, Quaternion.IDENTITY.slerp(q, minf(part[1], part[2] / maxf(q.get_angle(), 0.01))))
+	sk.add_child(_gaze)
+	var tw := _gaze.create_tween()
+	tw.tween_property(_gaze, "influence", 1.0, 0.35).set_trans(Tween.TRANS_SINE)
+	tw.tween_interval(t)
+	tw.tween_property(_gaze, "influence", 0.0, 0.5).set_trans(Tween.TRANS_SINE)
+	tw.tween_callback(_gaze.queue_free)
 
 
 ## A body that comes into the field climbs up out of the ground; false if it has no such clip (the figure lifts it).

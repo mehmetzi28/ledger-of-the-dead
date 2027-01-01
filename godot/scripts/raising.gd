@@ -20,6 +20,7 @@ const RISE := 0.21
 const DROP := 0.6     # a failed one falls apart again
 const EMBER := 0.71
 const GO := 0.79      # it stands, and goes to its place
+const SLOW := [0.17, 0.6]   # a boss, or the first of its kind: up sooner, and then it only stands there until GO
 const GREEN := Color("7dff9a")
 const PALE := Color("e2ecc8")
 const WHITE := Color("ffffff")
@@ -42,6 +43,9 @@ var over := Callable()    # over.call(cut): it is done; cut: before its time
 
 var _t := 0.0
 var _next := 0
+var _rise := RISE
+var _ember := EMBER
+var _up := GO             # it is upright
 var _beats: Array = []    # [when, what]
 var _paint: Array = []    # the living shape's paints: [material, colour, its own light]
 var _big := 1.0           # how much larger the living shape lay there
@@ -52,6 +56,10 @@ var _lamp: OmniLight3D
 func _ready() -> void:
 	at = corpse.global_position if corpse else body.global_position
 	var keeps := not rig.boned()
+	if secs > 2.0:
+		_rise = SLOW[0]
+		_ember = SLOW[1]
+		_up = SLOW[1]
 	rig.lie(old._fell if keeps and old else ("fall_back" if clean else ""))
 	if rig.j.has("ember"):
 		rig.j.ember.visible = false
@@ -66,8 +74,8 @@ func _ready() -> void:
 		[TAKE, func():
 			if not keeps and not clean: fx_dust()
 			if great != "" and how != "failed": fx_ring()],
-		[RISE, func():
-			rig.get_up(secs * (DROP - RISE) / 0.5 if how == "failed" else secs * (GO - RISE))
+		[_rise, func():
+			rig.get_up(secs * (DROP - RISE) / 0.5 if how == "failed" else secs * (_up - _rise))
 			snd_bones()]]
 	if how == "failed":
 		_beats.append([DROP, func():
@@ -76,7 +84,7 @@ func _ready() -> void:
 			fx_crumble()
 			snd_crumble()])
 	else:
-		_beats.append([EMBER, func():
+		_beats.append([_ember, func():
 			if rig.j.has("ember"):
 				rig.j.ember.visible = true
 			fx_ember()
@@ -117,13 +125,18 @@ func _show(s: float) -> void:
 	if s < TAKE:
 		return
 	if _big != 1.0:
-		rig.scale = Vector3.ONE * lerpf(_big, 1.0, smoothstep(RISE, GO, s))
+		rig.scale = Vector3.ONE * lerpf(_big, 1.0, smoothstep(_rise, _up, s))
 	if how == "failed":
 		body.position.y = at.y - 0.7 * smoothstep(0.8, 1.0, s)
 	elif how == "reserve":
 		body.position.y = at.y - 2.2 * smoothstep(GO, 1.0, s)
 	elif go.is_valid():
 		go.call(clampf((s - GO) / (1.0 - GO), 0.0, 1.0))
+
+
+## It has stood there, and goes to its place.
+func going() -> bool:
+	return _next >= _beats.size()
 
 
 ## At once: whoever rises stands where it belongs, and nothing of the scene is left.
@@ -186,11 +199,17 @@ func _mid(m: Model) -> Vector3:
 	return Vector3(p.x, at.y, p.z)
 
 
-## The living shape falls to dust.
+## The living shape falls to dust, and the dust goes over to its bones.
 func fx_dust() -> void:
-	var mid := _mid(rig)
-	Vfx.dust(self, mid + Vector3(0, 0.5, 0), 1.4, 50)
-	Vfx.play(self, "smoke", mid + Vector3(0, 0.25, 0), 1.7, Color(0.36, 0.35, 0.33, 0.8), 0.5, -0.2)
+	var bones: Vector3 = rig.j.torso.global_position
+	var chest: Vector3 = old.j.torso.global_position if old else bones
+	chest.y = at.y
+	bones.y = at.y
+	Vfx.dust(self, chest + Vector3(0, 0.35, 0), bones + Vector3(0, 0.35, 0), 60)
+	var tw := create_tween()
+	for i in 3:
+		tw.tween_callback(func(): Vfx.play(self, "smoke", chest.lerp(bones, i * 0.5) + Vector3(0, 0.15, 0), 1.7 - i * 0.2, Color(0.42, 0.385, 0.32, 1.0 - i * 0.2), 0.6, -0.1))
+		tw.tween_interval(0.06)
 
 
 ## A great one: old signs light in the stones round it, with soul-fire along them.
@@ -213,7 +232,8 @@ func fx_ember() -> void:
 
 ## It failed: the bones are only bones.
 func fx_crumble() -> void:
-	Vfx.dust(self, _mid(rig) + Vector3(0, 0.4, 0), 0.8, 14)
+	var mid := _mid(rig) + Vector3(0, 0.4, 0)
+	Vfx.dust(self, mid, mid, 24)
 
 
 ## To the Reserve: the ground takes it back, in green light.
@@ -241,7 +261,7 @@ func snd_bones() -> void:   # they drag and lock together, just before the ember
 		return
 	if secs > 2.0:   # a slow one: twice, the second time for good
 		Sound.play("bones", -3.0, 0.75)
-		create_tween().tween_callback(Sound.play.bind("bones", 0.0, 0.85)).set_delay(secs * 0.25)
+		create_tween().tween_callback(Sound.play.bind("bones", 0.0, 0.85)).set_delay(secs * (_ember - _rise) - 0.73)   # (they lock on the ember)
 	else:   # the bones lock 0.62 s into the take
 		Sound.play("bones", 0.0, 1.0 if how == "failed" else clampf(0.62 / (secs * (EMBER - RISE) - 0.08), 0.75, 1.25))
 

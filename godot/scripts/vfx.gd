@@ -133,10 +133,13 @@ void fragment() {
 		float a = rnd(vec2(id, 5.0));
 		float b = rnd(vec2(id, 9.0));
 		float side = a > 0.5 ? 1.0 : -1.0;
-		vec2 q = vec2(u, v);
-		float d = line(q, vec2(0.0, -0.66), vec2(0.0, 0.66));
-		d = min(d, line(q, vec2(0.0, 0.62 - a * 0.5), vec2(0.4 * side, 0.2 - a * 0.5)));
-		d = min(d, line(q, vec2(0.0, -0.1 - b * 0.4), vec2((b > 0.4 ? -0.4 : 0.4) * side, 0.25 - b * 0.4)));
+		vec2 q = vec2(u, fract(a * 7.0) > 0.5 ? v : -v);
+		float d = line(q, vec2(0.0, -0.7), vec2(0.0, 0.08));   // a stem, a bowl with a spark in it, one to three notches: of no alphabet
+		d = min(d, q.y < 0.42 ? abs(length(q - vec2(0.0, 0.42)) - 0.34) : length(vec2(abs(q.x) - 0.34, q.y - 0.42)));
+		d = min(d, length(q - vec2(0.0, 0.5)) - 0.03);
+		for (float i = 0.0; i < 1.0 + floor(b * 3.0); i++) {
+			d = min(d, line(q, vec2(0.2 * side, -0.2 - i * 0.2), vec2(0.46 * side, -0.12 - i * 0.2)));
+		}
 		float cut = smoothstep(0.13, 0.05, d);
 		float rim = smoothstep(0.075, 0.03, abs(abs(v) - 1.0)) * step(0.16, rnd(vec2(floor(turn * n * 5.0), v > 0.0 ? 2.0 : 7.0)));
 		float worn = mix(0.35, 1.0, rnd(floor(p * size * 9.0)));
@@ -268,38 +271,49 @@ static func fire(parent: Node3D, at: Vector3, size: float, high: float, tint: Co
 	return _lit(parent, c, FIRE, at + Vector3(0, LIFT + high * 0.5, 0), tint).material_override
 
 
-## Heavy grey dust that falls: `n` crumbs out of a space `wide` metres across.
-static func dust(parent: Node3D, at: Vector3, wide: float, n: int) -> void:
+## Heavy dust that falls, from soot to ash: `n` shards out of the space between two places, drifting to the second.
+static func dust(parent: Node3D, from: Vector3, to: Vector3, n: int) -> void:
 	var p := CPUParticles3D.new()
+	var way := to - from
 	p.one_shot = true
-	p.explosiveness = 0.8
+	p.explosiveness = 0.7
 	p.amount = n
-	p.lifetime = 0.5
+	p.lifetime = 0.55
 	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-	p.emission_box_extents = Vector3(wide * 0.5, 0.16, wide * 0.3)
-	p.direction = Vector3.UP
-	p.spread = 70.0
+	p.emission_box_extents = Vector3(way.length() * 0.5 + 0.35, 0.14, 0.3)
+	p.rotation.y = atan2(-way.z, way.x)
+	p.direction = Vector3(1, 0.4, 0)
+	p.spread = 50.0
 	p.initial_velocity_min = 0.2
-	p.initial_velocity_max = 0.7
-	p.gravity = Vector3(0, -5, 0)
+	p.initial_velocity_max = 0.9
+	p.gravity = Vector3(0, -3.5, 0)
 	p.scale_amount_min = 0.5
 	p.scale_amount_max = 1.5
 	p.angle_max = 360.0
-	var q := QuadMesh.new()
-	q.size = Vector2(0.09, 0.065)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for c in [Vector2(-0.02, -0.007), Vector2(0.003, 0.012), Vector2(0.021, 0.002), Vector2(-0.02, -0.007), Vector2(0.021, 0.002), Vector2(0.006, -0.01)]:
+		st.add_vertex(Vector3(c.x, c.y, 0))
 	var m := StandardMaterial3D.new()
-	m.albedo_color = Color(0.42, 0.4, 0.37)
+	m.vertex_color_use_as_albedo = true
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.billboard_keep_scale = true
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	q.material = m
-	p.mesh = q
-	var small := Curve.new()   # gone into the floor, not faded
-	small.add_point(Vector2(0, 1))
-	small.add_point(Vector2(0.7, 0.9))
-	small.add_point(Vector2(1, 0))
-	p.scale_amount_curve = small
+	st.set_material(m)
+	p.mesh = st.commit()
+	var tones := Gradient.new()
+	tones.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CONSTANT
+	tones.offsets = PackedFloat32Array([0.0, 0.4, 0.75])
+	tones.colors = PackedColorArray([Color(0.07, 0.065, 0.06), Color(0.22, 0.205, 0.185), Color(0.4, 0.38, 0.345)])
+	p.color_initial_ramp = tones
+	var fade := Gradient.new()
+	fade.offsets = PackedFloat32Array([0.0, 0.45, 1.0])
+	fade.colors = PackedColorArray([Color.WHITE, Color.WHITE, Color(1, 1, 1, 0)])
+	p.color_ramp = fade
 	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	p.position = parent.to_local(at)   # before it is in the tree: it emits at once
+	p.position = parent.to_local((from + to) * 0.5)   # before it is in the tree: it emits at once
 	parent.add_child(p)
 	p.finished.connect(p.queue_free)
 	made += 1

@@ -447,7 +447,7 @@ func enter_move() -> void:
 
 ## R101: a big moment (a boss falls, your strongest spell lands): the camera leans in toward it a little, holds, and
 ## goes back, unless the view changed meanwhile.
-func lean_in(at: Vector3, share := 0.3, zoom := 0.88, t_in := 0.35, hold := 0.6, t_out := 0.6) -> void:
+func lean_in(at: Vector3, share := 0.3, zoom := 0.88, t_in := 0.35, hold := 0.6, t_out := 0.6, until := Callable()) -> void:
 	if not feel or not _persp:
 		return
 	var f0 := FIGHT_FOCUS
@@ -456,6 +456,8 @@ func lean_in(at: Vector3, share := 0.3, zoom := 0.88, t_in := 0.35, hold := 0.6,
 	await cam_move(f0.lerp(Vector3(at.x, f0.y, at.z), share), _view_size * _zoom * zoom, t_in)
 	if id == _moves:
 		await get_tree().create_timer(hold).timeout
+	while until.is_valid() and id == _moves and not until.call():
+		await get_tree().process_frame
 	_leaning -= 1
 	if id == _moves:
 		await cam_move(f0, _view_size * _zoom, t_out)
@@ -1608,6 +1610,7 @@ func end_raisings() -> void:
 		for f in figures.values():
 			if f.side == "ally":
 				f.face_front(true)
+				f._rig.gaze(null)
 
 
 func _raising_of(f: Node3D) -> Node3D:
@@ -1670,13 +1673,14 @@ func _raise(up: Array) -> void:
 	lead.set_meta("led", true)   # the camera leans in to the best of them, and away from whom it was with
 	_moves += 1
 	if lead.secs > 2.0:
-		lean_in(lead.at, 0.55, 0.72, lead.secs * 0.3, lead.secs * 0.4, lead.secs * 0.3)
+		lean_in(lead.at, 0.55, 0.72, lead.secs * 0.3, 0.0, lead.secs * (1.0 - Raising.GO), func(): return not is_instance_valid(lead) or lead.going())   # held until it goes
 	else:
 		lean_in(lead.at, 0.35, 0.9, 0.4, lead.secs - 0.9, 0.5)
 	if lead.great == "boss":
 		for f in figures.values():
 			if f.side == "ally" and _raising_of(f) == null:
 				f.look_at_one(lead.at, lead.secs * 0.6)
+				f._rig.gaze(lead.rig.j.torso, lead.secs * 0.7)
 
 
 ## The minion's own figure gets up from where the body lay and runs to its place, wherever that is by then.
