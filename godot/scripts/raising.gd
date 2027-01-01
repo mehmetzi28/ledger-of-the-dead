@@ -137,6 +137,8 @@ func _finish(cut: bool) -> void:
 			queue_free()
 		return
 	_done = true
+	if cut:
+		snd_cut()
 	if is_instance_valid(corpse):
 		corpse.visible = false
 	if is_instance_valid(body):
@@ -156,66 +158,107 @@ func _finish(cut: bool) -> void:
 		tw.tween_callback(queue_free)
 
 
-# ------------------------------------------------------------------ what is seen of each beat (stand-ins: the VFX Artist)
-## The light leaves your staff (or your lantern), runs along the floor to the body and stays over it.
+# ------------------------------------------------------------------ what is seen of each beat
+var _seen: Array = []   # the lights in the floor that burn until fx_light_out
+
+
+## The light leaves your staff (or your lantern), creeps through the joints of the stones to the body and lights it.
 func fx_light_runs(t: float) -> void:
+	var mid := _mid(old if old else rig)
+	Vfx.stream(self, from, mid, run, t)
+	_seen = [Vfx.stones(self, mid, 2.2, glow)]
+	_seen[0].set_shader_parameter("power", 0.0)
+	create_tween().tween_property(_seen[0], "shader_parameter/power", 0.8, 0.15).set_delay(t * 0.8)
 	_lamp = OmniLight3D.new()
-	_lamp.light_color = run
-	_lamp.omni_range = 2.6
-	_lamp.light_energy = 2.0
+	_lamp.light_color = glow
+	_lamp.light_cull_mask = 2   # bodies only: the floor has its own light
+	_lamp.omni_range = 1.9
+	_lamp.light_energy = 0.0
+	_lamp.set_meta("gfx_e", 1.4)   # where few lights may burn it takes the place of the one on your staff, never a torch's
 	add_child(_lamp)
-	_lamp.global_position = from + Vector3(0, 0.5, 0)
-	var tw := create_tween()
-	tw.tween_property(_lamp, "global_position", at + Vector3(0, 1.3, 0.3), t).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tw.tween_property(_lamp, "light_color", glow, 0.1)
-	var puffs := create_tween()
-	for i in 6:
-		puffs.tween_callback(func(): Vfx.play(self, "wisp", from.lerp(at, (i + 1) / 6.0) + Vector3(0, 0.25, 0), 0.8, Color(run, 0.7), 0.4))
-		puffs.tween_interval(t / 6.0)
+	_lamp.global_position = mid + Vector3(0, 1.1, 0.5)
+	create_tween().tween_property(_lamp, "light_energy", 2.0, 0.15).set_delay(t * 0.8)
+
+
+## The floor between where it lies and where it will stand (on its back it lies beside where its feet were).
+func _mid(m: Model) -> Vector3:
+	var p := at.lerp(m.j.torso.global_position, 0.35)
+	return Vector3(p.x, at.y, p.z)
 
 
 ## The living shape falls to dust.
 func fx_dust() -> void:
-	Vfx.play(self, "smoke", at + Vector3(0, 0.35, 0), 1.9, Color(0.4, 0.37, 0.32, 0.85), 0.5, 0.3)
+	var mid := _mid(rig)
+	Vfx.dust(self, mid + Vector3(0, 0.5, 0), 1.4, 50)
+	Vfx.play(self, "smoke", mid + Vector3(0, 0.25, 0), 1.7, Color(0.36, 0.35, 0.33, 0.8), 0.5, -0.2)
 
 
-## A great one: a ring on the floor round it.
+## A great one: old signs light in the stones round it, with soul-fire along them.
 func fx_ring() -> void:
-	var mid: Vector3 = rig.j.torso.global_position   # (a body on its back lies beside where its feet were)
-	Vfx.play(self, "fire_ring", Vector3(mid.x, at.y + 0.2, mid.z), 3.4 if great == "boss" else 2.4, glow, 0.8)
+	var boss := great == "boss"
+	var wide := 3.6 if boss else 2.6
+	var mid := _mid(rig)
+	_seen.append(Vfx.stones(self, mid, wide, glow, secs * 0.25, from))
+	if float(Gfx.cur.effects) > 0.5:
+		var f := Vfx.fire(self, mid, wide - 0.2, 0.42 if boss else 0.28, glow)
+		f.set_shader_parameter("power", 0.0)
+		create_tween().tween_property(f, "shader_parameter/power", 1.0, secs * 0.25)
+		_seen.append(f)
 
 
-## The heart lights in its ribs (a great one's torc catches it).
+## The heart lights in its ribs.
 func fx_ember() -> void:
-	Vfx.play(self, "stars" if great != "" else "wisp", rig.j.torso.global_position, 1.3 if great != "" else 1.0, glow, 0.5)
+	Vfx.ember(self, rig.j.torso, 0.8 if great != "" else 0.6, glow, 0.4)
 
 
 ## It failed: the bones are only bones.
 func fx_crumble() -> void:
-	Vfx.play(self, "smoke", at + Vector3(0, 0.25, 0), 1.3, Color(0.4, 0.38, 0.34, 0.7), 0.5, 0.15)
+	Vfx.dust(self, _mid(rig) + Vector3(0, 0.4, 0), 0.8, 14)
 
 
-## To the Reserve: back into the ground, in green light.
+## To the Reserve: the ground takes it back, in green light.
 func fx_sinks() -> void:
-	Vfx.play(self, "wisp", at + Vector3(0, 0.5, 0), 1.7, Color(glow, 0.9), 0.7)
+	var m := Vfx.stones(self, _mid(rig), 2.2, glow)
+	create_tween().tween_property(m, "shader_parameter/power", 0.0, 0.7).set_ease(Tween.EASE_IN)
 
 
+## It goes out. Of a failed one it gutters: almost gone, once more, gone.
 func fx_light_out() -> void:
-	create_tween().tween_property(_lamp, "light_energy", 0.0, 0.25)
+	for m in _seen + [_lamp]:
+		var what := "light_energy" if m == _lamp else "shader_parameter/power"
+		var full: float = m.get(what)
+		var tw := create_tween()
+		if how == "failed":
+			tw.tween_property(m, what, full * 0.15, 0.05)
+			tw.tween_property(m, what, full * 0.7, 0.06)
+		tw.tween_property(m, what, 0.0, 0.12 if how == "failed" else 0.25)
 
 
-# ------------------------------------------------------------------ and what is heard (stand-ins: the SFX Designer)
-func snd_bones() -> void:   # they gather
-	Sound.play("crumble", -10.0, 1.25)
+# ------------------------------------------------------------------ and what is heard
+## Several at once (wait): the bones gather once, for the first, and each of the others has one sound only, softer.
+func snd_bones() -> void:   # they drag and lock together, just before the ember
+	if wait > 0.0:
+		return
+	if secs > 2.0:   # a slow one: twice, the second time for good
+		Sound.play("bones", -3.0, 0.75)
+		create_tween().tween_callback(Sound.play.bind("bones", 0.0, 0.85)).set_delay(secs * 0.25)
+	else:   # the bones lock 0.62 s into the take
+		Sound.play("bones", 0.0, 1.0 if how == "failed" else clampf(0.62 / (secs * (EMBER - RISE) - 0.08), 0.75, 1.25))
 
 
 func snd_ember() -> void:   # one is up: short and soft, for each of them
-	Sound.play("ember", -8.0)
+	Sound.play("breath", -4.0 if wait > 0.0 else 0.0)
 
 
-func snd_crumble() -> void:
-	Sound.play("crumble", -5.0, 0.9)
+func snd_crumble() -> void:   # the bones drop and the breath goes out
+	if wait == 0.0:
+		Sound.cut(["bones"])   # they never lock
+	Sound.play("bonefall", -4.0 if wait > 0.0 else 0.0)
 
 
 func snd_boss() -> void:   # one low hit
 	Sound.play("boss", -4.0, 0.7)
+
+
+func snd_cut() -> void:   # skipped: nothing of it sounds on in the next room
+	Sound.cut(["raise", "bones", "breath", "bonefall", "boss"])
