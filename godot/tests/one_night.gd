@@ -668,7 +668,15 @@ static func _top() -> void:
 		while S_.inv.size() < L_GameData.bagMax(): L_GameRuns.addItem("0-ta", null)
 		J.fcall(eq, [L_GameNights.no_room("home") + L_GameNights.no_room("fell"), ""])
 		S_.night.r.loot = ["0-wa"]
-		J.fcall(eq, [L_UiView.trText(L_GameNights.no_room("home")), "Teçhizat da vardı ama çantan dolu. Sığmayanlar kasabada bekliyor.", "the night's end page says so"])
+		J.fcall(eq, [L_UiView.trText(L_GameNights.no_room("home")), "Çantana sığmayanlar kasabada bekler.", "the night's end page says so"])
+		var bag: Array = S_.inv
+		S_.night.r.loot = []
+		S_.inv = bag.slice(0, bag.size() - 3)
+		J.fcall(ok, [L_GameNights.no_room("won") != "" and L_GameNights.no_room("home") == "", "his hoard can be four pieces"])
+		S_.inv = bag.slice(0, bag.size() - 4)
+		J.fcall(eq, [L_GameNights.no_room("won"), "", "and no more"])
+		S_.inv = bag
+		S_.night.r.loot = ["0-wa"]
 		L_GameNight.cmd({"do": "finish", "over": "home", "loot": 0.0, "dead": [], "taken": []})
 		J.fcall(eq, [str(L_GameData.S.behind[0]), str({"id": "0-wa"})])
 		J.fcall(J.g(h, "fresh"), [5.0])])
@@ -708,7 +716,7 @@ static func _top() -> void:
 		place._folk = [folk.duplicate()]
 		place._lying = [[]]
 		place.change(0, "fallen", 1)
-		G.eq(place._folk[0], [folk[0]], "the first still stands")
+		G.ok(place._folk[0].size() == 1 and place._folk[0][0] == folk[0], "the first still stands")
 		place.change(0, "fallen")
 		G.eq(place.lying(0, "Nave Stalker"), folk[1], "by its kind, wherever it lies")
 		G.eq(place.lying(0, "Crypt Ghoul"), null, "nobody else goes for it")

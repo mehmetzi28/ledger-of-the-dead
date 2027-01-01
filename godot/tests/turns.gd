@@ -646,7 +646,8 @@ static func _top() -> void:
 		eq.call(L_GameData.enrage(long), 1.0)
 		r.turn += 1.0
 		ok.call(L_GameData.enrage(long) > 1.0, "the round the log warns of")
-		r.di = 1.0   # (no NEVER_GATE)
+		ok.call(is_equal_approx(L_GameData.enrage(long), pow(L_GameNights.RAGE, r.turn * pow(long.never, T.NEVER_RAGE) - T.RAGE_AT)), "his rounds count for more")
+		r.di = 1.0
 		r.enemies = [long]
 		var strikes := 0
 		for t in range(1, 21):
@@ -654,7 +655,7 @@ static func _top() -> void:
 			strikes += 1 + T._again(long)
 			eq.call(T._again(short) + T._again(foe.call({"boss": true})), 0, "nobody else")
 			eq.call(T.line_up().filter(func(x): return x.side == "foe").size(), 1 + T._again(long), "each a turn of its own")
-		eq.call(strikes, int(20.0 * pow(long.never, T.NEVER_HAND)))
+		eq.call(strikes, maxi(20, int(20.0 * pow(long.never, T.NEVER_HAND) * T.NEVER_GATE.get(1, 1.0))), "they add up over the rounds, one a round at least")
 		eq.call(",".join(load("res://scripts/turns_hud.gd").ids([{"k": "e1"}, {"k": "m1"}, {"k": "e1"}])), "e1/1,m1/0,e1/0", "and a face of its own"))
 	test.call("the old orders are off the bar and refused; Guard stays", func():
 		field.call(["vanguard", "striker", "mender"], [foe.call()])

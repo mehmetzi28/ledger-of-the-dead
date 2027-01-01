@@ -76,24 +76,24 @@ Shapes, stages and how to add a kind: [08-art](../08-art.md).
 
 ## 4. "Fight him": the hunter who has never lost
 
-With turns on, his health past 8 rounds (`L_GameTurns.NEVER_ROUNDS`) shrinks: a fight of R rounds lasts 8 x (R / 8)^0.6 (`NEVER_LONG`). s is how many
-times shorter that is, kept in his mark, `e.never`. For it:
+With turns on the same fight is shorter and denser (`L_GameTurns.weigh`, the `NEVER_` numbers in `game_turns.gd`):
 
-- **He strikes more than once a round**, on average s^0.85 times (`NEVER_HAND`, and by gate `NEVER_GATE`). Each strike is a turn of its own in the
-  row (`_again`). The extra ones are plain: they bring his great blow no nearer, and he has none while he gathers.
-- **His rage counts faster**: a round counts as s^0.9 (`NEVER_RAGE`).
-- **His blows start no heavier.** One heavy blow a round fells one of yours at most, so that alone made him easier.
+- **His health shrinks** past a set number of rounds, and the more the longer he was. By how much is kept in his mark, `e.never`.
+- **He strikes more than once a round** for it. Each strike is a turn of its own in the row (`_again`). The extra ones are plain: they bring his
+  great blow no nearer, and he has none while he gathers.
+- **His rage counts faster.** His blows start no heavier: one heavy blow a round fells one of yours at most, so that alone made him easier.
+- **What returns to him from his own blow** (thorns and the like) counts at most the health the struck one had left (`foe_turn`). In this
+  shortened fight only.
 
-A fight of 8 rounds or fewer is as it was; no other foe is touched. No skip, no auto, no holding a key. Aim: 35 to 42 presses, and the win
-share within 5 points of before. Measured: a median of 40 presses (105 before) and 48.6% won (48.9%); every gate is within 5 points, and every level
-band but the 30s (56 to 63%). Tables: [04-balance](../04-balance.md); levers: [tuning](../../tuning.md).
+A fight that was short enough is as it was; no other foe is touched. No skip, no auto, no holding a key. The aim is far fewer presses and the
+same chance to win. All numbers, set and measured: [04-balance](../04-balance.md).
 
 ## 5. A press turned down answers at its button
 
 A press the rules turn down calls `L_GamePlayer.refuse`; a notice is only for news you did not ask for. New here: the five refusals of
 `tryRaise` (soul already bound, quiet Ledger, full army, Deaf Graves, no mana), also from the embalmery, garden and valley graves, where they were silent; an
 apprentice's dead with no room; Workshop part and repair; the rival's wager and trade; a title's inscription; a vow's "press again".
-*Raise the best* says nothing if at least one rose.
+*Raise the best* says nothing if at least one rose. The raise and salts buttons that are shut give the same reason (`L_GameRuns.raise_why`).
 
 ## 6. Also in it
 
@@ -102,9 +102,15 @@ apprentice's dead with no room; Workshop part and repair; the rival's wager and 
 - **Saves**: only `S.behind` is new; an old save gets an empty list, a damaged one keeps what the game knows. `c.mu` and `c.first` are never saved.
 - **Bots**: no roll is added, moved or removed; only fights with the never-lost hunter should differ.
 
-## 7. Open
+## 7. What the test found, fixed
 
-- The one test of everything.
-- "Fight him" is a little easier than before for levels 30 to 39 (section 4).
+- At night a raise or a burn takes the lying body of the kind the page names, not just the first one there (`night_place.lying`).
+- A body with a rig of its own lies as its own death clip leaves it when it lacks the fall asked for (`Model.lie`).
+- Shut raise and salts buttons say why (section 5).
+- The night's end page says when loot will wait in town (`L_GameNights.no_room`).
+
+## 8. Open
+
+- "Fight him": the numbers are still being tuned ([04-balance](../04-balance.md)).
 - By ear: the gathering bones, the breath, the crumble and the boss's hit.
 - Decided as recommended, Mehmet may change them: left-behind gear waits for ever, and every boss raise gets its 3 seconds.
