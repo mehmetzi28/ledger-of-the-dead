@@ -22,6 +22,7 @@ flowchart LR
     BR[bridge.gd] --> MAIN[main.gd]
     MAIN --> AR[arena.gd: fights, yard, rooms]
     MAIN --> WO[world.gd: valley and town maps]
+    WO --> VM[valley_mist.gd: what the valley fades into]
     MAIN --> PG[page.gd: laid-out pages]
     MAIN --> NS[screens.gd: native screens]
     MAIN --> HUD[hud.gd: hero plate, chips]
@@ -49,6 +50,7 @@ flowchart LR
 | The fog round a fight | `fog_bank.gd`, shown by `arena.gd` | One mesh, one draw, a shader of its own (no light or scene fog on it): a full sheet under the floor and five above it with a hole for the fighters, each higher one beginning further out. Two, standing still, when effects are at half or less (Low). It is drawn before every other see-through thing, so rings, bars and numbers lie over it. In the fights of a night it is darker and thicker (`night` in the shader). |
 | Each fighter | `figure.gd` (bars, signs, intent, hover) over `model.gd` (the body) | `kaykit.gd` picks a KayKit or Quaternius body; bodies with no pack match are built in code. Paintings (`--figures=paintings`) are the fallback look. |
 | The valley map and the town plan | `world.gd` | Built once per land signature and cached; the party and the town's walkers are live on top. Light follows the watches left. |
+| The mist round the valley | `valley_mist.gd`, built by `world.gd` (`build`), coloured each frame by `arena.gd` (`air`) | One mesh, one draw, a shader of its own, unlit but under the scene's fog. A collar on the land's outer cells and two sheets over it; the collar alone, standing still, when effects are at half or less (Low). It is drawn before every other see-through thing. The land's grid size (`STEP`, `W`, `D`) is kept here, and `world.gd` takes it from here. |
 | Pages (town tabs, the Codex, reference text) | `page.gd` | Laid out from the layout tree that `page_reader.gd` makes from the page's HTML and `page_style.gd` from the styles in `page_css.gd`. Drawn in steps of ~35 ms a frame. |
 | Native screens (market, army, items, skills, gates, bestiary, titles, raise, doors, records, memorial, purse, pit, temple, crypt, garden, forge, tower, trial, rail, dawn, notices...) | `screens.gd` (client) from `L_Screens` data (rules) | A page builder hands a screen's data to `L_Screens`; the page marks the spot with `<lotdscreen k=..>`. |
 | The fight's command bar | `screens.gd` `cmdbar` from `state.cmdbar` | Number keys 1-9 follow the web order, letters take over past nine, so every tile but Flee has a key (B7). Hovering a tile shows its card. Elders' powers and orders fold into trays (R115). |
@@ -122,6 +124,10 @@ of the valley's gap is its richer scenery and the walkers' drawing. The 12-17 bu
 valley and the camp where today's pages draw, so those two rows do not compare like with like (the Army page itself is
 about 580 draw calls and 2 ms a frame). A weak laptop chip is still unmeasured: this PC gives the game its RTX 4060.
 Always measure one window at a time, old and new build in turn.
+
+The valley since R120 (day 101, noon, 1600x900): High 1,106 draws, 313,352 triangles, 20 lights; Medium 1,102, 251,642, 7; Low 918, 168,175, 3. A frame took 2.7, 2.2 and 2.6% longer than on `main` the same day (High, Medium, Low), but another game was running and one and the same build swung between 6.4 and 9.9 ms,
+so the limit of 5% is not proven. Just before that round one run gave 104, 103 and 110 frames a second,
+far under the 277 above; nobody has looked for the reason yet. To be measured on a quiet PC ([05-roadmap](05-roadmap.md)).
 
 Load times: `--times` (with a display) prints the title, the rules' start, the save's load, each page and entering a
 gate; `--times=bg` compiles the rules behind the title as the game does. Compiling the rules (`load` of

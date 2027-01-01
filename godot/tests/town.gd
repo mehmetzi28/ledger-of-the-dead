@@ -3387,6 +3387,8 @@ static func _top():
 				var gates: Array = J.iter(L_Inside.world().nodes).filter(func(n): return n.k == "gate" and J.t(n.seen))
 				J.fcall(ok_8, [not gates.is_empty() and gates.all(func(n): return n.st.fell == fell.call(int(n.g))), "the map is told"])
 				J.fcall(ok_8, [J.eq(J.fcall(canon_4, [L_GameData.S]), before), "looking changes nothing"])
+			var lamps: Array = load("res://scripts/world.gd").GATE_LAMP
+			J.fcall(ok_8, [lamps.size() == 7 and range(7).all(func(i): return lamps.count(lamps[i]) == 1) and lamps.max() == lamps[0], "no two gate lamps weigh the same, so Low always lights the same ones, the Warren's first"])
 			for nm: String in load("res://scripts/world.gd").LANDMARK:
 				for fallen: bool in [false, true]:
 					var mesh: Mesh = load("res://scripts/kaykit.gd").prop_mesh("own/lm_" + nm + ("_fallen" if fallen else ""))

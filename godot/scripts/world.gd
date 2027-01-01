@@ -6,6 +6,7 @@ extends Node3D
 signal picked(a: String, k: String)
 
 const GATE_LIGHT := [Color("d9a050"), Color("c9b080"), Color("ff7a30"), Color("ffd890"), Color("e08a40"), Color("ffcf70"), Color("e2dac6")]   # a standing keeper's light
+const GATE_LAMP := [1.03, 0.94, 0.93, 0.96, 0.97, 0.98, 0.95]   # how strong: none alike, so Low and Medium, which light only a few, always choose the same (the dark Warren, your party's lamp at 1.0, then the rest)
 const LANDMARK := ["warren", "crypt", "barrow", "cathedral", "orchard", "throne", "abbey"]   # R120: gate -> its model, own/lm_<name>, and _fallen once its keeper fell
 const SHRINE_LIGHT := Color("e8d27a")
 
@@ -121,7 +122,7 @@ func _part_names() -> void:
 	_names_seen = cam.global_basis
 	var boxes := []
 	for l in _names:
-		l.get_meta("area").transform = Transform3D(_names_seen, _names_seen.z * -30.0)   # behind every building: a name lying over one does not take its click
+		l.get_meta("area").transform = Transform3D(_names_seen, _names_seen.z * (-30.0 if l.has_meta("home") else 25.0))   # in the town behind every building: a name lying over one does not take its click; in the valley, where names cannot make way, before everything: what you read opens
 		if not l.has_meta("home"):   # the valley's stay where they are
 			continue
 		var home: Vector3 = l.get_meta("home")
@@ -613,7 +614,7 @@ func _valley_live(w: Dictionary, party: Dictionary) -> void:
 	var pos := str(w.get("pos", "T"))
 	_build_party(party)
 	if nodes.has(pos):
-		var to := vpos(nodes[pos].x, nodes[pos].y) + Vector3(0.6, 0, 0.75)
+		var to := vpos(nodes[pos].x, nodes[pos].y) + (Dress.front(-0.2, 1.35) if nodes[pos].k == "gate" else Vector3(0.6, 0, 0.75))   # (the last of them clear of a landmark)
 		var walked := false
 		if _pos_id != "" and _pos_id != pos and nodes.has(_pos_id) and _party.visible:
 			var way := route(w, _pos_id, pos)
@@ -1205,7 +1206,7 @@ func _landmark(p: Node3D, n: Dictionary) -> void:
 			if not kit.ends_with("_fallen"):
 				if g in [2, 3, 4]:   # an ember's dark red is lost among lit bark and stone at its own strength
 					(KayKit.prop_mesh(kit).surface_get_material(1) as StandardMaterial3D).emission_energy_multiplier = [1.5, 1.25, 2.4][g - 2]
-				_light(p, GATE_LIGHT[g], Dress.front(0, 0.4) + Vector3(0, 0.6, 0), 1.0, 2.5)
+				_light(p, GATE_LIGHT[g], Dress.front(0, 0.4) + Vector3(0, 0.6, 0), GATE_LAMP[g], 2.5)
 				if g == 0:   # the chimney draws
 					_smoke(p, Dress.front(-0.29, -0.55) + Vector3(0, 1.42, 0), Color(0.3, 0.28, 0.25, 1.0), 8)
 				elif g == 2:   # the split crown smoulders
