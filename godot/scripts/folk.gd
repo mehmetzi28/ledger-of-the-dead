@@ -34,6 +34,7 @@ var _jobs := {}      # the words
 var _hero: Dictionary = {}
 var _label: Label3D
 var _crows: Array = []
+var _camp := ""     # R118: the road the host stands on tonight, to see it march to another
 var _t := 0.0
 var _name_t := 0.0
 
@@ -56,6 +57,7 @@ func clear() -> void:
 	_key = 0
 	hands.clear()
 	_crows.clear()
+	_camp = ""
 	_hero = {}
 	if _label.get_parent():
 		_label.get_parent().remove_child(_label)
@@ -139,12 +141,13 @@ func town(life: Dictionary, party: Dictionary, at: Dictionary, shut: Dictionary,
 	var hero: Dictionary = party.get("hero", {}) if party.get("hero") is Dictionary else {}
 	var siege := int((life.get("siege", {}) as Dictionary).get("in", -1))
 	var looks := func(u): return [u.get("key"), u.get("kind"), u.get("mat"), u.get("role"), u.get("elite"), u.get("boss")]
-	var key := [army.map(looks), (life.get("reserve", []) as Array).map(looks), life.get("appr", []), hero.get("gear"), siege, life.get("siege"), life.get("dread"), land_key, float(Gfx.cur.effects)].hash()
+	var key := [army.map(looks), (life.get("reserve", []) as Array).map(looks), life.get("appr", []), hero.get("gear"), siege, life.get("siege"), life.get("night"), life.get("dread"), land_key, float(Gfx.cur.effects)].hash()
 	if key != _key:
 		var was := {}   # those already about stay where they stand when the town changes round them
 		for h in hands:
 			if h.has("key"):
 				was[h.key] = (h.n as Node3D).position
+		var from := _camp
 		clear()
 		_key = key
 		add_child(_label)
@@ -159,7 +162,7 @@ func town(life: Dictionary, party: Dictionary, at: Dictionary, shut: Dictionary,
 				h.pts = _way(h.n.position, _post(h))
 				h.rig.stride(true, h.pace)
 		if siege >= 0:
-			_host(str((life.get("siege", {}) as Dictionary).get("road", "")), siege)
+			_host(str((life.get("siege", {}) as Dictionary).get("road", "")), siege, life.get("night", false), from)
 		_crow_ring(Vector3(-1.2, 2.6, -2.0), {"calm": 0, "uneasy": 2, "afraid": 4, "terror": 7}.get(str(life.get("dread", "")), 0), 3.4)
 	visit(sel)
 
@@ -361,12 +364,19 @@ func _soldier(i: int, at: Vector3, size: float) -> Dictionary:
 
 
 ## The camp of the living under the walls: fires and tents, and tonight the host itself drawn up before them.
-func _host(road: String, days: int) -> void:
+## On the siege night itself (R118) it burns brighter between rows of torches, and when you choose another road the men
+## run there round the walls (from: the road they stood on) and their tents go up as they come.
+func _host(road: String, days: int, night := false, from := "") -> void:
+	var march := night and from != "" and from != road and from != "all" and road != "all"
+	if night:
+		_camp = road
 	for r in (["north", "river", "grave"] if road == "all" else [road]):
 		var sd := Dress.side_of(r)
 		var o: Vector3 = sd[0]
 		var out: Vector3 = sd[1]
 		var al: Vector3 = sd[2]
+		if night and al.x > 0.5:   # beside its road, clear of the hero's plate and the guide's card
+			o += al * CAMP_ASIDE
 		var far := 2.0 if days == 0 else 2.6
 		var camp := Node3D.new()
 		add_child(camp)
@@ -376,7 +386,15 @@ func _host(road: String, days: int) -> void:
 			var f := at - out * 0.5 + al * 0.5
 			Dress.fire(world, camp, f, 0.2)
 			if i % 2 == 0:
-				world._light(camp, Dress.FLAME, f + Vector3(0, 0.5, 0), 0.9, 2.0)
+				world._light(camp, Dress.FLAME, f + Vector3(0, 0.5, 0), 2.6 if night else 0.9, 3.4 if night else 2.0)
+		if night:
+			for s in [-3.6, -2.9, -2.2, 2.2, 2.9, 3.6]:
+				var t := o + out * 1.5 + al * float(s)
+				world._cyl(camp, 0.02, 0.03, 0.6, t + Vector3(0, 0.3, 0), Dress.DARK_WOOD, 5)
+				Dress.fire(world, camp, t + Vector3(0, 0.58, 0), 0.3)
+		if march:
+			camp.scale.y = 0.01
+			camp.create_tween().tween_property(camp, "scale:y", 1.0, 0.5).set_delay(MARCH * 0.75).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		for i in (_share(6) if days == 0 else 2):
 			var at := o + out * (far - 0.85 + 0.35 * (i % 2)) + al * ((i - 2.5) * 0.55)
 			var h := _soldier(i, at, SIZE * 0.95)
@@ -385,8 +403,38 @@ func _host(road: String, days: int) -> void:
 			h.wait = _rng.randf_range(3.0, 9.0)
 			if days == 0:
 				h.rig.set_ready(true)
-			if i % 2 == 0:
+			if i % 2 == 0 or night:
 				_lamp(h)
+			if march:
+				h.look = at - out
+				_march_round(h, from, road, at)
+				if i == 0:
+					world._light(h.n, Dress.FLAME, Vector3(0, 1.4, 0), 2.2, 2.6)
+
+
+const CAMP_ASIDE := 1.0
+const MARCH := 1.6   # seconds from one road to another
+
+## From its place on one road to `at` on another, outside the walls by the river side.
+func _march_round(h: Dictionary, from: String, road: String, at: Vector3) -> void:
+	var was := Dress.side_of(from)
+	var now := Dress.side_of(road)
+	var rel: Vector3 = at - now[0]
+	h.n.position = was[0] + was[1] * rel.dot(now[1]) + was[2] * rel.dot(now[2])
+	var pts: Array[Vector3] = []
+	for z in ([-8.4, 8.4] if from == "north" else [8.4, -8.4]):
+		if "river" in [from, road] and signf(z) != (-1.0 if "north" in [from, road] else 1.0):
+			continue
+		pts.append(Vector3(7.0, 0, z))
+	pts.append(at)
+	var way := 0.0
+	var p: Vector3 = h.n.position
+	for q in pts:
+		way += p.distance_to(q)
+		p = q
+	h.pts = pts
+	h.pace = way / MARCH
+	h.rig.stride(true, h.pace)
 
 
 func tent(p: Node3D, at: Vector3, yaw: float, s := 1.0) -> void:

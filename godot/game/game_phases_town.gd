@@ -315,6 +315,7 @@ static func breakCharge(e = null, why = null):
 	else: J.sk(e, "abilT", J.g(J.gi(L_GameGateRules.BOSS_ABIL, mv), "every"))
 	J.fcall(L_GameRuns.log_, [(((J.s(why) + " ") + J.s(J.g(J.gi(L_GameGateRules.BOSS_ABIL, mv), "name"))) + " is lost."), "ok"])
 	L_GamePlayer.tally("cancels")
+	L_Fx.fxe("broke", e, {"move": J.g(J.gi(L_GameGateRules.BOSS_ABIL, mv), "name")})
 	L_GamePlayer.moment((J.s(J.g(J.gi(L_GameGateRules.BOSS_ABIL, mv), "name")) + " broken"), "ok")
 
 static func hasAff(e = null, a = null):

@@ -115,7 +115,8 @@ static func _top():
 				h = J.fcall(renderAll, ["raise"])
 				var _t14 = J.mc_test(_RE8, h)
 				J.fcall(ok, [(J.mc_test(_RE9, h) if (_t14 is Array or _t14 is Dictionary or (_t14 and _t14 == _t14)) else _t14)])
-				J.fcall(ok, [J.mc_test(_RE10, h)])
+				var won_: Dictionary = L_Screens._lists["win"]
+				J.fcall(ok, [won_.road and won_.room == 0 and won_.rooms > 1 and not won_.done, "the first room of several is won"])
 				if L_UiIcons.ui is Dictionary: L_UiIcons.ui["tab"] = "gates"
 				else: J.sk(L_UiIcons.ui, "tab", "gates")
 				if L_GameData.S is Dictionary: L_GameData.S["mode"] = "town"
@@ -936,7 +937,6 @@ static var _RE6 = J.re("spend-strip", "")
 static var _RE7 = J.re("mends itself", "")
 static var _RE8 = J.re("keeps Warded", "")
 static var _RE9 = J.re("Vampiric &rarr; Leeching", "")
-static var _RE10 = J.re("Room 1 cleared", "")
 static var _RE12 = J.re("data-a=\"tab\" data-k=\"help\">How to play &middot; first steps 0\\/9<", "")
 static var _RE13 = J.re("Begin: to the gates", "")
 static var _RE14 = J.re("Throne of Ash to unlock", "")

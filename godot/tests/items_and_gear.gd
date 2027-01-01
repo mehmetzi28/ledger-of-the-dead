@@ -849,7 +849,7 @@ static func _top():
 			for id_2 in J.iter(J.call_static("Object", "keys", [L_GameGateRules.EVENTS])):
 				J.sk((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "event", J.call_static("Object", "assign", [{"id": id_2}, ({"pot": "mp", "price": 9.0} if (id_2 is String and id_2 == "pedlar") else {})]))
 				var x_12 = J.fcall(renderAll_3, [("event " + J.s(id_2))])
-				J.fcall(ok_3, [J.mc_includes(x_12, J.g(J.gi(L_GameGateRules.EVENTS, id_2), "name"))])
+				J.fcall(ok_3, [J.mc_includes(x_12, J.g(J.gi(L_GameGateRules.EVENTS, id_2), "name")) and J.mc_test(_RE18, x_12), id_2])
 				pass
 			J.mcall(L_UiInput.ACTIONS, "event", ["pass"])
 			J.fcall(ok_3, [(not J.mc_test(_RE18, J.fcall(renderAll_3, ["after the event"])))])
@@ -1599,7 +1599,7 @@ static var _RE14 = J.re("Poisoned 3", "")
 static var _RE15 = J.re("class=\"pills\"", "")
 static var _RE16 = J.re("Cursed:", "")
 static var _RE17 = J.re("Blood-blessed", "")
-static var _RE18 = J.re("event-box", "")
+static var _RE18 = J.re("data-a=\"event\"", "")
 static var _RE19 = J.re("Choir of Bones set \\(2\\/3 worn\\)", "")
 static var _RE21 = J.re("class=\"on\">3:", "")
 static var _RE22 = J.re("set \\(", "")

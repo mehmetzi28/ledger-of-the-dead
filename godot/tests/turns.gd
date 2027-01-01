@@ -184,6 +184,20 @@ static func _top() -> void:
 		T.press(k[0], "role")
 		L_Fx.spy = was
 		ok.call(how and seen[0], "the second time it only hurts: the boss still had it when its turn came"))
+	test.call("a broken focus gives its cue once, by the move's name alone; a great blow that lands gives none", func():
+		for x in [["role", 1], ["strike", 0]]:
+			var b: Dictionary = foe.call(boss)
+			var k: Array = field.call(["striker"], [b])
+			L_GameRuns.act("strike")
+			b.merge({"charging": true, "move": "sunder"}, true)
+			var cues := []
+			var was = L_Fx.spy
+			L_Fx.spy = func(kind, _k, o):
+				if kind == "broke": cues.append(o)
+			T.press(k[0], x[0])
+			L_Fx.spy = was
+			same_.call(cues, [{"move": "Sundering Blow"}] if x[1] else [], x[0])
+		ok.call(L_UiView.trText("Sundering Blow broken") != "Sundering Blow broken"))
 	test.call("a great blow that is stopped leaves the foe sundered, and a clean body; one that lands does not, nor does one that never hurts", func():
 		var b: Dictionary = foe.call(boss)
 		# [who presses, the blow, their move, your ward] -> is it open?

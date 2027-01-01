@@ -1527,7 +1527,7 @@
   "(It whimpers, and the gate behind it falls open.)": "(İnler ve ardındaki kapı açılır.)",
   "(The Hound lowers three heads and breathes sulphur.)": "(Tazı üç başını eğer ve kükürt solur.)",
   "A Commander": "Bir Komutan",
-  "The Necropolis has opened its Buildings page: build up the necropolis and fuse minions in the Flesh Pit. A bounty board in the side panel now posts three contracts every dawn": "Bir Kasaba sayfası belirdi: nekropolü inşa et ve Et Çukuru'nda hizmetkârları birleştir. Yan paneldeki ödül panosu artık her şafak üç sözleşme asıyor",
+  "The Necropolis has opened its Buildings page: build up the necropolis and fuse minions in the Flesh Pit. A bounty board in the side panel now posts three contracts every dawn": "Nekropolde Binalar sayfası açıldı: nekropolü inşa et ve Et Çukuru'nda hizmetkârları birleştir. Yan paneldeki ödül panosu artık her şafak üç sözleşme asıyor",
   "A bad one": "Kötü bir haber",
   "A blood shrine": "Bir kan tapınağı",
   "A bloodied arch": "Kanlı bir kemer",
@@ -1555,7 +1555,7 @@
   "A sealed coffer": "Mühürlü bir sandık",
   "A sealed vault": "Mühürlü bir mahzen",
   "A second phase": "İkinci bir evre",
-  "A separate #-floor climb, one fight per floor, with a unique item on every tenth floor. Floors you clear become checkpoints": "Ayrı bir #-katlık tırmanış, kat başına bir dövüş, her onuncu katta eşsiz bir eşya. Temizlediğin katlar kontrol noktası olur",
+  "A separate #-floor climb, one fight per floor, with a unique item on every tenth floor. Floors you clear become checkpoints": "Kat başına bir dövüşle # katlık bir tırmanış. Her onuncu katta eşsiz bir eşya var. Temizlediğin katlar kontrol noktası olur",
   "A separate climb from the gates. Each floor is a single fight; between floors you raise the dead and climb on. A warden waits on every tenth floor and carries a unique item. The first time you break a warden its unique is guaranteed. After that it drops #% of the time, as gold if you already carry it. Wardens grow wrathful if the fight drags on. A climb uses one watch, and floors you have cleared become checkpoints. Tower foes wear #% armor": "Kapılardan ayrı bir tırmanış. Her kat tek bir dövüştür; katlar arasında ölüleri diriltir ve tırmanmaya devam edersin. Her onuncu katta eşsiz bir eşya taşıyan bir muhafız bekler. Bir muhafızı ilk kez kırdığında eşsizi garantilidir. Sonra %# oranında düşer, zaten taşıyorsan altın olarak. Dövüş uzarsa muhafızlar gazaplanır. Bir tırmanış bir nöbet harcar ve temizlediğin katlar kontrol noktası olur. Kule düşmanları %# zırh giyer",
   "A shrine of the Old Gods": "Eski Tanrıların bir tapınağı",
   "A tanner fished the book from the river and read one line aloud. By morning his vats were full of the dead and he was their king. He held his court beneath the city for forty years. The Ledger called him its second keeper, and forgot him the moment he fell": "Bir tabak kitabı nehirden çıkardı ve bir satırı yüksek sesle okudu. Sabaha teknesi ölülerle dolmuştu ve o onların kralıydı. Sarayını şehrin altında kırk yıl tuttu. Defter ona ikinci bekçisi dedi ve düştüğü anda onu unuttu",
@@ -1866,7 +1866,7 @@
   "Drought": "Kuraklık",
   "Each day has # watches; a gate or the Tower uses one. These steps tick off as you play": "Her günün # nöbeti var; bir kapı ya da Kule birini harcar. Bu adımlar oynadıkça işaretlenir",
   "Each day one cleared gate is cursed: harder, and pays more": "Her gün temizlenmiş bir kapı lanetlenir: daha zor ve daha çok öder",
-  "Each day one gate you have cleared is cursed with a twist that makes it harder. In return it pays double gold and trophies, more XP and more gear": "Her gün temizlediğin bir kapı onu zorlaştıran bir bükülmeyle lanetlenir. Karşılığında çift altın ve ganimet, daha çok TP ve daha çok teçhizat öder",
+  "Each day one gate you have cleared is cursed with a twist that makes it harder. In return it pays double gold and trophies, more XP and more gear": "Her gün, temizlediğin kapılardan biri lanetlenir ve zorlaşır. Karşılığında çift altın ve ganimet, daha çok TP ve daha çok teçhizat öder",
   "Each dungeon you enter uses a watch. When the third is spent, the day closes": "Girdiğin her kapı bir nöbet harcar. Üçüncüsü bitince gün kapanır",
   "Each follower falls #% of the time (Grave-bound never do); its gear returns to your bag. The Commander always comes home": "Her takipçi %# oranında düşer (Mezara bağlılar asla); teçhizatı çantana döner. Komutan her zaman eve döner",
   "Each gate's gear is a set, and its unique counts toward it. Ordinary Tower gear belongs to no set": "Her kapının teçhizatı bir takımdır ve eşsizi de sayılır. Sıradan Kule teçhizatı hiçbir takıma ait değildir",
@@ -2017,7 +2017,7 @@
   "Gear found": "Bulunan teçhizat",
   "Gear is locked while you fight": "Dövüşürken teçhizat kilitli",
   "Gear sells for a quarter of the merchant price, plus a quarter more per bonus line": "Teçhizat tüccar fiyatının dörtte birine satılır, ek satır başına dörtte bir daha",
-  "Gear you will not wear can be salvaged into bone dust on the Gear page. Dust enchants gear (add or re-roll a bonus line) and builds the higher levels of town buildings": "Giymeyeceğin teçhizat Teçhizat sayfasında kemik tozuna parçalanabilir. Toz teçhizatı büyüler (ek satır ekler ya da yeniden belirler) ve kasaba binalarının yüksek seviyelerini inşa eder",
+  "Gear you will not wear can be salvaged into bone dust on the Gear page. Dust enchants gear (add or re-roll a bonus line) and builds the higher levels of town buildings": "Giymeyeceğin teçhizatı kemik tozuna çevirebilirsin. Bu, Teçhizat sayfasında yapılır. Toz teçhizatı büyüler (ek satır ekler ya da yeniden belirler) ve kasaba binalarının yüksek seviyelerini inşa eder",
   "Gear · #": "Teçhizat · #",
   "Gear-bearer": "Teçhizat taşıyıcı",
   "Carries a weapon, armor and a relic; open the card to change them": "Bir silah, bir zırh ve bir emanet taşır; değiştirmek için kartını aç",
@@ -4484,7 +4484,72 @@
   "They run, and leave their dead.": "Kaçıyorlar, ölülerini de bırakıyorlar.",
   "Behind the last door the hoard lies open, and half of it is gone. {n} was here.": "Son kapının ardında hazine açık duruyor, yarısı gitmiş. {n} buradaymış.",
   "{n} goes down tonight as well.": "Bu gece aşağı inen biri daha var: {n}.",
-  "Last sign of {n}: {room}, day {d}": "{n}, son iz: {room}, {d}. gün"
+  "Last sign of {n}: {room}, day {d}": "{n}, son iz: {room}, {d}. gün",
+  "Constitution keeps you alive. Will raises the dead": "Dayanıklılık seni yaşatır. İrade ölüleri diriltir",
+  "Click a foe, then a blow": "Bir düşmana tıkla, sonra hamleni seç",
+  "Click a foe, then strike": "Bir düşmana tıkla, sonra vur",
+  "The one in the light acts. Click a foe": "Işıktaki hamle yapar. Bir düşmana tıkla",
+  "Your minion's turn": "Sıra hizmetkârında",
+  "Every foe must strike it": "Bütün düşmanlar ona vurmak zorunda",
+  "Click who needs a shield": "Kalkan kime gerekse ona tıkla",
+  "Double damage on a badly hurt foe": "Ağır yaralı düşmana çift hasar",
+  "Its whole row is cursed": "Bütün sırası lanetlenir",
+  "Wait sends this one to the end": "Bekle, onu sıranın sonuna atar",
+  "Both heal you": "İkisi de seni iyileştirir",
+  "Each Strike gives some back": "Her Vuruş biraz mana verir",
+  "It hits, and it heals you": "Hem vurur hem seni iyileştirir",
+  "An Elder's third tile is a great power": "Kadimin üçüncü kutusu büyük bir güçtür",
+  "A great blow comes": "Büyük bir darbe geliyor",
+  "Raise one. It fights for you": "Birini dirilt. Senin için dövüşür",
+  "Each door tells what kind of room it leads to": "Her kapı, ardında nasıl bir oda olduğunu söyler",
+  "You are hurt. You may leave. The gate waits": "Yaralısın. İstersen çık. Kapı bekler",
+  "Walking past is always safe": "Geçip gitmek her zaman güvenlidir",
+  "Try the room again, or go home": "Odayı yeniden dene ya da eve dön",
+  "Learn Bone Spear first": "Önce Kemik Mızrak'ı öğren",
+  "A skill point": "Bir yetenek puanı",
+  "Buy a Healing Draught": "Bir Şifa İksiri al",
+  "Press + by a stat": "Bir niteliğin yanındaki +'ya bas",
+  "Put it on": "Onu kuşan",
+  "The front row takes the blows": "Darbeleri ön sıra karşılar",
+  "A gate burns one. The last ends the day": "Her kapı birini yakar. Sonuncusu günü bitirir",
+  "Four rooms. The Rat King is last": "Dört oda. Sonuncuda Rat King var",
+  "Only a night wins a gate for good": "Bir kapı temelli ancak gece kazanılır",
+  "The Warren by night": "Gece Warren'da",
+  "Win gates, and the town rises": "Kapı kazan, kasaba yükselsin",
+  "Win gates, and the Tower opens": "Kapı kazan, Kule açılsın",
+  "The last gate": "Son kapı",
+  "Break the Throne": "Throne of Ash'i yık",
+  "It asks for level #": "Seviye # istiyor",
+  "The gate is sealed": "Kapı mühürlü",
+  "Better gear waits": "Daha iyi teçhizatın var",
+  "Raise more dead first": "Önce daha çok ölü dirilt",
+  "A claimed bounty makes night loot worth more": "Ödül al, gece ganimetin daha çok etsin",
+  "Break what you do not wear": "Giymediğini kemik tozuna çevir",
+  "A favor makes your light last longer": "Bir iyilik yap, ışığın daha uzun yansın",
+  "A won raid shows every room of a night": "Kazanılan akın, gecenin her odasını gösterir",
+  "Swear to a god, or to none": "Bir tanrıya yemin et ya da hiçbirine etme",
+  "Coal lights a dead lantern again": "Kömür, sönen feneri yeniden yakar",
+  "Every seventh day. No gold taken": "Yedi günde bir açılır. Altın geçmez",
+  "Foes have tricks": "Düşmanların hünerleri var",
+  "No more tips? Press again": "İpuçları kapansın mı? Yeniden bas",
+  "Four fight at once. When one falls, another steps up": "Aynı anda dördü dövüşür. Biri düşünce yerine başkası geçer",
+  "Bone Ward soaks it. Grave Chill can break it": "Kemik Kalkanı emer. Mezar Soğuğu bozabilir",
+  "A sure crit on a foe readying a great blow": "Büyük darbeye hazırlanan düşmana kesin kritik",
+  "Black salt: your first body at night rises as an elite": "Kara tuz: gece ilk cesedin seçkin kalkar",
+  "Brew drinks. Your belt goes down with you at night": "İçecek demle. Kemerindekiler gece seninle iner",
+  "Two of your dead become one stronger": "İki ölünden daha güçlü bir ölü çıkar",
+  "Room": "Oda",
+  "Room # / #": "Oda # / #",
+  "Hell Tower · Floor # cleared": "Cehennem Kulesi · #. kat temizlendi",
+  "Guarded": "Korunan",
+  "Nobody waits in the Reserve": "Yedekte kimse yok",
+  "One more foe in every wave": "Her dalgada bir düşman fazla",
+  "Fewer foes, but every one an elite": "Daha az düşman, ama hepsi seçkin",
+  "The Ossuary raises two at each wave": "Kemiklik her dalgada iki ölü kaldırır",
+  "not built": "inşa edilmedi",
+  "From every road: one more foe in every wave": "Her yoldan geliyorlar: her dalgada bir düşman fazla",
+  "The Rift #": "Yarık #",
+  "You have no blood to spare": "Verecek kanın yok"
  },
  "TR_DICT+": [
   [
@@ -6271,7 +6336,7 @@
   ],
   [
    "The Necropolis has opened its Buildings page: build up the necropolis and fuse minions in the Flesh Pit. A bounty board in the side panel now holds up to three contracts, with a new one each dawn",
-   "Bir Kasaba sayfası belirdi: nekropolü inşa et ve Et Çukuru'nda hizmetkârları birleştir. Yan paneldeki ödül panosu artık en çok üç sözleşme tutuyor, her şafak bir yenisi geliyor"
+   "Nekropolde Binalar sayfası açıldı: nekropolü inşa et ve Et Çukuru'nda hizmetkârları birleştir. Yan paneldeki ödül panosu artık en çok üç sözleşme tutuyor, her şafak bir yenisi geliyor"
   ],
   [
    "The Old Shrine on the Temple page now takes an oath: Honored One or Dishonored One. Each path gives a bonus and takes something in return",
@@ -7005,11 +7070,11 @@
   ],
   [
    "Hold: gold, dust, gear",
-   "Dayan: altın, toz, teçhizat"
+   "Dayanırsan: altın, toz, teçhizat"
   ],
   [
    "Fall: a building burns",
-   "Düş: bir bina yanar"
+   "Düşersen: bir bina yanar"
   ],
   [
    "Spared if the walls fall",
@@ -14555,7 +14620,7 @@
   ],
   [
    "Trophy parts of a role (the part word in a trophy's name) brew drinks, oils and charms at the Market. Arm one oil or charm on the Gates page before a run",
-   "Bir rolün ganimet parçaları (ganimet adındaki parça sözcüğü) Pazarda içecek, yağ ve tılsım olarak demlenir. Bir koşudan önce Kapılar sayfasında bir yağ ya da tılsım kuşan"
+   "Ganimet parçalarından Pazarda içecek, yağ ve tılsım demlenir. Parçanın hangi rolden olduğu adında yazar. Bir koşudan önce Kapılar sayfasında bir yağ ya da tılsım kuşan"
   ],
   [
    "Daily orders",
@@ -14611,7 +14676,7 @@
   ],
   [
    "With # titles you can inscribe one beside the title you wear, on the Collection page. It gives its family's perk; more slots open at # and # titles",
-   "# unvanla taktığın unvanın yanına birini Koleksiyon sayfasında kazıyabilirsin. Ailesinin avantajını verir; # ve # unvanda yeni yuvalar açılır"
+   "# unvanın olunca, taktığının yanına bir tane daha kazıyabilirsin. Bu, Koleksiyon sayfasında yapılır. Ailesinin avantajını verir; # ve # unvanda yeni yuvalar açılır"
   ],
   [
    "A new look",
@@ -16478,8 +16543,8 @@
    "Yeniden Ölümlü"
   ],
   [
-   "The Ledger has been watching what you do with it. Your corruption is on the Status panel, under the ink stain. At level # and corruption #, you may bind your soul into a vessel: once a day, a killing blow leaves you standing",
-   "Defter onunla ne yaptığını izliyor. Yozlaşman Durum panelinde, mürekkep lekesinin altında. # seviyede ve # yozlaşmada ruhunu bir kaba bağlayabilirsin: günde bir kez öldürücü bir darbe seni ayakta bırakır"
+   "The Ledger has been watching how you use it. Your corruption is on the Status panel, under the ink stain. At level # and corruption #, you may bind your soul into a vessel: once a day, a killing blow leaves you standing",
+   "Defter, onu nasıl kullandığını izliyor. Yozlaşman Durum panelinde, mürekkep lekesinin altında. # seviyede ve # yozlaşmada ruhunu bir kaba bağlayabilirsin: günde bir kez öldürücü bir darbe seni ayakta bırakır"
   ],
   [
    "The vessel",
@@ -17913,7 +17978,7 @@
   ],
   [
    "The year has four seasons of 25 days, and every day has weather beside the day count. Rain weakens fire, snow strengthens frost, fog hides what foes will do. The Bell Tower or a god shows you tomorrow's sky.",
-   "Yıl 25 günlük dört mevsimdir ve her günün, gün sayısının yanında bir havası vardır. Yağmur ateşi zayıflatır, kar ayazı güçlendirir, sis düşmanların ne yapacağını gizler. Çan Kulesi ya da bir tanrı yarının gökyüzünü gösterir."
+   "Yılın dört mevsimi var, her biri 25 gün. Her günün havası gün sayısının yanında yazar. Yağmur ateşi zayıflatır, kar ayazı güçlendirir, sis düşmanların ne yapacağını gizler. Çan Kulesi ya da bir tanrı yarının gökyüzünü gösterir."
   ]
  ],
  "TR_DICT+#88": [
@@ -22247,7 +22312,7 @@
   ],
   [
    "Rift Shards, Pit tokens, Soul Essence, spirits, parts, ore and grain-salt each pay for things outside their home: the Forge's temper, the Library's lens, the Yard's drill, the crypt's traps, the garden and more. The Purse page in the Market lists every source and every sink.",
-   "Yarık Kırığı, Çukur jetonu, Ruh Özü, ruhlar, parçalar, cevher ve tahıl tuzu, her biri kendi evinin dışında bir şeylere öder: Ocağın tavlaması, Kütüphanenin merceği, Avlunun talimi, kriptanın tuzakları, bahçe ve dahası. Defterdeki Kese sayfası her kaynağı ve her harcamayı listeler."
+   "Topladığın her kaynak başka yerlerde de işe yarar. Yarık Kırığı, Çukur jetonu, Ruh Özü, ruhlar, parçalar, cevher ve tahıl tuzu: Ocağın tavlaması, Kütüphanenin merceği, Avlunun talimi, kriptanın tuzakları, bahçe ve dahası bunlarla ödenir. Pazardaki Kese sayfası her kaynağı ve her harcamayı listeler."
   ],
   [
    "A Reserve minion trains twice now, as a Charnel Yard of the top level trains at dawn.",

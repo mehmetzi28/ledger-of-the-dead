@@ -128,7 +128,7 @@ static func _top():
 	var _f3 = func():
 		var _t4 = (PHYL_ON if J.t(J.eq(L_GameData.S.get("mode"), "town")) else J.eq(L_GameData.S.get("mode"), "town"))
 		return (phylCan() if (_t4 is Array or _t4 is Dictionary or (_t4 and _t4 == _t4)) else _t4)
-	J.mc_push(L_GameSkillsMarket.TIPS, {"id": "phyl", "t": "The phylactery", "m": (((("The Ledger has been watching what you do with it. Your corruption is on the Status panel, under the ink stain. At level " + J.s(PHYL_LV)) + " and corruption ") + J.s(PHYL_AT)) + ", you may bind your soul into a vessel: once a day, a killing blow leaves you standing."), "when": _f3})
+	J.mc_push(L_GameSkillsMarket.TIPS, {"id": "phyl", "t": "The phylactery", "m": (((("The Ledger has been watching how you use it. Your corruption is on the Status panel, under the ink stain. At level " + J.s(PHYL_LV)) + " and corruption ") + J.s(PHYL_AT)) + ", you may bind your soul into a vessel: once a day, a killing blow leaves you standing."), "when": _f3})
 	if L_GameSkillsMarket.TIP_META is Dictionary: L_GameSkillsMarket.TIP_META["phyl"] = ["sys", "phyl"]
 	else: J.sk(L_GameSkillsMarket.TIP_META, "phyl", ["sys", "phyl"])
 	var _f5 = func():

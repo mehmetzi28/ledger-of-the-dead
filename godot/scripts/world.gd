@@ -40,8 +40,16 @@ var _town_at := {}       # building key -> where it stands
 var _folk: Folk
 var _flick: Array[Node3D] = []   # R112: flames that lick (dress.gd fire)
 var _sway: Array[Node3D] = []    # R112: cloth on a pole
+var _framed := false     # R118: the view stands as a siege night wants it
+var _guard := ""         # and the building its ring was last on
 var _levels := {}        # building key -> the level (0: burnt) it was last drawn at, to see it rise
 const TOWN_X := [26.0, 50.0, 74.0]   # the plan's north-south roads (x), the east-west road is y 47
+const NIGHT_SIZE := 18.5   # R118: the siege night's view: how much it takes in, how far aside, from where
+const NIGHT_OFF := Vector2(-250, 60)
+const NIGHT_ROT := Vector3(-35.264, 22, 0)
+const GUARD := Color("ffcf5a")
+var _ring_lamp: OmniLight3D
+var _ring_tw: Tween
 const WORK := ["forge", "workshop", "yard", "crypt", "embalm", "ossuary", "altar"]
 
 
@@ -57,6 +65,14 @@ func _ready() -> void:
 	_ring.material_override = _mat("ring", Color("c9a24a"), 2.5, true)
 	_ring.visible = false
 	add_child(_ring)
+	_ring_lamp = OmniLight3D.new()
+	_ring_lamp.light_color = GUARD
+	_ring_lamp.light_energy = 2.4
+	_ring_lamp.omni_range = 2.6
+	_ring_lamp.position.y = 1.2
+	_ring_lamp.visible = false
+	_ring_lamp.set_meta("key", true)   # (Low lights only a few: this one always)
+	_ring.add_child(_ring_lamp)
 	_live = Node3D.new()
 	add_child(_live)
 	_party = Node3D.new()
@@ -242,6 +258,8 @@ func show_world(w: Dictionary, party := {}) -> void:
 		_land_sig = ""
 		_folk.clear()
 		_pos_id = ""
+		_framed = false
+		_guard = ""
 		return
 	var sig := JSON.stringify(w) + str(party.hash())
 	if sig == _sig:
@@ -799,7 +817,8 @@ func _town(w: Dictionary) -> void:
 		var nl := _label(p, label, Vector3(0, top + 0.35, 0), col, 26)
 		nl.set_meta("home", nl.position)
 		_names.append(nl)
-		if str(pl.badge) != "":
+		nl.set_meta("k", k)
+		if str(pl.badge) != "" and not w.get("night", false):
 			var bd := SphereMesh.new()
 			bd.radius = 0.1
 			bd.height = 0.2
@@ -836,13 +855,23 @@ func _risen(p: Node3D, k: String, lv: int) -> void:
 ## R95: the ring on the picked building, and your dead about the town.
 func _town_live(w: Dictionary, party: Dictionary) -> void:
 	var sel := "@" + str(w.get("sel", ""))
-	if _town_at.has(sel):
+	var night: bool = w.get("night", false)
+	if night != _framed:
+		_framed = night
+		_frame.call_deferred()
+	_ring.material_override = _mat("guard", GUARD, 0.0, true) if night else _mat("ring", Color("c9a24a"), 2.5, true)
+	_ring_lamp.visible = night
+	if night:
+		_guard_ring(sel)
+	elif _town_at.has(sel):
+		_ring.scale = Vector3.ONE
 		_ring.position = _town_at[sel] + Vector3(0, 0.05, 0)
 		_ring.visible = true
 	var life: Dictionary = w.get("life", {})
 	var land: Dictionary = life.get("land", {})
 	var folk: Dictionary = (life.get("folk", {}) as Dictionary).duplicate()
 	folk["siege"] = land.get("siege", {})
+	folk["night"] = night
 	folk["dread"] = land.get("dread", "")
 	var at := {}
 	var shut := {}
@@ -856,6 +885,41 @@ func _town_live(w: Dictionary, party: Dictionary) -> void:
 		elif pl.unpaid:
 			shut[str(pl.k)] = true
 	_folk.town(folk, party, at, shut, burnt, str(w.get("sel", "")), _land_sig.hash())
+
+
+## R118: on a siege night the whole town and its three roads stand left of the page, turned so that the camps fall
+## clear of the page, the guide's card and the hero's plate. Called once the arena has set the map's own view.
+func _frame() -> void:
+	if scene != "town":
+		return
+	if _framed:
+		get_parent().set_view(NIGHT_SIZE, NIGHT_OFF, false, NIGHT_ROT)
+	else:   # as arena.gd sync sets it
+		get_parent().set_view(16.5, Vector2(-250, -10))
+
+
+## R118: the gold ring round the building you guard tonight: it glides from the last one, and its name is gold too.
+func _guard_ring(sel: String) -> void:
+	for l in _names:
+		if not l.has_meta("col"):
+			l.set_meta("col", l.modulate)
+		l.modulate = GUARD if "@" + str(l.get_meta("k")) == sel else l.get_meta("col")
+	if _ring_tw and _ring_tw.is_valid() and sel != _guard:
+		_ring_tw.kill()
+	if not _town_at.has(sel):
+		_guard = ""
+		return
+	_ring.visible = true
+	if sel == _guard:
+		return
+	var to: Vector3 = _town_at[sel] + Vector3(0, 0.08, 0)
+	if _guard == "":
+		_ring.position = to
+	_guard = sel
+	_ring.scale = Vector3.ONE * 2.3
+	_ring_tw = create_tween().set_parallel(true).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_ring_tw.tween_property(_ring, "position", to, 0.45)
+	_ring_tw.tween_property(_ring, "scale", Vector3.ONE * 1.5, 0.6)
 
 
 ## The way from a to b by the plan's roads: to the nearest north-south road, along it to the cross road (y 47),

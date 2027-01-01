@@ -193,7 +193,7 @@ static func _top():
 				J.sk((L_GameData.S.get("run") if L_GameData.S is Dictionary else J.g(L_GameData.S, "run")), "lastXp", 0.0)
 				J.sk((L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player")), "lvl", 1.0)
 				var h = J.fcall(renderAll, ["full"])
-				J.fcall(ok, [J.mc_test(J.new_obj("RegExp", [((("data-a=\"release\" data-k=\"" + J.s((weak.get("uid") if weak is Dictionary else J.g(weak, "uid")))) + "\"[^>]*>Release your weakest, ") + J.s((weak.get("nick") if weak is Dictionary else J.g(weak, "nick"))))]), h)])
+				J.fcall(ok, [J.mc_test(J.new_obj("RegExp", [((("data-a=\"release\" data-k=\"" + J.s((weak.get("uid") if weak is Dictionary else J.g(weak, "uid")))) + "\"[^<]*Release your weakest, ") + J.s((weak.get("nick") if weak is Dictionary else J.g(weak, "nick"))))]), h)])
 				J.mcall(L_UiInput.ACTIONS, "release", [J.s((weak.get("uid") if weak is Dictionary else J.g(weak, "uid")))])
 				J.fcall(ok, [J.mc_test(_RE4, J.fcall(renderAll, ["confirm"]))])
 				J.mcall(L_UiInput.ACTIONS, "release", [J.s((weak.get("uid") if weak is Dictionary else J.g(weak, "uid")))])
@@ -3640,6 +3640,32 @@ static func _rise() -> void:
 		J.fcall(ok, [not a.raising()])
 		lay.free()
 		a.free()])
+	J.fcall(test, ["The page after a won room offers all it did (R118): bodies, event, doors, spoils, the army", func():
+		var G = LT_GameTests
+		G.fresh(30.0)
+		var S_: Dictionary = L_GameData.S
+		S_.merge({"salts": 3.0, "build": {"crypt": 1.0, "embalm": 1.0}, "firstRaise": 0.0}, true)
+		G.eventScene("shrine", 30.0)
+		var it = G.give(L_GameData.ITEM.keys()[3])
+		S_.run.merge({"corpses": [G.corpse({"elite": true}), G.corpse()], "doors": ["fight", "elite"], "spoils": [it.u]}, true)
+		var has := func(list: Array) -> void:
+			var page: String = G.renderAll("won")
+			for a in list:
+				var p: PackedStringArray = str(a).split("|")
+				J.fcall(ok, [page.contains("data-a=\"%s\"" % p[0] + (" data-k=\"%s\"" % p[1] if p.size() > 1 else "")), a])
+		var bodies: Array = S_.run.corpses.map(func(c): return "|" + J.s(c.id))
+		var each := func(acts: Array) -> Array:
+			var out := []
+			for a in acts: out.append_array(bodies.map(func(c): return a + c))
+			return out
+		has.call(each.call(["raise", "raisesalt", "cutrel", "embkeep"]) + ["raisebest", "event|bleed", "event|pass", "town", "equip|" + J.s(it.u)])
+		J.fcall(eq, [str(L_Screens._lists["doors"].doors.map(func(d): return d.k)), str(S_.run.doors), "the doors"])
+		while J.lt(L_GameSkillsMarket.armyUsed(), L_GamePlayer.slots()): G.mkMinion({"lvl": 20.0})
+		has.call(each.call(["raiseres", "raiseressalt", "cutrel", "embkeep"]) + ["release", "raisebest", "asort|power"] + S_.army.map(func(m): return "mdet|" + J.s(m.uid)))
+		S_.run["doors"] = null
+		has.call(["descend", "town"])
+		S_.run["cleared"] = true
+		has.call(["town"])])
 
 static var _RE0 = J.re("mana", "")
 static var _RE1 = J.re("full", "")

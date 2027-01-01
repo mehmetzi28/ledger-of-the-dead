@@ -132,7 +132,7 @@ func _ready() -> void:
 	arena.unit_clicked.connect(_on_unit)
 	arena.inspect.connect(_inspect)
 	arena.inspect.connect(func(k, on): _turns.over(k, on))
-	arena.world.picked.connect(func(a, k): _press(a, k))
+	arena.world.picked.connect(func(a, k): _press("sguard" if state.get("mode") == "siege" else a, k))   # on a siege night a building pressed is the one you guard
 	_build_ui()
 	_pad = PadS.new(self)
 	add_child(_pad)
@@ -2027,7 +2027,7 @@ func _apply(res: Dictionary) -> void:
 		gate = Arena.place_theme(str(state.run.get("place", "gate")), int(state.run.di))
 	var new_room := mode == "battle" and (prev_mode != "battle" or int(state.run.room) != prev_room)
 	if new_room:
-		if prev_mode == "battle" or prev_mode == "raise":
+		if prev_mode in ["battle", "raise", "siege"]:   # (a siege: from over the town down to its wall)
 			await _fade_veil(1.0, 0.22)
 		var nth := _night.rules.at if _night else int(state.run.room)   # by night the room you stand in (the rules count no rooms there)
 		arena.set_theme(gate, bool(state.run.get("night", false)), int(opts.get("dress", 1 + nth + 7 * int(state.get("day", 0)))))   # every room dressed its own way
@@ -2061,7 +2061,13 @@ func _apply(res: Dictionary) -> void:
 			_show_banner(T("Room %d/%d" % [int(r.get("room", 0)) + 1, int(r.get("rooms", 0))]), GOLD, true)
 	else:
 		arena.set_fx(_turns.fx(state))
-		await arena.play(events, speed, func(ev): _log_line(ev.m, ev.c, str(ev.get("b", ""))))
+		for i in range(1, events.size()):   # R118: the line before the cue tells of it: the banner comes with that line, right after the blow
+			if str(events[i].get("kind", "")) == "broke":
+				events[i - 1]["broke"] = str(events[i].o.move)
+		await arena.play(events, speed, func(ev):
+			_log_line(ev.m, ev.c, str(ev.get("b", "")))
+			if ev.has("broke"):
+				_show_banner(T(ev.broke + " broken"), GOLD, true))
 		for ev in events:
 			if str(ev.get("kind", "")) == "phase" and str(ev.get("k", "")) == arena._lair_key and arena._lair_key != "":
 				_show_banner(T("Second phase"), BAD, true)   # R111

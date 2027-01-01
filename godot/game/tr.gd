@@ -921,7 +921,7 @@ static func _top():
 		return ((((((J.s((g[1] if g is Array and g.size() > 1 else J.gi(g, 1.0))) + " sana ") + J.s((g[3] if g is Array and g.size() > 3 else J.gi(g, 3.0)))) + " vuruyor") + J.s(c_1)) + J.s(tl)) if J.eq((g[2] if g is Array and g.size() > 2 else J.gi(g, 2.0)), "you") else (((((((J.s((g[1] if g is Array and g.size() > 1 else J.gi(g, 1.0))) + " → ") + J.s((g[2] if g is Array and g.size() > 2 else J.gi(g, 2.0)))) + ": ") + J.s((g[3] if g is Array and g.size() > 3 else J.gi(g, 3.0)))) + " hasar") + J.s(c_1)) + J.s(tl)))
 	J.mc_unshift(TR_RX, [_RE991, _f142])
 	J.mcall(TR_RX, "unshift", [[_RE992, "Bugün lanetli: {t1}"], [_RE993, "$1, diriltilmiş bir seçkin"], [_RE994, "$1, diriltilmiş bir boss"], [_RE995, "Diriltildi: $1"], [_RE996, "$1, $2 altına alındı"], [_RE997, "$1 $2. seviyeye yükseliyor"], [_RE998, "$1 altın ödendi"], [_RE999, "{t1} · $2 ruhunu taşıyor (yeniden bağlamak onu yok eder)"], [_RE1000, "{t1} satırı (eşyanın takımından %$2 değerinde bir satır)"], [_RE1001, "{t1} satırı (x$2, eşyanın takımından %$3 değerinde bir satır)"], [_RE1002, "Oda $1/$2, {t3} ardında"], [_RE1003, "({t1}, Sv $2) ile"], [_RE1004, "Yeniden zar at: {t1}"], [_RE1005, "Ayaz odağını bozuyor ve {t1} boşa gidiyor"], [_RE1006, "Giyiliyken verdiği: {t1}"], [_RE1007, "$1 (evrim ya da birleştirmeden)"]])
-	J.mc_push(TR_RX, [_RE1008, "{t1} boşa gitti"], [_RE1092, "{t1} bozuldu"])
+	J.mc_push(TR_RX, [_RE1008, "{t1} boşa gitti"], [_RE1092, "Bozuldu: {t1}"])
 	J.mc_unshift(TR_RX, [_RE1093, "Geride kalanlar: {t1}"])
 	J.mc_unshift(TR_RX, [_RE1009, "$1 tanesi tek uçurum satırlı bir Throne of Ash parçası döver: {t2}"])
 	var _f143 = func(g_1 = null):
@@ -980,6 +980,8 @@ static func _names() -> void:
 		[J.re("^([☠⚖♛⌛✦⚔]) (.+)$", ""), "$1 {t2}"],
 		[J.re("^Floor (\\d+) · recommended level (\\d+)$", ""), "Kat $1 · önerilen seviye $2"],
 		[J.re("^Hell Tower, floors (\\d+[–-]\\d+)$", ""), "Cehennem Kulesi, $1. katlar"],
+		[J.re("^Release ([^.:,;·()]+)$", ""), "Bırak: $1"],   # a minion by its name, and the second press that makes sure
+		[J.re("^Confirm: release ([^.:,;·()]+)$", ""), "Onayla: $1 bırakılsın"],
 		[J.re("^Rises ([A-Z][a-z]+(?:-[a-z]+)?)$", ""), func(g): return one.call(g[1]) + " olarak kalkar" if one.call(g[1]) != g[1] else null],
 		[J.re("^(.+?) cleanses itself of every wound and condition$", ""), "$1 kendini her yara ve durumdan arındırıyor"],
 		[J.re("^(\\d+) (vanguard|striker|reaper|mender) parts?$", ""), "$1 {t2} parçası"],
