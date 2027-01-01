@@ -2338,6 +2338,26 @@ static func _top():
 		L_GameGuide.card()
 		G.ok(L_GameGuide.fresh().is_empty(), "an old save: what opened before the guide came wears no seal")
 	)
+	G.test("Guide: Raise the dead waits for a body that can be raised, and the low-health card names a draught only when one is on the belt", func():
+		G.fresh(30.0)
+		var S_: Dictionary = L_GameData.S
+		G.raiseScene([G.corpse()])
+		S_["tips"] = {"intro": 1.0}
+		S_.player.mana = 999.0
+		var id := func(): return str(L_GameGuide.card().get("id", ""))
+		G.eq(id.call(), "raise")
+		S_.player.mana = 0.0
+		G.ok(id.call() != "raise", "no mana")
+		S_.player.mana = 999.0
+		while L_GameSkillsMarket.armyUsed() < L_GamePlayer.slots(): G.mkMinion({})
+		while J.t(L_GamePhasesTown.reserveRoom()): S_.reserve.append(S_.army[0].duplicate(true))
+		G.ok(id.call() != "raise", "no room anywhere")
+		G.arena([G.foe({})])
+		S_.player.hp = 1.0
+		for n in [1.0, 0.0]:
+			S_.belt["hp"] = n
+			var c: Dictionary = L_GameGuide.state().card
+			G.eq(str([c.id, c.m.contains("Healing Draught"), c.s]), str(["g_lowhp", n > 0.0, "Both heal you." if n > 0.0 else "It hits, and it heals you."])))
 	G.test("Guide (R118): a card is a strip of signs, a title of four words and a line of twelve; the other tips show the sign of their page and their first sentence", func():
 		G.fresh()
 		var n := func(s): return str(s).split(" ", false).size()

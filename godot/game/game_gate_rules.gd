@@ -1293,7 +1293,7 @@ static func resolveEvent(ch = null):
 						if r is Dictionary: r["bless"] = true
 						else: J.sk(r, "bless", true)
 						L_GamePlayer.tally("shrine")
-						m = (("The shrine drinks " + J.s(d)) + " HP. You and your army hit 15% harder for the rest of this gate.")
+						m = (("The shrine drinks " + J.s(d)) + " HP: you and your army hit 15% harder. It lasts for the rest of this gate.")
 						c = "ok"
 					else:
 						if (J.eq((ev.get("id") if ev is Dictionary else J.g(ev, "id")), "pedlar") and (ch is String and ch == "buy")):

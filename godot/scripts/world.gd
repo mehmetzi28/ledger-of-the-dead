@@ -115,6 +115,7 @@ func _part_names() -> void:
 	_names_seen = cam.global_basis
 	var boxes := []
 	for l in _names:
+		l.get_meta("area").transform = Transform3D(_names_seen, _names_seen.z * -30.0)   # behind every building: a name lying over one does not take its click
 		var home: Vector3 = l.get_meta("home")
 		var at: Vector3 = l.get_parent().position + home
 		var sz := Vector2(l.font.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.font_size).x + 14.0, l.font_size * 1.15) * l.pixel_size
@@ -233,20 +234,60 @@ func _light(parent: Node3D, c: Color, pos: Vector3, energy := 1.2, rng := 3.5) -
 
 
 func _clickable(node: Node3D, a: String, k: String, radius := 0.8, height := 1.5) -> void:
-	var area := Area3D.new()
-	var cs := CollisionShape3D.new()
 	var sh := CylinderShape3D.new()
 	sh.radius = radius
 	sh.height = height
+	_area(node, sh, Transform3D(Basis(), Vector3(0, height / 2.0, 0)), a, k)
+	node.set_meta("pick", [a, k, height])   # a controller chooses it by these
+	node.add_to_group("picked")
+
+
+func _area(node: Node3D, sh: Shape3D, at: Transform3D, a: String, k: String) -> Area3D:
+	var area := Area3D.new()
+	area.monitoring = false   # it is only for the pointer
+	area.monitorable = false
+	var cs := CollisionShape3D.new()
 	cs.shape = sh
-	cs.position.y = height / 2.0
+	cs.transform = at
 	area.add_child(cs)
 	area.input_event.connect(func(_c, e, _p, _n, _i):
 		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
 			picked.emit(a, k))
 	node.add_child(area)
-	node.set_meta("pick", [a, k, height])   # a controller chooses it by these
-	node.add_to_group("picked")
+	return area
+
+
+## A building of the town answers the pointer with its own shape, the ground it stands on and its name, so that it never
+## takes a click meant for the one behind it. body: its pieces, without the props round it.
+static var _faces := {}   # mesh -> its triangles
+
+func _clickable_as_seen(p: Node3D, k: String, body: Array, nl: Label3D, height: float) -> void:
+	var tris := PackedVector3Array()
+	for n in body:
+		if not n is Node3D:
+			continue
+		for mi: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false) + ([n] if n is MeshInstance3D else []):
+			if not _faces.has(mi.mesh):
+				_faces[mi.mesh] = mi.mesh.get_faces()
+			var x := mi.transform
+			var up := mi.get_parent() as Node3D
+			while mi != n and up != p:
+				x = up.transform * x
+				up = up.get_parent() as Node3D
+			tris.append_array(x * (_faces[mi.mesh] as PackedVector3Array))
+	if not tris.is_empty():
+		var sh := ConcavePolygonShape3D.new()
+		sh.backface_collision = true
+		sh.set_faces(tris)
+		_area(p, sh, Transform3D(), "tsel", k)
+	var floor_ := BoxShape3D.new()
+	floor_.size = Vector3(1.24, 0.06, 1.24)
+	_area(p, floor_, Transform3D(Basis(Vector3.UP, PI / 4.0), Vector3(0, 0.03, 0)), "tsel", k)
+	var name_ := BoxShape3D.new()
+	name_.size = Vector3(nl.font.get_string_size(nl.text, HORIZONTAL_ALIGNMENT_LEFT, -1, nl.font_size).x * nl.pixel_size, nl.font_size * nl.pixel_size, 0.02)
+	nl.set_meta("area", _area(nl, name_, Transform3D(), "tsel", k))   # (_part_names turns it to the camera)
+	p.set_meta("pick", ["tsel", k, height])
+	p.add_to_group("picked")
 
 
 ## Draws the scene the state asks for; rebuilds only when what it shows has changed. party: {hero, army} (R94).
@@ -784,6 +825,7 @@ func _town(w: Dictionary) -> void:
 		var k := str(pl.k)
 		var lv := int(pl.lv)
 		var top := 0.6
+		var body: Array[Node] = []
 		if pl.b:
 			if lv <= 0:
 				# not built: a foundation in the dirt
@@ -792,7 +834,7 @@ func _town(w: Dictionary) -> void:
 			else:
 				var lit: bool = not pl.dmg and not pl.unpaid
 				top = _kit_building(p, k, lv, lit)
-				var body := p.get_children()
+				body = p.get_children()
 				Dress.level(self, p, k, lv, lit)
 				if pl.dmg:   # R112: fire, smoke, rubble and a scaffold, not only soot
 					Dress.ruin(self, p, body, top)
@@ -808,6 +850,8 @@ func _town(w: Dictionary) -> void:
 		else:
 			_kit_h(p, "own/dead_stair", Vector3.ZERO, PI / 4.0, 0.95)
 			top = 0.95
+		if body.is_empty():
+			body = p.get_children()
 		var label := str(pl.name) + ((" %d" % lv) if pl.b else "")
 		var col := Color("e6dccb")
 		if pl.b and lv <= 0:
@@ -825,7 +869,7 @@ func _town(w: Dictionary) -> void:
 			var b := _mesh(p, bd, Vector3(0.55, top + 0.15, 0), _mat("badge", Color("c9a24a"), 0.8))
 			b.set_meta("y0", b.position.y)
 			_bob.append(b)
-		_clickable(p, "tsel", k, 0.7, top + 0.4)
+		_clickable_as_seen(p, k, body, nl, top + 0.4)
 		if pl.b and lv > 0:
 			_town_at[k] = p.position
 		elif not pl.b:

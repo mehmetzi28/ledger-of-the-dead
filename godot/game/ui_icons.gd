@@ -24,6 +24,7 @@ static var SOULC = null
 static var FIREC = null
 static var IC = null
 static var ROLE_BADGE = null
+const ROLE_HEX := {"vanguard": "#8fa3b8", "striker": "#d0604a", "mender": "#9fc47a", "reaper": "#b684ec", "hexer": "#5fa8f0"}   # the roles' colours, for the whole game (screens.gd ROLE_COL reads them)
 static var PLATE = null
 static var COAT = null
 static var ROBE = null
@@ -403,7 +404,7 @@ static func GEM(x = null, y = null, r = null, c = null):
 	return (((((((((((((("<circle cx=\"" + J.s(x)) + "\" cy=\"") + J.s(y)) + "\" r=\"") + J.s(r)) + "\" fill=\"") + J.s((c if (c is Array or c is Dictionary or (c and c == c)) else "#ff5a3c"))) + "\"/><circle cx=\"") + J.s((J.n(x) - (J.n(r) * 0.3)))) + "\" cy=\"") + J.s((J.n(y) - (J.n(r) * 0.3)))) + "\" r=\"") + J.s((J.n(r) * 0.35))) + "\" fill=\"#fff\" opacity=\".55\"/>")
 
 static func roleBadge(r = null):
-	return ((((("<span class=\"rb rb-" + J.s(r)) + "\"><svg viewBox=\"0 0 16 16\"><path d=\"") + J.s(J.gi(ROLE_BADGE, r))) + "\"/></svg></span>") if J.t(J.gi(ROLE_BADGE, r)) else "")
+	return ((((("<span class=\"rb rb-" + J.s(r)) + "\"><svg viewBox=\"0 0 16 16\"><path fill=\"" + J.s(ROLE_HEX.get(r, "#8a7f70")) + "\" d=\"") + J.s(J.gi(ROLE_BADGE, r))) + "\"/></svg></span>") if J.t(J.gi(ROLE_BADGE, r)) else "")
 
 static func RIM(d = null, w = null):
 	return (((("<path d=\"" + J.s(d)) + "\" fill=\"none\" stroke=\"#fff3dc\" stroke-opacity=\".28\" stroke-width=\"") + J.s((w if (w is Array or w is Dictionary or (w and w == w)) else 1.2))) + "\" stroke-linecap=\"round\"/>")

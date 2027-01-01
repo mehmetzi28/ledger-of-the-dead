@@ -168,7 +168,7 @@ static func _top():
 		if not J.mc_has(TR_DICT, k_21):
 			J.mc_set(TR_DICT, k_21, v_21)
 	J.mc_forEach(J.data("tr", "TR_DICT+#22"), _f22)
-	J.mc_push(TR_RX, [_RE19, "Ruh Bağı: $1 darbenin $2 kadarını senin yerine alıyor"], [_RE20, "Ruh Bağı: $1 önde duruyor. {t2}"], [_RE21, "$1 ruhu zaten sana bağlı"])
+	J.mc_push(TR_RX, [_RE19, "Ruh Bağı: $1 darbenin $2 kadarını senin yerine alıyor"], [_RE20, "Ruh Bağı: $1 önde duruyor. {t2}"], [_RE21, "Ruhu zaten sana bağlı: $1"])
 	var _f23 = func(_p0 = null):
 		var k_22 = (_p0[0] if _p0 is Array and _p0.size() > 0 else J.gi(_p0, 0.0))
 		var v_22 = (_p0[1] if _p0 is Array and _p0.size() > 1 else J.gi(_p0, 1.0))
@@ -982,6 +982,13 @@ static func _names() -> void:
 		[J.re("^Hell Tower, floors (\\d+[–-]\\d+)$", ""), "Cehennem Kulesi, $1. katlar"],
 		[J.re("^Release ([^.:,;·()]+)$", ""), "Bırak: $1"],   # a minion by its name, and the second press that makes sure
 		[J.re("^Confirm: release ([^.:,;·()]+)$", ""), "Onayla: $1 bırakılsın"],
+		[J.re("^Raised (to the Reserve )?as ([^()]+?)(?: \\(([^()]*)\\))?$", ""), func(g):   # its name stays, its traits do not
+			var has: String = ", ".join(Array(J.s(g[3]).split(", ")).map(func(x: String): return J.s(one.call(x)))) if J.t(g[3]) else ""
+			return ("Yedeğe alındı: " if J.t(g[1]) else "Diriltildi: ") + J.s(g[2]) + (" (" + has + ")" if has != "" else "")],
+		[J.re("^([^.:,;]+) rises: (?:an (elite)|a (boss)) serves you$", ""), func(g): return J.s(g[1]) + " kalkıyor: " + ("bir seçkin" if J.t(g[2]) else "bir boss") + " sana hizmet ediyor"],
+		[J.re("^([A-Z]\\S*(?: (?:of|the|[A-Z]\\S*))*) rises again$", ""), "$1 yeniden kalkıyor"],
+		[J.re("^keeps ([A-Z][^.:,;·]*)$", ""), "Özelliği kalır: {t1}"],   # an elite's body: the affix it rises with
+		[J.re("^Buy an? ([^.:,;·]+) · ([\\d,]+)$", ""), "{t1} al · $2"],
 		[J.re("^Rises ([A-Z][a-z]+(?:-[a-z]+)?)$", ""), func(g): return one.call(g[1]) + " olarak kalkar" if one.call(g[1]) != g[1] else null],
 		[J.re("^(.+?) cleanses itself of every wound and condition$", ""), "$1 kendini her yara ve durumdan arındırıyor"],
 		[J.re("^(\\d+) (vanguard|striker|reaper|mender) parts?$", ""), "$1 {t2} parçası"],

@@ -2527,6 +2527,8 @@ func _hide_banner() -> void:
 		_banner_tw.kill()
 	if _banner:
 		_banner.visible = false
+	if _card_tw and _card_tw.is_valid():   # its last step holds the card
+		_card_tw.kill()
 	if _card and is_instance_valid(_card):
 		_card.queue_free()
 	_card = null
@@ -2695,7 +2697,7 @@ func _unhandled_input(e: InputEvent) -> void:
 	if state.get("mode") != "battle" and _page_key(e):
 		return
 	if state.get("mode") == "raise":   # between rooms: the doors by the numbers on them
-		var doors: Array = _sheet_box.find_children("*", "Control", true, false).filter(func(c): return str(c.get_meta("ak", "")).begins_with("door:") and c.is_visible_in_tree())
+		var doors := shown_doors()
 		var i := int(key) - 1 if key.is_valid_int() else -1
 		if i >= 0 and i < doors.size():
 			_press("door", str(doors[i].get_meta("ak")).trim_prefix("door:"))
@@ -2772,7 +2774,7 @@ func main_btn() -> Button:   # what the page is for: Enter presses it
 		"defeat":
 			return _first_btn(["town"])
 		"raise":   # on to the next room, or home from the last one; where there are doors, their numbers choose
-			if _shown_btn("door") == null:
+			if shown_doors().is_empty():
 				return _first_btn(["descend", "town"])
 	return null
 
@@ -2798,6 +2800,10 @@ func _first_btn(acts: Array) -> Button:
 		if b:
 			return b
 	return null
+
+
+func shown_doors() -> Array:   # the next room's doors on the page: cards, not Buttons, so _shown_btn does not see them
+	return _sheet_box.find_children("*", "Control", true, false).filter(func(c): return str(c.get_meta("ak", "")).begins_with("door:") and c.is_visible_in_tree())
 
 
 func _shown_btn(a: String) -> Button:   # the first button on the page that presses a, if it can be pressed now

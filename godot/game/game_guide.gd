@@ -33,7 +33,7 @@ const POINT := {
 	"g_move": ["tmove:role"],
 	"g_next": ["tmove:wait"],
 	"g_power": ["tmove:elder"],
-	"raise": ["raise:*", "raisebest:*"],
+	"raise": ["raise:*", "raisebest:*", "raiseres:*"],
 	"skill": ["learn:spear", "learn:*", "tab:skills", "tab:h-hero"],
 	"market": ["buypot:hp", "buypot:*"],
 	"boss": ["act:ward"],
@@ -209,7 +209,7 @@ static func _top() -> void:
 			"m": "The faces at the top show it. Wait (W) sends this one to the end of the round.",
 			"when": func(): return J.t(_tips().get("g_move")) and not _up().is_empty()},
 		{"id": "g_lowhp", "at": "battle", "t": "You are badly hurt",
-			"m": "Soul Siphon (2) heals as it hits, and a Healing Draught (Q) heals at once. Bone Ward (3) soaks the next blows.",
+			"m": func(): return "Soul Siphon (2) heals as it hits, and a Healing Draught (Q) heals at once. Bone Ward (3) soaks the next blows." if _draught() else "Soul Siphon (2) heals as it hits. Bone Ward (3) soaks the next blows.",
 			"when": func(): return _yours() and J.n(_P().get("hp", 0)) < J.n(L_GamePlayer.pMax()) * 0.4},
 		{"id": "g_mana", "at": "battle", "t": "Out of mana",
 			"m": "Every Strike (1) gives some mana back. It also refills when you rest or come home.",
@@ -322,6 +322,10 @@ static func _up() -> Dictionary:
 ## Is your own bar on show?
 static func _yours() -> bool:
 	return not L_GameTurns.on or L_GameTurns.up() == "p"
+
+
+static func _draught() -> bool:   # a Healing Draught on the belt
+	return J.gt(J.g(_S().get("belt"), "hp"), 0.0)
 
 
 static func _turn() -> int:
@@ -526,7 +530,7 @@ static func _card_of_tip(t, where: String) -> Dictionary:
 	var id := str(J.g(t, "id"))
 	var m = J.g(t, "m")
 	var words: String = str(m.call()) if m is Callable else str(m)
-	return {"kind": "tip", "id": id, "face": "g_move:" + str(_up().get("role")) if id == "g_move" else id, "t": str(J.g(t, "t")), "m": words, "point": _gear_point(_better()) if id == "g_gear" else POINT.get(id, []),
+	return {"kind": "tip", "id": id, "face": "g_move:" + str(_up().get("role")) if id == "g_move" else "g_siphon" if id == "g_lowhp" and not _draught() else id, "t": str(J.g(t, "t")), "m": words, "point": _gear_point(_better()) if id == "g_gear" else POINT.get(id, []),
 		"cx": L_GameSkillsMarket.tipCx(t) if where == "town" else "", "sys": L_GameSkillsMarket.tipKind(t) == "sys"}
 
 

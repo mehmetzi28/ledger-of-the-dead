@@ -45,6 +45,8 @@ front in a fight) and drawn panels on the right. The look is set in
   systems just opened wear a small gold "New" seal. On an enlarged interface the town's page narrows while a card shows.
   In a fight the card stands small in the top left corner, and points at the fold when its button is folded away.
   A new card waits while one of the dead is still getting up (R117).
+  It is read by its pictures (R118): a strip of signs, a title, one line and one word button. The full text is on hover ("?", which also opens the
+  Codex page), "x" ends the tips and asks once more first. The signs' kinds: [R118](../rounds/R118-simple-pages.md).
 - **Keys** (`L_Screens.cmdbar` gives each tile its key, `main._unhandled_input` presses it): 1 to 3 the blows, 4 to 9
   the skills, Q W E T the drinks, Z X C V the orders, R the ultimate, G guard, T the signature; an elder or a rally
   takes a number no skill uses; L the log; Flee has no key. Between rooms the numbers pick a door. The page's "?" opens Options,
@@ -70,7 +72,8 @@ front in a fight) and drawn panels on the right. The look is set in
 - **Gate rooms**: each gate has its own room built from the KayKit Dungeon pack and dressed with Quaternius props by
   place (`_add_gate_room`, `_kit_floor`, `_kit_walls`, `_q_dress`): the warren's tunnels, the crypt's coffins and
   chains, the barrow's mound and embers, the cathedral's pews, window and library, the orchard's twisted trees, the
-  throne's banners and arms, the abbey's books. The Hell Tower, the Rift and a siege night have their own scenes.
+  throne's banners and arms, the abbey's books. The Hell Tower, the Rift and the fight on the wall have their own
+  scenes; the night before that fight is the town from above (below).
 - **The yard** (theme -1, `_add_yard`): home between fights: a fire with your army round it, the crypt tomb, graves,
   the iron fence, dead trees, the camp's kit. The figures turn to the fire and lose their bars.
 - **The valley map and the town** (`world.gd`): the valley's places as landmarks on a hilly, wooded map with a river,
@@ -141,7 +144,8 @@ closed (`arena.gd` `turn_by`, `_turns`). The tall things on the side of the room
 (`_part_sides`, `_clear_sight`): a new tall prop must stand past the room's back or left edge, or it will block the view.
 
 **Big moments.** The camera comes down onto each new room; it closes on a boss as it enters (R97), leans in when your
-strongest spell lands, and stops the world and leans in when a boss falls. A move comes back only if the view did not
+strongest spell lands, and stops the world and leans in when a boss falls. Stopping a gathering blow shows a gold banner
+with the move's name and "broken" (R118). A move comes back only if the view did not
 change meanwhile, and always to the fight's own view, not to where the camera happened to be. A room fades between rooms with a banner (Room, Boss, Victory, Defeat), coins fly from fallen foes to
 the gold chip, and the dead lie where they fell until raised or released.
 
@@ -172,6 +176,9 @@ nothing there rolls, spends or changes the save (`L_Living` in `game/living.gd` 
 - **Buildings.** Each has the tools of its trade, more of them and a banner as it levels; an upgrade or a repair makes
   it rise in dust. A burnt one smokes, with a crew clearing it; an unpaid one is dark. Siege works, garden plots,
   bodies in the embalmery and one grave for each name in the Memorial are there to see.
+- **The night of a siege (R118).** The same town by moonlight, seen from further off (`world._frame`, the siege hour `DAYLIGHT[4]` in
+  `arena.gd`), with the camp on the road you choose; choose another and their men run round the walls to it (`folk._host`). A gold
+  ring stands round the building you guard, and pressing a building guards it.
 - **The siege.** From the day you are warned, the living camp outside the gate they will come by, and on the valley
   map they march toward you along that road.
 - **The valley.** Raiding squads sit at their fires, nemeses wait where they were last seen (hooded in fog), and a
@@ -201,6 +208,9 @@ The rules side is `gates_board` and `gate_panel` in `game/screens.gd`, drawn by 
 - **Town.** Every building is a picture with its level on it: a green arrow where you can build, a red sign where it is
   damaged or unpaid, a green dot where something waits. Pressing one (`bsel`) opens its card below: now, next level,
   siege perk, price, its own work. The dread is one card at the end, its rules behind the "?".
+- **A won room (R118).** From the top: the road and the gains, the fallen (one line and one *Raise* a body), what happened between rooms, the
+  doors, the spoils (an arrow against the piece you wear), and your army folded. The rest is on hover.
+- **Siege night (R118).** The waves as faces, the roads, and one drawer at a time for the building you guard and the two on the wall.
 - **Siege.** One strip above the buildings: when, which tier, a sign for each work, lit once it stands. Pressing it
   (`sgopen`) opens the waves, the roads and the works for sale.
 - **Market.** Wares and gear are picture tiles with the price; the picked one (`mkpick`) shows its card, beside the

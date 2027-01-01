@@ -1562,7 +1562,7 @@ static func wallPool():
 	return J.mc_slice((L_GameData.S.get("reserve") if J.t(L_GameData.S.get("reserve")) else []))
 
 static func siegeGuard(k = null):
-	if ((not J.eq(L_GameData.S.get("mode"), "siege")) or not J.mc_includes(guardable(), k)):
+	if ((not J.eq(L_GameData.S.get("mode"), "siege")) or not J.mc_includes(guardable(), k)) or J.t(J.g(sg(), "dmg")):   # no choice while one lies in ruins
 		return false
 	var _o1 = sg()
 	var _t2 = k

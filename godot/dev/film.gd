@@ -124,13 +124,13 @@ func run_to(gate: int, room := 0, filmed := false) -> void:
 	for i in 6:
 		if m.state.mode == "battle":
 			return
-		var d: Button = m._shown_btn("door")
+		var d: Array = m.shown_doors()
 		if filmed:   # its boss's entrance is in the picture
 			await wait(2.5)
 			m._hide_banner()
 			on()
-		if d:
-			await press("door", str(d.get_meta("ak")).trim_prefix("door:"))
+		if not d.is_empty():
+			await press("door", str(d[0].get_meta("ak")).trim_prefix("door:"))
 		else:
 			await press("descend")
 

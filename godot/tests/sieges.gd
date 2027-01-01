@@ -1611,6 +1611,8 @@ static func _top():
 		at.call("forge", "river")   # not a building of yours to guard
 		S_.siege["dmg"] = "altar"
 		at.call(null, "river")
+		L_Inside.press("sguard", "crypt")
+		G.eq(S_.siege.guard, "forge", "no choice while one lies in ruins")
 		S_.siege["dmg"] = null
 		S_.siege["pd"] = 1.0
 		at.call("forge", "all"))

@@ -888,7 +888,7 @@ func _trade(t: Dictionary, w: float, open: bool) -> Control:   # what you get, w
 
 
 # ------------------------------------------------------------------ the army and the Reserve
-const ROLE_COL := {"vanguard": Color("8fa3b8"), "striker": Color("d0604a"), "mender": Color("9fc47a"), "reaper": Color("b684ec"), "hexer": Color("5fa8f0")}
+static var ROLE_COL := {"vanguard": Color(L_UiIcons.ROLE_HEX.vanguard), "striker": Color(L_UiIcons.ROLE_HEX.striker), "mender": Color(L_UiIcons.ROLE_HEX.mender), "reaper": Color(L_UiIcons.ROLE_HEX.reaper), "hexer": Color(L_UiIcons.ROLE_HEX.hexer)}
 
 func _rank_col(i: int) -> Color:
 	return main.TIER_COL[clampi(i, 0, main.TIER_COL.size() - 1)]
@@ -4591,7 +4591,7 @@ func _note_text(nodes: Array, out: PackedStringArray, btns: Array) -> void:   # 
 			_note_text(n.get("kids", []), out, btns)
 
 
-## R103: each notice a single line: its sign, its first sentence, its own buttons; the whole text on hover. The
+## R103: each notice a line (two when its buttons leave too little room): its sign, its first sentence, its own buttons; the whole text on hover. The
 ## notices used to take a quarter of every page before the page itself began.
 func _notes(d: Dictionary, _width: float) -> Control:
 	var v := VBoxContainer.new()
@@ -4616,7 +4616,7 @@ func _notes(d: Dictionary, _width: float) -> Control:
 		var btns: Array = []
 		_note_text(n.get("body", []), words, btns)
 		var txt := " ".join(words).strip_edges()
-		var lab := _brief(txt, Gothic.BONE, Gothic.TEXT)
+		var lab := _brief(txt, Gothic.BONE, Gothic.TEXT, 2)
 		lab.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(lab)
 		for b in btns:

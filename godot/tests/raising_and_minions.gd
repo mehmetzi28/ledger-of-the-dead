@@ -3665,7 +3665,32 @@ static func _rise() -> void:
 		S_.run["doors"] = null
 		has.call(["descend", "town"])
 		S_.run["cleared"] = true
-		has.call(["town"])])
+		has.call(["town"])
+		while J.gt(L_GameSkillsMarket.armyUsed(), 0.0): S_.army.pop_back()
+		S_.run["cleared"] = false
+		L_Inside.press("embkeep", S_.run.corpses[0].id)
+		J.fcall(ok, [G.says(G.renderAll("kept"), ["Kept for the Embalmery"]) and not G.says(G.renderAll("kept"), ["Crumbled"]), "a kept body says so"])
+		L_Inside.press("event", "bleed")
+		J.fcall(ok, [load("res://scripts/gothic.gd").first_sentence(J.s(S_.run.event.done)).contains("15%"), "the note's short line names the gain"])])
+	J.fcall(test, ["Enter and the controller's X never leave a run where there are doors: those are chosen by number", func():
+		var stub := GDScript.new()   # no tree stands in the tests, so nothing is visible: the page's two lookups are given (padcheck.gd plays the real page)
+		stub.source_code = "extends \"res://scripts/main.gd\"\nvar btns := {}\nvar doors := []\nfunc _shown_btn(a): return btns.get(a)\nfunc shown_doors(): return doors\n"
+		stub.reload()
+		var m = stub.new()
+		m.state = {"mode": "raise"}
+		var leave := Button.new()
+		m.btns = {"town": leave}
+		J.fcall(ok, [m.main_btn() == leave, "home from the last room"])
+		m.doors = [leave]
+		J.fcall(ok, [m.main_btn() == null, "the doors wait for a number"])
+		m._card = Control.new()   # the boss's name card put away while it shows: nothing keeps hold of it
+		m._card_tw = (Engine.get_main_loop() as SceneTree).create_tween()
+		m._card_tw.tween_interval(9.0)
+		var tw: Tween = m._card_tw
+		m._hide_banner()
+		J.fcall(eq, [tw.is_valid(), false])
+		leave.free()
+		m.free()])
 
 static var _RE0 = J.re("mana", "")
 static var _RE1 = J.re("full", "")

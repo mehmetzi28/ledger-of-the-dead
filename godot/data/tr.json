@@ -4549,7 +4549,15 @@
   "not built": "inşa edilmedi",
   "From every road: one more foe in every wave": "Her yoldan geliyorlar: her dalgada bir düşman fazla",
   "The Rift #": "Yarık #",
-  "You have no blood to spare": "Verecek kanın yok"
+  "You have no blood to spare": "Verecek kanın yok",
+  "Bleed": "Kanıyor",
+  "Poison": "Zehirli",
+  "Burn": "Yanıyor",
+  "Blight": "Çürümüş",
+  "Stun": "Sersem",
+  "Soul Siphon (#) heals as it hits. Bone Ward (#) soaks the next blows": "Ruh Emme (#) vururken iyileştirir. Kemik Kalkanı (#) sonraki darbeleri emer",
+  "Kept for the Embalmery": "Mumyahane için saklandı",
+  "The shrine drinks # HP: you and your army hit #% harder. It lasts for the rest of this gate": "Tapınak # canını içiyor: sen ve ordun %# daha sert vurursunuz. Bu kapının sonuna dek sürer"
  },
  "TR_DICT+": [
   [

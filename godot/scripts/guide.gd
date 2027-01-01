@@ -556,6 +556,7 @@ func _process(dt: float) -> void:
 	if _scan <= 0.0 or _target == null or not is_instance_valid(_target) or not _target.is_visible_in_tree():
 		_scan = 0.25
 		_target = _find()
+		_side = _free_side()
 		if _target != null and _target != _scrolled:
 			_scrolled = _target
 			var sc := _scroller(_target)
@@ -631,7 +632,24 @@ func _scroller(c: Control) -> ScrollContainer:
 	return null
 
 
-## A gold ring breathing around the button, and a small arrow over it pointing down at it.
+## Where the arrow stands: over the button, unless another button is there; then under it, left or right of it.
+var _side := Vector2.UP
+
+func _free_side() -> Vector2:
+	if _target == null:
+		return Vector2.UP
+	var r := _target.get_global_rect()
+	var others := _tagged().filter(func(b): return b != _target and b.is_visible_in_tree() and not b.is_ancestor_of(_target) and not _target.is_ancestor_of(b))
+	for s: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
+		var spot := Rect2(r.get_center() + s * (r.size / 2.0 + Vector2(18, 18)), Vector2.ZERO).grow(10.0)   # the ring and the arrow's 16 beyond it
+		if s == Vector2.UP and spot.position.y - global_position.y < 40.0 or not get_viewport_rect().encloses(spot):
+			continue
+		if not others.any(func(b): return b.get_global_rect().intersects(spot)):
+			return s
+	return Vector2.UP if r.position.y - global_position.y >= 60.0 else Vector2.DOWN
+
+
+## A gold ring breathing around the button, and a small arrow beside it pointing at it.
 func _draw_ring() -> void:
 	if _target == null or not is_instance_valid(_target) or not _target.is_visible_in_tree():
 		return
@@ -651,12 +669,9 @@ func _draw_ring() -> void:
 	_ring.draw_style_box(sb, r)
 	if _mode == "battle" and main._acts_panel.is_ancestor_of(_target):
 		return   # R115: over the tiles stand health and mana: the ring says it alone
-	var tip := Vector2(r.get_center().x, r.position.y - 4.0 - 3.0 * sin(_t * 4.0))
-	if tip.y < 60.0:   # no room above: point up from below
-		tip = Vector2(r.get_center().x, r.end.y + 4.0 + 3.0 * sin(_t * 4.0))
-		_ring.draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(-11, 16), tip + Vector2(11, 16)]), Color(Gothic.GOLD.lightened(0.2), a))
-	else:
-		_ring.draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(-11, -16), tip + Vector2(11, -16)]), Color(Gothic.GOLD.lightened(0.2), a))
+	var tip := r.get_center() + _side * (r.size / 2.0 + Vector2.ONE * (4.0 + 3.0 * sin(_t * 4.0)))
+	var wide := _side.orthogonal() * 11.0
+	_ring.draw_colored_polygon(PackedVector2Array([tip, tip + _side * 16.0 + wide, tip + _side * 16.0 - wide]), Color(Gothic.GOLD.lightened(0.2), a))
 
 
 ## The welcome is open: it lies over the page, so no key may press what is under it.
