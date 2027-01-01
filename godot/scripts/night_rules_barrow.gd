@@ -53,6 +53,7 @@ func _init() -> void:
 		"fell": ["He is sorry about it. He goes on saying so until you cannot hear him."],
 		"broke": ["He goes down on both knees and tries to cover the last of the fire with his hands. “You will hear it,” he says. “Not tonight.”"],
 		"know": "What you know about the Ember Knight. Know all three, and you can take his watch from him.",
+		"kept": "Wet cloaks, for five walks in bright light",
 		"cover": ["Turn the lantern low", "Down to 55 light. It stops burning you, and he stops seeing it."],
 		"ends": {
 			"won": ["You keep the fire", "It burns in your lantern now, small and steady. You tried once to blow it out, to see. It did not go."],
@@ -286,7 +287,7 @@ func _do(k: String, m: Dictionary) -> Array:
 ## He turns back towards his last fire.
 func _go_home() -> void:
 	caught = false
-	near = -2.0
+	near = _eased(-2.0)
 	w = _homeward()
 
 
@@ -310,3 +311,11 @@ func _won(why: String, ks: Array) -> Array:
 			tick(2)
 			return [["Gold runs out of three doors at once. It is warm, all of it."]]
 	return []
+
+func can_ask() -> bool:
+	return super.can_ask() and cool < 5
+
+
+func _gift() -> String:
+	cool = 5
+	return "{n} kept the cloaks in cold water. Five times your bright lantern will not burn you."

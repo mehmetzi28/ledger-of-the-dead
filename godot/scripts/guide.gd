@@ -130,9 +130,46 @@ func _place(mode: String) -> void:
 		w = clampf(room, 260.0, WIDE)
 		if w > room:   # a long row of faces: under it
 			at.y = main._turns.under() + 8.0
+	elif mode == "raise":   # a won room: beside the line of your own where there is room, never over their heads
+		var room := _line_left() - left - 12.0
+		if room >= 190.0:
+			w = minf(room, WIDE)
+			at.x = left
+		else:   # the view is turned, or the line is long
+			w = minf(w, 260.0)
+			at = _least_over(left, right, w, at)
 	_card.custom_minimum_size.x = w
 	_card.size = Vector2(w, 0)   # the height its words need at this width (not what they asked for while it was narrow)
 	_card.position = at
+
+
+## Of the field's corners and the middles between them, the first where the card covers none of yours, or else the fewest.
+func _least_over(left: float, right: float, w: float, at: Vector2) -> Vector2:
+	_card.custom_minimum_size.x = w
+	var h := _card.get_combined_minimum_size().y
+	var low := get_viewport_rect().size.y - h - 12.0
+	var yours: Array = main.arena.figures.values().filter(func(f): return f.side == "ally" and f.is_visible_in_tree() and not f.down).map(func(f): return main._pad._rect3(f, f._height))
+	var hero: Control = main._hero_box.get_parent()
+	var least := INF
+	for y: float in [62.0, low]:
+		for x: float in [left, roundf((left + right - w) * 0.5), right - w - 12.0]:
+			var box := Rect2(x, y, w, h)
+			if hero.is_visible_in_tree() and box.intersects(hero.get_global_rect()):
+				continue
+			var n := float(yours.filter(func(r): return r.intersects(box)).size())
+			if n < least:
+				least = n
+				at = box.position
+	return at
+
+
+## Where your own line begins on the screen: the leftmost of those who stand there.
+func _line_left() -> float:
+	var out := get_viewport_rect().size.x
+	for f in main.arena.figures.values():
+		if f.side == "ally" and f.is_visible_in_tree() and not f.down:
+			out = minf(out, main._pad._rect3(f, f._height).position.x)
+	return out
 
 
 ## Where the faces of the round begin, with the heads of those who wait before them (the whole width without them).
@@ -277,8 +314,9 @@ func _unhandled_key_input(e: InputEvent) -> void:
 
 # ---------- the strip of signs (what each entry means: game_guide.gd, over CARDS)
 func _strip(pics: Array) -> Control:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 6)
+	var row := HFlowContainer.new()   # a narrow card takes them in two lines
+	row.add_theme_constant_override("h_separation", 6)
+	row.add_theme_constant_override("v_separation", 4)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for e in pics:
 		var g := Control.new()
@@ -544,6 +582,7 @@ func _process(dt: float) -> void:
 		if _scan <= 0.0:
 			_scan = 0.25
 			_seal_tabs(_tagged())
+			_place(_mode)   # the camera may still have been on its way
 		if _target != null:
 			_target = null
 			_ring.queue_redraw()
@@ -632,7 +671,8 @@ func _scroller(c: Control) -> ScrollContainer:
 	return null
 
 
-## Where the arrow stands: over the button, unless another button is there; then under it, left or right of it.
+## Where the arrow stands: over the button, unless another button or words are there; then under it, left or right of it.
+## With words on every side it stands on those rather than on a button.
 var _side := Vector2.UP
 
 func _free_side() -> Vector2:
@@ -640,13 +680,38 @@ func _free_side() -> Vector2:
 		return Vector2.UP
 	var r := _target.get_global_rect()
 	var others := _tagged().filter(func(b): return b != _target and b.is_visible_in_tree() and not b.is_ancestor_of(_target) and not _target.is_ancestor_of(b))
+	others = others.map(func(b): return b.get_global_rect())
+	var words := []
+	for l in main._ui.find_children("*", "Label", true, false) + main._ui.find_children("*", "RichTextLabel", true, false):
+		if l.is_visible_in_tree() and l.text != "" and not _target.is_ancestor_of(l):
+			words.append(_words_of(l))
+	var second := Vector2.ZERO
 	for s: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
 		var spot := Rect2(r.get_center() + s * (r.size / 2.0 + Vector2(18, 18)), Vector2.ZERO).grow(10.0)   # the ring and the arrow's 16 beyond it
 		if s == Vector2.UP and spot.position.y - global_position.y < 40.0 or not get_viewport_rect().encloses(spot):
 			continue
-		if not others.any(func(b): return b.get_global_rect().intersects(spot)):
+		if others.any(func(b): return b.intersects(spot)):
+			continue
+		if not words.any(func(b): return b.intersects(spot)):
 			return s
+		if second == Vector2.ZERO:
+			second = s
+	if second != Vector2.ZERO:
+		return second
 	return Vector2.UP if r.position.y - global_position.y >= 60.0 else Vector2.DOWN
+
+
+## The words alone: a label is often much wider than what stands in it.
+func _words_of(l: Control) -> Rect2:
+	var r := l.get_global_rect()
+	if not l is Label or l.get_line_count() != 1:
+		return r
+	var w: float = l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x
+	if w >= r.size.x:
+		return r
+	r.position.x += (r.size.x - w) * {HORIZONTAL_ALIGNMENT_CENTER: 0.5, HORIZONTAL_ALIGNMENT_RIGHT: 1.0}.get(l.horizontal_alignment, 0.0)
+	r.size.x = w
+	return r
 
 
 ## A gold ring breathing around the button, and a small arrow beside it pointing at it.

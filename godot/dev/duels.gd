@@ -3,7 +3,7 @@ extends SceneTree
 # the rival in each gate it could wait in (a whole run, the bot playing), and fights its siege, "trials" times each.
 #   godot --headless --path godot -s res://dev/duels.gd -- '{"saves":["7700.saves"],"trials":3,"kinds":["rival","siege"]}'
 # "night" fights what a night in every gate that is open may hold (L_GameNight.fight), by the four strongest: "few" three of
-# the gate's own, "weak" the hunter who almost believes you, "strong" the one who has never lost.
+# the gate's own, "weak" the hunter who almost believes you, "strong" the one who has never lost. "tired":[0.5,0.3]: health and mana you come with; "bolt":0.4: and a Crypt bolt just before.
 # "saves" are what bots_par.py writes for "saveAt" (<seed>.saves: {day: save}); "days" keeps only those days; "tune" is
 # bots.gd's. Prints one "DUEL {...}" line a fight; duels_par.py runs it on every core and sums up.
 const BOTS := preload("res://dev/bots.gd")
@@ -102,7 +102,12 @@ func night(snap: String, o: Dictionary, trials: int, opts_: Dictionary) -> void:
 		for what in opts_.get("whats", ["few", "weak", "strong"]):
 			for i in trials:
 				begin(snap, 5000 + i * 31 + g)
-				L_GameNights.begin(float(g), L_GameNights.roster(g).who.slice(0, 4).map(func(m): return m.uid))
+				if not L_GameNights.begin(float(g), L_GameNights.roster(g).who.slice(0, 4).map(func(m): return m.uid)): return   # nobody to go down with
+				if opts_.has("tired"):
+					L_GameData.S.player.hp = roundf(L_GamePlayer.pMax() * opts_.tired[0])
+					L_GameData.S.player.mana = roundf(L_GamePlayer.pMana() * opts_.tired[1])
+					for m in L_GameNight.dead.values(): m.hp = roundf(m.maxHp * opts_.tired[0])
+				if opts_.has("bolt"): L_GameNight.rest(opts_.bolt, opts_.bolt, 0.6)
 				var r = Walker.GATES[g].new()
 				var ids: Array = L_GameData.S.night.went
 				var foes: Array = (Race.WITH[g] + [Race.WITH[g][0]]).map(func(k): return r.foe_of(k)) if what == "few" else ([r.foe_of(Race.WITH[g][0]), r.foe_of(Race.WITH[g][1])].slice(0, int(opts_.get("with", 0))) if what == "strong" else [])

@@ -10,6 +10,8 @@ const Ledger = preload("res://scripts/screens_ledger.gd")
 const Hero = preload("res://scripts/screens_hero.gd")
 const Houses = preload("res://scripts/screens_houses.gd")
 const War = preload("res://scripts/screens_war.gd")
+const NightSigns = preload("res://scripts/night_signs.gd")
+const Pack = preload("res://game/game_pack.gd")
 
 var main: Node
 var page   # page.gd, for the pieces of a card that stay laid out from HTML (an item's stat lines, set and powers)
@@ -21,6 +23,13 @@ func _init(m: Node, p) -> void:
 
 
 func build(n: Dictionary, width: float) -> Control:
+	var c := _build(n, width)
+	if c != null:
+		_night_marks(c)
+	return c
+
+
+func _build(n: Dictionary, width: float) -> Control:
 	var all: Dictionary = main.state.get("screens", {}) if main.state.get("screens") is Dictionary else {}
 	var d: Dictionary = all.get(str(n.get("k", "")), {})
 	if d.is_empty():
@@ -1675,7 +1684,8 @@ func _ways_in(d: Dictionary, w: float) -> Control:
 		var btn := Button.new()
 		btn.focus_mode = Control.FOCUS_NONE
 		btn.disabled = not on
-		btn.tooltip_text = Gothic.wrap_tip(str(b.get("tip", "")))
+		var brings := _brings_of(b)
+		btn.tooltip_text = Gothic.wrap_tip("\n".join([str(b.get("tip", ""))] + brings.map(func(s): return s.tip)).strip_edges())
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		btn.custom_minimum_size.y = 54
 		if hot:
@@ -1684,6 +1694,7 @@ func _ways_in(d: Dictionary, w: float) -> Control:
 		var k = b.get("k")
 		btn.pressed.connect(func(): main._press(a, k))
 		main.tag_ak(btn, a, k)
+		btn.set_meta("night", true)
 		var h := HBoxContainer.new()
 		h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		h.offset_left = 10
@@ -1704,11 +1715,68 @@ func _ways_in(d: Dictionary, w: float) -> Control:
 		l.size_flags_horizontal = Control.SIZE_SHRINK_CENTER if x[1] == "" else Control.SIZE_FILL
 		l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var room := (w - 8.0 * (ways.size() - 1)) / ways.size() - (62.0 if x[1] != "" else 24.0)
-		l.custom_minimum_size.x = minf(room, Gothic.strong_font().get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.NAME).x + 2.0)
+		var room := (w - 8.0 * (ways.size() - 1)) / ways.size() - (62.0 if x[1] != "" else 24.0) - (brings.size() * NIGHT_W + 10.0 if not brings.is_empty() else 0.0)
+		var long := Gothic.strong_font().get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.NAME).x + 2.0
+		l.custom_minimum_size.x = minf(room, long)
+		if long > room:   # two lines
+			btn.custom_minimum_size.y = 68
 		h.add_child(l)
+		if not brings.is_empty():
+			h.add_child(_night_strip(brings, not on))
 		row.add_child(btn)
 	return row
+
+
+# ------------------------------------------------------------------ what a press of the day brings for the night (R119)
+const NIGHT_W := 20.0   # the room of one small sign
+
+## Its signs: [{k, on, tip}]. A way down shows who goes with you; any other press what it earns.
+func _brings_of(b: Dictionary) -> Array:
+	var out := []
+	if str(b.a) == "nightpick":
+		if str(b.get("god", "")) != "":
+			out.append({"k": b.god, "on": b.get("on", true), "tip": main.T(Pack.GODS[b.god].n) + ": " + main.T(Pack.GODS[b.god].s)})
+		if str(b.get("gift", "")) != "":
+			out.append({"k": "stair", "on": b.get("on", true), "tip": main.T("{n} has something ready for you.").format({"n": b.gift})})
+		return out
+	for x in Pack.brings(str(b.a), b.get("k")):
+		out.append({"k": x.k, "on": x.on, "tip": main.T("For the night: " + x.n + ".") + ("" if x.on else " " + main.T("No more of it today."))})
+	return out
+
+
+func _night_strip(signs: Array, shut := false) -> Control:
+	var g := Control.new()
+	g.custom_minimum_size = Vector2(signs.size() * NIGHT_W, NIGHT_W)
+	g.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	g.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	g.draw.connect(func():
+		for i in signs.size():
+			NightSigns.draw(g, signs[i].k, Vector2((i + 0.5) * NIGHT_W, g.size.y / 2.0), 8.0, Gothic.GOLD if signs[i].on and not shut else Gothic.OFF))
+	return g
+
+
+## Every button on a page that earns something wears its sign at its right edge, a tile in its corner.
+func _night_marks(page_: Control) -> void:
+	for b: Button in page_.find_children("*", "Button", true, false):
+		if not b.has_meta("ak") or b.has_meta("night"):
+			continue
+		var ak := str(b.get_meta("ak"))
+		var a := ak.get_slice(":", 0)
+		var signs := _brings_of({"a": a, "k": ak.substr(a.length() + 1)}) if a != "nightpick" else []
+		if signs.is_empty():
+			continue
+		b.set_meta("night", true)
+		b.tooltip_text = (b.tooltip_text + "\n" + "\n".join(signs.map(func(s): return s.tip))).strip_edges()
+		var g := _night_strip(signs, b.disabled)
+		b.add_child(g)
+		if b.text == "":
+			g.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE)
+			continue
+		g.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT, Control.PRESET_MODE_MINSIZE, 8)
+		for st in ["normal", "hover", "pressed", "disabled"]:
+			var sb: StyleBox = (b.get_theme_stylebox(st) if b.has_theme_stylebox_override(st) else main._ui.theme.get_stylebox(st, "Button")).duplicate()
+			sb.content_margin_right = sb.content_margin_left + g.custom_minimum_size.x + 2.0
+			b.add_theme_stylebox_override(st, sb)
 
 
 func _day_night(ci: CanvasItem, k: String, c: Vector2, r: float, col: Color) -> void:
@@ -2792,11 +2860,11 @@ func _doors(d: Dictionary, width: float) -> Control:   # the next room's doors: 
 				var fc: Control
 				if not ic.is_empty():
 					fc = main._pic_frame(ic, 38)
+					if e.get("elite", false):   # its frame, not its face: a tint would change the colour of its role's badge
+						(fc.get_theme_stylebox("panel") as StyleBoxFlat).border_color = Gothic.GOLD
 				else:
 					fc = _label(str(e.name).substr(0, 1), Gothic.BONE, Gothic.TEXT, null, false)
 					fc.custom_minimum_size = Vector2(42, 42)
-				if e.get("elite", false):
-					fc.modulate = Color(1.15, 1.0, 0.75)
 				fc.tooltip_text = Gothic.wrap_tip(tip)
 				fc.mouse_filter = Control.MOUSE_FILTER_PASS
 				fl.add_child(fc)
@@ -3579,61 +3647,8 @@ const PIT_COL := [Color("a8703c"), Color("8a8f96"), Color("c9ccd2"), Color("d8b2
 # ------------------------------------------------------------------ The Temple (R61 B)
 const GOD_COL := {"fire": Color("e0a040"), "frost": Color("8cc4e8"), "phys": Color("b89a78"), "rot": Color("8fb04a"), "shad": Color("a07ad0")}
 
-func _god_sigil(ci: CanvasItem, g: String, c: Vector2, r: float, col: Color) -> void:   # each god's sign
-	if g == "sun":   # Morrow: the last light, a sun with rays
-		ci.draw_circle(c, r * 0.42, col)
-		for i in 12:
-			var a := TAU * i / 12.0
-			ci.draw_line(c + Vector2(cos(a), sin(a)) * r * 0.58, c + Vector2(cos(a), sin(a)) * r * (0.95 if i % 2 == 0 else 0.78), col, 2.5)
-	elif g == "snow":   # a six-armed frost star
-		for i in 6:
-			var a := TAU * i / 6.0 - PI / 2
-			var e := c + Vector2(cos(a), sin(a)) * r
-			ci.draw_line(c, e, col, 2.5)
-			var m := c + Vector2(cos(a), sin(a)) * r * 0.6
-			for s in [-1.0, 1.0]:
-				var b: float = a + s * 0.7
-				ci.draw_line(m, m + Vector2(cos(b), sin(b)) * r * 0.28, col, 2.0)
-		ci.draw_circle(c, r * 0.14, col)
-	elif g == "horns":   # a horned skull
-		ci.draw_circle(c + Vector2(0, r * 0.15), r * 0.42, col)
-		ci.draw_rect(Rect2(c + Vector2(-0.25, 0.45) * r, Vector2(0.5, 0.3) * r), col)
-		ci.draw_circle(c + Vector2(-0.17, 0.12) * r, r * 0.11, Color(0.05, 0.04, 0.035))
-		ci.draw_circle(c + Vector2(0.17, 0.12) * r, r * 0.11, Color(0.05, 0.04, 0.035))
-		for s in [-1.0, 1.0]:
-			var pts := PackedVector2Array()
-			for i in 9:
-				var t := i / 8.0
-				pts.append(c + Vector2(s * (0.3 + t * 0.6), -0.1 - sin(t * PI * 0.9) * 0.75) * r)
-			ci.draw_polyline(pts, col, 3.0)
-	elif g == "wheat":   # a sheaf: a stalk with grains
-		ci.draw_line(c + Vector2(0, 1) * r, c + Vector2(0, -0.9) * r, col, 2.5)
-		for i in 4:
-			var y := -0.75 + i * 0.35
-			for s in [-1.0, 1.0]:
-				var e: Vector2 = c + Vector2(s * 0.32, y) * r
-				ci.draw_line(c + Vector2(0, y + 0.22) * r, e, col, 2.0)
-				ci.draw_circle(e, r * 0.12, col)
-		ci.draw_circle(c + Vector2(0, -0.95) * r, r * 0.12, col)
-	elif g == "mouth":   # the Choir: an open singing mouth
-		var up := PackedVector2Array()
-		var lo := PackedVector2Array()
-		for i in 17:
-			var t := -1.0 + i / 8.0
-			up.append(c + Vector2(t * 0.9, -0.15 - (1.0 - t * t) * 0.35) * r)
-			lo.append(c + Vector2(t * 0.9, 0.1 + (1.0 - t * t) * 0.55) * r)
-		var poly := up.duplicate()
-		var rl := lo.duplicate()
-		rl.reverse()
-		poly.append_array(rl)
-		ci.draw_colored_polygon(poly, col.darkened(0.55))
-		ci.draw_polyline(up, col, 3.0)
-		ci.draw_polyline(lo, col, 3.0)
-		for i in 5:   # teeth
-			var x := -0.5 + i * 0.25
-			ci.draw_rect(Rect2(c + Vector2(x - 0.07, -0.2) * r, Vector2(0.14, 0.2) * r), col)
-	else:
-		ci.draw_circle(c, r * 0.5, col)
+func _god_sigil(ci: CanvasItem, g: String, c: Vector2, r: float, col: Color) -> void:   # each god's sign, the same by day and by night
+	NightSigns.god(ci, g, c, r, col)
 
 
 # ------------------------------------------------------------------ The crypt (R62 A)

@@ -2226,7 +2226,7 @@ static func _top():
 				var d = L_Screens._lists.get(k)
 				G2.ok(d is Dictionary, k + " is drawn")
 				G2.ok(not JSON.stringify(d).contains("-922337"), k + " shows no broken number")
-		J.fcall(L_Inside.CMDS["type"], [{"cmd": "type", "id": 7.0, "el": "cxq", "value": "poison"}])
+		J.fcall(L_Inside.CMDS["type"], [{"cmd": "type", "id": "cxq", "value": "poison"}])
 		L_Screens.reset()
 		L.codex_html()
 		var found: Dictionary = L_Screens._lists["lcodex"]

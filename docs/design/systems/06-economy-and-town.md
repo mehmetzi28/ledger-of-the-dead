@@ -22,7 +22,7 @@ Temple (an oath sworn: devotion 10% faster per level, gifts +25% at level 3, cal
 Five levels each (1.5k / 5k + 30 dust / 14k + 90 dust / 30k + 180 / 60k + 300); levels 4 and 5 need the Throne of Ash.
 **Specializations** (`SPEC`): at levels 3 and 5 each building but the Temple offers one of two picks, final for the cycle
 (the Town tab lists both with what they do; the Codex's town page lists all forty). **Siege perks**: every new building but
-the Temple helps on siege nights (attackers 3% weaker per Bell level, the Captain 3% weaker per Library level, Yard
+the Temple helps on siege nights (attackers 3% weaker per Bell level, the last wave's leader 3% weaker per Library level, Yard
 minions on the wall +5% HP per level, the Apothecary's salves before each wave after the first, the War Room's pay, the Embalmery
 keeping a fallen attacker).
 

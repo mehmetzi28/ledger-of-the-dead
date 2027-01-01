@@ -37,6 +37,8 @@
 - **Gear left behind** (`S.behind`, R117): a list of `{id}`, `{id, ro}` (lines already rolled) or `{rb: [depth, hash]}` (a Riftborn piece,
   built again from its seed). `L_GameRuns.behind_fix` drops what the game does not know; an old save gets an empty list. What it is for:
   [05](05-loot-and-gear.md).
+- **The night's gifts** (R119): `S.pack` holds at most one of each gate's supply, `S.night.god` is the god who went down or "", and the walk's text also keeps
+  `god`, `prayed`, `asked`, `fell`, `risen` and `theirs`. Missing ones read as none; in a half-walked night from before, every finished room counts as fought out.
 - With a save on disk, *Start a new game* needs two presses (the first reads "Press again: your saved run is
   put aside"), and the test runs (`--smoke`, `--shot`, `--hunt`, `--listen`) never write `user://lotd-save.json` (R103).
 

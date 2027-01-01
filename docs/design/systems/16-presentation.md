@@ -44,7 +44,8 @@ front in a fight) and drawn panels on the right. The look is set in
   Every pressable control wears its press as meta `"ak"` (`main.tag_ak`), which is how the guide finds it. Tabs of
   systems just opened wear a small gold "New" seal. On an enlarged interface the town's page narrows while a card shows.
   In a fight the card stands small in the top left corner, and points at the fold when its button is folded away.
-  A new card waits while one of the dead is still getting up (R117).
+  A new card waits while one of the dead is still getting up (R117). In a won room it stands beside your line where there is room, else where it covers the fewest of yours, and the arrow
+  keeps off words as well as buttons (R119).
   It is read by its pictures (R118): a strip of signs, a title, one line and one word button. The full text is on hover ("?", which also opens the
   Codex page), "x" ends the tips and asks once more first. The signs' kinds: [R118](../rounds/R118-simple-pages.md).
 - **Keys** (`L_Screens.cmdbar` gives each tile its key, `main._unhandled_input` presses it): 1 to 3 the blows, 4 to 9
@@ -78,7 +79,8 @@ front in a fight) and drawn panels on the right. The look is set in
   the iron fence, dead trees, the camp's kit. The figures turn to the fire and lose their bars.
 - **The valley map and the town** (`world.gd`): the valley's places as landmarks on a hilly, wooded map with a river,
   roads and mist; your band walks the roads when you travel. The town shows each building (KayKit Medieval Hexagon) at
-  its level, burnt or unpaid, with folk walking between them. Click a place to act on it. The town's names never lie over
+  its level, burnt or unpaid, with folk walking between them. Click a place to act on it: it answers with its own shape, its ground and its name
+  (`_clickable_as_seen`). The town's names never lie over
   each other: one that would is lifted clear, again whenever the view turns (`world._part_names`).
 - **Fog round a fight** (`fog_bank.gd`; Mehmet, 2026-12-26): a bank of fog covers the empty space beyond the floor's edge
   and behind the walls, and stays clear of the fighters. Each place has its own tint, lit by its torches; in a boss's
@@ -217,6 +219,8 @@ The rules side is `gates_board` and `gate_panel` in `game/screens.gd`, drawn by 
   shelf on a wide page and under it on a narrow one. Trophies sell from their own tile, the altar levels a minion with
   one press on its face, the forge is a row per gate with a tile per slot.
 - **Black market.** While it is shut its trades stand behind bars, with the days gone as pips.
+- **For the night (R119).** A button that earns something for the night wears its small sign at its right edge, a tile in its corner: gold if it would
+  come now, dim if not (`_night_marks`).
 - **Sub-tabs** that do not fit in one row stand up (the sign over smaller words) instead of wrapping.
 
 The rules side is `town_html`, `bld_panel`, `market` and `bm_html` in `game/screens.gd`; the drawing is `_town`,
@@ -301,7 +305,7 @@ card (`mkpick` with `appr|`, `node|`, `body|` or `god|`). Last night's report is
   and gifts, what they did lately on hover. Research: a tab a branch, its nodes by name, tier under tier, a gold "+" on
   what you can pay for.
 - **The Temple.** Unsworn: five altars and the picked god's card. Sworn: your god alone, its boons a ladder lit to your
-  rank, tomorrow's sky and what devotion can do to it.
+  rank, tomorrow's sky and what devotion can do to it. A moon and a line say what the god does at night (R119).
 - **The dawn.** The week, the plan, what is due, what happened. A plan picture fills the first empty watch, a filled
   watch pressed is empty again. A line opens the page it is about.
 

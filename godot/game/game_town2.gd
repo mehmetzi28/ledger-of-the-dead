@@ -102,7 +102,7 @@ static func _top():
 	var _f15 = func(n_7 = null):
 		return (("Reserve minions on the wall have +" + J.s(L_GamePhasesTown.b100((J.n(SIEGE_YARD) * J.n(n_7))))) + "% max HP")
 	var _f16 = func(n_8 = null):
-		return (("the Inquisitor Captain has " + J.s(L_GamePhasesTown.b100((J.n(SIEGE_LIB) * J.n(n_8))))) + "% less HP")
+		return (("the last wave's leader has " + J.s(L_GamePhasesTown.b100((J.n(SIEGE_LIB) * J.n(n_8))))) + "% less HP")
 	var _f17 = func():
 		return "one fallen attacker is kept as a body when the siege is won"
 	var _f18 = func(n_9 = null):
@@ -111,7 +111,7 @@ static func _top():
 		return (("each wave after the first mends you for " + J.s(L_GamePhasesTown.b100((J.n(SIEGE_APO) * J.n(n_10))))) + "% of max HP")
 	var _f20 = func(n_11 = null):
 		return (("sieges pay " + J.s(L_GamePhasesTown.b100((J.n(SIEGE_WAR) * J.n(n_11))))) + "% more gold")
-	J.call_static("Object", "assign", [L_GamePhasesTown.SIEGE_PERK, {"yard": {"t": _f15, "d": (("Reserve minions on the wall have +" + J.s(L_GamePhasesTown.b100(SIEGE_YARD))) + "% max HP per level.")}, "library": {"t": _f16, "d": (("The Inquisitor Captain has " + J.s(L_GamePhasesTown.b100(SIEGE_LIB))) + "% less HP per level.")}, "embalm": {"t": _f17, "d": "When a siege is won, one fallen attacker is kept in the Embalmery, if there is room."}, "bell": {"t": _f18, "d": (("Attackers have " + J.s(L_GamePhasesTown.b100(SIEGE_BELL))) + "% less HP per level.")}, "apoth": {"t": _f19, "d": (("Each wave after the first mends you for " + J.s(L_GamePhasesTown.b100(SIEGE_APO))) + "% of your max HP per level.")}, "war": {"t": _f20, "d": (("Sieges pay " + J.s(L_GamePhasesTown.b100(SIEGE_WAR))) + "% more gold per level.")}}])
+	J.call_static("Object", "assign", [L_GamePhasesTown.SIEGE_PERK, {"yard": {"t": _f15, "d": (("Reserve minions on the wall have +" + J.s(L_GamePhasesTown.b100(SIEGE_YARD))) + "% max HP per level.")}, "library": {"t": _f16, "d": (("The last wave's leader has " + J.s(L_GamePhasesTown.b100(SIEGE_LIB))) + "% less HP per level.")}, "embalm": {"t": _f17, "d": "When a siege is won, one fallen attacker is kept in the Embalmery, if there is room."}, "bell": {"t": _f18, "d": (("Attackers have " + J.s(L_GamePhasesTown.b100(SIEGE_BELL))) + "% less HP per level.")}, "apoth": {"t": _f19, "d": (("Each wave after the first mends you for " + J.s(L_GamePhasesTown.b100(SIEGE_APO))) + "% of your max HP per level.")}, "war": {"t": _f20, "d": (("Sieges pay " + J.s(L_GamePhasesTown.b100(SIEGE_WAR))) + "% more gold per level.")}}])
 	EMB_RAISING = false
 
 static func clearsN():

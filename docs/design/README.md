@@ -13,7 +13,7 @@ rounds live in [history/](history/), so the pages stay short enough to read befo
 |---|---|---|
 | [01-vision.md](01-vision.md) | The pitch, the design pillars, the player fantasy, the loop at each time scale, the rules we don't break | Before deciding whether an idea belongs in the game |
 | [02-systems.md](02-systems.md) and [systems/](systems/) | Every system as it works on `main` today, one file per area: rules, key numbers, unlocks, where the code lives; also the client (16) and the tools (17) | Before touching a system |
-| [03-connections.md](03-connections.md) | What feeds what, resource flows, the links to keep, the open gaps (G10, G50) and a one-line table of the 53 closed ones | When looking for what to connect next |
+| [03-connections.md](03-connections.md) | What feeds what, resource flows, the links to keep, the open gaps (G10, G50) and a one-line table of the 54 closed ones | When looking for what to connect next |
 | [04-balance.md](04-balance.md) | Targets, the latest bot measurements, lessons, open balance problems (B-numbers), levers and how to run the Godot bot | Before and after any tuning |
 | [05-roadmap.md](05-roadmap.md) | Where the game is, the next rounds in priority order, the phases and their PRs, ride-alongs, the frozen parking lot, what we never do | When picking the next round |
 | [06-idea-catalogue.md](06-idea-catalogue.md) | Every add, improve and connect idea per system, with its round or "free" | When looking for a ride-along |

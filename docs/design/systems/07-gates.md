@@ -37,6 +37,9 @@ ending: **the Quiet Valley** (foes x0.85, no raising until the cycle's first gat
 Keeper's Cycle** (one random gate boss in Ledger form: phase two from the start, heart x2; a third abbey key, the
 remembered way: the Throne and any one other key part).
 
+**What a run brings for the night** (R119). Each of the seven gates has a supply of its own, one for a run cleared by day at any difficulty, and the
+button to go in shows its sign: [18-one-night](18-one-night.md), "What the day brings". A sweep brings none.
+
 **Sweep** (`sweepOk`, `sweep`, R1 PR B). A gate cleared on Normal at least 5 times (`SWEEP_CLEARS`), Normal and uncursed
 today, with you at least 12 levels above its Recommended level (`SWEEP_LV`) and no rival there, offers Sweep on its card:
 one watch wins the whole run at once (rooms generated and won as usual, quiet rooms passed), with kill XP at 80%

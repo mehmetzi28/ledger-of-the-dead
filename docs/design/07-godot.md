@@ -38,7 +38,8 @@ flowchart LR
   in the browser, and returns the state, the page's layout tree, the native screens, the log lines, fx cues, sounds and
   music. Fixed tables live in `godot/data/*.json` (read with `J.data()`), and are edited by hand.
 - **The client** (`godot/scripts/`) draws what the rules hand it and sends presses back through the autoload `Bridge`.
-  It never decides a rule. Every button it draws presses the same action a page button would.
+  `Bridge` passes each command on as it was sent and adds nothing to it (its count, `seq`, goes only into the `--log` file).
+  The client never decides a rule. Every button it draws presses the same action a page button would.
 
 ## Where each thing is drawn
 

@@ -72,11 +72,14 @@ func _ready() -> void:
 			rules.carry(real.get("pack", []))
 			if nights > 0 or gate > 0:   # the very first night is the plain one
 				rules.branch(_rng_seed)
+		rules.god = str(real.get("god", ""))
+		rules.asked = not real.get("gifts", true)
 		if str(real.walk) != "":
 			rules.take_up(str(real.walk))
 		if real.get("race") is Dictionary:
 			race = Race.new()
 			race.start(rules, real.race)
+			rules.robbed = race.emptied   # the same one: it fills as they go
 	place = GATES[gate][1].new()
 	add_child(place)
 	place.branch(rules)
@@ -89,12 +92,7 @@ func _ready() -> void:
 	place.hunter(rules.w, true)
 	place.hunter_seen(rules.sees_hunter())
 	place.light(rules.light, true)
-	for i in rules.done:   # a night taken up again: what lay down still lies
-		if not rules.left.has(i):
-			place.change(i, "fallen")
-	if race:
-		rival = Rival.new(place, race)
-		place.add_child(rival)
+	_lie_down()
 	if not real.is_empty():
 		small = Small.new(place, rules, int(real.know), _rng_seed)
 		place.add_child(small)
@@ -106,6 +104,23 @@ func _ready() -> void:
 	ready_to_fight = not rules.fight.is_empty()
 	_keep()
 	refresh()
+
+
+## A night taken up again: who fell still lies, who let you by still stands, and who was raised or burnt is gone.
+func _lie_down() -> void:
+	for i in rules.fell:
+		if not rules.robbed.has(i):
+			place.change(i, "fallen")
+	if race:
+		rival = Rival.new(place, race)
+		place.add_child(rival)
+	for i in rules.risen:   # what you left there stood up: it stands, or it lies since you beat it
+		place.risen(i, rules.risen[i])
+		if rules.fell.has(i):
+			place.change(i, "fallen")
+	for i in rules.fell:   # from what the rival left too
+		for k in rules.fell[i]:
+			place.taken(i, k)
 
 
 ## Your own night is written down after every step, so that closing the game changes nothing.
@@ -181,7 +196,9 @@ func _fix() -> void:
 		match x[0]:
 			"gone": look = _cmd({"do": "gone", "id": x[1]})
 			"mend": look = _cmd({"do": "mend", "id": x[1], "hp": x[2] if x.size() > 2 else Rules.FALLEN_HP})
-			"rest": look = _cmd({"do": "rest", "hero": REST.hero, "others": REST.others, "mana": REST.mana})
+			"rest":
+				var give: Dictionary = {"hero": x[1], "others": x[1], "mana": 0.0} if x.size() > 1 else REST   # with a share: health only
+				look = _cmd({"do": "rest", "hero": give.hero, "others": give.others, "mana": give.mana})
 			"scorch": look = _cmd({"do": "scorch", "share": x[1]})
 			"deed": look = _cmd({"do": "deed", "what": x[1]})
 			"join": look = _cmd({"do": "join", "who": {"id": x[1].id, "n": x[1].n, "k": x[1].k, "hp": JOIN_HP, "elite": x[1].get("elite", false)}})
@@ -295,7 +312,7 @@ func body(how: String) -> void:
 	Sound.play("raise" if how == "raise" else "click")
 	if how == "raise":
 		place.raise_up(rules.at, rules.bodies[0])
-	elif how != "leave":
+	elif how != "leave" or rules.god == "ulm":
 		place.taken(rules.at, rules.bodies[0])
 	await _after(rules.body(how) + _passes(0.5))
 
@@ -323,6 +340,20 @@ func relieve() -> void:
 	if not busy and not place.walking:
 		Sound.play("click")
 		await _after(rules.relieve())
+
+
+## What waits for your word: "rats", "bolt", "ink", or "vesh" (rules.can_use).
+func use_now(k: String) -> void:
+	if not busy and not place.walking and rules.can_use(k):
+		Sound.play("click")
+		await _after(rules.use_now(k))
+
+
+## What the one who holds this room kept for you.
+func ask() -> void:
+	if not busy and not place.walking and rules.can_ask():
+		Sound.play("click")
+		await _after(rules.ask())
 
 
 func cover() -> void:

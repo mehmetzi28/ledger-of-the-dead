@@ -52,6 +52,21 @@ static func _top() -> void:
 		J.fcall(ok, [v.size() == 1 and v[0].t in Voices.MISS.dig and v[0].v.n == "Oda", "a grave to dig, and nobody who can"])
 		s.over = "home"
 		J.fcall(eq, [s.voices.last(s).v.n, "Oda", "and once more at home"])
+		for god in ["", "choir", "candle"]:   # wick's second line says that nobody listens now, and lorn's that he will not pray
+			s = Crypt.new()
+			s.god = god if god == "choir" else ""
+			s.start(0, 1)
+			s.voices.hear(s)
+			s.voices._nth = 1
+			s.at = 1
+			s.steps = 1
+			s.done[1] = true
+			if god == "candle":
+				s.pack["shrive"] = 1
+			s.burn("wick")
+			v = s.voices.hear(s)
+			J.fcall(eq, [v.any(func(x): return x.t in Voices.NOT_CHOIR), god != "choir", "under the Choir the lost one still listens"])
+			J.fcall(eq, [v.any(func(x): return x.t == Voices.GRIEF.bless[1]), god != "candle", "with the candle lit he still helps"])
 		s = Crypt.new()
 		s.start(0, 1)
 		s.holding = true
@@ -126,6 +141,8 @@ static func _top() -> void:
 		for g in 7:
 			var s = Night.GATES[g][0].new()
 			s.start(0, 1)
+			var kept: String = L_UiView.trText(s.say_.kept)
+			J.fcall(ok, [kept != s.say_.kept and Signs.parts_of(kept).size() == Signs.parts_of(s.say_.kept).size(), "no Turkish: " + s.say_.kept])
 			for scene in s.choices:
 				for c in s.choices[scene]:
 					var en: String = c.get("s", "")

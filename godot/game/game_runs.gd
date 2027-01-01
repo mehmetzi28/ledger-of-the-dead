@@ -1389,6 +1389,8 @@ static func gateCleared(r = null):
 	if won: J.si(J.g(L_GameData.S.get("ti"), "clr"), di, 1.0)
 	var shut := not L_GameNights.open(di)
 	L_GamePlayer.tally(("clrN" + J.s(di)))
+	if not (J.t(J.g(r, "night")) or J.t(J.g(r, "sweep")) or J.t(J.g(r, "sweepStop"))):   # the gate's own supply is for those who walk it by day
+		L_GamePack.on(L_GameData.S, "run" + J.s(di))
 	if shut and L_GameNights.open(di):
 		L_GamePlayer.notify("The way down into the " + J.s(L_GameData.DUNGEONS[int(J.n(di))].name).trim_prefix("The ") + " by night is open.", "ok")
 	if won and J.eq(di, 5.0) and not J.t(r.get("tw") if r is Dictionary else null):

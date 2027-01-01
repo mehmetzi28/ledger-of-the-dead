@@ -116,6 +116,8 @@ func _part_names() -> void:
 	var boxes := []
 	for l in _names:
 		l.get_meta("area").transform = Transform3D(_names_seen, _names_seen.z * -30.0)   # behind every building: a name lying over one does not take its click
+		if not l.has_meta("home"):   # the valley's stay where they are
+			continue
 		var home: Vector3 = l.get_meta("home")
 		var at: Vector3 = l.get_parent().position + home
 		var sz := Vector2(l.font.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.font_size).x + 14.0, l.font_size * 1.15) * l.pixel_size
@@ -233,15 +235,6 @@ func _light(parent: Node3D, c: Color, pos: Vector3, energy := 1.2, rng := 3.5) -
 	parent.add_child(l)
 
 
-func _clickable(node: Node3D, a: String, k: String, radius := 0.8, height := 1.5) -> void:
-	var sh := CylinderShape3D.new()
-	sh.radius = radius
-	sh.height = height
-	_area(node, sh, Transform3D(Basis(), Vector3(0, height / 2.0, 0)), a, k)
-	node.set_meta("pick", [a, k, height])   # a controller chooses it by these
-	node.add_to_group("picked")
-
-
 func _area(node: Node3D, sh: Shape3D, at: Transform3D, a: String, k: String) -> Area3D:
 	var area := Area3D.new()
 	area.monitoring = false   # it is only for the pointer
@@ -257,11 +250,11 @@ func _area(node: Node3D, sh: Shape3D, at: Transform3D, a: String, k: String) -> 
 	return area
 
 
-## A building of the town answers the pointer with its own shape, the ground it stands on and its name, so that it never
+## A building of the town or a place of the valley answers the pointer with its own shape, the ground it stands on and its name, so that it never
 ## takes a click meant for the one behind it. body: its pieces, without the props round it.
 static var _faces := {}   # mesh -> its triangles
 
-func _clickable_as_seen(p: Node3D, k: String, body: Array, nl: Label3D, height: float) -> void:
+func _clickable_as_seen(p: Node3D, a: String, k: String, body: Array, nl: Label3D, height: float) -> void:
 	var tris := PackedVector3Array()
 	for n in body:
 		if not n is Node3D:
@@ -279,14 +272,15 @@ func _clickable_as_seen(p: Node3D, k: String, body: Array, nl: Label3D, height: 
 		var sh := ConcavePolygonShape3D.new()
 		sh.backface_collision = true
 		sh.set_faces(tris)
-		_area(p, sh, Transform3D(), "tsel", k)
+		_area(p, sh, Transform3D(), a, k)
 	var floor_ := BoxShape3D.new()
 	floor_.size = Vector3(1.24, 0.06, 1.24)
-	_area(p, floor_, Transform3D(Basis(Vector3.UP, PI / 4.0), Vector3(0, 0.03, 0)), "tsel", k)
+	_area(p, floor_, Transform3D(Basis(Vector3.UP, PI / 4.0), Vector3(0, 0.03, 0)), a, k)
 	var name_ := BoxShape3D.new()
 	name_.size = Vector3(nl.font.get_string_size(nl.text, HORIZONTAL_ALIGNMENT_LEFT, -1, nl.font_size).x * nl.pixel_size, nl.font_size * nl.pixel_size, 0.02)
-	nl.set_meta("area", _area(nl, name_, Transform3D(), "tsel", k))   # (_part_names turns it to the camera)
-	p.set_meta("pick", ["tsel", k, height])
+	nl.set_meta("area", _area(nl, name_, Transform3D(), a, k))   # (_part_names turns it to the camera)
+	_names.append(nl)
+	p.set_meta("pick", [a, k, height])   # a controller chooses it by these
 	p.add_to_group("picked")
 
 
@@ -584,15 +578,15 @@ func _valley(w: Dictionary) -> void:
 			fog.height = 0.5
 			var fm := _mat("fog", Color(0.55, 0.55, 0.5, 0.35))
 			fm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-			_mesh(place, fog, Vector3(0, 0.25, 0), fm)
+			var cloud := _mesh(place, fog, Vector3(0, 0.25, 0), fm)
 			if n.scout:
-				_label(place, "?", Vector3(0, 0.9, 0), Color("c9a24a"), 44)
-				_clickable(place, "vnode", str(n.id))
+				_clickable_as_seen(place, "vnode", str(n.id), [cloud], _label(place, "?", Vector3(0, 0.9, 0), Color("c9a24a"), 44), 1.5)
 			continue
 		_landmark(place, n)
+		var body := place.get_children()
 		Dress.place(self, place, n)
-		_label(place, str(n.name) + (("  · %d" % int(n.steps)) if int(n.steps) > 0 else ""), Vector3(0, 1.9 if n.k in ["tower", "town"] else 1.3, 0))
-		_clickable(place, "vnode", str(n.id))
+		var nl := _label(place, str(n.name) + (("  · %d" % int(n.steps)) if int(n.steps) > 0 else ""), Vector3(0, 1.9 if n.k in ["tower", "town"] else 1.3, 0))
+		_clickable_as_seen(place, "vnode", str(n.id), body, nl, 1.5)
 
 
 ## R94: you and your dead on the map, the road to the place picked, the encounter waiting.
@@ -860,7 +854,6 @@ func _town(w: Dictionary) -> void:
 			col = Color("e0705a")
 		var nl := _label(p, label, Vector3(0, top + 0.35, 0), col, 26)
 		nl.set_meta("home", nl.position)
-		_names.append(nl)
 		nl.set_meta("k", k)
 		if str(pl.badge) != "" and not w.get("night", false):
 			var bd := SphereMesh.new()
@@ -869,7 +862,7 @@ func _town(w: Dictionary) -> void:
 			var b := _mesh(p, bd, Vector3(0.55, top + 0.15, 0), _mat("badge", Color("c9a24a"), 0.8))
 			b.set_meta("y0", b.position.y)
 			_bob.append(b)
-		_clickable_as_seen(p, k, body, nl, top + 0.4)
+		_clickable_as_seen(p, "tsel", k, body, nl, top + 0.4)
 		if pl.b and lv > 0:
 			_town_at[k] = p.position
 		elif not pl.b:
