@@ -53,10 +53,10 @@ const RAGE_AT := 5.0        # from the round after this one the hunter who has n
 ## s ^ NEVER_RAGE for his rage: keep that under RAGE_AT, or it grows before the log has said so. Each
 ## blow stays as heavy as it was: one heavier blow a round fells one of yours at most, so that alone made him easier.
 static var NEVER_ROUNDS := 8.0
-static var NEVER_LONG := 0.6
-static var NEVER_HAND := 0.85
-static var NEVER_GATE := {0: 0.86, 2: 1.17, 3: 1.06}   # and by gate, his strikes times this
-static var NEVER_RAGE := 0.9
+static var NEVER_LONG := 0.5
+static var NEVER_HAND := 0.45
+static var NEVER_GATE := {0: 1.52, 1: 1.68, 2: 2.32, 3: 1.25, 4: 1.78, 5: 1.46, 6: 1.7}   # and by gate, his strikes times this
+static var NEVER_RAGE := 0.5
 const TAUNT_LESS := 0.5     # what a taunting vanguard does not take
 const SHIELD := 1.5         # Bone Shield, of the mender's attack; twice that while a foe gathers
 ## The great blows that cost your side health. One that is stopped (_held) leaves the foe open: sundered, and a clean body if it falls so.
