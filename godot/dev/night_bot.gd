@@ -6,10 +6,19 @@ extends SceneTree
 ## "turns":"fair" or "plain": every fighter has its turn (game/game_turns.gd), your dead played by dev/turns_brain.gd.
 ## Plans: story (does what your dead ask for), two (learns two things), brute (fights everything, never talks), thief
 ## (loot and out), peek (two rooms and home), wander (any choice at all). Prints how the nights end and what fights cost.
+##
+## "arms": the walker of the campaign's bot (dev/night_walker.gd) instead, on the same seeds once for each arm, in "save" and "gates":
+##   -- '{"save":"day26","gates":[0,1,2,3],"n":40,"arms":["off","supplies","held","god","all"],"have":["map","list","earth"],"turns":"fair"}'
+## off (no gifts), supplies, held (who holds a room is asked), god (the five in turn), all; or one alone: a supply ("bolt") or a god ("vesh"). "early":
+## no gift, but it burns one of its own as soon as it would for the Profane: what of his worth is only burning sooner.
+## "have": the older things in the pack. Every arm has the same holder (HOLDS) and begins there ("stair":1: at the stair). It knows the gate
+## from "learn" nights (6) without gifts. Prints "NIGHT {...}" for each night, to pair them, and one line for each arm.
 const Rules := preload("res://scripts/night_rules.gd")
 const GATES := {0: preload("res://scripts/night_rules_warren.gd"), 1: preload("res://scripts/night_rules_crypt.gd"), 2: preload("res://scripts/night_rules_barrow.gd"), 3: preload("res://scripts/night_rules_cathedral.gd"), 4: preload("res://scripts/night_rules_orchard.gd"), 5: preload("res://scripts/night_rules_throne.gd"), 6: preload("res://scripts/night_rules_abbey.gd")}
 const Brain := preload("res://dev/turns_brain.gd")
 const Bridge := preload("res://scripts/bridge.gd")
+const Walker := preload("res://dev/night_walker.gd")
+const HOLDS := ["hoard", "vault", "mounds", "glass", "press", "gallery", "stacks"]   # gate -> the room held: one that teaches nothing
 
 var N; var G; var D; var R; var SK; var PL; var K; var T
 var rnd := RandomNumberGenerator.new()
@@ -32,6 +41,14 @@ func go() -> void:
 	var n := int(a.get("n", 20))
 	style = str(a.get("turns", ""))
 	T.want = style != ""
+	if a.has("arms"):
+		for g in a.gates:
+			arms(int(g), n, a)
+		J_release()
+		B.queue_free()
+		await process_frame
+		quit()
+		return
 	for plan in a.get("plans", ["story", "two", "brute", "thief", "peek", "wander"]):
 		var ends := {}
 		var loot := 0.0
@@ -91,6 +108,65 @@ func go() -> void:
 	quit()
 
 
+## The same nights of gate g once for each arm, from a book learned without gifts.
+func arms(g: int, n: int, a: Dictionary) -> void:
+	var J := load("res://game/j.gd"); var Pack := load("res://game/game_pack.gd"); var Bot := load("res://tests/balance_test.gd")
+	load("res://tests/bot_order.gd").run_all()
+	PL.save = func(): pass
+	B.call_cmd({"cmd": "load_json", "save": FileAccess.get_file_as_string("res://tests/fixtures/saves/%s.json" % a.save)})
+	var snap: String = J.json_stringify(D.S)
+	var old: Array = a.get("have", [])
+	var gods: Array = Pack.GODS.keys()
+	var who := {"turns": style if style != "" else null, "skills": true, "market": true, "full": true, "off": {}, "heat": 1.0, "stats": null, "hw": {}, "hwDay": {}}
+	var walk := func(seed_: int, book: Dictionary, arm: String) -> Dictionary:
+		D.S = J.json_parse(snap)
+		J.sk(J.builtin("Math"), "random", Bot.mulberry32(float(seed_)))
+		seed(seed_)
+		D.S.watches = 1.0
+		if g == 6:   # neither save has found all of its keys
+			D.S.abbey["open"] = 1.0
+			D.S.ti["clrN6"] = 1.0
+		D.S["nights"] = {J.s(float(g)): 1.0}   # whoever holds a room there has been down before
+		PL.syncArmy()
+		var all: Array = N.roster(float(g)).who
+		for m in D.S.army:
+			if m.uid == all[4].uid:
+				D.S["hold"] = {J.s(float(g)): {HOLDS[g]: {"m": m, "day": D.S.day - 1.0}}}
+		D.S.army = D.S.army.filter(func(m): return m.uid != all[4].uid)
+		Pack.GIFTS = arm != "off"
+		var own := old.duplicate()
+		if arm in ["supplies", "all"]:
+			own += Pack.SUPPLY.slice(0, 5 if a.save == "day26" else 7)
+		elif Pack.SUPPLY.has(arm):
+			own = [arm] + old.slice(0, 2)
+		D.S["pack"] = {"have": own.reduce(func(o, k): o[k] = 1.0; return o, {}), "day": {}}
+		var w := Walker.new(str(a.get("style", "fair")), book, func(): Bot.play(who))
+		w.probe = {"key": "" if a.get("stair") else HOLDS[g], "ask": arm in ["held", "all"], "god": gods[seed_ % 5] if arm in ["god", "all"] else (arm if gods.has(arm) else "")}
+		if Pack.SUPPLY.has(arm):
+			w.probe["pack"] = own
+		if arm == "early":
+			w.probe["early"] = true
+		return w.night(float(g), all.slice(0, 4).map(func(m): return m.uid))
+	var known := {}
+	for i in int(a.get("learn", 6)):
+		walk.call(900000 + i, known, "off")
+	for arm in a.arms:
+		var t := {"won": 0.0, "light": 0.0, "lost": 0.0, "caught": 0.0, "steps": 0.0, "bank": 0.0, "got": 0.0}
+		var used := {}
+		for i in n:
+			var o: Dictionary = walk.call(int(a.get("seed", 1)) * 1000 + i, known.duplicate(true), arm)
+			if o.is_empty():
+				printerr("the night did not begin: gate %d, %s" % [g, arm])
+				continue
+			o.merge({"arm": arm, "i": i, "save": a.save, "won": 1.0 if o.over in ["won", "broke"] else 0.0})
+			for k in t:
+				t[k] += float(o[k]) / n
+			for k in o.pressed:
+				used[k] = used.get(k, 0) + o.pressed[k]
+			print("NIGHT " + JSON.stringify(o))
+		print("%s gate %d %-8s won %.0f%%  light %.0f  lost %.2f  caught %.1f  steps %.0f  gold %.0f  xp %.0f  used %s" % [a.save, g, arm, 100.0 * t.won, t.light, t.lost, t.caught, t.steps, t.bank, t.got, used])
+
+
 ## Everything ever learnt, in points.
 func xp_all() -> float:
 	var x: float = D.S.player.xp
@@ -148,7 +224,7 @@ func night(s: Rules, plan: String) -> float:
 				"deed": N.deed(x[1])
 				"mend": G.mend(x[1], x[2] if x.size() > 2 else Rules.FALLEN_HP)
 				"scorch": G.scorch(x[1])
-				"rest": G.rest(0.4, 0.4, 0.6)
+				"rest": G.rest(x[1] if x.size() > 1 else 0.4, x[1] if x.size() > 1 else 0.4, 0.0 if x.size() > 1 else 0.6)
 				"join": G.cmd({"do": "join", "who": {"id": x[1].id, "n": x[1].n, "k": x[1].k, "hp": 0.6, "elite": x[1].get("elite", false)}})
 		s.fixes = []
 	return caught

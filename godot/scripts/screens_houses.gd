@@ -1120,6 +1120,16 @@ func _god_card(d: Dictionary, width: float) -> Control:   # the god: what it wan
 		var sw: Button = s._btn(d.swear)
 		sw.size_flags_horizontal = Control.SIZE_SHRINK_END
 		b.add_child(sw)
+	if p.has("night"):   # what it does below: a moon, lit from the first rank
+		var n := _row(10)
+		var ink: Color = Gothic.GOLD if p.night.on else Gothic.OFF
+		n.add_child(_draw_box(Vector2(26, 26), func(g): s._day_night(g, "moon", Vector2(13, 13), 10.0, ink)))
+		var nt := _para(str(p.night.t), Gothic.BONE if p.night.on else Gothic.DIM, Gothic.NOTE)
+		nt.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		n.add_child(nt)
+		n.tooltip_text = Gothic.wrap_tip(str(p.night.h))
+		n.mouse_filter = Control.MOUSE_FILTER_PASS
+		b.add_child(n)
 	if p.has("chapel"):
 		var c: Label = _para(str(p.chapel_t), Gothic.DIM, Gothic.NOTE)
 		c.tooltip_text = Gothic.wrap_tip(str(p.chapel))

@@ -23,6 +23,8 @@ const GRIEF := {
 	"dig": ["I knew {n} before. When we had faces.", "There is not even anything to bury."],
 	"bless": ["I have said the words for hundreds. I cannot say them for {n}.", "Do not ask me to pray tonight."],
 	"hear": ["I can still hear {n} walking.", "It is so quiet where {n} was."]}
+## Not true under the Choir: whoever you lose tonight still helps.
+const NOT_CHOIR := ["Who will listen for you now?", "It is so quiet where {n} was."]
 const TAKEN := {
 	"speak": ["Go on. That is an order.", "Do not stop for me. Walk."],
 	"dig": ["Do not turn round. Just come back.", "I will start digging from my side."],
@@ -187,6 +189,7 @@ func _happened(r: RefCounted) -> Array:
 		var pal: Dictionary = r.find(str(m.get("pal", "")))
 		if not pal.is_empty() and (x.crack or not out.is_empty()):   # not when it lay down in its own grave
 			out.append(_by(GRIEF, "grief", pal, m.n))
+		out = out.filter(func(l): return not (r.god == "choir" and l.t in NOT_CHOIR) and (pal.get("sulk", false) or l.t != GRIEF.bless[1]))   # a friend who still helps does not refuse
 		if not out.is_empty():
 			return out
 	for m in r.dead:

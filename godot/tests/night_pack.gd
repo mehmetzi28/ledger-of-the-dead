@@ -116,3 +116,116 @@ static func _top() -> void:
 			x.w = 1
 			x.caught = true
 			J.fcall(ok, [not x.caught and x.w != 1, "gate %d: he passes" % g])])
+	J.fcall(test, ["Carried down: each gate's run by day brings its own supply, one of each and once a day; a sweep and a won night bring none", func():
+		J.fcall(J.g(h, "fresh"), [40.0])
+		var S_: Dictionary = L_GameData.S
+		J.fcall(eq, [str(L_GamePack.THINGS.keys().slice(-7)), str(L_GamePack.SUPPLY), "last in the table: the bots choose in its order"])
+		for di in 7:
+			L_GameRuns.gateCleared({"di": float(di), "events": []})
+			J.fcall(eq, [L_GamePack.count(S_, L_GamePack.SUPPLY[di]), 1, "gate %d" % di])
+		S_["day"] += 1.0
+		L_GameRuns.gateCleared({"di": 0.0, "events": [], "heat": 2.0})
+		J.fcall(eq, [L_GamePack.count(S_, "rats"), 1, "one is kept"])
+		J.fcall(eq, [L_GamePack.count(S_, "salt"), 1, "a hard gate has its salt as well"])
+		J.fcall(eq, [str(L_GamePack.take(S_, ["rats"])), str(["rats"])])
+		L_GameRuns.gateCleared({"di": 0.0, "events": []})
+		J.fcall(eq, [L_GamePack.count(S_, "rats"), 1, "used, it matters again"])
+		L_GamePack.take(S_, ["rats"])
+		L_GameRuns.gateCleared({"di": 0.0, "events": []})
+		J.fcall(eq, [L_GamePack.count(S_, "rats"), 0, "once a day"])
+		L_GamePack.bring(S_, ["rats", "rats"])
+		J.fcall(eq, [L_GamePack.count(S_, "rats"), 1])
+		S_["pack"] = {"have": {}, "day": {}}
+		for r in [{"night": true}, {"sweep": 1.0}, {"sweepStop": 1.0}]:
+			r.merge({"di": 0.0, "events": []})
+			L_GameRuns.gateCleared(r)
+			J.fcall(eq, [L_GamePack.count(S_, "rats"), 0, str(r.keys())])
+		S_.ti["clr"] = {"0": 1.0}
+		S_.ti["clrN0"] = L_GameKits.SWEEP_CLEARS
+		S_["watches"] = L_GameData.WATCHES
+		S_["mod"] = {"day": S_.day, "gi": -1.0, "id": null}
+		S_["heat"] = {}
+		var roll = L_GameData.secretRoll
+		L_GameData.secretRoll = func(): return false
+		J.fcall(ok, [L_GameKits.sweep(0.0) and J.t(S_.run.cleared), "swept"])
+		L_GameData.secretRoll = roll
+		J.fcall(eq, [L_GamePack.count(S_, "rats"), 0, "a sweep brings nothing for the night"])
+		S_["iron"] = 1.0
+		L_GamePack.on(S_, "run0")
+		J.fcall(eq, [L_GamePack.count(S_, "rats"), 0, "Ironman has no nights"])])
+	J.fcall(test, ["Carried down: a button of the day knows what it brings, and whether it would come", func():
+		J.fcall(J.g(h, "fresh"), [40.0])
+		var S_: Dictionary = L_GameData.S
+		S_["mod"] = {"day": S_.day, "gi": -1.0, "id": null}
+		var keys := func(a: String, k = null) -> String: return ",".join(L_GamePack.brings(a, k).map(func(x): return x.k))
+		for di in 7:
+			J.fcall(eq, [keys.call("enter", str(di)), L_GamePack.SUPPLY[di]])
+		S_.ti = {"clr": {"2": 1.0}}   # Hard opens with the first clear
+		S_["heat"] = {"2": 1.0}
+		J.fcall(eq, [keys.call("enter", "2"), "pitch,salt", "Hard"])
+		S_["mod"] = {"day": S_.day, "gi": 3.0, "id": L_GameGateRules.MODS.keys()[0]}
+		J.fcall(eq, [keys.call("enter", "3"), "shrive,salt", "cursed"])
+		J.fcall(eq, [str(L_GamePack.brings("tower", "1")), str([{"k": "coal", "n": "Tower coal", "on": true}])])
+		L_GamePack.on(S_, "twWarden")
+		J.fcall(ok, [not L_GamePack.brings("tower", "1")[0].on, "had today"])
+		S_["day"] += 1.0
+		J.fcall(ok, [L_GamePack.brings("tower", "1")[0].on])
+		for x in [["sweep", "0"], ["nightpick", "0"], ["town", null], ["apset", "0|rest"], ["vvil", "mill|salt"]]:
+			J.fcall(eq, [keys.call(x[0], x[1]), "", x[0]])
+		J.fcall(eq, [keys.call("apset", "0|farm|2"), "rope"])
+		J.fcall(eq, [keys.call("vvil", "mill|escort"), "tallow"])
+		var shown := {}
+		for a in L_GamePack.PRESS:
+			J.fcall(ok, [L_UiInput.ACTIONS.has(a), a + " is a button"])
+			shown[L_GamePack.PRESS[a]] = true
+		for k in ["salt", "robe", "rope", "tallow"] + L_GamePack.SUPPLY:
+			shown[k] = true
+		J.fcall(eq, [shown.size(), L_GamePack.THINGS.size(), "every thing has a button"])
+		var den: String = J.s(J.iter(J.call_static("Object", "keys", [L_GameMap.VALLEY_NODES])).filter(func(id): return J.eq(L_GameRoads.siteKind(id), "den"))[0])
+		for v in L_GameVillages.VIL_IDS:
+			L_GameVillages.vilFav(v)["done"] = 1.0
+		J.fcall(eq, [keys.call("vpick", den + "|fight"), "", "nobody asked for it"])
+		var f = L_GameVillages.vilFav(L_GameVillages.VIL_IDS[0])
+		f["done"] = 0.0
+		f["k"] = "den"
+		J.fcall(eq, [keys.call("vpick", den + "|fight"), "tallow", "the wolves a village fears"])
+		f["k"] = "shrine"
+		J.fcall(eq, [keys.call("vpick", "x|pray"), "tallow"])
+		S_["iron"] = 1.0
+		J.fcall(eq, [keys.call("enter", "0"), ""])])
+	J.fcall(test, ["Carried down: your god goes with you from the first rank, and who holds a room has something ready; one switch turns it all off", func():
+		J.fcall(J.g(h, "fresh"), [40.0])
+		var S_: Dictionary = L_GameData.S
+		S_["watches"] = 3.0
+		S_["army"] = [J.fcall(J.g(h, "mkMinion"), [{"uid": 71.0, "nick": "Mott"}])]
+		L_GamePlayer.tally("clrN0")
+		J.fcall(eq, [str(L_GamePack.GODS.keys()), str(J.iter(L_GamePantheon.GODS))])
+		J.fcall(eq, [L_GameNights.roster(0.0).god + L_GameNights.roster(0.0).gift, "", "no god, no room"])
+		S_["faith"] = {"id": "ulm", "dev": L_GamePantheon.DEV_STEP - 1.0}
+		J.fcall(eq, [L_GamePack.god(), "", "not before the first rank"])
+		S_.faith["dev"] = L_GamePantheon.DEV_STEP
+		S_["hold"] = {"0": {"vats": {"m": J.fcall(J.g(h, "mkMinion"), [{"uid": 72.0, "nick": "Odo"}]), "day": 1.0}}}
+		S_["pack"] = {"have": {"rats": 1.0, "coal": 1.0}, "day": {}}
+		var d: Dictionary = L_GameNights.roster(0.0)
+		J.fcall(eq, [d.god + " " + d.gift, "ulm Odo"])
+		J.fcall(eq, [L_GameNights.gift(1.0), "", "in its own gate only"])
+		L_GamePack.GIFTS = false
+		d = L_GameNights.roster(0.0)
+		J.fcall(eq, [d.god + d.gift, ""])
+		J.fcall(eq, [d.pack.size(), L_GamePack.THINGS.size() - 7])
+		J.fcall(eq, [L_GamePack.brings("enter", "0").size(), 0])
+		L_GamePack.on(S_, "run1")
+		J.fcall(eq, [L_GamePack.count(S_, "bolt"), 0])
+		J.fcall(ok, [L_GameNights.begin(0.0, [71.0])])
+		var real: Dictionary = L_GameNight.state().night.real
+		J.fcall(eq, ["%s %s" % [real.god, real.gifts], " false"])
+		L_GameNights.finish({"over": "home", "loot": 0.0, "dead": S_.night.went, "taken": [], "hold": {}})
+		L_GamePack.GIFTS = true
+		S_["watches"] = 3.0
+		J.fcall(ok, [L_GameNights.begin(0.0, [71.0], "", ["rats"])])
+		real = L_GameNight.state().night.real
+		J.fcall(eq, ["%s %s %s" % [real.god, real.gifts, real.pack], "ulm true [\"rats\"]"])
+		S_.faith["id"] = "dis"
+		J.fcall(eq, [S_.night.god, "ulm", "what you swear down there waits for the morning"])
+		L_GameNights.finish({"over": "won", "loot": 0.0, "dead": S_.night.went, "taken": [], "hold": {}})
+		J.fcall(eq, [L_GamePack.count(S_, "rats"), 0, "a won night brings none"])])

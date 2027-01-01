@@ -8,6 +8,8 @@ const Signs = preload("res://scripts/night_signs.gd")
 const Sides = preload("res://scripts/night_sides.gd")
 const PadS = preload("res://scripts/pad.gd")
 const COLS := 5
+const BIG := 56.0         # a thing on the shelf, and where the window is low
+const SMALL := 44.0
 
 var main: Node
 var gate := 0
@@ -18,6 +20,7 @@ var _picked: Array = []   # uids, in the order they were picked
 var _tiles := {}          # uid -> its button
 var _pack: Array = []     # what goes down with them, in the order it was picked
 var _things := {}         # its key -> its button
+var _plates: Array = []   # every plate on the shelf, to make them smaller
 var _told: Label          # what the thing under the pointer does
 var _go: Button
 var _count: Label
@@ -85,8 +88,17 @@ func _ready() -> void:
 		_picked.append(m.uid)
 	_mark()
 	var full := sc.custom_minimum_size.y
-	var fit := func():   # a low window or large text: the army gives up height and scrolls, so the buttons stay on the screen
+	var small := [false]
+	var fit := func():   # a low window or large text: smaller plates and gaps first, then the army gives up height and scrolls, so the buttons stay on the screen
 		var rest := p.get_combined_minimum_size().y - sc.custom_minimum_size.y
+		var saves := (BIG - SMALL) * 2.0 + 4.0 * (v.get_child_count() - 1)
+		var low: bool = size.y - 16.0 - rest - (saves if small[0] else 0.0) < minf(full, 166.0)
+		if low != small[0]:
+			small[0] = low
+			v.add_theme_constant_override("separation", 8 if low else 12)
+			for b in _plates:
+				b.custom_minimum_size = Vector2(BIG, SMALL if low else BIG)
+			rest = p.get_combined_minimum_size().y - sc.custom_minimum_size.y
 		sc.custom_minimum_size.y = clampf(size.y - 16.0 - rest, 110.0, full)
 	p.minimum_size_changed.connect(fit)
 	resized.connect(fit)
@@ -140,21 +152,28 @@ func _button(txt: String, cb: Callable) -> Button:
 	return b
 
 
-## What you can carry down: one thing from every activity of the day, as pictures. Those you have not got are dark, and
-## say who gives them.
+## What you can carry down, as pictures, in two rows: what the gates' own runs bring, with your god and what a held room
+## has ready, which come by themselves; then one thing from every activity of the day. Those you have not got are dark,
+## and say who gives them.
 func _shelf() -> Control:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 4)
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 5)
-	v.add_child(h)
+	var rows := []
+	for k in 2:
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 5)
+		v.add_child(h)
+		rows.append(h)
+	var word := _words(T.call("Tonight"), Gothic.NAME, Gothic.GOLD)
+	word.custom_minimum_size.x = 3 * BIG + 2 * 5   # the plates stand under one another
+	word.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	rows[0].add_child(word)
 	var pack: Array = _d.pack
 	if L_GamePacing.held("town"):   # the first nights: nothing that gives them is open yet, so only what you have
 		pack = pack.filter(func(x): return x.have > 0)
-		v.visible = not pack.is_empty()
 	for x in pack:
 		var b := _button("", func(): _put(x.k))
-		b.custom_minimum_size = Vector2(56, 56)
+		b.custom_minimum_size = Vector2(BIG, BIG)
 		b.tooltip_text = Gothic.wrap_tip(T.call(x.n) + ". " + T.call(x.s) + "\n" + T.call(x.from))
 		b.mouse_entered.connect(func(): _tell(x))
 		b.draw.connect(func():
@@ -162,13 +181,42 @@ func _shelf() -> Control:
 			if _pack.has(x.k):
 				b.draw_rect(Rect2(Vector2(2, 2), b.size - Vector2(4, 4)), Gothic.GOLD, false, 3.0)
 			if x.have > 1:
-				b.draw_string(Gothic.strong_font(), Vector2(40, 51), str(int(x.have)), HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.NOTE, Gothic.BONE))
+				b.draw_string(Gothic.strong_font(), Vector2(40, b.size.y - 5), str(int(x.have)), HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.NOTE, Gothic.BONE))
 		_things[x.k] = b
-		h.add_child(b)
+		_plates.append(b)
+		rows[0 if L_GamePack.SUPPLY.has(x.k) else 1].add_child(b)
+	var gap := Control.new()
+	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rows[0].add_child(gap)
+	if _d.god != "":
+		rows[0].add_child(_comes(_d.god, T.call(L_GamePack.GODS[_d.god].n) + ": " + T.call(L_GamePack.GODS[_d.god].s)))
+	if _d.gift != "":
+		rows[0].add_child(_comes("stair", T.call("{n} has something ready for you.").format({"n": _d.gift})))
+	rows[0].visible = rows[0].get_child_count() > 2
+	rows[1].visible = rows[1].get_child_count() > 0
+	v.visible = rows[0].visible or rows[1].visible
 	_told = _para("")
 	v.add_child(_told)
 	_tell({})
 	return v
+
+
+## What goes down with you without being asked: its sign in a ring, and no plate to press.
+func _comes(k: String, line: String) -> Button:
+	var b := _button("", func(): _told.text = line)
+	b.custom_minimum_size = Vector2(BIG, BIG)
+	b.mouse_default_cursor_shape = Control.CURSOR_ARROW
+	b.tooltip_text = Gothic.wrap_tip(line)
+	b.mouse_entered.connect(func(): _told.text = line)
+	for st in ["normal", "hover", "pressed"]:
+		b.add_theme_stylebox_override(st, StyleBoxEmpty.new())
+	b.draw.connect(func():
+		var r := minf(b.size.x, b.size.y) / 2.0 - 1.0
+		b.draw_circle(b.size / 2.0, r, Color("0d0a08"))
+		b.draw_arc(b.size / 2.0, r, 0, TAU, 40, Gothic.GOLD if b.is_hovered() else Gothic.GOLD.darkened(0.35), 2.0, true)
+		Signs.draw(b, k, b.size / 2.0, r * 0.58, Gothic.GOLD))
+	_plates.append(b)
+	return b
 
 
 func _tell(x: Dictionary) -> void:
@@ -274,7 +322,7 @@ func _mark() -> void:
 	for k in _things:
 		_things[k].queue_redraw()
 	for u in _tiles:
-		_tiles[u].modulate = Color.WHITE if _picked.has(u) else Color(0.66, 0.64, 0.62)
+		_tiles[u].modulate = Color.WHITE if _picked.has(u) else Color(0.81, 0.79, 0.77)
 
 
 func close() -> void:

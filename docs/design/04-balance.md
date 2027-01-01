@@ -33,6 +33,36 @@ a campaign is measured with `"nights":"fair"`; every older table is of the campa
 
 ## 4.2 Current measurements
 
+### Days feed nights (Godot, 2027-01-01, R119, turns "fair")
+
+Single nights from the saves of day 26 and day 101, 120 a gate and save on the same seeds, one of yours holding a room in every arm; margins 95%, both saves together.
+Last row: 12 campaigns of 60 days each, seeds 7700-7711, the five gods in turn.
+
+| Nights won | Off | Supplies | Held room | God | All | Limit |
+|---|---|---|---|---|---|---|
+| All gates, 1320 nights an arm | 84% | +3.9 (1.9) | +2.3 (1.5) | +1.6 (1.0) | +6.4 (2.0) | |
+| Warren | 88% | +5 | +1 | 0 | +5.0 (4.3) | +8: met |
+| Crypt | 75% | +3 | +6 | +5 | +11.7 (5.9) | +8: **over** |
+| Barrow | 79% | +10 | +2 | +3 | +12.5 (4.6) | +8: **over** |
+| Cathedral | 91% | +4 | +5 | -1 | +5.8 (3.6) | +8: met |
+| Orchard, Throne, Abbey (day 101 only) | 98, 96, 59% | -2, 0, -1 | 0, +3, -5 | -1, 0, +3 | -2 (3), +2 (4), -1 (10) | +8: met |
+| Light at the end | 11.0 | 11.7 | 11.6 | 15.8 | 16.1 | 13.8: **over**, by the Profane alone |
+| Lost a night | 0.98 | 0.88 | 0.97 | 1.05 | 0.92 | 0.73 or more: met |
+| A won night's gold | 3455 | 3256 | 3406 | 3449 | 3226 (-7%) | within 10%: met |
+| **Campaign nights won, a try** | 70% (9) of 106 | | | | 71% (9) of 102 | 80%: met |
+
+Campaigns, off and all: runs cleared 91 and 90%, sieges 50 of 51 both, rival 17 of 17 and 18 of 18, Tower 89 and 90, light at the end 15.1 and 16.0, named ones burnt a night 0.49 and 0.50, a won night's gold 2203 and 2076.
+
+**"Fight him"** with the Crypt bolt (829 fights an arm, `dev/duels.gd`): rested 60%, tired (half health, .3 mana) 52%, tired with the bolt 59%; levels 20 to 49: 63, 54 and 63%. It brings a tired party up to a rested one and not past it; it can do nothing for a rested one.
+
+**No number was changed.** The levers the spec names do not move what is over: bolt .25, pitch 30, lamp 12 and Vesh 5 all together left the Crypt at +12.9 and the Barrow at +12.5, and one gate supply instead of two gave +8.3 and +11.7.
+What moves them is the **bag of rats** (alone +9.6 in the Barrow). If it only sends him home, without the head start it shares with the bolt (`_forget`), all together is +8.8 (6.0) and +7.5 (4.8); this was tried, not built.
+
+**Each alone** (220 nights, margin 3 to 4; the Profane 1320): rats +4, bolt +1, the other five within 1 of nothing, but pitch saves someone every eighth night. The Profane is the best god by far, +8.3 (1.8), three times the light, for a third of a named one more each night;
+about half of that is only burning sooner, which helps without him too (+4.8 against +8.6 in the first four gates). Vesh +2. Ulm and the Choir changed 15 and 3 nights of 264, Morrow none: a rested party is hardly ever cracked before the hunter.
+
+Not measured: people, the shriving candle and the writ as a person would use them (this bot gives up and flees too seldom), held rooms in a campaign (it posts nobody), New Game+, Vane Abbey in a campaign.
+
 ### The hunter who has never lost, in fewer presses (Godot, 2027-01-01, part 8 of [R117](rounds/R117-the-dead-rise.md), `dev/duels.gd` "strong", turns "fair")
 
 2874 fights before (3d037f1) and as many after, same seeds, 160 saves of 8 bots (seeds 8800-8807, days 8 to 122).
@@ -650,6 +680,7 @@ Open problems first; the B-numbers are named by the roadmap.
 | `CLEARS`, `WORTH`, `DAY_XP`, `HOLD_PAY` | `game_nights.gd` | What a night pays: drops, gold, XP, held rooms (round 8) |
 | `RISE`, `WEAK`, `NEVER`, `RAGE` | `game_nights.gd` | Night foes: the gate's own, the hunter in doubt, the one who has never lost and how his blows grow from turn 9 |
 | `NEVER_ROUNDS`, `NEVER_LONG`, `NEVER_HAND`, `NEVER_RAGE`, `NEVER_GATE` | `game_turns.gd` | The same hunter where every fighter has its turn: length, strikes a round, rage, and strikes by gate (R117) |
+| `PITCH`, `BOLT`, `VESH` | `scripts/night_rules.gd` | What a gate's supply and Vesh do for one night (R119); each gate's held-room gift is in its own file (`_gift`) |
 | `MANY` | `game_last_page.gd` | How many named ones burned make which ending |
 | `TW_XP_FADE`, `TW_XP_MIN` | `game_runs.gd` | How fast the Tower's floor XP bonus fades on foes below the hero (R104); through the hero's level it moves the rival (`SB_GROW`), the empower ceiling (hero level + 2) and so the late purse |
 | `ARC_*`, `RECL_K`, `BOOK_K` | `game_rival_arc.gd` | The rival's war: chapters, their siege, their gate, the Reckoning |

@@ -187,6 +187,8 @@ static func _night_fix(g: Dictionary) -> void:
 			N.r[k] = 0.0
 	if N.has("pack") and not (N.pack is Array and N.pack.all(func(k): return L_GamePack.THINGS.has(k))):
 		N.erase("pack")
+	if not (N.get("god") is String and L_GamePack.GODS.has(N.god)):   # from before the gods went down, too
+		N["god"] = ""
 	if N.has("race") and not (N.race is Dictionary and N.race.get("n") is String and N.race.get("knows") is Array and N.race.get("walk") is String):
 		N.erase("race")
 
@@ -248,7 +250,7 @@ static func roster(di) -> Dictionary:
 	var S_: Dictionary = L_GameData.S
 	var list: Array = S_.army.filter(func(m): return not J.t(m.get("thrall")))
 	list.sort_custom(func(a, b): return J.n(a.atk) * J.n(a.maxHp) > J.n(b.atk) * J.n(b.maxHp))
-	return {"most": START, "pack": L_GamePack.shelf(S_), "slots": L_GamePack.SLOTS, "di": di, "n": _or(J.gi(_or(S_.get("nights"), {}), di), 0.0), "below": below(di).map(func(m): return J.s(m.nick)), "race": L_GameRace.seen(di),
+	return {"most": START, "pack": L_GamePack.shelf(S_), "slots": L_GamePack.SLOTS, "god": L_GamePack.god(), "gift": gift(di), "di": di, "n": _or(J.gi(_or(S_.get("nights"), {}), di), 0.0), "below": below(di).map(func(m): return J.s(m.nick)), "race": L_GameRace.seen(di),
 		"holds": holds(di).keys().map(func(k): return {"key": k, "n": J.s(holds(di)[k].m.nick)}),
 		"who": list.map(func(m): return {"uid": m.uid, "n": J.s(m.nick), "k": _pic(m), "kind": J.s(m.get("name")), "lvl": m.lvl, "hp": maxf(0.0, J.n(m.hp)), "max": m.maxHp,
 			"atk": m.atk, "epi": epi(m), "nights": _nights(m), "does": does(m), "can": CAN[does(m)], "pal": J.s(_or(L_GameFaithStory.bondName(m), ""))})}
@@ -261,6 +263,11 @@ static func pack_of(N: Dictionary) -> Array:
 
 static func below(di) -> Array:
 	return _or(J.gi(_or(L_GameData.S.get("below"), {}), J.s(di)), [])
+
+
+## Who has something ready for you in this gate: one of those who hold a room there, or "".
+static func gift(di) -> String:
+	return J.s(holds(di).values()[0].m.nick) if L_GamePack.GIFTS and not holds(di).is_empty() else ""
 
 
 ## a, or b where a is missing or empty.
@@ -319,7 +326,7 @@ static func begin(di, uids: Array, key := "", pack: Array = []) -> bool:
 	L_GameRace.begin(di, race)
 	S_.nights[J.s(di)] = n + 1.0
 	S_["night"] = {"di": float(di), "ids": ids, "went": went.map(func(m): return _id(m)), "held": old.map(func(m): return _id(m)), "hold": hold, "key": key, "walk": "", "n": n,
-		"seed": J.m_floor(J.fcall(L_GamePlaylog.chRng(L_GamePlaylog.CH_SYS.get("night"), S_.day, di), []) * 1000000.0) if J.t(L_GamePlaylog.chOn()) else J.m_floor(J.m_random() * 1000000.0), "lost": 0.0, "pow": power(went.slice(0, START)), "pack": pack,   # a fifth is help, not another foe
+		"seed": J.m_floor(J.fcall(L_GamePlaylog.chRng(L_GamePlaylog.CH_SYS.get("night"), S_.day, di), []) * 1000000.0) if J.t(L_GamePlaylog.chOn()) else J.m_floor(J.m_random() * 1000000.0), "lost": 0.0, "pow": power(went.slice(0, START)), "pack": pack, "god": L_GamePack.god(),   # a fifth is help, not another foe
 		"r": {"di": float(di), "room": 1.0, "rooms": 9.0, "enemies": [], "corpses": [], "events": [], "log": [], "turn": 1.0, "target": null, "pending": 0.0, "fx": {}, "kills": 0.0,
 			"raised": 0.0, "cleared": false, "gained": 0.0, "ups": 0.0, "loot": [], "spoils": [], "lostLoot": [], "mod": null, "heat": 0.0, "roomKind": "fight", "night": true}}
 	S_.night.merge(race)

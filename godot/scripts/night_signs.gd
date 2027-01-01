@@ -10,6 +10,7 @@ const FOES := {"Two": 2, "Three": 3, "Four": 4}
 ## Sentences a sign says as well, each word for word.
 const SAID := {"Loud": "loud", "Very loud": "loud", "Loot": "loot", "A little loot": "loot", "The best loot here": "hoard", "Everyone heals": "heal",
 	"Takes time": "time", "It takes a while": "time", "It takes a long time": "time"}
+const GOD_SIG := {"hon": "sun", "vesh": "snow", "ulm": "wheat", "choir": "mouth", "dis": "horns"}   # a god -> what stands for it
 
 static var _light: RegEx
 static var _foes: RegEx
@@ -215,8 +216,117 @@ static func draw(ci: CanvasItem, kind: String, c: Vector2, r: float, col: Color)
 			fill.call([-0.8, 0.1, 0.8, 0.1, 0.5, 0.75, -0.5, 0.75], col)
 			for g in [[-0.4, -0.08], [0, -0.08], [0.4, -0.08], [-0.2, -0.35], [0.2, -0.35], [0, -0.62]]:
 				ci.draw_circle(at.call(g[0], g[1]), r * 0.14, col)
+		"rats":   # one of them, running
+			fill.call([-0.62, 0.3, -0.5, -0.12, -0.05, -0.38, 0.4, -0.22, 0.95, 0.22, 0.85, 0.36, 0.3, 0.42, -0.45, 0.42], col)
+			ci.draw_circle(at.call(0.34, -0.34), r * 0.2, col)
+			ci.draw_circle(at.call(0.6, 0.08), r * 0.08, Gothic.INK)
+			line.call([-0.58, 0.28, -0.85, 0.1, -0.95, -0.25, -0.7, -0.5])
+			for x in [-0.3, 0.3]:
+				line.call([x, 0.4, x + 0.14, 0.68])
+		"bolt":   # a door's bolt, shot home
+			fill.call([-0.95, -0.14, 0.95, -0.14, 0.95, 0.14, -0.95, 0.14], col)
+			for x in [-0.45, 0.45]:
+				fill.call([x - 0.16, -0.5, x + 0.16, -0.5, x + 0.16, 0.5, x - 0.16, 0.5], col)
+				line_in.call([x - 0.16, -0.24, x + 0.16, -0.24])
+				line_in.call([x - 0.16, 0.24, x + 0.16, 0.24])
+			line.call([0, 0.1, 0, 0.62, 0.2, 0.62])
+		"pitch":   # a torch, its head dripping
+			line.call([-0.6, 0.95, 0.05, 0.05])
+			fill.call([-0.28, 0.0, 0.05, -0.32, 0.42, 0.04, 0.12, 0.36], col)
+			fill.call([0.0, -0.36, -0.06, -0.72, 0.3, -1.0, 0.42, -0.66, 0.72, -0.5, 0.5, -0.02], col)
+			for d in [[0.45, 0.42], [0.62, 0.78]]:
+				ci.draw_circle(at.call(d[0], d[1]), r * 0.11, col)
+		"shrive":   # a broad candle with a cross in it
+			fill.call([-0.48, -0.2, 0.48, -0.2, 0.48, 0.85, -0.48, 0.85], col)
+			line_in.call([0, 0.0, 0, 0.66])
+			line_in.call([-0.24, 0.22, 0.24, 0.22])
+			fill.call([0, -1.0, 0.2, -0.55, 0, -0.3, -0.2, -0.55], col)
+			for s in [-1.0, 1.0]:
+				line.call([0.45 * s, -0.62, 0.75 * s, -0.78])
+		"graft":   # a shoot bound into a cut stem
+			line.call([-0.05, 0.95, -0.05, -0.1])
+			line.call([-0.32, -0.1, 0.22, -0.1])
+			line.call([0.05, 0.3, 0.45, -0.25, 0.5, -0.8])
+			fill.call([0.5, -0.45, 0.95, -0.6, 0.85, -0.15], col)
+			fill.call([0.46, -0.62, 0.12, -0.98, 0.02, -0.55], col)
+			for k in 2:
+				line.call([-0.34, 0.5 + k * 0.24, 0.26, 0.36 + k * 0.24])
+		"writ":   # a rolled letter with its seal
+			fill.call([-0.72, -0.9, 0.72, -0.9, 0.72, -0.62, -0.72, -0.62], col)
+			line.call([-0.52, -0.62, -0.52, 0.6, 0.52, 0.6, 0.52, -0.62])
+			for k in 2:
+				line.call([-0.26, -0.32 + k * 0.3, 0.26, -0.32 + k * 0.3])
+			ci.draw_circle(at.call(0, 0.6), r * 0.3, col)
+			ci.draw_circle(at.call(0, 0.6), r * 0.11, Gothic.INK)
+		"ink":   # a pot with its quill
+			fill.call([-0.75, 0.2, 0.25, 0.2, 0.42, 0.9, -0.92, 0.9], col)
+			fill.call([-0.5, 0.0, 0.0, 0.0, 0.0, 0.14, -0.5, 0.14], col)
+			line.call([-0.25, 0.0, 0.5, -0.65])
+			fill.call([0.1, -0.5, 0.35, -0.95, 0.95, -0.95, 0.75, -0.45, 0.3, -0.2], col)
+			line_in.call([0.2, -0.32, 0.75, -0.8])
+		"hon", "vesh", "ulm", "choir", "dis":
+			god(ci, GOD_SIG[kind], c, r, col)
 		"skull":
 			ci.draw_circle(at.call(0, -0.2), r * 0.65, col)
 			fill.call([-0.36, 0.2, 0.36, 0.2, 0.36, 0.8, -0.36, 0.8], col)
 			for s in [-0.27, 0.27]:
 				ci.draw_circle(at.call(s, -0.15), r * 0.18, Gothic.INK)
+
+
+## A god's sign: on the Temple's altars and on the night's lantern side alike.
+static func god(ci: CanvasItem, g: String, c: Vector2, r: float, col: Color) -> void:
+	var w := clampf(r * 0.16, 1.6, 2.5)
+	if g == "sun":   # Morrow: the last light, a sun with rays
+		ci.draw_circle(c, r * 0.42, col)
+		for i in 12:
+			var a := TAU * i / 12.0
+			ci.draw_line(c + Vector2(cos(a), sin(a)) * r * 0.58, c + Vector2(cos(a), sin(a)) * r * (0.95 if i % 2 == 0 else 0.78), col, w)
+	elif g == "snow":   # a six-armed frost star
+		for i in 6:
+			var a := TAU * i / 6.0 - PI / 2
+			var e := c + Vector2(cos(a), sin(a)) * r
+			ci.draw_line(c, e, col, w)
+			var m := c + Vector2(cos(a), sin(a)) * r * 0.6
+			for s in [-1.0, 1.0]:
+				var b: float = a + s * 0.7
+				ci.draw_line(m, m + Vector2(cos(b), sin(b)) * r * 0.28, col, w * 0.8)
+		ci.draw_circle(c, r * 0.14, col)
+	elif g == "horns":   # a horned skull
+		ci.draw_circle(c + Vector2(0, r * 0.15), r * 0.42, col)
+		ci.draw_rect(Rect2(c + Vector2(-0.25, 0.45) * r, Vector2(0.5, 0.3) * r), col)
+		ci.draw_circle(c + Vector2(-0.17, 0.12) * r, r * 0.11, Color(0.05, 0.04, 0.035))
+		ci.draw_circle(c + Vector2(0.17, 0.12) * r, r * 0.11, Color(0.05, 0.04, 0.035))
+		for s in [-1.0, 1.0]:
+			var pts := PackedVector2Array()
+			for i in 9:
+				var t := i / 8.0
+				pts.append(c + Vector2(s * (0.3 + t * 0.6), -0.1 - sin(t * PI * 0.9) * 0.75) * r)
+			ci.draw_polyline(pts, col, w * 1.2)
+	elif g == "wheat":   # a sheaf: a stalk with grains
+		ci.draw_line(c + Vector2(0, 1) * r, c + Vector2(0, -0.9) * r, col, w)
+		for i in 4:
+			var y := -0.75 + i * 0.35
+			for s in [-1.0, 1.0]:
+				var e: Vector2 = c + Vector2(s * 0.32, y) * r
+				ci.draw_line(c + Vector2(0, y + 0.22) * r, e, col, w * 0.8)
+				ci.draw_circle(e, r * 0.12, col)
+		ci.draw_circle(c + Vector2(0, -0.95) * r, r * 0.12, col)
+	elif g == "mouth":   # the Choir: an open singing mouth
+		var up := PackedVector2Array()
+		var lo := PackedVector2Array()
+		for i in 17:
+			var t := -1.0 + i / 8.0
+			up.append(c + Vector2(t * 0.9, -0.15 - (1.0 - t * t) * 0.35) * r)
+			lo.append(c + Vector2(t * 0.9, 0.1 + (1.0 - t * t) * 0.55) * r)
+		var poly := up.duplicate()
+		var rl := lo.duplicate()
+		rl.reverse()
+		poly.append_array(rl)
+		ci.draw_colored_polygon(poly, col.darkened(0.55))
+		ci.draw_polyline(up, col, w * 1.2)
+		ci.draw_polyline(lo, col, w * 1.2)
+		for i in 5:   # teeth
+			var x := -0.5 + i * 0.25
+			ci.draw_rect(Rect2(c + Vector2(x - 0.07, -0.2) * r, Vector2(0.14, 0.2) * r), col)
+	else:
+		ci.draw_circle(c, r * 0.5, col)

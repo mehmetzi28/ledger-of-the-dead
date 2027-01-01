@@ -50,6 +50,7 @@ func _init() -> void:
 		"fell": ["The choir goes on. It has a note for this, too."],
 		"broke": ["He falls across the book. The choir sings on without him, a little lower. Nobody is left who could tell them to stop."],
 		"know": "What you know about the hymn. Know all three, and you can end it.",
+		"kept": "Candle ends: the choir goes home, and is deaf for a while",
 		"cover": ["Throw a candle end", "Costs 8 light. They walk to where it falls."],
 		"raise": "−5 light. Loud: all of them will hear.",
 		"ends": {
@@ -117,6 +118,9 @@ func tick(noise := 1.0) -> void:
 		heard = at
 		still = 0.0
 		_told = true
+	if prayed and near < 0.0:   # Vesh holds them, listening or not: what follows would begin their clock again
+		near += noise * 1.5
+		return
 	if w == heard or _toward(heard) == w:
 		still += noise
 		near = 0.0
@@ -161,7 +165,7 @@ func cover() -> Array:
 	heard = best
 	still = 0.0
 	deaf = DEAF
-	near = -1.0
+	near = _eased(-1.0)
 	return [["It rolls a long way down the stone, and every step of it is heard. The singing turns to follow."]]
 
 
@@ -270,7 +274,7 @@ func _do(k: String, m: Dictionary) -> Array:
 			heard = DOOR
 			still = 0.0
 			deaf = DEAF
-			near = -2.0
+			near = _eased(-2.0)
 			fixes.append(["rest"])
 			return [["You draw the curtain and breathe when it breathes. The choir goes past, close enough to touch, and on, and home."]]
 		"relics0": _fight([STONE, SINGER, STALKER], "relics")
@@ -335,6 +339,13 @@ func _passed() -> void:
 	deaf = DEAF
 
 
+func _forget() -> void:
+	super._forget()
+	heard = DOOR
+	still = 0.0
+	deaf = DEAF
+
+
 func _step_back() -> void:
 	super._step_back()
 	heard = DOOR
@@ -354,3 +365,9 @@ func _won(why: String, ks: Array) -> Array:
 			tick(2)
 			return [["Silver rolls down the steps, one box after another, for a very long time."]]
 	return []
+
+func _gift() -> String:
+	heard = DOOR
+	still = 0.0
+	deaf = 6.0
+	return "{n} saved candle ends, and throws them far down the nave, one by one. The choir follows them home, and for a while it hears nothing else."

@@ -7,6 +7,26 @@ const Warren = preload("res://scripts/night_rules_warren.gd")
 const Cathedral = preload("res://scripts/night_rules_cathedral.gd")
 const Orchard = preload("res://scripts/night_rules_orchard.gd")
 const Throne = preload("res://scripts/night_rules_throne.gd")
+const Barrow = preload("res://scripts/night_rules_barrow.gd")
+const Abbey = preload("res://scripts/night_rules_abbey.gd")
+const GATES := [Warren, Rules, Barrow, Cathedral, Orchard, Throne, Abbey]
+
+
+## A walk in room 1, done with and quiet, with the hunter two rooms on.
+static func _in(g: int, pack := [], god := "") -> RefCounted:
+	var s = GATES[g].new()
+	s.start(0, 1)
+	s.carry(pack)
+	s.god = god
+	s.at = 1
+	s.steps = 1
+	s.done[1] = true
+	s.w = s.to[1].filter(func(i): return i != 0)[0]
+	return s
+
+
+static func _same(a, b, msg = null) -> void:   # lists too, by what is in them
+	LT_GameTests.eq(str(a), str(b), msg)
 
 
 static func _top() -> void:
@@ -730,4 +750,264 @@ static func _top() -> void:
 			G.ok(m.get_up(1.0), m.get_meta("kind") + " gets up")
 		room.free()
 		place.free()
+	)
+	LT_GameTests.test("Gate supplies you press: the rats, the bolt and the ink, in every gate, and when they must wait", func():
+		var G = LT_GameTests
+		for g in 7:
+			var s = _in(g, ["rats", "bolt", "ink"])
+			s.near = 1.0
+			s.use_now("rats")
+			G.ok(s.w == s.DOOR and s.near == 1.0 and not s.pack.has("rats"), "gate %d: he goes back to his own door" % g)
+			s.w = 3
+			s.light = 9
+			G.ok(not s.can_use("bolt") and s.use_now("bolt").is_empty() and s.pack.has("bolt"), "too dark for the bolt")
+			s.light = 50
+			s.use_now("bolt")
+			G.ok(s.w == s.DOOR and s.near == -2.0 and s.light == 40 and s.fixes.has(["rest"]) and not s.pack.has("bolt"), "the bolt")
+			s.use_now("ink")
+			_same([s.scene(), s.pack.size()], [s.what[1], 0], "the room asks again")
+		var b = _in(1, ["rats", "bolt", "ink"], "vesh")
+		var all := func() -> Array: return ["rats", "bolt", "ink", "vesh"].filter(func(k): return b.can_use(k))
+		_same(all.call().size(), 4)
+		b.bodies = ["Crypt Ghoul"]
+		_same(all.call(), [], "not over a body")
+		b.bodies = []
+		b.caught = true
+		_same(all.call(), [], "not with him before you")
+		b.caught = false
+		b.fight = {"what": "post"}
+		_same(all.call(), [], "not in a fight")
+		b.fight = {}
+		for i in [b.STAIR, b.DOOR]:
+			b.at = i
+			b.done[i] = true
+			_same(all.call(), [], "not at either door")
+		b.at = 1
+		b.done.erase(1)
+		_same(all.call(), [], "not before the room's own scene")
+		b.done[1] = true
+		for f in ["hold", "left", "fell", "robbed"]:
+			b.get(f)[1] = {} if f == "hold" else []
+			G.ok(not b.can_use("ink"), "the ink waits: " + f)
+			b.get(f).erase(1)
+		for k in Rules.SET:
+			b.what[1] = k
+			G.ok(not b.can_use("ink"), "its look has changed: " + k)
+		b.what[1] = "post"
+		b.what.append("side_tear")
+		b.to[9] = [1]
+		b.at = 9
+		b.done[9] = true
+		G.ok(not b.can_use("ink") and b.can_use("bolt"), "nor in a side room")
+		var a = _in(6, ["rats"], "vesh")
+		a.faces = []
+		G.ok(not a.can_use("rats") and not a.can_use("vesh"), "the Hunger without a face does not walk")
+	)
+	LT_GameTests.test("Gate supplies that work by themselves: pitch, candle, graft and writ, and when they are kept", func():
+		var G = LT_GameTests
+		var s = _in(1, ["pitch", "shrive", "graft", "writ"])
+		s.light = 10
+		s.bodies = ["Crypt Ghoul", "Crypt Ghoul", "Crypt Ghoul"]
+		s.body("leave")
+		G.ok(s.pack.has("pitch"), "nothing burnt")
+		s.body("burn")
+		_same(s.light, 50)
+		s.body("burn")
+		_same(s.light, 50 + Rules.BURN_BODY, "the first one only")
+		s._join("Crypt Ghoul")
+		G.ok(s.pack.has("graft") and not s.dead[-1].has("does"), "all four are here: the graft is kept")
+		s.burn("x0")
+		G.ok(s.pack.has("shrive"), "nobody was its friend: the candle is kept")
+		s.find("oda")["sulk"] = true
+		s.burn("bram")
+		G.ok(s.pack.has("shrive"), "nor for one who was lost to you already")
+		s.burn("lorn")
+		G.ok(not s.pack.has("shrive") and not s.find("wick").get("sulk", false), "Wick still helps")
+		s._join("Crypt Ghoul")
+		_same([s.dead[-1].does, s.dead[-1].can, s.pack.has("graft")], ["speak", "Knows the old passwords", false])
+		var n: int = s.dead.size()
+		var flee := func(what: String) -> void:
+			s.at = 1
+			s.from = 0
+			s.fight = {"foes": [Rules.G], "boss": null, "what": what, "at": 1, "grab": 5}
+			s.loot = 9
+			s.fought({"how": "fled", "turns": 1, "hp": {}})
+		flee.call("hunter")
+		G.ok(s.pack.has("writ") and s.dead.size() == n - 1, "not from the hunter")
+		flee.call("post")
+		G.ok(not s.pack.has("writ") and s.dead.size() == n - 1 and s.loot == 4, "nobody is taken; what you grabbed stays")
+		s.pack["writ"] = 1
+		s.dead = []
+		flee.call("post")
+		G.ok(s.pack.has("writ"), "alone, there is nobody to keep")
+	)
+	LT_GameTests.test("Who holds a room since before tonight has something for you, once a night, in every gate", func():
+		var G = LT_GameTests
+		var got := [func(s): return s.water == 1 and s.rise == 0.0, func(s): return s.light == 70, func(s): return s.cool == 5, func(s): return s.heard == s.DOOR and s.deaf == 6.0,
+			func(s): return s.shears == 2, func(s): return s.livery, func(s): return s.wrote.is_empty() and s.known == s.DOOR]
+		for g in 7:
+			var s = GATES[g].new()
+			s.start(0, 1)
+			s.set_holds({s.what[1]: {"id": "u9", "n": "Mott", "k": "Crypt Ghoul", "pal": ""}, s.what[3]: {"id": "u8", "n": "Yarrow", "k": "Crypt Ghoul", "pal": ""}}, s.what[1])
+			s.light = 50
+			if g == 0:
+				s.water = 2
+				s.rise = 3.0
+			if g == 6:
+				s.wrote = {2: true}
+			G.ok(s.can_ask(), "gate %d" % g)
+			var out: Array = s.ask()
+			G.ok(got[g].call(s) and out[0][0].contains("{n}") and out[0][1].n == "Mott", "gate %d gives" % g)
+			s.at = 3
+			G.ok(not s.can_ask() and s.ask().is_empty(), "once a night, whoever you ask")
+			s.asked = false
+			if g in [3, 4]:
+				G.ok(s.can_ask())
+			s.caught = true
+			G.ok(not s.can_ask())
+			s.caught = false
+			if g == 1:
+				s.light = 100
+				G.ok(not s.can_ask(), "a full lantern takes no lamp")
+				s.light = 50
+				s.relieve()
+				s.post("u8")
+				G.ok(s.hold.has(3) and not s.can_ask(), "one posted tonight has nothing yet")
+	)
+	LT_GameTests.test("Morrow, Ulm, the Choir and the Profane each give the night one rule", func():
+		var G = LT_GameTests
+		var s = _in(1, [], "hon")
+		s.bodies = ["Crypt Ghoul", "Crypt Ghoul"]
+		s.body("burn")
+		_same(s.fixes, [], "nobody is cracked")
+		s.find("oda")["crack"] = true
+		s.find("wick")["crack"] = true
+		s.body("burn")
+		_same(s.fixes, [["mend", "oda", 1.0]])
+		G.ok(not s.find("oda").has("crack") and s.find("wick").crack, "the first in line")
+		s = _in(1, [], "ulm")
+		s.bodies = ["Crypt Ghoul"]
+		s.body("leave")
+		G.ok(not s.left.has(1) and s.fixes == [["rest", 0.1]], "it stays down, and everyone heals")
+		s.done.erase(1)
+		s.choose(2)
+		G.ok(s.left.has(1), "those you slipped past are still there")
+		s = _in(1, [], "dis")
+		s.light = 30
+		s._join("Crypt Ghoul")
+		_same([s.burn_light(s.find("oda")), s.burn_light(s.find("x0"))], [70, Rules.BURN])
+		s.burn("x0")
+		_same(s.light, 30 + Rules.BURN, "raised and burnt is no endless light")
+		s.burn("oda")
+		_same(s.light, 100)
+		s.light = 30
+		var later = Rules.new()
+		later.start(0, 1)
+		later.take_up(s.keep())
+		_same([s.burn_light(s.find("wick")), later.burn_light(later.find("wick"))], [Rules.BURN, Rules.BURN], "once a night, after a load too")
+		s.burn("wick")
+		_same(s.light, 30 + Rules.BURN, "the second of your own burns like any other")
+		s = _in(1, [], "choir")
+		var below := {"id": "u7", "n": "Mott", "k": "Crypt Ghoul", "pal": "", "does": "dig"}
+		s.taken = [below]
+		s.roll.append(below)
+		s.find("bram")["pal"] = ""
+		var dig: Dictionary = s.choices.graves[1]
+		s.burn("oda")
+		_same(s.able("does", "dig").get("id"), "oda", "her voice digs")
+		G.ok(s.bars(dig).is_empty() and s.label(dig)[1].n == "Oda", "and the choice is open")
+		G.ok(s.able("want", "nothing").is_empty())
+		s._drag(s.find("wick"))
+		G.ok(not s.able("does", "hear").is_empty() and s.sees_hunter(), "one led off tonight too")
+		s.roll.erase(s.able("does", "dig"))
+		G.ok(s.able("does", "dig").is_empty(), "but not one the cells have held since before")
+		s.god = ""
+		G.ok(s.able("does", "hear").is_empty())
+	)
+	LT_GameTests.test("Vesh holds the hunter where he stands, in every gate, and nothing cuts it short", func():
+		var G = LT_GameTests
+		for g in 7:
+			var free := 0
+			for god in ["", "vesh"]:
+				var s = _in(g, [], god)
+				if g == 3:   # the choir stands and listens: the next sound moves it
+					s.heard = s.w
+				if g == 6:
+					s.wrote[1] = true
+				if god == "vesh":
+					G.ok(s.can_use("vesh"))
+					s.use_now("vesh")
+					G.ok(s.prayed and not s.can_use("vesh"), "once")
+				var was: int = s.w
+				s.tick(0.5)
+				if g == 3:
+					s.heard = 1
+				var n := 0
+				while s.w == was and n < 30:
+					s.tick(1.0)
+					n += 1
+				if god == "":
+					free = n
+				else:
+					G.ok(n >= free + 4, "gate %d: %d steps, and %d with Vesh" % [g, free, n])
+			var c = _in(g, ["rats"], "vesh")
+			c.use_now("vesh")
+			c.use_now("rats")
+			_same(c.near, -8.0, "the rats do not wake him")
+		var k = _in(1, [], "vesh")
+		k.use_now("vesh")
+		k.cover()
+		_same(k.near, -8.0, "nor a cloth over the lantern")
+	)
+	LT_GameTests.test("A night taken up again: who was raised or burnt is not there, who let you by stands, and an old one opens", func():
+		var G = LT_GameTests
+		var s = _in(1, ["ink"], "hon")
+		s.prayed = true
+		s.asked = true
+		s.at = 3
+		s.fight = {"foes": [Rules.G, Rules.L, Rules.G], "boss": null, "what": "vault", "at": 3}
+		s.fought({"how": "won", "turns": 1, "hp": {}})
+		s.body("raise")
+		s.body("burn")
+		_same(s.fell, {3: ["Skeleton Guard", "Crypt Legionnaire"]})
+		s.caught = false
+		s.fight = {"foes": [Rules.G], "boss": null, "what": "race", "at": 1}
+		s.at = 1
+		s.fought({"how": "won", "turns": 1, "hp": {}})
+		s.bodies = ["Skeleton Guard"]
+		s.body("burn")
+		G.ok(not s.fell.has(1), "the rival's dead are not the room's")
+		var back = Rules.new()
+		back.start(0, 1)
+		back.take_up(s.keep())
+		_same(back.keep(), s.keep())
+		_same([back.god, back.prayed, back.asked], ["hon", true, true])
+		var show := func(r) -> Array:   # [standing in 1, lying in 1, lying in 3]
+			var night = load("res://scripts/night.gd").new(null, 1, 1)
+			var place = load("res://scripts/night_place.gd").new()
+			for i in 9:
+				var room := Node3D.new()
+				place.add_child(room)
+				place._dress.append(room)
+				place._folk.append([])
+				place._lying.append([])
+				for k in {1: ["Skeleton Guard", "Skeleton Guard"], 3: ["Skeleton Guard", "Crypt Legionnaire", "Skeleton Guard"]}.get(i, []):
+					place._folk[i].append(place._body({"kind": k, "key": k, "role": "striker", "mat": ["bone", "#cfc4a8"]}, true, Vector3.ZERO, 0.0, room))
+			night.rules = r
+			night.place = place
+			night._lie_down()
+			var out := [place._folk[1].size(), place._lying[1].size(), place._lying[3].map(func(m): return m.get_meta("kind"))]
+			place.free()
+			night.free()
+			return out
+		_same(show.call(back), [2, 0, ["Skeleton Guard"]], "one raised, one burnt, and the guards you talked to")
+		var o: Dictionary = str_to_var(s.keep())
+		for k in ["god", "prayed", "asked", "fell", "theirs"]:
+			o.erase(k)
+		o.done = {1: true, 3: true}
+		var old = Rules.new()
+		old.start(0, 1)
+		old.take_up(var_to_str(o))
+		_same([old.god, old.prayed, old.asked], ["", false, false])
+		_same(show.call(old), [0, 2, ["Skeleton Guard", "Crypt Legionnaire", "Skeleton Guard"]], "as it always did")
 	)

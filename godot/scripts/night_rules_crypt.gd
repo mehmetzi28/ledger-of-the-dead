@@ -39,6 +39,7 @@ func _init() -> void:
 		"fell": ["He does not even hurry."],
 		"broke": ["The cage of his helm is empty when it stops. The keys lie in the water. Nobody relieved him, and nobody will."],
 		"know": "What you know about the Warden. Know all three, and you can relieve him.",
+		"kept": "A lamp nobody saw. +20 light",
 		"cover": ["Cover the lantern", "Costs 8 light. In the dark he loses you for a while."],
 		"ends": {
 			"won": ["He is relieved", "Edrik is not at the gate any more. The keys are yours, and they are heavier than they look."],
@@ -89,6 +90,7 @@ func _do(k: String, m: Dictionary) -> Array:
 		"supper2":
 			if m.get("id") == "lorn":
 				m["wish"] = "It is done. I will follow you anywhere."
+			fell[at] = []   # they lie down too
 			return [["{n} says the words they were owed. One by one they lay down their spoons and close their eyes. On the wall behind them: this family, and a tall man with keys.", {"n": m.n}], _sign("face")]
 		"flood0":
 			_add(-14)
@@ -105,7 +107,7 @@ func _do(k: String, m: Dictionary) -> Array:
 			return [["The candles take one by one. It is beautiful, and it can be seen from everywhere."]]
 		"chapel1":
 			w = DOOR
-			near = -2.0
+			near = _eased(-2.0)
 			fixes.append(["rest"])
 			if dead.is_empty():
 				return [["The keys go past the door, stop, and go on."]]
@@ -195,5 +197,13 @@ func cover() -> Array:
 		if x != STAIR and not hold.has(x) and dist(x, at) > dist(w, at):
 			w = x
 			break
-	near = -1.5
+	near = _eased(-1.5)
 	return [["You pull the cloth over the lantern and count to a hundred. The keys drift away."]]
+
+func can_ask() -> bool:
+	return super.can_ask() and light < 100
+
+
+func _gift() -> String:
+	_add(20)
+	return "{n} kept a lamp burning, low down, where nobody would see it. You pour it into yours."

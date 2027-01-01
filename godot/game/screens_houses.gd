@@ -14,6 +14,7 @@ const L_GameData = preload("res://game/game_data.gd")
 const L_GameFights = preload("res://game/game_fights.gd")
 const L_GameGateRules = preload("res://game/game_gate_rules.gd")
 const L_GameMarks = preload("res://game/game_marks.gd")
+const L_GamePack = preload("res://game/game_pack.gd")
 const L_GamePantheon = preload("res://game/game_pantheon.gd")
 const L_GamePhasesTown = preload("res://game/game_phases_town.gd")
 const L_GamePit = preload("res://game/game_pit.gd")
@@ -578,6 +579,7 @@ static func _god(id, sworn: bool) -> Dictionary:
 	o["reach"] = J.keys(L_GamePantheon.DEEDS_SPOKE).map(func(s):
 		var R = J.gi(J.gi(L_GamePantheon.DEEDS_SPOKE, s), id)
 		return {"s": J.s(s), "n": J.s(R[1]), "tip": tx(J.gi(L_GamePantheon.DEEDS_SYS, s)) + "\n" + tx(R[2])})
+	if L_GamePack.GIFTS: o["night"] = {"t": tx(L_GamePack.GODS[J.s(id)].s), "on": rank >= 1, "h": tx("Goes down with you at night, from the first rank.")}
 	if not sworn: return o
 	var dv := floorf(_n(L_GamePantheon.faithDev()))
 	var step := J.n(L_GamePantheon.DEV_STEP)

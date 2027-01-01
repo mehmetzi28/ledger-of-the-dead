@@ -26,6 +26,7 @@ const L_GameMakes = preload("res://game/game_makes.gd")
 const L_GameMap = preload("res://game/game_map.gd")
 const L_GameNights = preload("res://game/game_nights.gd")
 const L_GamePacing = preload("res://game/game_pacing.gd")
+const L_GamePack = preload("res://game/game_pack.gd")
 const L_GamePantheon = preload("res://game/game_pantheon.gd")
 const L_GamePhasesTown = preload("res://game/game_phases_town.gd")
 const L_GamePlayer = preload("res://game/game_player.gd")
@@ -189,6 +190,7 @@ static func data() -> Variant:   # {key: data} of the screens the page placed, o
 		elif k.begins_with("gate"): o[k] = gate_card(int(k.substr(4)))
 		elif k.begins_with("vcard:"): o[k] = vcard(k.substr(6))
 		else: o[k] = _lists.get(k)   # every other screen left its data there when it was placed
+		if o[k] is Dictionary: o[k]["pack"] = [S().day, S().get("pack")].hash()   # a page kept as it was must not keep old signs of what a press brings
 	return o
 
 static func _place(k: String) -> String:
@@ -368,7 +370,7 @@ static func gate_panel(i: int) -> String:
 		elif a == "enter":
 			o["enter"] = {"a": a, "k": b.k, "label": J.s(b.label), "on": b.get("on", true), "tip": J.s(b.get("tip", "")), "primary": true}
 		elif a == "sweep":
-			o["sweep"] = {"a": a, "k": b.k, "label": J.s(b.label), "on": b.get("on", true), "tip": J.s(b.get("tip", ""))}
+			o["sweep"] = {"a": a, "k": b.k, "label": J.s(b.label), "on": b.get("on", true), "tip": (J.s(b.get("tip", "")) + "\n" + tx("A sweep brings nothing for the night.")).strip_edges()}
 	o["heats"] = heats
 	var runs := L_GameNights.run_open(float(i))
 	var lead := L_GameNights.leads() and not L_GameNights.kept(float(i))   # its keeper still stands: only a night moves the campaign on
@@ -376,7 +378,8 @@ static func gate_panel(i: int) -> String:
 		var night := {"a": "nightpick", "k": str(i), "label": tx("Go down tonight"), "on": L_GameNights.can(float(i)), "primary": lead,
 			"tip": tx(("Its keeper falls for good only at night, and that opens the next gate." if lead
 				else "A long night in a gate that is yours: loot, held rooms, and whoever you left there.") + " It ends the day."
-				if J.gt(J.g(S(), "watches"), 0.0) else "The day is spent. Come back tomorrow.")}
+				if J.gt(J.g(S(), "watches"), 0.0) else "The day is spent. Come back tomorrow."),
+			"god": L_GamePack.god(), "gift": L_GameNights.gift(float(i))}
 		if runs:
 			o["night"] = night
 			o.enter["primary"] = not lead

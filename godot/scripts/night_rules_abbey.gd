@@ -54,6 +54,7 @@ func _init() -> void:
 		"fell": ["The last thing you hear is your own name, spelled right."],
 		"broke": ["It comes apart into names, hundreds of them, all over the floor, in your handwriting. The book soaks them up again before they are dry."],
 		"know": "What you know about the Hunger. Know all three, and you can ask it for what it took.",
+		"kept": "The pages about you: it can read no room",
 		"cover": ["Tear out this page", "Costs 8 light. It loses you, and your map loses this room."],
 		"ends": {
 			"won": ["It gave them back", "The book is shut, and it is quiet for the first time. It is still yours to carry."],
@@ -117,6 +118,15 @@ func hears(i: int) -> bool:
 	return not faces.is_empty() and (wrote.has(i) and not (i == at and torn) or band() == 2)
 
 
+func can_use(k: String) -> bool:
+	return super.can_use(k) and not (k in ["rats", "vesh"] and faces.is_empty())   # with no face left it does not walk
+
+
+func _forget() -> void:
+	super._forget()
+	known = DOOR
+
+
 func tick(noise := 1.0) -> void:
 	if gone or at == STAIR or over != "" or caught or faces.is_empty():
 		return
@@ -145,7 +155,7 @@ func cover() -> Array:
 	_add(-8)
 	torn = true
 	known = DOOR
-	near = -1.0
+	near = _eased(-1.0)
 	return [["You tear the page out and eat it. Already you are not sure which door you came in by."]]
 
 
@@ -276,12 +286,12 @@ func _do(k: String, m: Dictionary) -> Array:
 					seen.erase(i)
 			torn = true
 			known = DOOR
-			near = -1.0
+			near = _eased(-1.0)
 			return [["Page after page. You watch the porch go, and the way you came. Far off, something turns a leaf, and turns it back."]]
 		"warm1":
 			w = DOOR
 			known = DOOR
-			near = -2.0
+			near = _eased(-2.0)
 			fixes.append(["rest"])
 			if dead.is_empty():
 				return [["Someone knocks, politely. After a while they stop."]]
@@ -407,3 +417,12 @@ func _won(why: String, ks: Array) -> Array:
 			tick(2)
 			return [["The iron band rings on the floor. All along the shelves the chains pull tight, and then hang still."]]
 	return []
+
+func can_ask() -> bool:
+	return super.can_ask() and not wrote.is_empty()
+
+
+func _gift() -> String:
+	wrote = {}
+	known = DOOR
+	return "{n} has torn out every page with you on it. It can read no room, and you still have your map."

@@ -10,6 +10,7 @@ const L_GameGuide = preload("res://game/game_guide.gd")
 const L_GameLastPage = preload("res://game/game_last_page.gd")
 const L_GameMakes = preload("res://game/game_makes.gd")
 const L_GameNights = preload("res://game/game_nights.gd")
+const L_GamePack = preload("res://game/game_pack.gd")
 const L_GamePlayer = preload("res://game/game_player.gd")
 const L_GamePlaylog = preload("res://game/game_playlog.gd")
 const L_GameRuns = preload("res://game/game_runs.gd")
@@ -220,7 +221,7 @@ static func state() -> Dictionary:
 	S_["mode"] = "town"
 	if real:
 		var o := look()
-		o["real"] = {"di": di, "n": S_.night.n, "seed": S_.night.seed, "walk": S_.night.walk, "who": L_GameNights.members(), "race": S_.night.get("race"), "pack": L_GameNights.pack_of(S_.night), "know": L_GameTale.stage()}
+		o["real"] = {"di": di, "n": S_.night.n, "seed": S_.night.seed, "walk": S_.night.walk, "who": L_GameNights.members(), "race": S_.night.get("race"), "pack": L_GameNights.pack_of(S_.night), "god": J.s(S_.night.get("god", "")), "gifts": L_GamePack.GIFTS, "know": L_GameTale.stage()}
 		return {"mode": "night", "day": S_.day, "watches": 0.0, "gold": S_.gold, "lang": L_Scenes.VIEW.get("lang"), "hero": L_Inside.unit(S_.player, "ally"),
 			"army": dead.values().map(func(m): return L_Inside.unit(m, "ally")), "world": {}, "looks": {}, "wx": {}, "fx": fx, "night": o,
 			"guide": {"on": not L_GameGuide.off()}, "dawn_mode": L_GameBoard.dawnMode()}   # both are choices on the Options panel

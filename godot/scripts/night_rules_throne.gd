@@ -52,6 +52,7 @@ func _init() -> void:
 		"fell": ["“Kneel,” says the book. You are already on the floor."],
 		"broke": ["The crown rolls down the steps. The chain does not let go of him. In his lap the book looks for a clean page."],
 		"know": "What you know about the Sovereign. Know all three, and you can let him go.",
+		"kept": "A robe: the court passes you by, once",
 		"cover": ["Wax in its ears", "Costs 8 light. For a while your strongest hears no orders, and the court walks home."],
 		"ends": {
 			"won": ["The king may stand", "The chair is empty. You notice that you looked at it for a while."],
@@ -374,3 +375,11 @@ func _won(why: String, ks: Array) -> Array:
 			tick(2)
 			return [["Gold plates, more than you can carry. The empty chair has not moved."]]
 	return []
+
+func can_ask() -> bool:
+	return super.can_ask() and not livery
+
+
+func _gift() -> String:
+	livery = true
+	return "{n} kept a robe of the court, folded small. Once, the court will take you for its own."

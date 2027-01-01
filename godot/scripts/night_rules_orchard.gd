@@ -48,6 +48,7 @@ func _init() -> void:
 		"fell": ["“You will make a fine tree,” she says, and she means it kindly."],
 		"broke": ["The oldest tree comes down across all the others. In the quiet after it, every grave in the valley can be reached again."],
 		"know": "What you know about the Orchard Mother. Know all three, and you can tell her what she waits to hear.",
+		"kept": "Two strokes of the shears",
 		"cover": ["Cut a way", "Opens the closed paths of this room. Costs 8 light, or a stroke of the shears."],
 		"ends": {
 			"won": ["Someone will water them", "The Orchard is quiet. You left the gate open, and nothing came out."],
@@ -242,7 +243,7 @@ func _do(k: String, m: Dictionary) -> Array:
 			return [["Far down, somebody walks from one end of the dark to the other, and counts. “Water them. Someone must water them.”"], _sign("water")]
 		"well1":
 			quiet = 6.0
-			near = 0.0
+			near = _eased(0.0)
 			return [["{n} says the short one, for gardens. Under your feet it stops walking, to listen.", {"n": m.n}]]
 		"well2":
 			_add(15)
@@ -257,7 +258,7 @@ func _do(k: String, m: Dictionary) -> Array:
 		"sapling0":
 			_add(-10)
 			quiet = 8.0
-			near = 0.0
+			near = _eased(0.0)
 			return [["It drinks without waking up. Everywhere in the rows the branches come down a little, like shoulders."]]
 		"sapling1":
 			return [["{n} lies down with an ear on the bark. “It is asking for water. They all are. She has been telling them soon, soon, for two hundred years.”", {"n": m.n}], _sign("water")]
@@ -305,3 +306,7 @@ func _won(what_: String, ks: Array) -> Array:
 			loot += 24
 			return [["The wheel turns once more by itself. You roll out what you can carry."]]
 	return []
+
+func _gift() -> String:
+	shears += 2
+	return "{n} found the shears and kept them sharp. Two cuts cost you nothing."

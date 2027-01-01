@@ -3039,6 +3039,7 @@ static func simBot(seed_ = null, B = null, days = null):
 		L_GameCuts.CUTS_ON = (not J.t(J.g((B.get("off") if B is Dictionary else J.g(B, "off")), "cuts")))
 		pass
 	L_GameWake.ON = not J.t(J.g(B.get("off"), "wake"))
+	L_GamePack.GIFTS = not J.t(J.g(B.get("off"), "gifts"))
 	if (not J.eq(J.typeof_(L_GameData.PACE_ON), "undefined")):
 		L_GameData.PACE_ON = (not J.t(J.g((B.get("off") if B is Dictionary else J.g(B, "off")), "pace")))
 		pass

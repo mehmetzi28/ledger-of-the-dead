@@ -17,6 +17,12 @@ const PARTY_MAX := 8
 const HOLDS := 2           # rooms of one gate you can hold at once
 const BURN := 28
 const BURN_BODY := 18
+const PITCH := 40          # what the first body gives with Barrow pitch on it
+const BOLT := 10           # light a Crypt bolt costs
+const VESH := 8.0          # how long Vesh holds the hunter, as time and noise bring him nearer (HUNT)
+const GIFTS := ["speak", "dig", "bless", "hear"]   # what an Iron graft can give, the first that is missing
+## Rooms whose look a choice changed for good: Wet ink does nothing there.
+const SET := ["supper", "flood", "chapel", "robes", "gallery", "knees"]
 const HUNT := 2.4          # how much noise and time brings the hunter one room nearer
 const FALLEN_HP := 0.35    # one who falls in a fight gets up again once, cracked, with this much
 
@@ -80,9 +86,16 @@ var grand := false        # the body lying here rises as an elite
 var vow := false          # you swore to win the next fight with nobody down
 var used: Array = []      # what one of them just did, to be said: lines (unpacked)
 
+var god := ""             # whose rule holds tonight (L_GamePack.GODS), or ""
+var prayed := false      # Vesh has frozen him once
+var asked := false       # one of those who hold a room has given you what they kept
+var fell := {}           # room where those who stood there fell -> the kinds of the bodies that are gone from it
+var theirs := false      # the body lying here is the rival's, and none of the room's own
+var robbed := {}         # the rooms the rival emptied (night_race.gd fills it; not written down here)
+
 ## What of a night is written down (keep, take_up). The pack last: reading the others must not set it off.
 const KEPT := ["at", "from", "light", "loot", "dead", "roll", "taken", "signs", "done", "seen", "left", "bodies", "w", "near", "caught", "gone", "over", "fight", "what",
-	"fallen", "to", "steps", "burnt", "_uid", "most", "holding", "hold", "guest", "found", "grand", "vow", "used", "pack"]
+	"fallen", "to", "steps", "burnt", "_uid", "most", "holding", "hold", "guest", "found", "grand", "vow", "used", "god", "prayed", "asked", "fell", "theirs", "pack"]
 
 
 ## The night as text, and back again: where you stood, who was with you, what you had learned.
@@ -99,6 +112,10 @@ func take_up(s: String) -> void:
 	for k in KEPT + _kept():
 		if o.has(k):
 			set(k, o[k])
+	if not o.has("fell"):   # begun before this was written down: every finished room counts as fought out
+		for i in done:
+			if not left.has(i):
+				fell[i] = []
 	rng.state = o.rng
 	var all := {}   # one of yours is one thing again, in whichever list
 	for m in dead + taken + hold.values():
@@ -181,7 +198,69 @@ func _set_caught(on: bool) -> void:
 ## He went past you: away, towards his own door.
 func _passed() -> void:
 	w = _homeward()
-	near = -2.0
+	near = _eased(-2.0)
+
+
+## Back at his own door, and with no idea where you are.
+func _forget() -> void:
+	w = DOOR
+
+
+## Something sets him back to n. Where Vesh still holds him longer than that, she goes on holding him.
+func _eased(n: float) -> float:
+	return minf(n, near) if prayed else n
+
+
+# ------------------------------------------------------------------ what you use when you choose
+## k: "rats", "bolt", "ink", or "vesh" for the god's own. With nothing and nobody before you, and not at either door.
+func can_use(k: String) -> bool:
+	if not can_walk() or at == STAIR or at == DOOR or (not pack.has(k) if k != "vesh" else god != "vesh" or prayed):
+		return false
+	match k:
+		"rats", "vesh": return not gone
+		"bolt": return not gone and light >= BOLT
+		"ink": return at < Sides.FIRST and done.has(at) and not (hold.has(at) or left.has(at) or fell.has(at) or robbed.has(at) or what[at] in SET) and depth(at) < 2
+	return false
+
+
+func use_now(k: String) -> Array:
+	if not can_use(k):
+		return []
+	if k != "vesh":
+		_use(k)
+	match k:
+		"vesh":
+			prayed = true
+			near -= VESH
+			return [["You say her name, and your breath turns white. Somewhere in the dark the steps stop, in the middle of one.", {}, "good"]]
+		"rats":
+			_forget()
+			return [["You untie the bag. They run all ways at once, and he goes after them, back to his own door.", {}, "good"]]
+		"bolt":
+			_forget()
+			near = _eased(-2.0)   # and he waits there a while; after the rats he sets out again at once
+			fixes.append(["rest"])
+			_add(-BOLT)
+			return [["The bolt goes home. You sit down, all of you, and nobody finds the room.", {}, "good"]]
+	done.erase(at)
+	return [["The ink runs, and the room is as it was before you came in.", {}, "good"]]
+
+
+## Whoever has held this room since before tonight kept something for you: one of them, once a night.
+func can_ask() -> bool:
+	return not asked and can_walk() and hold.get(at, {}).get("since", false)
+
+
+func ask() -> Array:
+	if not can_ask():
+		return []
+	asked = true
+	return [[_gift(), {"n": hold[at].n}, "good"]]
+
+
+## A gate's own: what it is and does. Returns what is said, {n}: who kept it.
+func _gift() -> String:
+	return ""
 
 
 ## Is this room on your map?
@@ -241,7 +320,17 @@ func able(k: String, v: String) -> Dictionary:
 	for m in dead:
 		if m.get(k, "") == v and not m.get("sulk", false):
 			return m
+	if k == "does" and god == "choir":   # the voice of one you lost tonight
+		for m in roll:
+			if m.get(k, "") == v and not m.get("sulk", false) and _lost(m):
+				return m
 	return {}
+
+
+## Was with you tonight, and is not any more. Those the cells held since before tonight do not count.
+func _lost(m: Dictionary) -> bool:
+	var same := func(x): return x.id == m.id
+	return not dead.any(same) and not hold.values().any(same) and (m.get("led", false) or not taken.any(same))
 
 
 func band() -> int:   # 0 bright, 1 dim, 2 dark
@@ -340,6 +429,8 @@ func set_holds(h: Dictionary, key := "") -> void:
 	for k in h:
 		var i := room_of(k)
 		hold[i] = h[k]
+		h[k]["since"] = true   # has held it since before tonight
+		fell[i] = []
 		roll.append(h[k])
 		seen[i] = true
 		done[i] = true
@@ -375,6 +466,7 @@ func relieve() -> Array:
 		return []
 	var m: Dictionary = hold[at]
 	hold.erase(at)
+	m.erase("since")
 	dead.append(m)
 	return [["{n} takes a place in the line.", {"n": m.n}]]
 
@@ -382,6 +474,8 @@ func relieve() -> Array:
 func _sulk(m: Dictionary) -> bool:   # the friend of the one you gave up
 	var p := find(str(m.get("pal", "")))
 	if p.is_empty():
+		return false
+	if not p.get("sulk", false) and _use("shrive", ["{n} saw it. You light the Shriving candle, and {n} stays with you.", {"n": p.n}, "good"]):
 		return false
 	p["sulk"] = true
 	p["wish"] = "Do not speak to me."
@@ -396,10 +490,15 @@ func _drag(m: Dictionary) -> Array:
 	if m.is_empty():
 		over = "locked"
 		return [say_.locked]
+	_lead_off(m)
+	return [say_.drag, {"n": m.n}]
+
+
+func _lead_off(m: Dictionary) -> void:
 	dead.erase(m)
 	taken.append(m)
+	m["led"] = true   # tonight
 	_slip(m)
-	return [say_.drag, {"n": m.n}]
 
 
 ## The first one led off comes back by themselves.
@@ -578,7 +677,7 @@ func walk(i: int) -> Array:
 	var known: bool = seen.has(i)
 	seen[i] = true
 	if i == STAIR:
-		near = 0.0
+		near = _eased(0.0)
 		return [["The stair. Above you is the way out."]]
 	if i == DOOR:
 		w = DOOR
@@ -654,6 +753,10 @@ func fought(res: Dictionary) -> Array:
 			out.append(it if told.is_empty() else told)
 		else:
 			out.append(["You swore that nobody would go down. The stone has nothing to say to you.", {}, "bad"])
+	if res.how == "won" and f.what == "race":
+		theirs = true
+	elif res.how == "won" and not his:
+		fell.get_or_add(at, [])
 	if res.how == "fled" and dead.is_empty() and his:
 		return out + [_drag({})]
 	if res.how == "fled":
@@ -670,12 +773,10 @@ func fought(res: Dictionary) -> Array:
 			if f.get("grab", 0) > 0:
 				loot = maxi(0, loot - int(f.grab))
 				out.append(["What you had taken stays behind."])
-		if not dead.is_empty():   # the last in line pays for it
+		if not dead.is_empty() and (his or not _use("writ", ["You hold up the Pale writ as you run. They read it twice, and take nobody.", {}, "good"])):   # the last in line pays for it
 			var m: Dictionary = dead.back()
-			dead.erase(m)
-			taken.append(m)
 			out.append(["{n} was the last in line, and is not behind you any more.", {"n": m.n}, "bad"])
-			_slip(m)
+			_lead_off(m)
 		return out
 	match f.what:
 		"left": return out + _arrive(true)
@@ -700,21 +801,43 @@ func body(how: String) -> Array:
 	var k: String = bodies.pop_front()
 	var great := grand and how == "raise"
 	grand = false
+	if not theirs and (how != "leave" or god == "ulm"):
+		fell.get_or_add(at, []).append(k)
+	theirs = theirs and not bodies.is_empty()
 	match how:
 		"raise":
 			_join(k, great)
 			_add(-5)
 			return [["It stands up and waits for an order. Your lantern dips."]]
 		"burn":
-			_add(BURN_BODY)
-			return [["It burns green, and you do not ask who it was."]]
+			_add(PITCH if _use("pitch", ["The Barrow pitch takes, and the whole room is bright.", {}, "good"]) else BURN_BODY)
+			return [["It burns green, and you do not ask who it was."]] + _mended()
+	if god == "ulm":
+		fixes.append(["rest", 0.1])
+		return [["You leave it to Ulm. It sinks a little, as into a field, and everyone breathes easier.", {}, "good"]]
 	left[at] = left.get(at, []) + [k]
 	return [["You step over it. It will not lie there for long."]]
+
+
+## Morrow: the first cracked one in line is whole again.
+func _mended() -> Array:
+	for m in dead:
+		if god == "hon" and m.get("crack", false):
+			m.erase("crack")
+			fixes.append(["mend", m.id, 1.0])
+			return [["Morrow sees it. The crack in {n} closes.", {"n": m.n}, "good"]]
+	return []
 
 
 func _join(k: String, great := false) -> void:
 	var m := {"id": "x%d" % _uid, "n": NAMELESS[_uid % NAMELESS.size()], "k": k, "pal": "", "can": "Fights for you", "wish": ""}
 	_uid += 1
+	var miss := GIFTS.filter(func(v): return able("does", v).is_empty())
+	if not miss.is_empty() and _use("graft", ["The Iron graft takes root in {n}. It can do what nobody here could.", {"n": m.n}, "good"]):
+		m["does"] = miss[0]
+		for x in first:
+			if x.does == miss[0]:
+				m["can"] = x.can
 	dead.append(m)
 	roll.append(m)
 	if great or _use("salt", ["The black salt burns white. It is bigger than it was.", {}, "good"]):
@@ -727,6 +850,8 @@ func can_raise() -> bool:
 
 
 func burn_light(m: Dictionary) -> int:
+	if god == "dis" and not str(m.id).begins_with("x") and named().is_empty():   # the Profane: the first of your own fills it, never one raised tonight
+		return 100 - light
 	return BURN + (12 if m.get("epi", "") != "" else 0)
 
 
@@ -734,9 +859,10 @@ func burn(id: String) -> Array:
 	var m := find(id)
 	if m.is_empty() or over != "" or not fight.is_empty():
 		return []
+	var n := burn_light(m)   # before it counts as burnt
 	_lose(m)
 	burnt.append(m.n)
-	_add(burn_light(m))
+	_add(n)
 	var out := [["{n} looks at you the whole time. The lantern roars.", {"n": m.n}]]
 	if _sulk(m):
 		out.append(["{n} will not help you any more.", {"n": find(m.pal).n}, "bad"])

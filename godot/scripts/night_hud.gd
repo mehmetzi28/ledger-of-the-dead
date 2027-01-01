@@ -18,6 +18,8 @@ const FLAME := Color("ffb060")
 const LOW := Color("d2643a")
 const GREEN := Color("9fc47a")
 const RED := Color("e08a78")
+## What waits for your word, and its key. Everything else serves by itself.
+const KEYS := {"rats": KEY_Z, "bolt": KEY_X, "ink": KEY_V, "vesh": KEY_B}
 var N: Node          # night.gd
 var T: Callable
 var _top: VBoxContainer
@@ -98,7 +100,9 @@ func _ready() -> void:
 	left.add_child(opts)
 	_loot = HBoxContainer.new()
 	left.add_child(_loot)
-	_carried = HBoxContainer.new()
+	_carried = HFlowContainer.new()   # a long row must not reach the lantern
+	_carried.custom_minimum_size.x = 250
+	_carried.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	left.add_child(_carried)
 	var right := VBoxContainer.new()
 	right.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
@@ -206,12 +210,10 @@ func refresh() -> void:
 		_loot.add_child(_words(str(r.loot), Gothic.HEAD, GOLD))
 		_loot.tooltip_text = T.call("Loot %d" % r.loot)
 	for c in _carried.get_children():
+		_carried.remove_child(c)
 		c.queue_free()
-	for k in r.pack:
-		var s := Signs.sign_of(k, 30, GOLD)
-		s.mouse_filter = Control.MOUSE_FILTER_STOP
-		s.tooltip_text = Gothic.wrap_tip(T.call(Pack.THINGS[k].n) + ". " + T.call(Pack.THINGS[k].s))
-		_carried.add_child(s)
+	for k in ([r.god] if r.god != "" else []) + r.pack.keys():   # the god stands first
+		_carried.add_child(_thing(k))
 	PadS.keyed(_cover, T.call(r.say_.cover[0]), "C", "Y")
 	_cover.tooltip_text = Gothic.wrap_tip(T.call(r.say_.cover[1]))
 	_cover.visible = r.should_cover() and not N.place.walking
@@ -229,6 +231,54 @@ func refresh() -> void:
 				_talk_next()
 	if r.over != "" and _end == null:
 		_draw_end()
+
+
+## One thing you carry, or the god who came along: a sign alone, or with a plate and its key if you choose when.
+func _thing(k: String) -> Control:
+	var r: Rules = N.rules
+	var what: Dictionary = Pack.GODS[k] if Pack.GODS.has(k) else Pack.THINGS[k]
+	var tip: String = T.call(what.n) + ". " + T.call(what.s)
+	if not KEYS.has(k):
+		var s := Signs.sign_of(k, 30, GOLD)
+		s.custom_minimum_size.y = 42   # in line with the plates
+		s.mouse_filter = Control.MOUSE_FILTER_STOP
+		s.tooltip_text = Gothic.wrap_tip(tip)
+		if Pack.GODS.has(k):
+			_ring(s)
+		return s
+	var on: bool = r.can_use(k) and not N.place.walking
+	var b := _small("", func(): N.use_now(k))
+	b.set_meta("who", k)   # a controller finds it again when the row is drawn anew
+	b.disabled = not on
+	b.tooltip_text = Gothic.wrap_tip(tip + ("\n" + T.call("Nothing here to write again.") if k == "ink" and not on else ""))
+	var h := HBoxContainer.new()
+	h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	h.alignment = BoxContainer.ALIGNMENT_CENTER
+	h.add_theme_constant_override("separation", 10 if k == "vesh" else 6)
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(h)
+	var ink := Signs.sign_of(k, 28, GOLD if on else Gothic.OFF)
+	if k == "vesh":
+		_ring(ink)
+	h.add_child(ink)
+	h.add_child(PadS.keycap(_words(OS.get_keycode_string(KEYS[k]), Gothic.TEXT, GOLD if on else Gothic.OFF)))
+	b.custom_minimum_size = Vector2(76 if k == "vesh" else 66, 42)
+	return b
+
+
+## A god is no thing you carry: a ring round the sign, as on the page where you chose who goes.
+func _ring(s: Control) -> void:
+	s.draw.connect(func(): s.draw_arc(s.size / 2.0, 18.0, 0, TAU, 32, Gothic.STONE.lightened(0.25), 1.5, true))
+
+
+## The keys of what waits for your word. The letters night.gd knows are its own.
+func _unhandled_key_input(e: InputEvent) -> void:
+	if not e is InputEventKey or not e.pressed or e.echo or e.ctrl_pressed or e.alt_pressed or e.meta_pressed or not visible or N.main._opts_layer != null or N.main.busy:
+		return
+	var k = KEYS.find_key(e.keycode)
+	if k != null:
+		N.use_now(k)
+		get_viewport().set_input_as_handled()
 
 
 func _draw_signs() -> void:
@@ -650,8 +700,8 @@ func _draw_story() -> void:
 	elif not r.bodies.is_empty():
 		_box.add_child(_para(T.call("A body is still whole: {k}.").format({"k": r.bodies[0]}), DIM, Gothic.NAME, 700.0))
 		_row(T.call("Raise it"), r.say_.get("raise", "−5 light. It walks with you."), func(): N.body("raise"), "" if r.can_raise() else str(T.call("Eight is all one lantern can lead")))
-		_row(T.call("Burn it"), "+18 light", func(): N.body("burn"))
-		_row(T.call("Leave it"), "It will stand up again", func(): N.body("leave"))
+		_row(T.call("Burn it"), "+%d light" % (r.PITCH if r.pack.has("pitch") else r.BURN_BODY), func(): N.body("burn"))
+		_row(T.call("Leave it"), "It stays down. Everyone heals" if r.god == "ulm" else "It will stand up again", func(): N.body("leave"))
 	elif k != "":
 		_box.add_child(_para(T.call(r.text[k]), RED if k == "caught" else BONE, Gothic.NAME, 700.0))
 		var c: Array = r.choices[k]
@@ -661,6 +711,8 @@ func _draw_story() -> void:
 	elif r.hold.has(r.at):
 		var g: String = nick(r.hold[r.at].n)
 		_row(T.call("{n} comes along").format({"n": g}), "Nobody holds this room then", func(): N.relieve(), "" if r.can_raise() else str(T.call("Eight is all one lantern can lead")), str(r.hold[r.at].k))
+		if r.can_ask():
+			_row(T.call("Take what {n} kept").format({"n": g}), r.say_.kept, func(): N.ask(), "", str(r.hold[r.at].k))
 	_story.visible = _box.get_child_count() > 0
 	_story.reset_size.call_deferred()
 

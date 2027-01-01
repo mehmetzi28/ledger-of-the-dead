@@ -766,6 +766,7 @@ static func _top():
 			J.fcall(eq_3, [J.g(L_GameData.towerStats(30.0, 20.0, 1.0, 1.0, false, false), "hp"), J.m_round(((((14.0 * J.n((L_GameData.TW.get("hp0") if L_GameData.TW is Dictionary else J.g(L_GameData.TW, "hp0")))) * J.m_pow(J.add(1.0, (L_GameData.TW.get("hpG") if L_GameData.TW is Dictionary else J.g(L_GameData.TW, "hpG"))), 29.0)) * J.n((L_GameData.DIFF.get("hp") if L_GameData.DIFF is Dictionary else J.g(L_GameData.DIFF, "hp")))) * (1.0 + (0.16 * 19.0)))), "floors up to 60 are unchanged"])
 		J.fcall(test_3, ["Tower: the climb steepens faster past floor 60 (the Soul Tether ended one-shots), and the recommended level tells the truth", _f74])
 		J.fcall(test_3, ["Saves: files on disk survive a crash while saving, a damaged save, and a game replaced by another", _disk_test.bind(ok_3, eq_3)])
+		J.fcall(test_3, ["Saves: what the gates and the gods give a night reads back; an old save and a night half walked before they did still open", _gifts_test.bind(ok_3, eq_3)])
 		J.fcall(test_3, ["Saves: slots on disk; loading one keeps the game it replaces, its days and the other games put aside; a run's saves share a number", _slot_test.bind(ok_3, eq_3)])
 		var _f81 = func():
 			var P__1 = (L_GameData.S.get("player") if L_GameData.S is Dictionary else J.g(L_GameData.S, "player"))
@@ -829,6 +830,39 @@ static func _disk_clear() -> void:
 	for n in DirAccess.get_files_at(Disk.dir):
 		DirAccess.remove_absolute(Disk.dir.path_join(n))
 	Disk.forget()
+
+static func _gifts_test(ok: Callable, eq: Callable) -> void:
+	for day in ["day26", "day101"]:   # from before there were any
+		var old: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/saves/%s.json" % day))
+		L_GamePlayer.applyLoaded(L_GamePlayer.normalizeSave(old))
+		ok.call(not L_GamePack.SUPPLY.any(func(k): return L_GamePack.count(L_GameData.S, k) > 0), day)
+	var S_: Dictionary = L_GameData.S
+	S_["pack"] = {"have": {"rats": 1.0, "ink": 9.0, "coal": 9.0}, "day": {"rats": 4.0}}
+	S_["faith"] = {"id": "vesh", "dev": 300.0}
+	S_["watches"] = 3.0
+	ok.call(L_GameNights.begin(0.0, [S_.army[0].uid], "", ["rats"]), "down it goes")
+	var txt := JSON.stringify(S_)
+	var read := func(god) -> Dictionary:
+		var g: Dictionary = JSON.parse_string(txt)
+		if god == null:
+			g.night.erase("god")
+		else:
+			g.night["god"] = god
+		return L_GamePlayer.normalizeSave(g)
+	var g: Dictionary = read.call("vesh")
+	ok.call([g.night.god, g.night.pack] == ["vesh", ["rats"]])
+	ok.call([L_GamePack.count(g, "rats"), L_GamePack.count(g, "ink"), L_GamePack.count(g, "coal")] == [0, 1, 3], "one of a supply, three of the rest")
+	eq.call(g.pack.day.rats, 4.0)
+	for bad in [null, "odin", 7.0]:
+		g = read.call(bad)
+		ok.call(g.night is Dictionary, "the night is still on")
+		eq.call(g.night.god, "", "no god: %s" % [bad])
+	L_GamePlayer.applyLoaded(g)
+	L_GameNights.resume()
+	eq.call(L_GameNight.state().night.real.god, "")
+	L_GameNight.end()
+	LT_GameTests.fresh()
+
 
 static func _slot_test(ok: Callable, eq: Callable) -> void:
 	Disk.dir = "user://slot-test-%d" % OS.get_process_id()

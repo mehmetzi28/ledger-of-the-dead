@@ -48,6 +48,7 @@ func _init() -> void:
 		"fell": ["He is out of breath. He has been out of breath for forty years."],
 		"broke": ["He goes down, and for a moment the rats hold court without him. Then they look at you, all of them, and wait to be told what to do."],
 		"know": "What you know about the Rat King. Know all three, and you can tell him what he waits to hear.",
+		"kept": "The water falls one step",
 		"cover": ["Smoke out the rats", "Costs 8 light. They run to the next dry room, and he stops hearing you."],
 		"ends": {
 			"won": ["He can stop", "Nobody holds court under the city any more. The crown is in your bag. It is made of forks."],
@@ -173,7 +174,7 @@ func cover() -> Array:
 	if not dry.is_empty():
 		rats[dry[rng.randi() % dry.size()]] = true
 	known = DOOR
-	near = -1.0
+	near = _eased(-1.0)
 	return [["Smoke rolls along the floor. The small feet go away through the walls."]]
 
 
@@ -186,9 +187,7 @@ func walk(i: int) -> Array:
 		for k in range(dead.size() - 1, -1, -1):
 			var m: Dictionary = dead[k]
 			if not m.get("does", "") in ["bless", "hear"]:   # the drowned and the small
-				dead.erase(m)
-				taken.append(m)
-				_slip(m)
+				_lead_off(m)
 				out.append(["The current takes {n} by the legs. You hold out the lantern, and there is only water.", {"n": m.n}, "bad"])
 				break
 	return out
@@ -256,7 +255,7 @@ func _do(k: String, m: Dictionary) -> Array:
 					rats.erase(i)
 			_level(water + 2)
 			rise = 0.0
-			near = 0.0
+			near = _eased(0.0)
 			known = DOOR
 			return [["The river comes in like cattle. For a moment you hear them, all of them. Then only water."]]
 		"sluice2": return [["You leave the wheel alone. It ticks, very slowly, by itself."]]
@@ -327,6 +326,11 @@ func _do(k: String, m: Dictionary) -> Array:
 	return []
 
 
+func _forget() -> void:
+	super._forget()
+	known = DOOR
+
+
 func _lose_him() -> void:
 	caught = false
 	known = DOOR
@@ -351,3 +355,12 @@ func _won(why: String, ks: Array) -> Array:
 			tick(2)
 			return [["Spoons, everywhere. They must have heard it in the street."]]
 	return []
+
+func can_ask() -> bool:
+	return super.can_ask() and water > 0
+
+
+func _gift() -> String:
+	_level(water - 1)
+	rise = 0.0
+	return "{n} has been at the wheel while you were away. The water is a step lower."
