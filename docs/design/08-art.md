@@ -42,6 +42,7 @@ Built from code with Blender's Python module, no Blender window needed. `godot/d
 (blocks, outlines given depth, pointed arches, bars, skins of stacked loops, a skull, walls laid in courses of stone at two
 triangles a stone, cutting one shape from another); `make.py`, `arms.py` and `town.py` hold the models; the results are `godot/art/own/NAME.glb`.
 
+- **Python for it**: `bpy` installs only on the one Python version it was built for (5.1.2: Python 3.13), not on a newer one; make the venv with that.
 - **Make them**: `python3 -m venv v && v/bin/pip install bpy==5.1.2`, then
   `v/bin/python godot/dev/blender/make.py godot/art/own [function ...]` (all of them take under half a minute), then `--import`.
 - **Kin** (`kin_rooms.py`, `kin_land.py`): the pieces used often have siblings of the same footing, front and scale, listed in
@@ -70,7 +71,7 @@ triangles a stone, cutting one shape from another); `make.py`, `arms.py` and `to
 | O3 | Town (`dev/blender/town.py`): a building for each of the twelve trades, the market, the Pit, the crypt stair, a scaffold for unbuilt plots, the wall (whole, breached, tower) and gate posts; in the valley the houses, well, ruin, mine and the arch over each gate. The Medieval Hexagon pack and Kenney's walls are deleted. The siege camp and the stores standing about the streets move to O4, which makes the same barrels, crates and tools | done |
 | O4 | Gate rooms (`dev/blender/rooms.py`: floors, walls, pillars, furniture, lights, stores, bones, clutter; `sets.py`: each room's own pieces, the bosses' lairs, the Hell Tower, the Rift, the siege wall and gatehouse, the besiegers' camp, the yard's fire and open grave). The floor runs on under the walls and out into the dark (`arena._apron`). The Dungeon Pack, Kenney's kit and Quaternius' props are deleted | done |
 | O5 | Nature (`dev/blender/nature.py`): firs, bare, twisted and gallows trees, thorn, grass, reeds, fern, toadstools, boulders and crags; in the valley one skin of land with hills and a cut river bed, trodden roads and plank bridges (`world._valley_ground`), the Hell Tower, battlefields, the gallows, the den and the ring of stones. The Forest, Halloween and Stylized Nature packs are deleted | done |
-| O6 | Bodies (`dev/blender/bodies.py`): skeleton warrior, minion, guard, rogue and mage, the necromancer, shade, cutpurse, acolyte, knight, ghoul, scarecrow, a boss's crown and an elite's torc. Drawn at a man's proportions, then `squat` broadens head, hands and frame (Mehmet's pick, "in between"). They keep the shared rig's bone names, so the clips still play (`KayKit._fit` moves them onto longer legs) | done |
+| O6 | Bodies (`dev/blender/bodies.py`): skeleton warrior, minion, guard, rogue and mage (two bodies since O19), the necromancer, shade, cutpurse, acolyte, knight, ghoul, scarecrow, a boss's crown and an elite's torc. Drawn at a man's proportions, then `squat` broadens head, hands and frame (Mehmet's pick, "in between"). They keep the shared rig's bone names, so the clips still play (`KayKit._fit` moves them onto longer legs) | done |
 | O7a | Creatures (`dev/blender/creatures.py`): hound, rat, beetle, mite, spider, coffin crawler, imp, gargoyle, bat, the Lord of Flies, The Hunger, each with a small rig and six clips of its own (`idle, walk, attack, attack2, hit, death`); in `bodies.py`, on the shared rig: horned devil, troll, golem, crystal body. The Quaternius and OpenGameArt packs and every body built in code are deleted | done |
 | O7b | A body of its own for each boss (`dev/blender/bosses.py`; its weapons in `arms.py`): the six gates' bosses, the Gate Hound, the four siege leaders, the eight of the Hell Tower, the six of the Rift and the six of the deep gates (the Cinder Wyrm on a rig and clips of its own). With The Hunger and the Lord of Flies from O7a, no boss shares a body | done |
 | O8 | Our own animation clips (`dev/blender/clips.py`): 49 moves for the shared rig in `art/own/clips.glb`: a guard stance and blows for each way of fighting (one hand, two hands, shield, two blades, staff, bow, crossbow, fists), casts, walks for the living, the dead and staff bearers, falls and risings; skeletons fall apart into a heap and pull themselves together. The rig itself is ours too (`bodies.rig()`), so nothing of KayKit's is left. Fires got real flames (`kit.blaze`: a hot heart with tongues round it): lit bowls and torches had been washed out white by the lamps beside them, because a glowing face still took light; it is black now and shows only its own | done |
@@ -85,14 +86,37 @@ triangles a stone, cutting one shape from another); `make.py`, `arms.py` and `to
 | O16 | The Throne of Ash by night (`dev/blender/night_throne.py`, models `thr_*`): the kneeling, the waiting and the seated dead, court robes, portraits, a wall of names, the desk, the table, the chain; and `thr_clips.glb`, three moves of our own for the shared rig (go down on your knees, kneel, sit), which only that night loads | done |
 | O17 | Walls and doorways of each gate (`dev/blender/night_walls.py`, 32 models): pale tracery, glass, tombs and curtains for the Cathedral, black panels and gold for the Throne, plaster, oak and books for the Abbey, small red brick for the Warren, great stones and cells for the Barrow, dry stone and hedge for the Orchard, a doorway for all seven; a floor step and the sides of a drop | done |
 | O18 | Your own story (`dev/blender/tale.py`, 10 models): the stand the Ledger lies on (`_ledger_on` in `ending_place.gd`), Linnet, the ferryman, the boat with its oar, the landing, her lantern, her stone, and the poses they stand, sit and point in | done |
+| O19 | The dead rise (R117): a body each for the mender and the hexer in place of the shared `skeleton_mage` (`bodies.py`), eight signs of who they were (`people.py`, `chest_*`), the reaper's hood and cape in purple (`reap` in `kit.COL`) | done |
 
 ## Who wears what (`scripts/kaykit.gd`)
 
 - You: the necromancer, a deep cowl over a wasted face, a feather mantle, skulls at the shoulders, the Ledger chained at
   the hip, a skull staff burning in the weapon's tier colour.
-- Your raised dead: skeletons by role (vanguard a horned warrior, reaper a hooded rogue with two blades, hexer and mender a
-  dead priest crowned with candles, the rest minions in grave wrappings, one in three a guard in his kettle hat). A
-  raised spirit is a shade.
+- Your raised dead: skeletons by role (vanguard a horned warrior, reaper a rogue in a purple hood with two blades, the rest
+  minions in grave wrappings, one in three a guard in his kettle hat). A raised spirit is a shade.
+  - **Mender** (`skeleton_mender`, size 0.95): the wake-keeper, low and wide. A linen wimple with an iron wheel of candles lying on it, a pleated
+    robe, a stained apron, bandages at the hip; `hand_lantern` in her hand hangs straight down, burns green and lights nothing.
+  - **Hexer** (`skeleton_hexer`, size 1.05): the nailed one, tall and narrow. Coffin nails fanned from the skull, a cloth over the eyes, a tight
+    worn blue robe (`hex`), an open claw of a left hand, always the skull staff.
+- **Signs of who they were** (`KayKit.SIGNS`, R117): one worn piece on the chest bone of a raised role skeleton, in its kind's own colour (blue and
+  purple kept faint), brighter than the bones. Who wears one carries no quiver.
+
+  | Sign | Who | Shape |
+  |---|---|---|
+  | `bedroll` | townsfolk, thieves | a blanket roll across the back, a pan at its end |
+  | `hump` | ghouls, brutes | too many ribs, broken out through the back |
+  | `pauldron` | soldiers, knights | one great split shoulder plate |
+  | `halo` | clergy, choir | a brass sun behind the neck, a third of it gone |
+  | `net` | the drowned | a sodden net from the shoulder down the back |
+  | `stake` | the burnt | the charred stake he is still tied to |
+  | `branch` | the Iron Orchard | a bough grown out of the shoulder, with fruit |
+  | `wing` | hell | one broken wing, hanging |
+
+  **To give a new kind a sign**: one row in `SIGNS`, the kind in lower case. A kind of people in `WHO` needs one (a test checks it), unless it
+  rises as a shade; a kind that keeps its own body gets none. A new sign is a `@chest` piece in `people.py`, built with
+  `make.py ... chest_NAME`: clear of the ribs and of raised arms, over the right shoulder (x < 0), the one the camera sees.
+- **Age** (`Model.CLEAN`, `EMBER`, `SIGN`, by stage: plain, Greater, Elder, Ancient, Eternal): dirt off the bones 0, 0, 37.5, 37.5, 75% (never all,
+  or bone looks like plaster); ember in the ribs 0.065, 0.08, 0.08, 0.105, 0.13; sign 1, 1, 1.1, 1.1, 1.2 times its size. Kept bodies do not show it.
 - Living foes by material: metal a knight in a great helm, cloth an acolyte (casters) or a cutpurse, flesh a ghoul, wood a
   scarecrow, spirit a shade; bone foes and anything named a skeleton are skeletons.
 - Creatures (`KayKit.creature_of`, by name, then by what they are made of): hounds and other fur the hound, rats the rat,
@@ -142,6 +166,14 @@ The empty space round a fight's floor is fog, not void (Mehmet, 2026-12-26; sinc
 `TINT` in `scripts/fog_bank.gd`, the fog and what the torches add to it: the Crypt cold and drowned, the Cathedral plain grey with a little
 candle in it, the Throne ash with gold in it, the Abbey ink and its green candles. A place with no row there takes the
 colours of its own floor and lights. A boss's second phase turns it the red of dried blood.
+
+## Soul-light: the effects of a raising (R117)
+
+At the end of `scripts/vfx.gd`, drawn by shader without a sheet. The light lies just over the floor and once more deep in the joints, where the
+stones hide all but the gaps. `stream` is a thread of it that creeps from one place to another; `stones` fills the joints round a body, with a
+ring of old signs (of no alphabet) for a great one; `fire` is low soul-fire along that ring; `dust` is heavy dust from soot to ash; `ember` is
+a small light seen through the ribs. Green, paler for a clean body, white for a great one at night. None is a light source: one lamp in
+`raising.gd` lights the body only.
 
 ## Open art work
 

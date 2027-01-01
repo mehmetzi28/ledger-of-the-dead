@@ -10,6 +10,7 @@ rework; small fixes ride along inside one. A round names the gaps it closes (G-n
 
 Phase 11 and the deeper gates are done: nights at all seven gates, the story, the trailer, the first hours and the
 credits. Every fight but the Bone Pit's goes turn by turn, and you command each fighter (R116, version 2027.1.1).
+Your dead are seen getting up, and show who they were (R117).
 A first friend has played and sent five reports, all answered in #340. Never tried: a real weak PC, a real controller.
 
 ### The road here, up to 2026-12-22
@@ -134,32 +135,31 @@ remembers: wings you hold, your fallen waiting below, safe doors, minions who ea
 Abbey (done). 7. A soul: the rival's race (done), voices (done), endings (the music stays as it is). 8. Whole game check: bots balance it (done, 4.2 of [04-balance](04-balance.md)), a bug hunt and polish (#269, #270).
 9. Ready to show, all kept private (done: weaker PCs, [07-godot](07-godot.md)).
 
-## Now: Mehmet plays the turns (R116 is done)
+## Now: Mehmet plays the turns and the risen dead (R116 and R117 are done)
 
-Every fighter has its turn, in every fight but the Bone Pit's ([R116](rounds/R116-every-fighter-has-its-turn.md), #343). What it left open:
+Every fighter has its turn, in every fight but the Bone Pit's ([R116](rounds/R116-every-fighter-has-its-turn.md), #343), and raising is a scene of its own
+([R117](rounds/R117-the-dead-rise.md), this PR). R117 closed four things R116 had left: "Fight him" at night is at most 8 heavier rounds, every boss
+move has its Turkish name, what does not fit a full bag waits in town, and refusals answer at their button. Still open:
 
 - **Late bosses** last 4.6 rounds from day 40 (goal 5 to 6): the last gates that are not outgrown are short, and one number for every gate cannot fix them.
-- **"Fight him"** at night takes about 100 presses.
-- **Turkish**: about 45 names of boss moves are still in English.
-- **By hand and by ear**: a real controller, and the sounds of the moves.
-- Small: what does not fit a full bag is lost; some refusals still answer only in a notice.
+- **"Fight him"**: how what was cut off is split between his blows and his rage is still being weighed ([04-balance](04-balance.md)).
+- **By hand and by ear**: a real controller, and the sounds of the moves and of a raising.
 
 **Open, for Mehmet**: does a day run go from four rooms to three for the same pay? May the old fights go for good? Do you
 command each fighter in the Bone Pit too, as a later round?
 
 ## Proposed after it (not decided)
 
-From the ideas of all the roles (2026-12-26). Round 1, *Ready for friends*, is done (#339). What Mehmet and friends find
+From the ideas of all the roles (2026-12-26). Round 1, *Ready for friends*, is done (#339), and so is round 2, *The dead rise* (R117). What Mehmet and friends find
 in play comes before any of these.
 
-2. **The dead rise**: a real raising scene, separate bodies for the mender and the hexer, minions that show who they were.
 3. **Simple pages**: the won-room page, the siege page, guide cards as pictures.
 4. **Days feed nights**: each gate, held room and god gives something for the night.
 5. **The valley**: mist at the edges, a landmark for each gate.
 
 ## Ideas from all 18 roles (2026-12-26)
 
-Added at Mehmet's word, 2026-12-31. Three from each role, best first; S small, M medium, L large. **(2)** to **(5)** is the
+Added at Mehmet's word, 2026-12-31. Three from each role, best first; S small, M medium, L large. **(3)** to **(5)** is the
 proposed round above that takes the idea in; an idea without a number has no round yet. Nothing here is decided until its
 round is. What most roles agreed on: nights and bosses are the best of the game, your own army and the pages between
 fights the weakest.
@@ -170,19 +170,19 @@ fights the weakest.
 | Level Designer | a night fight stays in the room you stand in, by lantern light (L) | one room per gate that breaks the form, played by clicking things in it (M) | each gate has its own landmark, changed once its keeper falls (S-M) **(5)** |
 | Balance Designer | each gate's day run brings its own night supply (M) **(4)** | a held room helps your next night there (S-M) **(4)** | stopping a great blow earns a better body to raise (S); would also make choosing well count for more in R116 |
 | Dialogue Writer | Linnet comes home: each memory leaves one more trace of her in town (M) | the last word of a night fits that night (S) | one rule for keepers' names in Turkish (S); Mehmet's rule: title names stay English |
-| Animator | the dead claw, gather their bones and stand (M) **(2)** | heavy blows look heavy (M) | each gate boss gets its own stance and great move (L) |
+| Animator | the dead claw, gather their bones and stand: **done** (R117) | heavy blows look heavy (M) | each gate boss gets its own stance and great move (L) |
 | Sound Designer | nights get their own sound: silence is **done** (#339), a swell is open (M) | the music dips under victory and defeat (S) | every gate keeps its own air in fights (S) |
 | Art Director | light the fighters, not the floor; try the Cathedral first (M) | a lower, closer fight camera, two angles for Mehmet to choose from (M) | a valley that looks like a cursed land, not a board (L; the mist alone S) **(5)** |
 | Integrator | "Report a problem" in Options: **done** (#339) | a version on the title: **done** (#339); one command that builds (S) | ask once whether to keep a play log: **done** (#339) |
 | Technical Artist | contact shadows on Low (S-M) | set the graphics at first start (M) | rest the 3D behind pages (M) |
 | UI/UX Designer | walk the town, not the tabs: click the Forge and its page opens (L) | a fight told by signs (M); foes' names are gone from it: **done** (#339) | guide cards become pictures (M) **(3)** |
 | Originality Reviewer | the Ledger as a real book, starting with the Memorial (L) | our own words for the necromancer's skills (S) | truth can beat Tower wardens too (M) |
-| 3D Modeller | your dead keep a sign of who they were (M) **(2)** | a mender who is not the hexer (S-M) **(2)** | worn armour and relics show (M-L) |
+| 3D Modeller | your dead keep a sign of who they were: **done** (R117) | a mender who is not the hexer: **done** (R117) | worn armour and relics show (M-L) |
 | QA Lead | after a won room, the way on and the bodies come first (M) **(3)** | the siege page becomes a picture of your walls (M) **(3)** | an automatic check for things left behind between scenes (S) |
-| VFX Artist | raising the dead in a night becomes a moment (M) **(2)** | every spell looks like itself (M) | five ultimates, five spectacles (M) |
+| VFX Artist | raising the dead in a night becomes a moment: **done** (R117) | every spell looks like itself (M) | five ultimates, five spectacles (M) |
 | Coder | closing the game keeps your day run (L) | a "something went wrong" button: **done** (#339) | your god goes down with you: faith gives one thing for a night (M) **(4)** |
 | SFX Designer | every blow is heard when it lands (M); made for fights of turns, merges with R116 | your own dead are heard walking behind you at night (S-M) | a rare find has its own sound (S) |
-| Character Designer | your dead show who they were and how far they have come (L) **(2)** | the hero is the ferryman, not a stock lich (M) | mender and hexer get separate bodies (S-M) **(2)** |
+| Character Designer | your dead show who they were and how far they have come: **done** (R117) | the hero is the ferryman, not a stock lich (M) | mender and hexer get separate bodies: **done** (R117) |
 | Vault Keeper | the game remembers your nights in the play log: **done** (#339) | the valley's sky changes tonight by one small rule (M) | an ordinary run supplies the night (S-M) **(4)** |
 
 ## Phases
@@ -254,6 +254,7 @@ Phase 11 rounds join this table as they merge.
 | Ready for friends | round 1 | #339 | what a friend's PC can tell us, before friends play. **Report a problem** in Options writes one zip to Documents (note, picture, saves, settings, play log, game logs, the machine) with the player's and the PC's names taken out of the notes and logs; nothing is sent. The game's log is written line by line, so a crash no longer leaves it empty. A **version** stands on the title, in Options and in the report. The **play log** has a record for each night, and a first new game asks once whether to keep it. Also: a night's walk is silent (the last track used to play on), and the fight's band and hover card show no foe's name or health numbers |
 | First reports from a player | - | #340 | **By day first, then by night** (Mehmet): a new gate opens for runs at once, one cleared run opens its night, and only the night fells the keeper and opens the next gate ([18-one-night.md](systems/18-one-night.md); first bot figures in [04-balance.md](04-balance.md) 4.2). Fog in night fights too, and they stand in different rooms. Bodies no longer slide off their rings, a boss no longer hides its guard, and the camera finds its place again after a boss's entrance and in later rooms. A full bag says so at the button and offers its weakest piece to throw away. The gear card's words are no longer squeezed into a column of letters. New checks for each: "thin" text in `textcheck`, places and the boss's guard in the smoke test |
 | Every fighter has its turn | R116 | #341, #342, #343 | Mehmet: "make the game fully turn based", you command every fighter. Each of your dead has its own turn, move and target, and foes act in between; four of a side stand at once. In every fight but the Bone Pit's, on for everybody, with a switch back in Options. Five role moves, and a great blow that is stopped opens the foe; a motion and a sound for each move. All numbers weighed anew ([04-balance.md](04-balance.md) 4.2): bosses by day last 5.5 rounds, sieges are shorter, no fight is a draw, and choosing well saves 11 points of health over plain strikes. The bots play the turns; guide, Codex and Turkish speak of them |
+| The dead rise | R117 | (this PR) | each of the dead is seen getting up, by day and at night: light runs to the body, its living shape falls to dust, the bones gather and take their place; nothing waits for it. The mender and the hexer have a body each, eight signs show who your dead were, and bones, ember and sign show their age. Gear that does not fit the bag waits in town, a press turned down answers at its button, boss moves have Turkish names, and the hunter who has never lost is fought in at most 8 heavier rounds ([spec](rounds/R117-the-dead-rise.md)) |
 
 ## Ride-alongs
 

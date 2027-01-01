@@ -25,7 +25,8 @@ exists because ~97% of late deaths were one blow at full HP.
 the Bone Pit's. Four of your dead fight, the first of
 the army; the others wait and step up at the start of the next round where one fell (in a siege, those on the wall first). At most four foes stand at once. A
 gate you have outgrown has no second rank there: its foes have that health at once, and one or two come up gathering a
-great blow. At night a round burns 2 light and counts double for the rival; the unbeaten hunter rages from round 6.
+great blow. At night a round burns 2 light and counts double for the rival; the hunter who has never lost has
+at most 8 rounds of health and hits harder for what that cuts off ([18](18-one-night.md)).
 Records in turns and the Trial's par (14) are measured anew; a record of the old rules stays beside the new one, marked.
 
 **Free orders** (`CMDS`, once per room per role, no turn cost): Taunt (vanguards draw every blow for 2 turns and take

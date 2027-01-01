@@ -34,6 +34,9 @@
 - Every load goes through `normalizeSave` (repairs, migrations, markup stripped from pasted codes), so the old browser
   version's codes and files still load. The title screen's *Bring a save* takes a code, a file, or (while developing)
   the bot's day 26 and day 101 saves.
+- **Gear left behind** (`S.behind`, R117): a list of `{id}`, `{id, ro}` (lines already rolled) or `{rb: [depth, hash]}` (a Riftborn piece,
+  built again from its seed). `L_GameRuns.behind_fix` drops what the game does not know; an old save gets an empty list. What it is for:
+  [05](05-loot-and-gear.md).
 - With a save on disk, *Start a new game* needs two presses (the first reads "Press again: your saved run is
   put aside"), and the test runs (`--smoke`, `--shot`, `--hunt`, `--listen`) never write `user://lotd-save.json` (R103).
 

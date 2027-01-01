@@ -143,6 +143,7 @@ R40 gave each home its own page file:
   `--hunt`, `--listen`).
 - `arena.gd`: the 3D field: fights, the yard at night, each gate's room, the Tower, the Rift, sieges; blows, missiles,
   impacts, weather, ambience, the boss's entrance, the fallen on the floor, the title's camp.
+- `raising.gd`: one of the dead gets up (R117), by day for `arena.gd` and at night for `night_place.gd`: its beats, what is seen and heard of each.
 - `report.gd`: "Report a problem": what goes into the zip, and the names taken out of it.
 - `fog_bank.gd`: the fog round a fight, over the empty space beyond its floor.
 - `world.gd`: the valley map and the town plan in 3D, daylight by the watches.
@@ -153,7 +154,7 @@ R40 gave each home its own page file:
 - `figure.gd`: one fighter on the field: HP bar with its ghost, intent and condition signs, threat, hover.
 - `model.gd`: a fighter's body: a KayKit or Quaternius model when one fits, otherwise built from the packs' pieces or
   from primitives; poses, attacks, hits, deaths, walking, gear on the necromancer.
-- `kaykit.gd`: which pack body, weapons and animation library a creature uses; pack props for the rooms.
+- `kaykit.gd`: which body, weapons and animation library a creature uses, and the sign your raised dead wear (`SIGNS`); props for the rooms.
 - `screens_climb.gd`: the Hell Tower and the Rift as pictures (data: `game/screens_climb.gd`); `night_signs.gd`: the signs of a night's choices.
 - `screens.gd`: draws the native screens and the fight's command bar; `screens_army.gd`, `screens_hero.gd`, `screens_ledger.gd`
   and `screens_houses.gd` draw the army's, the hero's, the Ledger's and the town houses' pages.
@@ -161,4 +162,4 @@ R40 gave each home its own page file:
 - `hud.gd`: the hero plate and the top chips (day, candles, gold, weather).
 - `gothic.gd`: the theme: palette, plates, fonts.
 - `sound.gd` (autoload `Sound`): effects, music and ambience: recorded CC0 files in `godot/audio` (A6, `track_for`), synthesized where none exists.
-- `vfx.gd`: flipbook effects from the sprite sheets in `godot/art/vfx` (A6).
+- `vfx.gd`: flipbook effects from the sprite sheets in `godot/art/vfx` (A6), and the soul-light of a raising, drawn by shader (R117).
