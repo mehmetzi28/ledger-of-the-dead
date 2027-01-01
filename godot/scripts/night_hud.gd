@@ -250,7 +250,10 @@ func _thing(k: String) -> Control:
 	var b := _small("", func(): N.use_now(k))
 	b.set_meta("who", k)   # a controller finds it again when the row is drawn anew
 	b.disabled = not on
-	b.tooltip_text = Gothic.wrap_tip(tip + ("\n" + T.call("Nothing here to write again.") if k == "ink" and not on else ""))
+	var why := "Nothing here to write again." if k == "ink" and not on else ""
+	if k == "rats" and r.can_walk() and r.at != Rules.STAIR and r.at != Rules.DOOR and not r.gone and not r._afoot() and not (r.get("faces") is Array and r.faces.is_empty()):
+		why = "He is at his own door already."
+	b.tooltip_text = Gothic.wrap_tip(tip + ("\n" + T.call(why) if why != "" else ""))
 	var h := HBoxContainer.new()
 	h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	h.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -269,6 +272,33 @@ func _thing(k: String) -> Control:
 ## A god is no thing you carry: a ring round the sign, as on the page where you chose who goes.
 func _ring(s: Control) -> void:
 	s.draw.connect(func(): s.draw_arc(s.size / 2.0, 18.0, 0, TAU, 32, Gothic.STONE.lightened(0.25), 1.5, true))
+
+
+## A shut button, clicked: main.gd says why beside it. Once it has, its words move to where they cover nothing to press.
+func _input(e: InputEvent) -> void:
+	if visible and e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+		var b := get_viewport().gui_get_hovered_control() as Button
+		if b != null and b.disabled and b.tooltip_text != "" and is_ancestor_of(b):
+			_clear_toast.call_deferred(b)
+
+
+func _clear_toast(b: Button) -> void:
+	if not is_instance_valid(b):
+		return
+	var t: Label = N.main._toast
+	var box := t.get_global_rect()
+	var shut: Array = find_children("*", "BaseButton", true, false).filter(func(x): return x.is_visible_in_tree()).map(func(x): return x.get_global_rect().grow(4.0))
+	var free := func(y: float) -> bool:
+		box.position.y = y
+		return not shut.any(func(x): return x.intersects(box))
+	if free.call(box.position.y):
+		return
+	var at := b.get_global_rect()
+	var spots := range(int(at.end.y) + 6, int(size.y - box.size.y) - 8, 6) + range(int(at.position.y - box.size.y) - 6, 8, -6)   # below it first, then above
+	for y: int in spots:
+		if free.call(float(y)):
+			t.global_position.y = y
+			return
 
 
 ## The keys of what waits for your word. The letters night.gd knows are its own.
@@ -711,8 +741,8 @@ func _draw_story() -> void:
 	elif r.hold.has(r.at):
 		var g: String = nick(r.hold[r.at].n)
 		_row(T.call("{n} comes along").format({"n": g}), "Nobody holds this room then", func(): N.relieve(), "" if r.can_raise() else str(T.call("Eight is all one lantern can lead")), str(r.hold[r.at].k))
-		if r.can_ask():
-			_row(T.call("Take what {n} kept").format({"n": g}), r.say_.kept, func(): N.ask(), "", str(r.hold[r.at].k))
+		if not r.asked and r.can_walk() and r.hold[r.at].get("since", false):   # with nothing to give yet it stays, dimmed: it can be had later tonight
+			_row(T.call("Take what {n} kept").format({"n": g}), r.say_.kept, func(): N.ask(), "" if r.can_ask() else str(T.call("No use now. It waits here for you.")), str(r.hold[r.at].k))
 	_story.visible = _box.get_child_count() > 0
 	_story.reset_size.call_deferred()
 

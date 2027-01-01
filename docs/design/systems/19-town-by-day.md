@@ -7,7 +7,7 @@ The town exists to get tonight ready. Its 31 pages stood behind five homes; now 
 | Page | What you do there | Takes in today's |
 |---|---|---|
 | The gates | See the valley, choose the gate, a run or a night | Gates, Map, War table, Tower, Rift, Trials |
-| The crypt | Your dead: who is home, who holds a room, who stands guard tonight | Army, The crypt, the Reserve, apprentices |
+| The crypt | Your dead: the army and the Reserve, what they do and wear | Army, The crypt, the Reserve, apprentices |
 | The flesh pit | Make and mend the dead: fuse, stitch, charm | Flesh Pit, Workshop, Charms, Garden, The Pit |
 | The forge | Gear: temper, re-roll, set a heart | Heartforge |
 | The market | Buy and sell, brew | Market, Black market, Brewing |
@@ -18,7 +18,8 @@ The town exists to get tonight ready. Its 31 pages stood behind five homes; now 
 | The Ledger | Story, the dead, records, the Codex | all Ledger tabs |
 
 Each old page is a part of its new one (`L_UiScreens.HOMES`); no rule changed. A page whose parts are all still closed is
-not shown. Keys 1 to 9 and 0 open them; where ten names do not fit side by side they stand in two rows.
+not shown. Who holds a room in a gate is not listed here: it shows on the page to choose who goes, and as a stair on that gate's night button
+([18](18-one-night.md)). Keys 1 to 9 and 0 open them; where ten names do not fit side by side they stand in two rows.
 
 ## What was dropped
 

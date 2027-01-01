@@ -287,7 +287,7 @@ func _do(k: String, m: Dictionary) -> Array:
 ## He turns back towards his last fire.
 func _go_home() -> void:
 	caught = false
-	near = -2.0
+	near = _eased(-2.0)
 	w = _homeward()
 
 

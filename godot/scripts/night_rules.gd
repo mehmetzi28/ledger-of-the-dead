@@ -90,12 +90,13 @@ var god := ""             # whose rule holds tonight (L_GamePack.GODS), or ""
 var prayed := false      # Vesh has frozen him once
 var asked := false       # one of those who hold a room has given you what they kept
 var fell := {}           # room where those who stood there fell -> the kinds of the bodies that are gone from it
+var risen := {}          # room where what you left stood up again -> their kinds: nobody else is in it any more
 var theirs := false      # the body lying here is the rival's, and none of the room's own
 var robbed := {}         # the rooms the rival emptied (night_race.gd fills it; not written down here)
 
 ## What of a night is written down (keep, take_up). The pack last: reading the others must not set it off.
 const KEPT := ["at", "from", "light", "loot", "dead", "roll", "taken", "signs", "done", "seen", "left", "bodies", "w", "near", "caught", "gone", "over", "fight", "what",
-	"fallen", "to", "steps", "burnt", "_uid", "most", "holding", "hold", "guest", "found", "grand", "vow", "used", "god", "prayed", "asked", "fell", "theirs", "pack"]
+	"fallen", "to", "steps", "burnt", "_uid", "most", "holding", "hold", "guest", "found", "grand", "vow", "used", "god", "prayed", "asked", "fell", "risen", "theirs", "pack"]
 
 
 ## The night as text, and back again: where you stood, who was with you, what you had learned.
@@ -217,10 +218,16 @@ func can_use(k: String) -> bool:
 	if not can_walk() or at == STAIR or at == DOOR or (not pack.has(k) if k != "vesh" else god != "vesh" or prayed):
 		return false
 	match k:
-		"rats", "vesh": return not gone
+		"rats": return not gone and _afoot()
+		"vesh": return not gone
 		"bolt": return not gone and light >= BOLT
 		"ink": return at < Sides.FIRST and done.has(at) and not (hold.has(at) or left.has(at) or fell.has(at) or robbed.has(at) or what[at] in SET) and depth(at) < 2
 	return false
+
+
+## Is there anything to send home? He is away from his door, or on his way to where he last knew of you.
+func _afoot() -> bool:
+	return w != DOOR
 
 
 func use_now(k: String) -> Array:
@@ -485,7 +492,7 @@ func _sulk(m: Dictionary) -> bool:   # the friend of the one you gave up
 ## The hunter leads someone off to the cells. With nobody left, he leads you.
 func _drag(m: Dictionary) -> Array:
 	w = DOOR
-	near = -1.0
+	near = _eased(-1.0)
 	caught = false
 	if m.is_empty():
 		over = "locked"
@@ -633,7 +640,7 @@ func _free() -> Array:
 func _step_back() -> void:
 	at = from
 	w = DOOR
-	near = 0.0
+	near = _eased(0.0)
 
 
 func _run() -> Array:
@@ -646,7 +653,7 @@ func _run() -> Array:
 	at = ways[0] if not ways.is_empty() else here
 	from = at
 	caught = false
-	near = 0.0
+	near = _eased(0.0)
 	var out := []
 	if (rng.randf() < 0.4 or light == 0) and not dead.is_empty():
 		out = [["You run."], _drag(dead.back())]
@@ -681,12 +688,14 @@ func walk(i: int) -> Array:
 		return [["The stair. Above you is the way out."]]
 	if i == DOOR:
 		w = DOOR
-		near = 0.0
+		near = _eased(0.0)
 		return []
 	if left.has(i):
 		var ks: Array = left[i]
 		left.erase(i)
 		_fight(ks.map(func(k): return foe_of(k)), "left")
+		fell.erase(i)
+		risen[i] = fight.foes.map(func(f): return f.k)
 		return [["What you left here is standing."]]
 	return _arrive(known)
 

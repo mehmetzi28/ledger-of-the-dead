@@ -134,7 +134,7 @@ static func _top():
 		return {"save": txt} if c_x is Dictionary and J.t(c_x.get("nocode")) else {"save": txt, "code": L_GamePlayer.exportCode()}
 	var _f32 = func(c_8):   # what the player writes in a box
 		var v = c_8.get("value")
-		L_UiInput.typed(J.s(c_8.get("el", c_8.get("id"))), "" if v == null else J.s(v))
+		L_UiInput.typed(J.s(c_8.get("id")), "" if v == null else J.s(v))
 		return {}
 	var _f33 = func(c_9 = null):
 		var _f34 = func(x_5 = null):

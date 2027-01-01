@@ -326,6 +326,10 @@ func _do(k: String, m: Dictionary) -> Array:
 	return []
 
 
+func _afoot() -> bool:
+	return super._afoot() or known != DOOR
+
+
 func _forget() -> void:
 	super._forget()
 	known = DOOR
@@ -334,7 +338,7 @@ func _forget() -> void:
 func _lose_him() -> void:
 	caught = false
 	known = DOOR
-	near = -1.5
+	near = _eased(-1.5)
 	w = _homeward()
 
 

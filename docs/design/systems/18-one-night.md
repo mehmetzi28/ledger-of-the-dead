@@ -181,7 +181,7 @@ nothing to press: it fades by itself. It keeps clear of the map, the signs under
 - **A room won by night counts as one won by day** for titles, bonds and the orders of the day (`_deeds`), and the god who
   asks for no losses counts whom you burnt or left. Only records of speed leave nights out: they have fewer turns.
 - **A room can be held** (`hold`, `can_hold`, `post`, `relieve`): leave one of yours in a quiet room (from its card) and no
-  hunter comes in, you can climb out of it with your loot, another night can begin there (the page to choose who goes),
+  hunter comes in, next time they have something ready for you (below), you can climb out of it with your loot, another night can begin there (the page to choose who goes),
   and it sends up 3 points of loot in gold every dawn (`HOLD_PAY`). Two rooms a gate, not the way in, the cells or the last door.
   Whoever holds one is not in your army (`S.hold`). A night that ends badly costs one of them, who goes to the cells.
   Nobody can be posted while the hunter stands in the room, and he goes round held rooms on his way back to his door.
@@ -195,7 +195,8 @@ nothing to press: it fades by itself. It keeps clear of the map, the signs under
 - **Left below** (`S.below`, by gate): who was taken, and everyone with you when you fall or are locked in. They wait in
   the cells of that gate and can be let out on another night there.
 - **Saved after every step** (the day does not end when such a save is opened, though its watches are spent; `S.night`; the walk is `night_rules.gd keep()` as text), so closing the game changes
-  nothing: Continue stands you where you were, and a fight begun starts again.
+  nothing: Continue stands you where you were, and a fight begun starts again. Who fell still lies, who was raised or burnt is gone, and who let you by
+  still stands (`fell`: the rooms fought out, and the kinds taken from each).
 
 ## What you carry down
 
@@ -224,10 +225,59 @@ Only in your own game.
 What lasts is a keepsake: each hunter leaves one, and the Tower, the Rift, the Pit and the Trials have one each ([04-army](04-army.md)).
 
 The walk holds them in `pack` and says what one did through `used`. What works in every gate works through `light`, `loot` and `caught`
-setting themselves (`_set_light` and so on), so a gate's own file needs nothing new; `_passed` is how its hunter goes by.
+setting themselves (`_set_light` and so on), so a gate's own file needs nothing new for them; `_passed` is how its hunter goes by.
 Ten nights a plan (2026-12-24, `"pack"` in the bot): the list, thread and robe together bring 18 to 52% more gold to a thief in three gates,
 and cost more falls in the Crypt (3 of 10 against 1). The list's extra foe is never the kind that goes for you first: two Nave
 Stalkers end a young hero in one turn.
+
+## What the day brings
+
+Since R119 ([spec](../rounds/R119-days-feed-nights.md)). Three more things come from the day, each with a choice in the night. Nothing in them is rolled.
+
+**A supply from each gate's run** (`SUPPLY`): one for a run cleared by day, at any difficulty, one a day. It works in **any** gate. You keep **one** of each.
+A swept run and a won night bring none. They share the three places with the things above.
+
+| Gate | Supply | Used | What it does |
+|---|---|---|---|
+| Rat Warren | Bag of rats | pressed (Z) | the hunter goes back to his own door and loses your trail; he sets out again at once |
+| Sunken Crypt | Crypt bolt | pressed (X), 10 light | everyone heals .4 (mana .6), he is back at his door, loses your trail and waits a while |
+| Ashen Barrow | Barrow pitch | by itself | the first body you burn gives 40 light, not 18 |
+| Hollow Cathedral | Shriving candle | by itself | give up one of yours, and their friend still helps you |
+| Iron Orchard | Iron graft | by itself | the first body you raise can do the first of speak, dig, bless and hear that nobody with you can |
+| Throne of Ash | Pale writ | by itself | run from one fight and nobody is taken; not from the hunter |
+| Vane Abbey | Wet ink | pressed (V) | this room is as it was before you chose in it |
+
+The pressed ones work with nothing and nobody before you, and not at the stair or the last door (`can_use`, `use_now`). The ink does nothing in side rooms, held rooms, rooms you
+fought in or the rival emptied, under deep water, or where a choice changed the room's look for good (`SET`). In the Abbey nobody can be sent home while the Hunger has no face left.
+
+**Who holds a room has something ready** (`can_ask`, `ask`, `_gift`): *Take what {n} kept*, once a night in each gate, in whichever held room you ask. Only from one who
+has held it since before tonight. It is not offered while it would do nothing.
+
+| Gate | What they kept |
+|---|---|
+| Rat Warren | the water falls one step |
+| Sunken Crypt | a lamp: 20 light |
+| Ashen Barrow | wet cloaks: five bright walks do not burn |
+| Hollow Cathedral | candle ends: the choir goes home and is deaf for 6 |
+| Iron Orchard | two strokes of the shears |
+| Throne of Ash | a court robe: the court passes you by once |
+| Vane Abbey | the pages about you: it can read no room, and you keep your map |
+
+**Your god goes down with you** (`GODS`, `S.night.god`), from the first rank of devotion, and takes no place. What holds is the god you had when the night began.
+
+| God | For one night |
+|---|---|
+| Morrow | each body you burn makes the first cracked one in line whole |
+| Vesh | pressed (B), once: the hunter freezes where he stands (8 of time and noise), and nothing cuts it short |
+| Ulm | a body you leave stays down, and everyone heals a tenth |
+| The Choir | whoever you lose tonight still does what they could do |
+| The Profane | the first of your own you burn fills the lantern, later ones give ordinary light; never one raised tonight |
+
+**Its signs.** Every daytime button that earns something for the night wears its small sign, gold if it would come now and dim if not (`L_GamePack.brings`). On the gate's panel the
+run shows its supply, the night your god and a stair if somebody has something ready. The page to choose who goes has them in a first row, *Tonight*. In the night the god stands
+first, in a ring; what waits for your word has a plate with its key and is dim when it cannot be used (`night_hud._thing`).
+
+`"off":["gifts"]` in the bots plays without all of this. Ironman and the trials on the title have none of it.
 
 ## Side rooms
 
@@ -288,7 +338,7 @@ Bots (2026-12-24, 16 nights a plan in three gates, with and without): no clear d
 | `scripts/night_small.gd` | Linnet, in your own nights: up to three times she stands by the door toward a secret not learned yet; only looks on, own dice, nothing saved ([15-story](15-story.md)) |
 | `game/game_race.gd` (`L_GameRace`), `scripts/night_race.gd`, `scripts/night_rival.gd` | The rival's race: which nights and what is remembered; their walk; how it looks |
 | `scripts/night_pick.gd` | The page to choose who goes, and what goes with them |
-| `game/game_pack.gd` (`L_GamePack`) | What you carry down: what there is, where it comes from, how many you have |
+| `game/game_pack.gd` (`L_GamePack`) | What you carry down: what there is, where it comes from, how many you have; each gate's supply, the gods' rules, and what a button of the day brings (`brings`) |
 | `scripts/night_sides.gd` | The side rooms: which there are, their words and what comes of a choice, the same in every gate |
 | `scripts/night_place.gd` | The place in 3D: rooms and passages from our own wall and floor pieces, one lantern, everybody who walks; `night_crypt.gd`, `night_warren.gd` and so on extend it with their plan and rooms |
 | `dev/roomcheck.gd` | Part of the night smoke: in six nights of every gate no room touches another, every door is reached on flat floor, and what stands in a corner stands in the room |
@@ -305,8 +355,8 @@ room has (`puts` where that is not enough). A body stands on the floor under it:
 height, on a dais or a stair too. The camera stands nearer in a small room and farther in a large one.
 To look at them: a step `J5` stands you in room 5 at once, and `--bare` leaves out what is written over the place.
 
-Options can be changed during a night; the walk goes on as it was. Keys: 1 to 9 for the choice or the way out with that number (in a room you hold, the ways out are numbered after its one choice), arrows or WASD to walk that way, C covers the lantern, E
-climbs out at the stair, H goes home from the last page, Space or a click hurries a walk, the wheel comes closer, the right button dragged turns
+Options can be changed during a night; the walk goes on as it was. Keys: 1 to 9 for the choice or the way out with that number (in a room you hold, the ways out are numbered after its one choice), arrows or WASD to walk that way, C covers the lantern, Z, X, V and B use the
+bag of rats, the Crypt bolt, the Wet ink and Vesh's hour, E climbs out at the stair, H goes home from the last page, Space or a click hurries a walk, the wheel comes closer, the right button dragged turns
 the view (the ways out and the arrow keys turn with it; the walls the camera looks over are not drawn), N another night, Esc options.
 
 ## Testing it

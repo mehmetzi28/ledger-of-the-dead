@@ -1,5 +1,8 @@
 # The houses of the necropolis
 
+**For the night.** An apprentice's finished task, a bout won in the Pit and robbers driven out of the crypt each give a thing to carry down, and the god of the Temple goes
+down with you from the first rank (R119). The buttons that earn a thing show its sign: [18-one-night](18-one-night.md).
+
 **Apprentices** (R24 PR A, `godot/game/game_appr.gd`, `S.appr`): the Library takes one at L2, two at L4 and three at L5 once
 the abbey has fallen (1500/6000/15000 gold); a new candidate comes each week (`S.apprCand`). Each has a temperament
 (Careful: one loss a task at most, 20% less pay; Ambitious: +25% pay, keeps the haul one task in ten; Devout: a deed for

@@ -1,9 +1,9 @@
 # 3. How the systems connect
 
 This page maps what feeds what, so new work connects systems instead of adding islands. Open gaps are numbered (G1,
-G2, ...) and the roadmap names the gaps a round closes. Every gap from G1 to G55 except two is closed; the full text of
+G2, ...) and the roadmap names the gaps a round closes. Every gap from G1 to G56 except two is closed; the full text of
 each gap, the 2026-12-03 connection audit and its re-count after phase 6 are kept in
-[history/connections-to-r46.md](history/connections-to-r46.md). A new gap takes the next free number, **G56**.
+[history/connections-to-r46.md](history/connections-to-r46.md). A new gap takes the next free number, **G57**.
 
 ## 3.1 Resource flows
 
@@ -70,7 +70,7 @@ flowchart LR
 | Sieges | Town levels, calendar, dread band, Bell Tower defenses, Reserve wall, guard choice, wall choice, the Throne's fall, a phylactery bound, the rival's end (R102) | Gold, dust, gear, building damage, dread, siege tier, expedition patrols | Closed by R14 (tiers, walls, works, the Purge) |
 | Rival | Calendar, your army's main role, your bodies, sieges, the Reserve | Legendary, gold, page loss or fine, Reclaimed bodies, wagers, story | A five-chapter arc with an ending (R7): their gate, the Reckoning, the rival's book or an ally in NG+ |
 | Trials | Throne clear, curses, tiers, seed | Gold, dust, hearts, records | Good: pays the Awakening economy |
-| Faith (the pantheon) | Kills, healing, raises, trophies, Siphon, headstones, the Memorial, shrines | Boons by rank, vows, conversion, titles, story, omen forecast/call/ward, Temple chapels, dread, sieges, commissions | |
+| Faith (the pantheon) | Kills, healing, raises, trophies, Siphon, headstones, the Memorial, shrines | Boons by rank, vows, conversion, titles, story, omen forecast/call/ward, Temple chapels, dread, sieges, commissions, one rule for the night (R119) | |
 | Omens | Calendar | Rule changes for a day, titles | Forecast, called and warded through the pantheon (R8) |
 | Curses | Calendar, cleared gates | Harder runs, more reward, titles, bounty | Ten curses, twenty events (R13) |
 | Hell Tower | Level 10, 3 clears | 12 uniques, titles, story, abyss gold | Wardens have signatures (R2); milestones pay upkeep and the abbey key (R45) |
@@ -116,6 +116,7 @@ These are the connections that make the game feel like one thing. Don't break th
   its patrols make every expedition's Approach.
 - **Every activity feeds the night** (2026-12-24): each gives one thing only it gives, and three of them change the next night
   ([18-one-night](systems/18-one-night.md)). An activity that would pay only gold and XP gets such a thing first.
+  Since R119 each gate's run, each held room and your god bring one too, and the day's buttons show it.
 - **The climb opens the last door** (R102): a torn page every 2 levels, wardens' pages and the Tower floor together turn
   the abbey's deep key late in a first game (day ~77-98 for the full bot).
 
@@ -183,6 +184,7 @@ These are the connections that make the game feel like one thing. Don't break th
 | G53 | The hero's marks stay on the hero | R44 (#78): `game_marks.gd` |
 | G54 | The deep places pay and feed nothing back | R45 (#79): `game_deep.gd` |
 | G55 | The dead are remembered five times, separately | R46 (#80): `game_dead.gd` |
+| G56 | A day run, a held room and a god bring nothing to the night | R119 (#346): `L_GamePack.SUPPLY`, `GODS`, `_gift` |
 
 ## 3.6 How to check the connections
 

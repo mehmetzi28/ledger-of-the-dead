@@ -69,5 +69,5 @@ its page's sign and the first sentence of its text, cut after the translation.
 
 ## Left out
 
-- A night loaded from a save: its own small round ([05](../05-roadmap.md)).
+- A night loaded from a save: done in [R119](R119-days-feed-nights.md).
 - The town page's siege strip, the page after a fall, the night's own pages and the dawn stay as they are. No new models.

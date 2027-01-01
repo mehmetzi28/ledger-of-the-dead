@@ -162,7 +162,7 @@ func _hide() -> Array:
 	if rng.randf() < (0.5 if light > 0 else 0.2):
 		caught = false
 		w = _homeward()   # he goes on towards his door
-		near = -1.0
+		near = _eased(-1.0)
 		_add(-5)
 		return [["He stands so close you can smell the river on him. Then the keys move off."]]
 	return [["He lifts the cloth off your lantern."], _drag(dead[rng.randi() % dead.size()] if not dead.is_empty() else {})]

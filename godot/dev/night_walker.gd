@@ -33,7 +33,7 @@ var r: Race
 var caught := 0
 var met := 0
 var fights := {}        # what -> [fought, won, turns, of ours who fell]
-var probe := {}         # dev/night_bot.gd: "pack": exactly these go down, "key": where it begins, "god": another god's rule or "", "ask": false: nobody is asked, "early": true: one of its own burns as soon as for the Profane
+var probe := {}         # dev/night_bot.gd: "pack": exactly these go down, "key": where it begins, "god": another god's rule or "", "ask": false: nobody is asked, "early": true: its own burn as soon as the first for the Profane
 var pressed := {}       # what it used -> how often: "rats", "bolt", "ink", "vesh", "ask"
 var _back := false      # it went back to who holds a room
 var _last := {}         # scene -> what it chose there last

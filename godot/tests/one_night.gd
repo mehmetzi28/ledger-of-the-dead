@@ -758,6 +758,12 @@ static func _top() -> void:
 			s.near = 1.0
 			s.use_now("rats")
 			G.ok(s.w == s.DOOR and s.near == 1.0 and not s.pack.has("rats"), "gate %d: he goes back to his own door" % g)
+			s.pack["rats"] = 1
+			G.ok(not s.can_use("rats") and s.use_now("rats").is_empty() and s.pack.has("rats"), "gate %d: not when he is there already" % g)
+			if g in [0, 3, 6]:
+				s.set("heard" if g == 3 else "known", 1)
+				G.ok(s.can_use("rats"), "gate %d: but when he is about to come" % g)
+			s.pack.erase("rats")
 			s.w = 3
 			s.light = 9
 			G.ok(not s.can_use("bolt") and s.use_now("bolt").is_empty() and s.pack.has("bolt"), "too dark for the bolt")
@@ -954,6 +960,10 @@ static func _top() -> void:
 			c.use_now("vesh")
 			c.use_now("rats")
 			_same(c.near, -8.0, "the rats do not wake him")
+		var t = _in(5, [], "vesh")
+		t.use_now("vesh")
+		t._do("gallery0", {})
+		_same(t.near, -8.0, "nor the portraits of the Throne")
 		var k = _in(1, [], "vesh")
 		k.use_now("vesh")
 		k.cover()
@@ -984,7 +994,8 @@ static func _top() -> void:
 		_same([back.god, back.prayed, back.asked], ["hon", true, true])
 		var show := func(r) -> Array:   # [standing in 1, lying in 1, lying in 3]
 			var night = load("res://scripts/night.gd").new(null, 1, 1)
-			var place = load("res://scripts/night_place.gd").new()
+			var place = load("res://scripts/night_crypt.gd").new()
+			place.lay(r.what)
 			for i in 9:
 				var room := Node3D.new()
 				place.add_child(room)
@@ -997,12 +1008,34 @@ static func _top() -> void:
 			night.place = place
 			night._lie_down()
 			var out := [place._folk[1].size(), place._lying[1].size(), place._lying[3].map(func(m): return m.get_meta("kind"))]
+			if r.risen.has(3) and not r.fell.has(3):
+				_same(place._folk[3].map(func(m): return m.get_meta("kind")), r.risen[3], "it stands")
 			place.free()
 			night.free()
 			return out
 		_same(show.call(back), [2, 0, ["Skeleton Guard"]], "one raised, one burnt, and the guards you talked to")
+		var up = Rules.new()   # one is burnt, one left: it stands up, you run, and come again
+		up.start(0, 1)
+		up.at = 3
+		up.fell = {3: ["Skeleton Guard"]}
+		up.left = {3: ["Crypt Legionnaire"]}
+		up.done[3] = true
+		up.at = 1
+		up.done[1] = true
+		up.light = 90
+		up.walk(3)
+		up.fought({"how": "fled", "turns": 1, "hp": {}})
+		_same([up.at, up.left, up.fell], [1, {3: ["Crypt Legionnaire"]}, {}])
+		var again = Rules.new()
+		again.start(0, 1)
+		again.take_up(up.keep())
+		_same(show.call(again), [2, 0, []], "it does not lie there")
+		again.caught = false
+		again.walk(3)
+		again.fought({"how": "won", "turns": 1, "hp": {}})
+		_same(show.call(again), [2, 0, ["Crypt Legionnaire"]], "and when you beat it, it alone does")
 		var o: Dictionary = str_to_var(s.keep())
-		for k in ["god", "prayed", "asked", "fell", "theirs"]:
+		for k in ["god", "prayed", "asked", "fell", "risen", "theirs"]:
 			o.erase(k)
 		o.done = {1: true, 3: true}
 		var old = Rules.new()

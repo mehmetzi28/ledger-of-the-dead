@@ -12,6 +12,7 @@ Phase 11 and the deeper gates are done: nights at all seven gates, the story, th
 credits. Every fight but the Bone Pit's goes turn by turn, and you command each fighter (R116).
 Your dead are seen getting up, and show who they were (R117, version 2027.1.2).
 The page after a won room, the siege night and the guide are read by their pictures (R118).
+A day run, a held room and your god each bring something to the night (R119, version 2027.1.4).
 A first friend has played and sent five reports, all answered in #340. Never tried: a real weak PC, a real controller.
 
 ### The road here, up to 2026-12-22
@@ -136,7 +137,7 @@ remembers: wings you hold, your fallen waiting below, safe doors, minions who ea
 Abbey (done). 7. A soul: the rival's race (done), voices (done), endings (the music stays as it is). 8. Whole game check: bots balance it (done, 4.2 of [04-balance](04-balance.md)), a bug hunt and polish (#269, #270).
 9. Ready to show, all kept private (done: weaker PCs, [07-godot](07-godot.md)).
 
-## Now: Mehmet plays the turns, the risen dead and the simple pages (R116 to R118 are done)
+## Now: Mehmet plays the turns, the risen dead, the simple pages and the fed nights (R116 to R119 are done)
 
 Every fighter has its turn, in every fight but the Bone Pit's ([R116](rounds/R116-every-fighter-has-its-turn.md), #343), and raising is a scene of its own
 ([R117](rounds/R117-the-dead-rise.md), #344). R117 closed four things R116 had left: "Fight him" at night is a shorter fight in which he strikes more often ([04-balance](04-balance.md)), every boss
@@ -148,41 +149,35 @@ move has its Turkish name, what does not fit a full bag waits in town, and refus
 - **For the Balance Designer**: Avenger says it hits back 30%, but the return is taken from the blow before armour and Taunt reduce it (a log: hits
   for 34,179, avenges 22,786). Older than R117.
 - **By hand and by ear**: a real controller, and the sounds of the moves and of a raising.
-- **A night loaded from a save** seems to lay bodies down again that were raised or burnt (read in the code, not seen; older than R117).
-  Its fix is a small round of its own: one kept field, for which room it was and which kinds were taken.
-- **For the Coder**: the Library's siege line names the Inquisitor Captain even when another boss leads (tier 3 and up).
+- **Look at these after people have played** ([R119](rounds/R119-days-feed-nights.md), [04-balance](04-balance.md)): the Crypt by night is won 8.8 points more often than without the day's gifts
+  and the lantern ends at 14.7, both a little over their limit; the Profane is the best god by far; Morrow, the Choir, the shriving candle, the graft, the writ and
+  the ink hardly change a night for the bot.
+- **Campaigns with R119's last two rules** (the rats without a head start, the Profane once a night) are not measured.
 - **For the Art Director**: the spirit of *Release its spirit* (`arena._ghost_up`) is a plain flat ball up close.
-- **Small ones, to ride along with the next round** (found in R118's test):
-  - In Turkish at 130% the guide's card covers the back minion in the won room.
-  - The guide's arrow can lie on words: `_free_side` in `scripts/guide.gd` looks only at buttons.
-  - On the valley map a click on Furrow Cross picks Iron Orchard, and the feet of The Crossroads and of Ashen Barrow's place pick a neighbour
-    (old round click areas).
-  - An elite's role badge is tinted with the face.
-  - The rare audio crash (`Sound.loud`) has a smaller exposure left: the 3D voices (the hunter's keys, the rival's noise), whose loudness the engine gives itself.
+- **A small one, to ride along with the next round** (found in R118's test): the rare audio crash (`Sound.loud`) has a smaller exposure left: the 3D voices (the hunter's keys, the rival's noise), whose loudness the engine gives itself.
 
 **Open, for Mehmet**: does a day run go from four rooms to three for the same pay? May the old fights go for good? Do you
 command each fighter in the Bone Pit too, as a later round?
 
 ## Proposed after it (not decided)
 
-From the ideas of all the roles (2026-12-26). Round 1, *Ready for friends*, is done (#339), and so are round 2, *The dead rise* (R117), and round 3, *Simple pages* ([R118](rounds/R118-simple-pages.md)). What Mehmet and friends find
-in play comes before any of these.
+From the ideas of all the roles (2026-12-26). Round 1, *Ready for friends*, is done (#339), and so are round 2, *The dead rise* (R117), round 3, *Simple pages* ([R118](rounds/R118-simple-pages.md)), and round 4, *Days feed nights* ([R119](rounds/R119-days-feed-nights.md)). What Mehmet and friends find
+in play comes before this.
 
-4. **Days feed nights**: each gate, held room and god gives something for the night.
 5. **The valley**: mist at the edges, a landmark for each gate.
 
 ## Ideas from all 18 roles (2026-12-26)
 
-Added at Mehmet's word, 2026-12-31. Three from each role, best first; S small, M medium, L large. **(4)** and **(5)** are the
-proposed rounds above that take the idea in; an idea without a number has no round yet. Nothing here is decided until its
+Added at Mehmet's word, 2026-12-31. Three from each role, best first; S small, M medium, L large. **(5)** is the
+proposed round above that takes the idea in; an idea without a number has no round yet. Nothing here is decided until its
 round is. What most roles agreed on: nights and bosses are the best of the game, your own army and the pages between
 fights the weakest.
 
 | Role | First | Second | Third |
 |---|---|---|---|
-| Game Designer | old companions do more at night: evolving deepens a night gift (M) | a wish belongs to one minion, lasts, and leaves a mark when kept (M) | daytime buttons show what they bring tonight (S) **(4)** |
+| Game Designer | old companions do more at night: evolving deepens a night gift (M) | a wish belongs to one minion, lasts, and leaves a mark when kept (M) | daytime buttons show what they bring tonight: **done** (R119) |
 | Level Designer | a night fight stays in the room you stand in, by lantern light (L) | one room per gate that breaks the form, played by clicking things in it (M) | each gate has its own landmark, changed once its keeper falls (S-M) **(5)** |
-| Balance Designer | each gate's day run brings its own night supply (M) **(4)** | a held room helps your next night there (S-M) **(4)** | stopping a great blow earns a better body to raise (S); would also make choosing well count for more in R116 |
+| Balance Designer | each gate's day run brings its own night supply: **done** (R119) | a held room helps your next night there: **done** (R119) | stopping a great blow earns a better body to raise (S); would also make choosing well count for more in R116 |
 | Dialogue Writer | Linnet comes home: each memory leaves one more trace of her in town (M) | the last word of a night fits that night (S) | one rule for keepers' names in Turkish (S); Mehmet's rule: title names stay English |
 | Animator | the dead claw, gather their bones and stand: **done** (R117) | heavy blows look heavy (M) | each gate boss gets its own stance and great move (L) |
 | Sound Designer | nights get their own sound: silence is **done** (#339), a swell is open (M) | the music dips under victory and defeat (S) | every gate keeps its own air in fights (S) |
@@ -194,10 +189,10 @@ fights the weakest.
 | 3D Modeller | your dead keep a sign of who they were: **done** (R117) | a mender who is not the hexer: **done** (R117) | worn armour and relics show (M-L) |
 | QA Lead | after a won room, the way on and the bodies come first: **done** (R118) | the siege page becomes a picture of your walls: **done** (R118) | an automatic check for things left behind between scenes (S) |
 | VFX Artist | raising the dead in a night becomes a moment: **done** (R117) | every spell looks like itself (M) | five ultimates, five spectacles (M) |
-| Coder | closing the game keeps your day run (L) | a "something went wrong" button: **done** (#339) | your god goes down with you: faith gives one thing for a night (M) **(4)** |
+| Coder | closing the game keeps your day run (L) | a "something went wrong" button: **done** (#339) | your god goes down with you: faith gives one thing for a night: **done** (R119) |
 | SFX Designer | every blow is heard when it lands (M); made for fights of turns, merges with R116 | your own dead are heard walking behind you at night (S-M) | a rare find has its own sound (S) |
 | Character Designer | your dead show who they were and how far they have come: **done** (R117) | the hero is the ferryman, not a stock lich (M) | mender and hexer get separate bodies: **done** (R117) |
-| Vault Keeper | the game remembers your nights in the play log: **done** (#339) | the valley's sky changes tonight by one small rule (M) | an ordinary run supplies the night (S-M) **(4)** |
+| Vault Keeper | the game remembers your nights in the play log: **done** (#339) | the valley's sky changes tonight by one small rule (M) | an ordinary run supplies the night: **done** (R119) |
 
 ## Phases
 
@@ -270,6 +265,7 @@ Phase 11 rounds join this table as they merge.
 | Every fighter has its turn | R116 | #341, #342, #343 | Mehmet: "make the game fully turn based", you command every fighter. Each of your dead has its own turn, move and target, and foes act in between; four of a side stand at once. In every fight but the Bone Pit's, on for everybody, with a switch back in Options. Five role moves, and a great blow that is stopped opens the foe; a motion and a sound for each move. All numbers weighed anew ([04-balance.md](04-balance.md) 4.2): bosses by day last 5.5 rounds, sieges are shorter, no fight is a draw, and choosing well saves 11 points of health over plain strikes. The bots play the turns; guide, Codex and Turkish speak of them |
 | The dead rise | R117 | #344 | version 2027.1.2: each of the dead is seen getting up, by day and at night: light runs to the body, its living shape falls to dust, the bones gather and take their place; nothing waits for it. The mender and the hexer have a body each, eight signs show who your dead were, and bones, ember and sign show their age. Gear that does not fit the bag waits in town, a press turned down answers at its button, boss moves have Turkish names, and the fight with the hunter who has never lost is shorter and denser ([spec](rounds/R117-the-dead-rise.md)) |
 | Simple pages | R118 | (#345) | the page after a won room, the night of a siege and the guide's cards are read by their pictures, with the rest on hover; a siege night shows your town from above with their camp on the chosen road; stopping a gathering blow has its banner ([spec](rounds/R118-simple-pages.md)) |
+| Days feed nights | R119 | #346 | version 2027.1.4: each gate's run by day brings a supply of its own, whoever holds a room has something ready, and your god gives the night one rule; the day's buttons show it as signs. A night loaded from a save no longer lays the raised and burnt down again ([spec](rounds/R119-days-feed-nights.md)) |
 
 ## Ride-alongs
 

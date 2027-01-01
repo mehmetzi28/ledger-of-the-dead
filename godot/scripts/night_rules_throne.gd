@@ -183,7 +183,7 @@ func _come() -> void:
 func _send_home(rest: float) -> void:
 	caught = false
 	w = DOOR
-	near = -rest
+	near = _eased(-rest)
 
 
 func _said() -> Array:
@@ -351,7 +351,7 @@ func _do(k: String, m: Dictionary) -> Array:
 		"caught3":
 			var gone_ := mark()
 			var out := [_drag(gone_)]
-			near = -2.5
+			near = _eased(-2.5)
 			if _sulk(gone_):
 				out.append(["{n} saw you let go.", {"n": find(gone_.pal).n}, "bad"])
 			return out

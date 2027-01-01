@@ -278,7 +278,7 @@ func _do(k: String, m: Dictionary) -> Array:
 		"caught0":
 			var many := dead.size() >= 3
 			caught = false
-			near = 0.0
+			near = _eased(0.0)
 			if many and rng.randf() < 0.65:
 				return [["Somebody always shifts their weight."], _drag(dead.back())]
 			w = DOOR
@@ -288,7 +288,7 @@ func _do(k: String, m: Dictionary) -> Array:
 			promised = true
 			caught = false
 			w = DOOR
-			near = -2.0
+			near = _eased(-2.0)
 			quiet = 3.0
 			return [["She looks at you for a long time. “Then mind the little ones,” she says, and the ground closes."]]
 		"caught3": return _push()

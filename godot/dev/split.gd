@@ -7,7 +7,7 @@ func _init() -> void:
 		var line := OS.read_string_from_stdin(1 << 26)
 		if line == "": break
 		var cmd = J.json_parse(line)
-		var prof_this: bool = OS.get_environment("LOTD_PROF_AT") == str(int(cmd.get("id", 0)))
+		var prof_this: bool = OS.get_environment("LOTD_PROF_AT") == str(int(cmd.get("seq", 0)))
 		if prof_this: J.prof.clear()
 		var t0 := Time.get_ticks_usec()
 		J.fcall(J.g(L_Inside.CMDS, cmd["cmd"]), [cmd])

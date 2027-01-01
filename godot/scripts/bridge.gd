@@ -11,7 +11,7 @@ const Saves = preload("res://scripts/saves.gd")
 signal failed(message: String)
 signal rules_ready   # they are compiled and set up
 
-var _next_id := 1
+var _sent := 0   # commands sent, for log_file
 var last_error := ""
 var ready_ok := false
 var engine := ""   # "gdscript" once the rules are loaded
@@ -89,12 +89,9 @@ var timing := {}   # the last answer's cost in ms: rules (with pages), text, par
 func call_cmd(cmd: Dictionary) -> Dictionary:
 	if not ready_ok and not start():
 		return {"ok": false, "error": last_error}
-	if cmd.has("id"):
-		cmd["el"] = cmd.id   # the field typed in; "id" is the command's own number
-	cmd["id"] = _next_id
-	_next_id += 1
-	if log_file:
-		log_file.store_line(JSON.stringify(cmd))
+	_sent += 1
+	if log_file:   # the number goes into the log only: the rules get each command as it was sent
+		log_file.store_line(JSON.stringify(cmd.merged({"seq": _sent})))
 	var t0 := Time.get_ticks_usec()
 	var out = _gd.mcall(_gd_bridge, "handle", [_gd.json_parse(JSON.stringify(cmd))])
 	var t1 := Time.get_ticks_usec()

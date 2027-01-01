@@ -114,6 +114,10 @@ func _lie_down() -> void:
 	if race:
 		rival = Rival.new(place, race)
 		place.add_child(rival)
+	for i in rules.risen:   # what you left there stood up: it stands, or it lies since you beat it
+		place.risen(i, rules.risen[i])
+		if rules.fell.has(i):
+			place.change(i, "fallen")
 	for i in rules.fell:   # from what the rival left too
 		for k in rules.fell[i]:
 			place.taken(i, k)

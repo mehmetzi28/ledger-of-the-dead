@@ -55,8 +55,12 @@ static func night_over(di: float, how: String, burnt: Array) -> Array:
 		b["asked"] = 1.0
 	if burnt.is_empty():
 		return []
-	b["n"] = J.n(b.n) + float(burnt.size())
 	for x in burnt:
+		# Until Jan 2027 the burnt came home by mistake, counted here but without a line on the Memorial: one of those burnt again counts once.
+		var was: int = b.who.filter(func(e): return e.n == x.n and e.k == x.k).size()
+		if was > 0 and was >= J.iter(S_.get("memorial")).filter(func(e): return J.eq(e.nick, x.n) and J.eq(e.kind, x.k)).size():
+			continue
+		b["n"] = J.n(b.n) + 1.0
 		b.who.append({"n": J.s(x.n), "k": J.s(x.k), "di": di, "day": S_.day})
 	b["who"] = b.who.slice(-WHO_MAX)
 	return [["Given to the lantern so far: " + J.s(b.n) + ". The book keeps count.", "story"]]

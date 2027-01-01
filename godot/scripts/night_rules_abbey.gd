@@ -122,6 +122,10 @@ func can_use(k: String) -> bool:
 	return super.can_use(k) and not (k in ["rats", "vesh"] and faces.is_empty())   # with no face left it does not walk
 
 
+func _afoot() -> bool:
+	return super._afoot() or known != DOOR
+
+
 func _forget() -> void:
 	super._forget()
 	known = DOOR
@@ -383,7 +387,7 @@ func _bare() -> Array:
 	if not faces.is_empty():
 		return []
 	w = DOOR
-	near = 0.0
+	near = _eased(0.0)
 	return [["It has nobody left to wear. It goes back to its page, and does not walk.", {}, "good"]]
 
 
@@ -391,7 +395,7 @@ func _bare() -> Array:
 func _send_off() -> void:
 	caught = false
 	known = DOOR
-	near = -1.5
+	near = _eased(-1.5)
 	w = _homeward()
 
 

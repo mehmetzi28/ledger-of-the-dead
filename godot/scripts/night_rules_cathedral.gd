@@ -328,7 +328,7 @@ func _lose_them() -> void:
 	heard = DOOR
 	still = 0.0
 	deaf = DEAF
-	near = -1.5
+	near = _eased(-1.5)
 	w = _toward(DOOR)
 
 
@@ -337,6 +337,10 @@ func _passed() -> void:
 	heard = DOOR
 	still = 0.0
 	deaf = DEAF
+
+
+func _afoot() -> bool:
+	return super._afoot() or heard != DOOR
 
 
 func _forget() -> void:

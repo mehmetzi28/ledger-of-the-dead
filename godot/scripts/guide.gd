@@ -135,9 +135,32 @@ func _place(mode: String) -> void:
 		if room >= 190.0:
 			w = minf(room, WIDE)
 			at.x = left
+		else:   # the view is turned, or the line is long
+			w = minf(w, 260.0)
+			at = _least_over(left, right, w, at)
 	_card.custom_minimum_size.x = w
 	_card.size = Vector2(w, 0)   # the height its words need at this width (not what they asked for while it was narrow)
 	_card.position = at
+
+
+## Of the field's corners and the middles between them, the first where the card covers none of yours, or else the fewest.
+func _least_over(left: float, right: float, w: float, at: Vector2) -> Vector2:
+	_card.custom_minimum_size.x = w
+	var h := _card.get_combined_minimum_size().y
+	var low := get_viewport_rect().size.y - h - 12.0
+	var yours: Array = main.arena.figures.values().filter(func(f): return f.side == "ally" and f.is_visible_in_tree() and not f.down).map(func(f): return main._pad._rect3(f, f._height))
+	var hero: Control = main._hero_box.get_parent()
+	var least := INF
+	for y: float in [62.0, low]:
+		for x: float in [left, roundf((left + right - w) * 0.5), right - w - 12.0]:
+			var box := Rect2(x, y, w, h)
+			if hero.is_visible_in_tree() and box.intersects(hero.get_global_rect()):
+				continue
+			var n := float(yours.filter(func(r): return r.intersects(box)).size())
+			if n < least:
+				least = n
+				at = box.position
+	return at
 
 
 ## Where your own line begins on the screen: the leftmost of those who stand there.
