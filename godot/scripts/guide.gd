@@ -322,6 +322,8 @@ func _strip(pics: Array) -> Control:
 		var g := Control.new()
 		g.custom_minimum_size = Vector2(SIGN if e is Array else (0.0 if e == "," else 22.0), SIGN)
 		g.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if e is Array: Gothic.hint(g, L_UiSigns.picture(str(e[0]), str(e[1])))
+		else: g.set_meta("deco", true)
 		if e is Array: g.draw.connect(func(): _draw_sign(g, str(e[0]), str(e[1])))
 		else: g.draw.connect(func(): _draw_joint(g, str(e)))
 		row.add_child(g)

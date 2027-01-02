@@ -75,6 +75,7 @@ func _chip(t: Dictionary, px := Gothic.TEXT) -> Button:   # a sign and a word, a
 	var sg: Array = t.get("g", [])
 	var lead := 30.0 if not sg.is_empty() else 10.0
 	var b := _tile(t, Vector2(lead + f.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + 12.0, 32))
+	if b.tooltip_text == "": b.tooltip_text = txt   # its words are only drawn
 	var col: Color = Gothic.GOLD if t.get("sel", false) else Gothic.BONE.darkened(0.1)
 	_over(b, func(g):
 		if not sg.is_empty():
@@ -420,7 +421,7 @@ func _title_card(p: Dictionary, width: float) -> Control:
 	var tc: Color = main.TIER_COL[clampi(int(p.r), 0, 5)]
 	var top := _row(14)
 	v.add_child(top)
-	var md: Control = s._medal(int(p.r), p.got, p.on, p.hid, 72)
+	var md: Control = Gothic.hint(s._medal(int(p.r), p.got, p.on, p.hid, 72), str(p.name) + "\n" + L_UiSigns.rarity(int(p.r)))
 	md.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	top.add_child(md)
 	var who := _col(3)
@@ -434,7 +435,7 @@ func _title_card(p: Dictionary, width: float) -> Control:
 	for k in [["buff", Gothic.BONE, ["cb", "apo"]], ["perk", GREEN.darkened(0.15), ["rec", "rewrite"]]]:
 		if p.has(k[0]):
 			var r := _row(8)
-			r.add_child(s._sign_box(k[2], 22, k[1]))
+			r.add_child(s._sign_box(k[2], 22, k[1], L_UiSigns.word("worn" if k[0] == "buff" else "inscribed")))
 			var l: Label = s._label(str(p[k[0]]), k[1], Gothic.TEXT)
 			l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			r.add_child(l)
@@ -452,7 +453,7 @@ func _mile(m: Dictionary, w: float) -> Control:   # a collection: its count on a
 	var got := steps.filter(func(x): return x.got).size()
 	var top := _row(10)
 	v.add_child(top)
-	top.add_child(s._sign_box(m.g, 34, Gothic.GOLD if got == steps.size() else Gothic.BONE.darkened(0.15)))
+	top.add_child(s._sign_box(m.g, 34, Gothic.GOLD if got == steps.size() else Gothic.BONE.darkened(0.15), str(m.name) + "  " + s.num(m.v) + "\n" + str(m.unit)))
 	var who := _col(0)
 	who.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	who.add_child(_name(str(m.name), Gothic.TEXT, Gothic.BONE))
@@ -467,7 +468,7 @@ func _mile(m: Dictionary, w: float) -> Control:   # a collection: its count on a
 		var c := _col(3)
 		c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		c.custom_minimum_size.x = floorf((pl[2] - 8.0) / 3.0)
-		c.add_child(s._bar((float(m.v) - from) / maxf(1.0, float(x.n) - from), Gothic.GOLD.darkened(0.1), 8))
+		c.add_child(Gothic.hint(s._bar((float(m.v) - from) / maxf(1.0, float(x.n) - from), Gothic.GOLD.darkened(0.1), 8), "%s/%s: %s" % [s.num(m.v), s.num(x.n), str(x.rew)]))
 		from = float(x.n)
 		c.add_child(s._label(("✓ " if x.got else "") + s.num(x.n), GREEN if x.got else Gothic.BONE, Gothic.NOTE, Gothic.heading_font(), false))
 		c.add_child(s._label(str(x.rew), Gothic.DIM if not x.got else Gothic.BONE.darkened(0.15), Gothic.NOTE))
@@ -600,7 +601,7 @@ func _rec_best(d: Dictionary, v: VBoxContainer, width: float) -> void:
 		var pl := _plate(width)
 		var row := _row(14)
 		pl[1].add_child(row)
-		var fr: Control = main._pic_frame(r.ic, 84)
+		var fr: Control = Gothic.hint(main._pic_frame(r.ic, 84), str(r.name))
 		fr.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 		row.add_child(fr)
 		var rv := _col(6)
@@ -728,7 +729,7 @@ func _fall_card(p: Dictionary, width: float) -> Control:
 	var top := _row(12)
 	pl[1].add_child(top)
 	if not p.ic.is_empty():
-		var fr: Control = main._pic_frame(p.ic, 72)
+		var fr: Control = Gothic.hint(main._pic_frame(p.ic, 72), str(p.name))
 		fr.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 		top.add_child(fr)
 	var who := _col(3)
@@ -832,7 +833,7 @@ func _beast(p: Dictionary, width: float) -> Control:   # the picked creature: fa
 	var w: float = pl[2]
 	var top := _row(14)
 	v.add_child(top)
-	var fr: Control = main._pic_frame(p.ic, 96)
+	var fr: Control = Gothic.hint(main._pic_frame(p.ic, 96), str(p.name))
 	fr.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	top.add_child(fr)
 	var who := _col(4)
@@ -840,7 +841,7 @@ func _beast(p: Dictionary, width: float) -> Control:   # the picked creature: fa
 	top.add_child(who)
 	who.add_child(_name(str(p.name)))
 	var rr := _flow(7)
-	rr.add_child(s._sign_box(_role_sign(str(p.role)), 20, s.ROLE_COL.get(str(p.role), Gothic.DIM)))
+	rr.add_child(s._sign_box(_role_sign(str(p.role)), 20, s.ROLE_COL.get(str(p.role), Gothic.DIM), L_UiSigns.role(str(p.role))))
 	rr.add_child(s._label(str(p.role_l) + (" · " + str(p.armed) if p.has("armed") else ""), s.ROLE_COL.get(str(p.role), Gothic.DIM), Gothic.NOTE, null, false))
 	who.add_child(rr)
 	who.add_child(s._label(s.num(p.kills) + " " + str(p.l_kills), Gothic.BONE, Gothic.TEXT, Gothic.heading_font(), false))
@@ -867,7 +868,7 @@ func _beast(p: Dictionary, width: float) -> Control:   # the picked creature: fa
 		v.add_child(s._label(str(p.gives), GREEN.darkened(0.1), Gothic.NOTE))
 	for f in p.facts:
 		var r := _row(8)
-		var sg: Control = s._sign_box(f.g, 24, Gothic.GOLD.darkened(0.1))
+		var sg: Control = s._sign_box(f.g, 24, Gothic.GOLD.darkened(0.1), str(f.t))
 		r.add_child(sg)
 		var fl: Label = s._brief(str(f.t), Gothic.BONE, Gothic.TEXT, 2)
 		fl.tooltip_text = Gothic.wrap_tip(str(f.t) + "\n" + str(f.s))
@@ -930,7 +931,7 @@ func _codex(d: Dictionary, width: float) -> Control:
 		strip.add_child(_page_chip(t))
 	v.add_child(strip)
 	var hd := _row(12)
-	hd.add_child(s._sign_box(d.get("g", ["own", "h-ledger"]), 44, Gothic.GOLD))
+	hd.add_child(s._sign_box(d.get("g", ["own", "h-ledger"]), 44, Gothic.GOLD, str(d.name)))
 	var hl := Gothic.heading(str(d.name), Gothic.TITLE)
 	hl.autowrap_mode = TextServer.AUTOWRAP_OFF
 	hl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -1056,6 +1057,7 @@ func _card_of(c: Dictionary, w: float) -> Control:
 					if c.done:
 						pic.draw_polyline(PackedVector2Array([Vector2(11, 18), Vector2(16, 24), Vector2(26, 12)]), GREEN, 3.0, true))
 		pic.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		Gothic.hint(pic, L_UiSigns.role(str(c.role)) if c.has("role") else (L_UiSigns.rank(str(c.rank)) if c.has("rank") else (L_UiSigns.word("done" if c.done else "open") if not c.has("ic") else str(c.get("t", "")))))
 		r.add_child(pic)
 	var v := _col(2)
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL

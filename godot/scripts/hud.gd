@@ -10,6 +10,7 @@ const DIM := Gothic.DIM
 const MANA := Color("3f6ea8")
 const HP := Color("a8281f")
 const GHOST := Color("e8d9b0")
+const Signs = preload("res://game/ui_signs.gd")
 
 
 static func num(x: float, lang := "en") -> String:   # 11,397 (11.397 in Turkish)
@@ -28,7 +29,7 @@ static func hero_plate(slim := false) -> Control:
 	c.custom_minimum_size = Vector2(258, 108) if not slim else Vector2(420, 24)
 	c.mouse_filter = Control.MOUSE_FILTER_PASS
 	var v := {"hp": -1.0, "max": 1.0, "ghost": 0.0, "mp": 0.0, "mmax": 1.0, "xp": 0.0, "lvl": 0, "ward": 0.0,
-		"st": [], "name": "", "lang": "en", "tw": null, "tw2": null}
+		"st": [], "name": "", "lang": "en", "tw": null, "tw2": null, "tips": {}}
 	c.set_meta("v", v)
 	c.draw.connect(func(): _draw_vitals(c, v) if slim else _draw_plate(c, v))
 	c.set_meta("set", func(h: Dictionary, s: Dictionary, T: Callable):
@@ -72,6 +73,8 @@ static func hero_plate(slim := false) -> Control:
 		c.tooltip_text = "%s %s / %s\n%s %s / %s\n%s %s%s" % [T.call("HP"), num(hp, v.lang), num(mx, v.lang),
 			T.call("Mana"), num(mp, v.lang), num(v.mmax, v.lang), T.call("XP"), Gothic.pct(int(v.xp * 100)),
 			("\n" + T.call("Bone Ward") + " " + num(v.ward, v.lang)) if v.ward > 0 else ""]
+		v.tips = {"hp": Signs.much("hp", "%s / %s" % [num(hp, v.lang), num(mx, v.lang)]), "mp": Signs.much("mp", "%s / %s" % [num(mp, v.lang), num(v.mmax, v.lang)]),
+			"xp": Signs.much("xp", Gothic.pct(int(v.xp * 100))), "lvl": Signs.much("you_level", str(v.lvl)), "ward": Signs.much("soak", num(v.ward, v.lang)) if v.ward > 0 else ""}
 		c.queue_redraw())
 	return c
 
@@ -92,7 +95,14 @@ static func _draw_vitals(c: Control, v: Dictionary) -> void:
 		var wp := Vector2(hr.end.x - ww - 6, hr.get_center().y + 5.5)
 		c.draw_string_outline(bf, wp, ws, HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.NOTE, 3, Color(0, 0, 0, 0.9))
 		c.draw_string(bf, wp, ws, HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.NOTE, Color("e4e8ec"))
-	_meter(c, Rect2(hw + 10, 2, c.size.x - hw - 12, c.size.y - 4), v.mp, v.mp, v.mmax, MANA, num(v.mp, v.lang), bf, 16)
+	var mr := Rect2(hw + 10, 2, c.size.x - hw - 12, c.size.y - 4)
+	_meter(c, mr, v.mp, v.mp, v.mmax, MANA, num(v.mp, v.lang), bf, 16)
+	var wx := bf.get_string_size(num(v.ward, v.lang), HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.NOTE).x + 30.0
+	_panes(c, v, [["hp", hr], ["mp", mr], ["ward", Rect2(hr.end.x - wx, hr.position.y, wx, hr.size.y)]])
+
+
+static func _panes(c: Control, v: Dictionary, list: Array) -> void:
+	for i in list.size(): Gothic.pane(c, i, list[i][1], str(v.tips.get(list[i][0], "")))
 
 
 ## R115: how far into the place you are, at the top of a fight: a pip a room, the walked ones lit, this one ringed, a
@@ -238,6 +248,7 @@ static func _draw_plate(c: Control, v: Dictionary) -> void:
 	for i in range(1, 10):
 		var tx := xr.position.x + xr.size.x * i / 10.0
 		c.draw_line(Vector2(tx, xr.position.y), Vector2(tx, xr.end.y), Color(0, 0, 0, 0.6), 1.0)
+	_panes(c, v, [["lvl", Rect2(3, 9, 82, 100)], ["hp", Rect2(x0, 23, bw, 26)], ["mp", Rect2(x0, 50, bw, 19)], ["xp", Rect2(x0, 70, bw, 10)], ["ward", Rect2(x0 + room, 2, w - x0 - room, 20)]])
 	# conditions
 	if v.st.size():
 		c.draw_string(bf, Vector2(x0, 98), ", ".join(v.st), HORIZONTAL_ALIGNMENT_LEFT, bw, Gothic.NUM, Color("c9b0e0"))
@@ -294,7 +305,7 @@ static func top_chips() -> Control:
 	var c := Control.new()
 	c.custom_minimum_size = Vector2(600, 34)
 	c.mouse_filter = Control.MOUSE_FILTER_PASS
-	var v := {"day": 0, "w": 0, "gold": 0.0, "lang": "en", "dtxt": "", "disp": 0.0, "hold": false, "gx": 0.0, "wx": {}}   # R78: disp, the gold shown (it counts up after a win)
+	var v := {"day": 0, "w": 0, "gold": 0.0, "lang": "en", "dtxt": "", "disp": 0.0, "hold": false, "gx": 0.0, "wx": {}, "tips": ["", "", "", ""]}   # R78: disp, the gold shown (it counts up after a win)
 	c.set_meta("v", v)
 	c.draw.connect(func(): _draw_chips(c, v))
 	c.set_meta("set", func(s: Dictionary, T: Callable):
@@ -312,6 +323,7 @@ static func top_chips() -> Control:
 			if str(v.wx.get("sname", "")) != "":
 				tip += "\n%s: %s" % [v.wx.get("sname", ""), v.wx.get("sd", "")]
 		c.tooltip_text = Gothic.wrap_tip(tip)
+		v.tips = [Signs.say(v.dtxt, Signs._tx(Signs.WORD.day[1])), Signs.say(T.call("%d of %d watches left" % [v.w, maxi(3, v.w)]), Signs._tx(Signs.WORD.watch[1])), Signs.coin("gold"), tip.get_slice("\n", 1) + "\n" + tip.get_slice("\n", 2)]
 		c.queue_redraw())
 	c.set_meta("count", func(from: float, dur: float):   # R78: the gold counts up from what it was to what it is
 		v.hold = false
@@ -335,6 +347,7 @@ static func _draw_chips(c: Control, v: Dictionary) -> void:
 	x += 28
 	c.draw_string(hf, Vector2(x, y + 6), str(v.dtxt), HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.TEXT, BONE)
 	x += hf.get_string_size(str(v.dtxt), HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.TEXT).x + 18
+	var ends := [0.0, x - 9]   # where one sign's place ends and the next one's begins
 	# three candles, a fourth on a Long Night
 	var n := maxi(3, v.w)
 	for i in n:
@@ -348,6 +361,7 @@ static func _draw_chips(c: Control, v: Dictionary) -> void:
 			c.draw_colored_polygon(PackedVector2Array([f + Vector2(0, -6), f + Vector2(3.5, 1), f + Vector2(0, 4), f + Vector2(-3.5, 1)]), Color("f0b040"))
 			c.draw_circle(f + Vector2(0, 1.5), 1.6, Color("fff0c0"))
 	x += n * 18 + 16
+	ends.append(x - 8)
 	# the gold
 	var gc := Vector2(x + 9, y)
 	v.gx = gc.x
@@ -357,6 +371,8 @@ static func _draw_chips(c: Control, v: Dictionary) -> void:
 	x += 24
 	c.draw_string(bf, Vector2(x, y + 6), num(roundf(v.disp), v.lang), HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.NAME, Color("e8c46a"))
 	x += bf.get_string_size(num(roundf(v.disp), v.lang), HORIZONTAL_ALIGNMENT_LEFT, -1, Gothic.NAME).x + 22
+	ends.append_array([x - 9, c.size.x])
+	for i in 4: Gothic.pane(c, i, Rect2(ends[i], 0, ends[i + 1] - ends[i], c.size.y), v.tips[i] if i < 3 or not v.wx.is_empty() else "")
 	if v.wx.is_empty():
 		return
 	# R88: the day's weather, drawn, and its name with the season's

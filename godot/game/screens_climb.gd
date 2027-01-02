@@ -83,6 +83,8 @@ static func rift_html() -> Variant:
 		"facts": tx("Foes Lv " + J.s(L_GameSkillsMarket.riftLvl(n)) + "+ &middot; x" + J.s(J.mc_toFixed(L_GameSkillsMarket.riftMul(n), 1.0)) + " strength" + (" &middot; new depth" if n > best else "")),
 		"res": _res(L_GameData.riftRes(n), J.gi(L_GameData.GATE_HITS, 5.0)), "steps": []}
 	o.enter["primary"] = true
+	o.less["tip"] = tx("One depth higher")
+	o.more["tip"] = tx("One depth deeper")
 	for d in range(maxi(1, int(n) - 3), maxi(1, int(n) - 3) + 7):   # the way down round the depth picked; a guardian every fifth
 		var g = L_GameRift.guardAt(float(d))
 		o.steps.append({"d": d, "sel": d == int(n), "deep": d <= int(best), "g": tx(J.g(g, "name")) if J.t(g) else "", "ic": L_Screens._ic(L_UiIcons.ico(J.g(g, "name"), 5.0, {"boss": true})) if J.t(g) else {}})

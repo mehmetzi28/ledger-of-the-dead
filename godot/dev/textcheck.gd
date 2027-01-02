@@ -4,6 +4,7 @@ extends SceneTree
 # none may be squeezed into a column of letters (a wrapping text under three letters wide is "thin"), and no page may be wider than its room.
 #   godot --headless --path godot -s res://dev/textcheck.gd -- [--save=PATH] [--lang=tr] [--scale=1.3] [--steps="gates;army;!dawnx"] [--out=DIR]
 # A step is a page's name, or presses "!a:k" joined by "+", "fight" (strikes until the room is won), "armed" (every minion can wear gear and wears none), "*_show_options" (a call to main.gd); "@" before a step keeps the page as it is. --out saves a picture of each (needs a display).
+# A sign that says nothing under the pointer is bad as well ("sign"; see mute_sign).
 # --texts prints every text with what shows on hover. A sign doubled, or a percentage written the English way in Turkish, is bad too.
 # Prints "TEXT BAD" lines (once per kind) and ends with "TEXTCHECK OK" or "TEXTCHECK FAILED".
 const Gothic = preload("res://scripts/gothic.gd")
@@ -88,12 +89,46 @@ func look(step: String, i: int) -> void:
 			continue
 		if n is Label or n is Button or n is RichTextLabel:
 			_check(n, where)
+		if n is Control and mute_sign(n):
+			_say(where, "sign", "%dx%d at %s in %s, near \"%s\" says nothing under the pointer" % [n.size.x, n.size.y, Vector2i(n.global_position), n.get_parent().get_class(), _near(n)])
 		todo.append_array(n.get_children())
 	for w in m._hunt_wide():
 		_say(where, "wide", str(w))
 	if o.has("out"):
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_jpg("%s/%02d_%s.jpg" % [o.out, i, step.replace("!", "").replace(":", "_").replace("+", "_").left(30)], 0.92)
+
+
+## A sign (a small drawing or picture, a button without words, a lone letter) that says nothing under the pointer: no hover text
+## on it or on what holds it, nor a button's own words round it. An ornament says so with the meta "deco".
+static func mute_sign(c: Control) -> bool:
+	if c.has_meta("deco") or c.size.x < 6 or c.size.y < 6 or maxf(c.size.x, c.size.y) > 700 or not _is_sign(c) \
+			or c.get_children().any(func(p): return p is Control and p.visible and p.tooltip_text != ""):   # its parts answer (Gothic.pane)
+		return false
+	var n: Node = c
+	while n is Control:
+		if n.mouse_filter != Control.MOUSE_FILTER_IGNORE and n.tooltip_text.strip_edges().length() > 2 or n.has_meta("deco") or n.has_meta("tip"):   # "tip": the fight's tiles open a card
+			return false
+		if n is BaseButton:
+			return not (n is Button and n.text.strip_edges().length() > 2) and not n.find_children("*", "Label", true, false).any(func(l): return l.visible and l.text.length() > 2)
+		n = n.get_parent()
+	return true
+
+
+static func _is_sign(c: Control) -> bool:
+	if c is TextureRect: return c.texture != null
+	if c is Button: return c.text.strip_edges().length() < 2
+	if c is Label: return c.text.strip_edges().length() == 1 and not c.text.is_valid_int() and not c.text.strip_edges() in ["—", "–", "·"]
+	return c.get_class() == "Control" and not c.get_signal_connection_list("draw").is_empty()
+
+
+func _near(c: Control) -> String:   # the first words in what holds it
+	var n: Node = c
+	while n is Control:
+		for l in n.find_children("*", "Label", true, false):
+			if l != c and l.text.length() > 2: return str(l.text).left(40).replace("\n", " ")
+		n = n.get_parent()
+	return ""
 
 
 func _say(where: String, kind: String, what: String) -> void:

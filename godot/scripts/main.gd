@@ -1266,6 +1266,8 @@ func _show_menu() -> void:
 	state = {}
 	_guide.show_card({}, "menu")   # the guide's card stays with its game, not over the title
 	_hide_banner()
+	_turns.begin({})   # the faces of a fight left in the middle go with it
+	_turns.settled()
 	arena.set_theme(-1)
 	arena.sync({"mode": "town"}, false)
 	arena.menu_view()
@@ -4923,6 +4925,9 @@ func _insp_card(u: Dictionary) -> PanelContainer:
 	if _powers.has(str(u.get("key", ""))) and str(state.get("mode", "")) == "battle":
 		var pw: Dictionary = _powers[str(u.key)]
 		v.add_child(_insp_row(Figure.power_icon(str(pw.g).trim_prefix("ma_")), T("Press" if PadS.on else "Click") + ": " + str(pw.name), str(pw.get("tip", "")), Gothic.GOLD, mk))
+	var fig = arena.figures.get(str(u.get("key", "")))
+	if not foe and fig != null and fig._threat != null and fig._threat.visible:   # the mark over its head
+		v.add_child(_insp_row(fig._threat_ico.texture, T("Foes aim here"), T("the number is the damage that is coming") if not fig._threat.text.begins_with("×") and fig._threat.text != "" else "", Color("ffb08a"), mk))
 	for pl in u.get("pills", []):
 		v.add_child(_insp_row(Figure.status_icon(str(pl.get("k", ""))), str(pl.get("l", "")), str(pl.get("t", "")), Gothic.BONE, mk))
 	return p

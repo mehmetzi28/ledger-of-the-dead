@@ -7,6 +7,7 @@ extends Control
 
 const Gothic = preload("res://scripts/gothic.gd")
 const Hud = preload("res://scripts/hud.gd")
+const Signs = preload("res://game/ui_signs.gd")
 const LOCK := 200
 const BIG := 72.0
 const SMALL := 52.0
@@ -340,7 +341,7 @@ func bar(box: Container, px: float) -> void:
 	var u: Dictionary = main._unit_of(up)
 	var face := Control.new()
 	face.custom_minimum_size = Vector2(82, 82)
-	face.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	Gothic.hint(face, Signs.say(Signs._tx(Signs.WORD.turn_now[0]), str(u.get("name", ""))) + "\n" + Signs.role(str(u.get("role", ""))))
 	var tex := _tex(u)
 	face.draw.connect(func():
 		_face(face, Rect2(1, 1, 80, 80), tex, Gothic.GOLD, false)
@@ -400,7 +401,39 @@ func _show_row(order: Array) -> void:
 		n += 1
 	for k in _faces:
 		if not seen.has(k): _faces[k]["gone"] = true
+	_tell_row(names)
 	_row.queue_redraw()
+
+
+## Where the row begins when it stands still.
+func _row_x(total: int) -> float:
+	return (size.x - BIG - (total - 1) * (SMALL + GAP)) / 2.0
+
+
+## What each face of the row says under the pointer: whose turn, and what is drawn over it. No foe's name, only its role.
+func _tell_row(names: Array) -> void:
+	var total: int = maxi(_view.get("order", []).size(), 1)
+	var x0 := _row_x(total)
+	var y := _top()
+	var i := 0
+	for k in names:
+		if not _faces.has(k): continue
+		var f: Dictionary = _faces[k]
+		var me := str(f.o.k) == "p"
+		var who: String = Signs.word("turn_you") if me else Signs.say(Signs.word("turn_foe" if f.o.side == "foe" else "turn_yours"), Signs.role(str(f.u.get("role", ""))).get_slice(":", 0))
+		if f.o.side != "foe" and not me: who += ", " + str(f.u.get("name", ""))
+		var say := [Signs.word("turn_now") if i == 0 else "", who, Signs.word("turn_lost") if f.o.lost else "", Signs.word("turn_great") if f.u.get("charging", false) else ""]
+		Gothic.pane(_row, i + 2, Rect2(x0 + (0.0 if i == 0 else BIG + GAP + (i - 1) * (SMALL + GAP)), y + (0.0 if i == 0 else (BIG - SMALL) / 2.0), BIG if i == 0 else SMALL, BIG if i == 0 else SMALL), "\n".join(say.filter(func(s): return s != "")))
+		i += 1
+	for j in range(i + 2, _row.get_child_count()): Gothic.pane(_row, j, Rect2(), "")
+	var late_ := _late()
+	var mine_: int = mini(main.state.get("behind", []).size(), 6)
+	Gothic.pane(_row, 0, Rect2(x0 + BIG + total * (SMALL + GAP), y + 16.0, mini(late_, 6) * 17.0 + 6.0, 42.0), Signs.much("turn_late", str(late_)) if late_ > 0 else "")
+	Gothic.pane(_row, 1, Rect2(x0 - 10.0 - mine_ * 17.0, y + 16.0, mine_ * 17.0 + 4.0, 42.0), Signs.much("turn_behind", str(main.state.behind.size())) if mine_ > 0 else "")
+
+
+func _late() -> int:   # foes still on their way
+	return int(main.state.get("run", {}).get("late", 0)) if main.state.get("run") is Dictionary else 0
 
 
 func _process(dt: float) -> void:
@@ -422,7 +455,7 @@ func _process(dt: float) -> void:
 ## The first stands at one place all through the round, the others move up behind it.
 func _draw_row() -> void:
 	var total: int = maxi(_view.get("order", []).size(), 1)
-	var x0 := (size.x - BIG - (total - 1) * (SMALL + GAP)) / 2.0
+	var x0 := _row_x(total)
 	var y := _top()
 	var keys := _faces.keys()
 	keys.sort_custom(func(a, b): return _faces[a].at > _faces[b].at)
@@ -440,8 +473,7 @@ func _draw_row() -> void:
 			_row.draw_colored_polygon(PackedVector2Array([c + Vector2(-7, 7), c, c + Vector2(7, 7)]), Color(Gothic.GOLD, f.a))
 		if f.u.get("charging", false):   # it gathers a great blow
 			main._page.screens._cb_glyph(_row, "frenzy", Vector2(r.end.x - 7, r.position.y + 5), 11.0, Color(Color("ff6a3a"), f.a))
-	var behind := int(main.state.get("run", {}).get("late", 0)) if main.state.get("run") is Dictionary else 0
-	_heads(behind, x0 + BIG + total * (SMALL + GAP) + 8.0, 1.0, THEIRS)
+	_heads(_late(), x0 + BIG + total * (SMALL + GAP) + 8.0, 1.0, THEIRS)
 	_heads(main.state.get("behind", []).size(), x0 - 18.0, -1.0, YOURS)
 
 

@@ -218,7 +218,10 @@ static func _icon_tag(span: String) -> String:
 static func _glyph_tag(span: String) -> String:
 	var cls := _part(span, "^<span class=\"([^\"]*)\"")
 	var k := _part(cls, "\\bsg-(\\w+)")
-	return "<lotdicon sg=\"%s\" class=\"%s\">" % [k, cls] if L_UiIcons.SG_PATH.has(k) else span
+	return "<lotdicon sg=\"%s\" say=\"%s\" class=\"%s\">" % [k, _part(span, "aria-label=\"([^\"]*)\""), cls] if L_UiIcons.SG_PATH.has(k) else span
+
+static func _told(k: String, name: String) -> String:   # a stat glyph in words (asked for by path: ui_signs.gd itself reads this file)
+	return load("res://game/ui_signs.gd").labelled(k, name)
 
 static func _drawing_tag(svg: String) -> String:   # only a small one that stands by itself; the rest are the page's scenery
 	if svg.length() >= 3000 or not svg.contains("viewBox=") or _re("<use\\b|url\\(#|<svg[\\s\\S]*<svg").search(svg, 4) != null: return ""
@@ -409,7 +412,7 @@ func _start_button(F: Open, A: Dictionary, cls: PackedStringArray) -> void:
 	_end_text(_holder())
 	var tab: bool = A.get("role", "") == "tab"
 	_ctl = {"t": "btn", "a": A["data-a"], "k": plain(A["data-k"]) if A.has("data-k") else null, "text": "", "on": not A.has("disabled"),
-		"tip": tx(_first(A, ["title", "data-h"])),
+		"tip": tx(_first(A, ["title", "data-h", "aria-label"])),
 		"sel": A.get("aria-pressed", "") == "true" or A.get("aria-selected", "") == "true" or cls.has("primary") and tab, "tab": tab}
 	var kinds := []
 	if cls.has("primary"): kinds.append("primary")
@@ -438,7 +441,7 @@ func _icon(A: Dictionary, L: L_PageStyle.Look) -> void:
 	var ic := {}
 	var width := L.width
 	if A.has("k"): ic = {"k": A["k"], "tier": A.get("tier", ""), "rank": A.get("rank", "")}
-	elif A.has("sg"): ic = {"k": _glyph(A["sg"], L.color), "g": 1.0}
+	elif A.has("sg"): ic = {"k": _glyph(A["sg"], L.color), "g": 1.0, "say": _told(A["sg"], A.get("say", ""))}
 	else:
 		ic = {"k": _drawn(A["raw"], L.color), "g": 1.0}
 		if A.get("w", "") != "": width = A["w"].to_float()

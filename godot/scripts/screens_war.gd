@@ -245,7 +245,7 @@ func _war_card(h: Dictionary, width: float) -> Control:   # where to, who leads 
 		if i < h.squad.size():
 			sq.add_child(_mini(h.squad[i], 44.0, 34))
 		else:
-			sq.add_child(_hollow(Vector2(44, 52)))
+			sq.add_child(_hollow(Vector2(44, 52), L_UiSigns.word("raid_place")))
 	v.add_child(_even(h.steps, iw, func(st, w): return _war_step(st, w)))
 	var chips := _flow(6)
 	if h.has("siege"):

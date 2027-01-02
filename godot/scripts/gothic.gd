@@ -295,6 +295,24 @@ static func wrap_tip(s: String, n := 56) -> String:
 	return "\n".join(out)
 
 
+## What a sign says under the pointer (the words: game/ui_signs.gd). A press still goes through it to what lies beneath.
+static func hint(c: Control, words: String) -> Control:
+	c.tooltip_text = wrap_tip(words)
+	c.mouse_filter = Control.MOUSE_FILTER_PASS
+	return c
+
+
+## The same for a part of a drawing: n-th clear pane over it, moved by the drawing itself whenever the part moves.
+static func pane(c: Control, n: int, r: Rect2, words: String) -> void:
+	while c.get_child_count() <= n:
+		c.add_child(hint(Control.new(), ""))
+	var p: Control = c.get_child(n)
+	p.position = r.position
+	p.size = r.size
+	p.tooltip_text = wrap_tip(words)
+	p.visible = words != ""
+
+
 static var tr_nums := false   # numbers drawn in the field are grouped the Turkish way (main._sync_locale)
 static var _big_rx: RegEx
 static var _comma_rx: RegEx

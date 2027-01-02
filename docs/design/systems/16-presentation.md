@@ -192,6 +192,10 @@ nothing there rolls, spends or changes the save (`L_Living` in `game/living.gd` 
 drives a choice stays in view, never only on hover**: what a body would rise as, what a piece changes, what a press costs and its chance. Where a thing would take another's place, the difference
 stands beside it in green or red.
 
+**Every symbol says what it is** (Mehmet, 2027-01-02: "more tooltips for symbols"). Under the pointer: its name, then at most one short line, and the number beside it answers the same. A tooltip explains; it
+never replaces a number in view. The words are in one table, `game/ui_signs.gd` (`L_UiSigns`), so the same symbol says the same everywhere; a new symbol takes its words from there.
+An ornament that means nothing carries the meta `deco`. `dev/textcheck.gd` fails in CI on a symbol without words ("sign"); the nights in a gate are not among the pages CI opens with it.
+
 **The valley pages (B1).** Built like the fight screen: pictures first, the words on hover, rules behind *How it works*.
 
 - **Gates.** One row of doorways, one per gate: rank, boss, level for you in its colour, a diamond per difficulty

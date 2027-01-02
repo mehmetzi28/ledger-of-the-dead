@@ -164,6 +164,8 @@ move has its Turkish name, what does not fit a full bag waits in town, and refus
 - **Show the seven landmarks without names** to somebody who has never seen them: can they tell the gates apart, and which keepers have fallen?
 - **Your party on the valley map**: at Vane Abbey it stands off the road beside a bush, and at the end of every walk it turns round in one frame (`world.gd` `_walk` sets `rotation.y`; older than R120).
 - **The goal "wear the better gear in your bag"** (`betterGear()` in `ui_panels.gd`) goes by tier alone, so it can recommend a piece with worse numbers. `swap` now knows the real difference.
+- **Some pictures stand for several things**: the skull (boss, memorial, sell, a raid or a defeat), the shield (gear page, workshop, Guard, a sigil, armor), the eye (Hexer, Intelligence, omens), the ward (Bone Ward,
+  charms page, a trial's rule), the flame (Will, a great blow, a burning building) and the souls (garden, a sigil, corruption news). Their words now tell them apart; the pictures do not.
 - **For the Art Director**: the spirit of *Release its spirit* (`arena._ghost_up`) is a plain flat ball up close.
 - **A small one, to ride along with the next round** (found in R118's test): the rare audio crash (`Sound.loud`) has a smaller exposure left: the 3D voices (the hunter's keys, the rival's noise), whose loudness the engine gives itself.
 
@@ -279,6 +281,7 @@ Phase 11 rounds join this table as they merge.
 | Days feed nights | R119 | #346 | version 2027.1.4: each gate's run by day brings a supply of its own, whoever holds a room has something ready, and your god gives the night one rule; the day's buttons show it as signs. A night loaded from a save no longer lays the raised and burnt down again, and whoever is lost at night no longer comes home ([spec](rounds/R119-days-feed-nights.md)) |
 | The valley | R120 | #347 | version 2027.1.5: the valley map fades into mist instead of ending at a cut edge, and each gate has a landmark of its own, lit while its keeper stands, dark and broken once he has fallen by night. The woods no longer move the second time the map is drawn ([spec](rounds/R120-the-valley.md)) |
 | The won room's numbers | after R120 | #348 | version 2027.1.6, after Mehmet played: the page after a won room shows its numbers again: what each body would rise as, what each piece changes with set bonuses in, what you get back on the way. A number that drives a choice stays in view, on every page ([R118](rounds/R118-simple-pages.md), section 1) |
+| Every symbol says what it is | after R120 | #349 | version 2027.1.7, Mehmet's wish: a name and at most one short line under the pointer for every symbol, the number beside it too. 174 places on 39 screens of the day-101 save had none. One table of words (`ui_signs.gd`), and a check in CI ([16](systems/16-presentation.md)) |
 
 ## Ride-alongs
 

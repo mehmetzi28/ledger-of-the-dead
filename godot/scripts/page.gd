@@ -563,6 +563,9 @@ func _loosen(c: Control) -> void:
 				l.custom_minimum_size.x = 0.0, CONNECT_ONE_SHOT), CONNECT_ONE_SHOT)
 
 
+static var _num_rx := RegEx.create_from_string("^\\s*[+−-]?%?\\d[\\d.,]*%?")   # the number a glyph stands before
+
+
 func _text(n: Dictionary, parent_layout: String, width := 0.0) -> Control:
 	var runs: Array = n.get("r", [])
 	if runs.is_empty():
@@ -601,6 +604,7 @@ func _text(n: Dictionary, parent_layout: String, width := 0.0) -> Control:
 		l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		return l
 	var rt := RichTextLabel.new()
+	rt.hint_underlined = false
 	rt.fit_content = true
 	rt.scroll_active = false
 	rt.selection_enabled = false
@@ -616,12 +620,16 @@ func _text(n: Dictionary, parent_layout: String, width := 0.0) -> Control:
 		rt.push_paragraph(HORIZONTAL_ALIGNMENT_CENTER)
 	elif str(n.get("ta", "")) == "r":
 		rt.push_paragraph(HORIZONTAL_ALIGNMENT_RIGHT)
+	var said := ""   # what the glyph just drawn stands for: the number after it says so too
 	for r in runs:
 		if r.has("ic"):
 			var tex: Texture2D = main._pic(r.ic)
+			said = Gothic.wrap_tip(str(r.ic.get("say", "")))
 			if tex:
 				var z := int(clampf(float(r.ic.get("z", 18)) * K, 14, 64))
+				if said != "": rt.push_hint(said)
 				rt.add_image(tex, z, z, Color.WHITE, INLINE_ALIGNMENT_CENTER)
+				if said != "": rt.pop()
 				if not r.ic.get("g", false):
 					rt.add_text(" ")
 			continue
@@ -637,7 +645,17 @@ func _text(n: Dictionary, parent_layout: String, width := 0.0) -> Control:
 		if r.get("i", false) and not r.get("b", false):
 			rt.push_italics()
 			pops += 1
-		rt.add_text(_cased(r))
+		var txt := _cased(r)
+		var num := _num_rx.search(txt) if said != "" else null
+		if num != null:
+			rt.push_hint(said)
+			rt.add_text(num.get_string())
+			rt.pop()
+			txt = txt.substr(num.get_end())
+			said = ""
+		elif txt.strip_edges() != "":
+			said = ""
+		rt.add_text(txt)
 		for _i in pops:
 			rt.pop()
 	if not wraps:
@@ -696,6 +714,7 @@ func _ornament(l: Control) -> Control:
 	hb.add_theme_constant_override("separation", 8)
 	var dia := Label.new()
 	dia.text = "◆"
+	dia.set_meta("deco", true)
 	dia.add_theme_font_size_override("font_size", Gothic.NOTE)
 	dia.add_theme_color_override("font_color", Gothic.GOLD.darkened(0.2))
 	dia.size_flags_vertical = Control.SIZE_SHRINK_CENTER
